@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# Models, recordings, and generated artifacts
+*.pt
+*.onnx
+*.engine
+*.bag
+*.db3
+*.mcap
+*.log
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+config/local.*
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -37,18 +37,28 @@ autonomous-defense-systems/
 │   ├── docs/                    # Architecture/math and preflight safety checklist
 │   ├── hardware/                # Inert payload enclosure (SCAD) and assembly manual
 │   ├── scripts/                 # Headless Gazebo launcher
-│   ├── src/                     # SITL and hardware IBVS controllers
-│   ├── README.md
-│   └── requirements.txt
+│   ├── src/
+│   │   ├── ibvs_uav/core/       # Pure geometry, guidance, payload, mission state
+│   │   ├── sim_ibvs_strike.py
+│   │   └── hardware_ibvs_strike.py
+│   ├── tests/                   # Core unit tests
+│   ├── pyproject.toml
+│   └── README.md
 ├── 02-helmet-cuas-net-launcher/
 │   ├── assets/                  # Detector HUD and trigger-terminal screenshots
 │   ├── hardware/                # Launcher enclosure (SCAD) and assembly manual
-│   ├── src/                     # Looming-effect + ToF trigger controller
-│   ├── README.md
-│   └── requirements.txt
-├── docs/                        # Static GitHub Pages landing page
+│   ├── src/
+│   │   ├── helmet_cuas/core/    # Pure looming, distance, trigger, launcher state
+│   │   └── helmet_cuas_detector.py
+│   ├── tests/                   # Core unit tests
+│   ├── pyproject.toml
+│   └── README.md
+├── docs/                        # Requirements, architecture, validation, risks, ADR, Pages
+├── .github/workflows/ci.yml     # Lint, unit tests, package builds
 ├── CITATION.cff                 # Citation metadata (also shown in GitHub "Cite this repository")
 ├── LICENSE                      # MIT License
+├── ROADMAP.md
+├── CHANGELOG.md
 └── README.md                    # This file
 ```
 
@@ -64,7 +74,7 @@ Prerequisites: Ubuntu 22.04 (native or WSL2), ArduPilot SITL, Gazebo Harmonic, a
 cd 01-autonomous-ibvs-uav
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -e ".[sim]"
 ```
 
 Then follow the three-terminal procedure in
@@ -84,7 +94,7 @@ Desktop test (no Raspberry Pi hardware required):
 
 ```bash
 cd 02-helmet-cuas-net-launcher
-pip install opencv-python numpy
+python3 -m pip install -e ".[hardware]"
 python3 src/helmet_cuas_detector.py
 ```
 
@@ -92,7 +102,7 @@ Raspberry Pi deployment:
 
 ```bash
 cd 02-helmet-cuas-net-launcher
-pip install -r requirements.txt
+python3 -m pip install -e ".[hardware]"
 python3 src/helmet_cuas_detector.py
 ```
 
@@ -104,6 +114,14 @@ for the trigger logic, weight distribution, and hardware notes.
 
 ## Documentation
 
+- [System requirements and acceptance criteria](docs/requirements.md)
+- [Architecture and safety invariants](docs/architecture.md)
+- [Validation and evidence plan](docs/validation_plan.md)
+- [Risk register](docs/risk_register.md)
+- [Architecture decision record](docs/adr/0001-modular-architecture.md)
+- [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
+- [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
+- [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
 - [IBVS architecture and control math](01-autonomous-ibvs-uav/docs/architecture_and_math.md)
 - [UAV preflight and safety checklist](01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md)
 - [UAV assembly and wiring manual](01-autonomous-ibvs-uav/hardware/Otonom_IHA_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
@@ -112,8 +130,41 @@ for the trigger logic, weight distribution, and hardware notes.
 
 ---
 
+## Development and quality gates
+
+The safety-relevant logic is split into pure Python `core` packages so it can be tested
+without a camera, flight controller, or Raspberry Pi.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
+                      -e "02-helmet-cuas-net-launcher[dev]"
+make check          # Ruff lint/format + both unit-test suites
+```
+
+CI runs the same checks on Python 3.10, 3.11, and 3.12 and builds both distributions.
+Application dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed
+for the core unit tests.
+
+### Safety evidence levels
+
+- **Automated:** geometry, command clamps, payload policy, state transitions, looming,
+  freshness, and trigger gates.
+- **SITL / desktop replay:** integration behavior only; not flight or field validation.
+- **Bench required:** camera/ToF calibration, servo endpoints, Safe/Arm switch, payload
+  output, power, and mechanical fit.
+- **Not claimed:** flight-qualified, injury-safe, or operational performance.
+
+See [the validation plan](docs/validation_plan.md) for the full matrix.
+
+---
+
 ## Verification status and limitations
 
+- Core safety logic has automated unit tests and CI coverage in both projects; this is not
+  a substitute for hardware validation.
 - The UAV pipeline is demonstrated in SITL with a synthetic perspective camera and
   MAVLink telemetry; it is not a substitute for flight-controller tuning or real sensor
   calibration.

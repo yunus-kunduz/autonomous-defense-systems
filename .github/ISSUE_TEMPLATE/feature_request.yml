@@ -1,0 +1,41 @@
+name: Feature request
+description: Propose a scoped improvement or validation activity
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      options:
+        - 01-autonomous-ibvs-uav
+        - 02-helmet-cuas-net-launcher
+        - Repository tooling / docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What is missing or risky today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Include acceptance criteria and safety impact.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation plan
+      description: Unit tests, replay data, SITL, bench test, or field test.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I have considered payload/launcher safety and failsafe behavior.
+          required: true

@@ -1,0 +1,87 @@
+# Validation Plan
+
+## 1. Evidence levels
+
+| Level | What it proves | Where it runs |
+| :--- | :--- | :--- |
+| Unit | Pure decision logic and limits | Laptop / CI |
+| Replay | Detector behavior on recorded or synthetic frames | Laptop |
+| SITL | MAVLink + guidance + synthetic camera integration | ArduPilot SITL / Gazebo |
+| Bench | Sensor, servo, PWM, power, and safe-state behavior | Hardware with actuators removed/isolated |
+| Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety review |
+
+A lower level never substitutes for a higher level when hardware behavior is claimed.
+
+## 2. Automated test matrix
+
+| Area | Tests | Requirement |
+| :--- | :--- | :--- |
+| Body-frame geometry | Rotation and projection known values | UAV-02 |
+| Guidance limits | Vertical-speed and yaw-rate clamps | UAV-03 |
+| Terminal condition | Altitude and range thresholds | UAV-06 |
+| Payload policy | No target, invalid altitude, off-center, valid arm | UAV-04, UAV-05, UAV-07 |
+| Mission transitions | Valid path and rejected invalid transitions | UAV-08 |
+| Looming | Window, ratio, reset, area bounds | CUAS-02, CUAS-03 |
+| Distance tracker | Freshness, closing speed, TTC | CUAS-04, CUAS-05, CUAS-06 |
+| Trigger evaluator | Each gate independently blocks; all gates allow | CUAS-01…CUAS-06 |
+| Launcher state | Fire-once and safe transitions | CUAS-07 |
+
+Run locally:
+
+```bash
+make test
+make lint
+```
+
+## 3. SITL validation (Project 01)
+
+1. Start the headless Gazebo server.
+2. Start ArduCopter SITL and confirm heartbeat and parameter load.
+3. Run the simulator controller.
+4. Record: takeoff altitude, time to first lock, terminal altitude/range, mode changes,
+   payload state transitions, and any MAVLink errors.
+5. Repeat with target offset, target loss, and `q` abort to verify search/RTL behavior.
+
+Acceptance: no payload arm event before the altitude/centering gate; commands remain within
+configured bounds; terminal event occurs once; RTL is requested on exit.
+
+## 4. Replay validation (Project 02)
+
+Record short clips with a target approaching, a person walking, a stationary drone, and a
+camera shake. Replay each clip and log:
+
+- contour area sequence and looming ratio;
+- ToF distance and timestamp;
+- closing speed and TTC;
+- trigger decision and reason string.
+
+Acceptance: approaching fast target may trigger only after all gates; people/stationary
+targets/stale ToF never trigger.
+
+## 5. Bench validation (hardware)
+
+### Project 01
+
+- [ ] Payload servo disconnected from flight battery; observe PWM at boot and on target loss.
+- [ ] Verify `SAFE`/`ARMED` endpoints with a servo tester before linkage connection.
+- [ ] Confirm altitude source and `GLOBAL_POSITION_INT` timestamp behavior.
+- [ ] Verify failsafe/RTL mode with propellers removed.
+- [ ] Confirm payload remains safe on telemetry loss.
+
+### Project 02
+
+- [ ] Remove CO₂ cartridge and disconnect the valve linkage.
+- [ ] Verify servo starts at safe duty and returns to safe after a commanded pulse.
+- [ ] Measure pulse width at the servo with an oscilloscope/logic analyzer.
+- [ ] Verify ToF timing budget, I²C address, and stale-reading behavior.
+- [ ] Verify physical Safe/Arm switch independently blocks actuation.
+- [ ] Check center of gravity and rail rigidity with the cartridge absent, then inert dummy.
+
+## 6. Release checklist
+
+- [ ] CI green on Python 3.10/3.11/3.12 for both packages.
+- [ ] Unit tests cover every safety gate.
+- [ ] No known credentials in tree/history.
+- [ ] README limits match code constants.
+- [ ] Hardware claims labeled with evidence level.
+- [ ] Changelog updated.
