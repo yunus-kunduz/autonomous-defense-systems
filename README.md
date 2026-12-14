@@ -44,6 +44,7 @@ autonomous-defense-systems/
 │   ├── src/                     # Looming-effect + ToF trigger controller
 │   ├── README.md
 │   └── requirements.txt
+├── docs/                        # Static GitHub Pages landing page
 ├── CITATION.cff                 # Citation metadata (also shown in GitHub "Cite this repository")
 ├── LICENSE                      # MIT License
 └── README.md                    # This file
