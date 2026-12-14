@@ -1,22 +1,29 @@
 import time
+
 import cv2
-import numpy as np
+from helmet_cuas.core.distance import DistanceConfig, DistanceTracker
+from helmet_cuas.core.looming import LoomingConfig, LoomingTracker
+from helmet_cuas.core.state import LauncherState, LauncherStateMachine
+from helmet_cuas.core.trigger import TriggerConfig, TriggerInputs, evaluate_trigger
 
 try:
+    import adafruit_vl53l1x  # type: ignore
     import board  # type: ignore
     import busio  # type: ignore
-    import adafruit_vl53l1x  # type: ignore
     import RPi.GPIO as GPIO  # type: ignore
+
     HARDWARE_MODE = True
 except ImportError:
     HARDWARE_MODE = False
-    print("[UYARI] RPi donanım kütüphaneleri bulunamadı. Masaüstü TEST/SIMÜLASYON modunda çalışılıyor.")
+    print(
+        "[UYARI] RPi donanım kütüphaneleri bulunamadı. Masaüstü TEST/SIMÜLASYON modunda çalışılıyor."
+    )
 
 # --- SİSTEM PARAMETRELERİ ---
 CAMERA_ID = 0
 FRAME_W, FRAME_H = 320, 240
 TARGET_FPS = 120
-WARMUP_SECONDS = 1.5                 # Kamera auto-exposure oturma süresi (erken tetiklemeyi önler)
+WARMUP_SECONDS = 1.5  # Kamera auto-exposure oturma süresi (erken tetiklemeyi önler)
 
 SERVO_PIN = 18
 # 50 Hz PWM: 2.5% = 0.5 ms, 7.5% = 1.5 ms. Verify both endpoints on the
@@ -27,18 +34,36 @@ SERVO_FIRE_DUTY = 7.5
 MIN_TRIGGER_DIST_M = 0.40
 MAX_TRIGGER_DIST_M = 3.80
 MIN_CONTOUR_AREA = 350
-MAX_DRONE_AREA = int(FRAME_W * FRAME_H * 0.28)  # Kadrajın %28'inden büyük nesneler (insan vb.) elenir
+MAX_DRONE_AREA = int(
+    FRAME_W * FRAME_H * 0.28
+)  # Kadrajın %28'inden büyük nesneler (insan vb.) elenir
 LOOMING_RATIO_THRESH = 1.32
-MIN_CLOSING_SPEED_MPS = 6.0          # Yürüyen insan (~1.5 m/s) elenir; yalnızca yüksek hızlı hedef tetikler
-MAX_TTC_SECONDS = 0.35               # Çarpışmaya kalan süre üst sınırı (docx ile uyumlu)
-TOF_STALE_SECONDS = 0.30             # ToF verisi bu süreden eskiyse tetikleme kilidi devreye girer
+MIN_CLOSING_SPEED_MPS = 6.0  # Yürüyen insan (~1.5 m/s) elenir; yalnızca yüksek hızlı hedef tetikler
+MAX_TTC_SECONDS = 0.35  # Çarpışmaya kalan süre üst sınırı (docx ile uyumlu)
+TOF_STALE_SECONDS = 0.30  # ToF verisi bu süreden eskiyse tetikleme kilidi devreye girer
 CENTER_ROI_RATIO = 0.65
+
+TRIGGER_CONFIG = TriggerConfig(
+    min_distance_m=MIN_TRIGGER_DIST_M,
+    max_distance_m=MAX_TRIGGER_DIST_M,
+    min_closing_speed_mps=MIN_CLOSING_SPEED_MPS,
+    max_ttc_s=MAX_TTC_SECONDS,
+)
+LOOMING_CONFIG = LoomingConfig(
+    window_frames=4,
+    growth_ratio=LOOMING_RATIO_THRESH,
+    min_area_px=MIN_CONTOUR_AREA,
+    max_area_px=MAX_DRONE_AREA,
+)
+
 
 class HelmetCUASController:
     def __init__(self):
-        self.fired = False
-        self.area_history = []
-        self.dist_history = []       # (zaman_damgası, mesafe_m) çiftleri
+        self.launcher = LauncherStateMachine(LauncherState.SAFE)
+        self.looming = LoomingTracker(LOOMING_CONFIG)
+        self.distance = DistanceTracker(
+            DistanceConfig(history_size=5, stale_after_s=TOF_STALE_SECONDS)
+        )
         self.pwm = None
         self.tof = None
 
@@ -57,6 +82,10 @@ class HelmetCUASController:
             self.tof.start_ranging()
             print("[DONANIM] VL53L1X ToF ve MG90S Servo (SAFE) başlatıldı.")
 
+    @property
+    def fired(self):
+        return self.launcher.fired
+
     def get_distance_m(self):
         if HARDWARE_MODE and self.tof is not None:
             if self.tof.data_ready:
@@ -68,31 +97,28 @@ class HelmetCUASController:
         # Masaüstü simülasyonda yaklaşma hızı testi için yapay 12 m/s yaklaşma üretir
         return max(0.8, 3.8 - ((time.time() * 12.0) % 3.2))
 
-    def estimate_closing_speed(self, current_dist):
-        now = time.time()
-        self.dist_history.append((now, current_dist))
-        if len(self.dist_history) > 5:
-            self.dist_history.pop(0)
-        if len(self.dist_history) < 2:
-            return 0.0
-        dt = self.dist_history[-1][0] - self.dist_history[0][0]
-        if dt <= 0.01:
-            return 0.0
-        # Mesafe azalıyorsa hız pozitiftir (m/s)
-        return (self.dist_history[0][1] - self.dist_history[-1][1]) / dt
-
     def trigger_net_launcher(self):
-        if self.fired:
+        if not self.launcher.fire():
             return
-        self.fired = True
-        print("\n[!!! TETİKLENDİ !!!] YÜKSEK HIZLI DRONE TEHDİDİ DOĞRULANDI -> CO2 AĞ FIRLATILIYOR!")
+        print(
+            "\n[!!! TETİKLENDİ !!!] YÜKSEK HIZLI DRONE TEHDİDİ DOĞRULANDI -> CO2 AĞ FIRLATILIYOR!"
+        )
 
-        if HARDWARE_MODE and self.pwm is not None:
-            self.pwm.ChangeDutyCycle(SERVO_FIRE_DUTY)
-            time.sleep(0.25)
-            self.pwm.ChangeDutyCycle(SERVO_SAFE_DUTY)
-            time.sleep(0.25)
-            self.pwm.ChangeDutyCycle(0)
+        pulse_complete = False
+        try:
+            if HARDWARE_MODE and self.pwm is not None:
+                self.pwm.ChangeDutyCycle(SERVO_FIRE_DUTY)
+                time.sleep(0.25)
+                self.pwm.ChangeDutyCycle(SERVO_SAFE_DUTY)
+                time.sleep(0.25)
+                self.pwm.ChangeDutyCycle(0)
+            pulse_complete = True
+        finally:
+            if pulse_complete:
+                if self.launcher.state is LauncherState.FIRING:
+                    self.launcher.mark_fired()
+            else:
+                self.launcher.fault()
 
     def cleanup(self):
         if HARDWARE_MODE:
@@ -103,6 +129,7 @@ class HelmetCUASController:
                 time.sleep(0.2)
                 self.pwm.stop()
             GPIO.cleanup()
+
 
 def main():
     cuas = HelmetCUASController()
@@ -121,7 +148,6 @@ def main():
 
     start_time = time.time()
     last_dist = 9.99
-    last_dist_time = 0.0
     closing_speed = 0.0
     print("[SİSTEM] Kamera ısınma süreci (1.5 sn)...")
 
@@ -133,17 +159,10 @@ def main():
 
             now = time.time()
             elapsed = now - start_time
-            dist = cuas.get_distance_m()
-            if dist is not None:
-                last_dist = dist
-                last_dist_time = now
-                closing_speed = cuas.estimate_closing_speed(last_dist)
-
-            # Eski ToF okumasıyla tetikleme yapılmasını engelle.
-            dist_fresh = (now - last_dist_time) <= TOF_STALE_SECONDS
-            if not dist_fresh:
-                closing_speed = 0.0
-                cuas.dist_history.clear()
+            cuas.distance.update(cuas.get_distance_m(), now)
+            distance = cuas.distance.snapshot(now)
+            last_dist = distance.distance_m if distance.distance_m is not None else 9.99
+            closing_speed = distance.closing_speed_mps
 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             fg_mask = bg_sub.apply(gray)
@@ -151,7 +170,9 @@ def main():
 
             # Isınma süresi dolmadan tetikleme mekanizması kilitlidir
             if elapsed < WARMUP_SECONDS:
-                cv2.putText(frame, "WARMING UP...", (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
+                cv2.putText(
+                    frame, "WARMING UP...", (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1
+                )
                 if not HARDWARE_MODE:
                     cv2.imshow("Helmet C-UAS Detector", frame)
                     cv2.waitKey(1)
@@ -179,41 +200,46 @@ def main():
                         max_area = area
                         best_box = (x, y, w, h, area)
 
-            if best_box and not cuas.fired:
+            if best_box:
                 x, y, w, h, area = best_box
-                cuas.area_history.append(area)
-                if len(cuas.area_history) > 4:
-                    cuas.area_history.pop(0)
-
-                is_approaching = False
-                if len(cuas.area_history) == 4:
-                    growth_ratio = cuas.area_history[-1] / max(1.0, cuas.area_history[0])
-                    if growth_ratio >= LOOMING_RATIO_THRESH:
-                        is_approaching = True
+                is_approaching = False if cuas.fired else cuas.looming.update(area)
 
                 # 4 KOŞULLU TETİKLEME: Yatay Drone Silüeti + Looming + ToF Menzil + Yüksek Hız (>= 6 m/s)
-                if (is_approaching
-                        and dist_fresh
-                        and (MIN_TRIGGER_DIST_M <= last_dist <= MAX_TRIGGER_DIST_M)
-                        and (closing_speed >= MIN_CLOSING_SPEED_MPS)
-                        and (last_dist / closing_speed <= MAX_TTC_SECONDS)):
-                    cuas.trigger_net_launcher()
+                if not cuas.fired:
+                    decision = evaluate_trigger(
+                        TriggerInputs(
+                            looming=is_approaching,
+                            fired=cuas.fired,
+                            distance=distance,
+                        ),
+                        TRIGGER_CONFIG,
+                    )
+                    if decision.fire:
+                        cuas.trigger_net_launcher()
 
                 color = (0, 0, 255) if is_approaching else (0, 255, 255)
                 cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
             else:
-                # Hedef kaybolduğunda eski alan geçmişiyle yanlış looming
-                # tetiklemesi yapılmasını engelle.
-                cuas.area_history.clear()
+                # Hedef kaybolduğunda eski alan/mesafe geçmişiyle yanlış tetikleme
+                # yapılmasını engelle.
+                cuas.looming.reset()
+                cuas.distance.clear()
 
             status = "FIRED (LOCKED)" if cuas.fired else "ARMED - SCANNING"
             cv2.rectangle(frame, (roi_x1, roi_y1), (roi_x2, roi_y2), (255, 180, 0), 1)
-            cv2.putText(frame, f"D:{last_dist:.2f}m | V:{closing_speed:.1f}m/s | {status}", (6, 18),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.44, (0, 255, 0), 1)
+            cv2.putText(
+                frame,
+                f"D:{last_dist:.2f}m | V:{closing_speed:.1f}m/s | {status}",
+                (6, 18),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.44,
+                (0, 255, 0),
+                1,
+            )
 
             if not HARDWARE_MODE:
                 cv2.imshow("Helmet C-UAS Detector", frame)
-                if cv2.waitKey(1) & 0xFF == ord('q'):
+                if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
 
     finally:
@@ -222,6 +248,7 @@ def main():
         # opencv-python-headless (Raspberry Pi deployment) has no HighGUI.
         if not HARDWARE_MODE:
             cv2.destroyAllWindows()
+
 
 if __name__ == "__main__":
     main()

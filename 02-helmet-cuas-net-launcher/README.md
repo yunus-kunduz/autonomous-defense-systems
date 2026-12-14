@@ -25,9 +25,37 @@ helmet-cuas-net-launcher/
 │   ├── Kask_Ustu_Anti_Drone_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx # Pinout, pneumatic schematic & BOM manual
 │   └── kask_anti_drone_launcher.scad                               # Parametric 3D STL CAD for NVG mount & counterweight box
 ├── src/
-│   └── helmet_cuas_detector.py                                     # 120 FPS Looming-Effect + VL53L1X ToF trigger controller
+│   ├── helmet_cuas/
+│   │   └── core/                                                   # Pure looming, distance, trigger, launcher state
+│   └── helmet_cuas_detector.py                                     # 120 FPS detector + ToF/trigger entry point
+├── tests/
+│   └── test_core.py                                                # Unit tests for every trigger gate and state transition
+├── pyproject.toml                                                  # Package metadata, optional hardware deps, pytest config
 ├── README.md
 └── requirements.txt
+```
+
+## Core Package and Tests
+
+The trigger logic is separated from OpenCV/GPIO so it can be replayed and tested on a
+laptop:
+
+- `core/looming.py` — four-frame sustained area-growth gate with reset on target loss.
+- `core/distance.py` — ToF history, 300 ms freshness gate, closing speed, and TTC.
+- `core/trigger.py` — ordered range/speed/TTC gates with a stable reason string.
+- `core/state.py` — fire-once launcher state machine.
+
+```bash
+python3 -m pip install -e ".[dev]"
+pytest
+ruff check .
+ruff format --check .
+```
+
+Application dependencies are optional extras. For the Raspberry Pi path:
+
+```bash
+python3 -m pip install -e ".[hardware]"
 ```
 
 ---
@@ -47,14 +75,38 @@ To prevent false discharges against birds or static obstacles, the `MG90S` pneum
 
 ### 1. Desktop Simulation Mode (Windows / Linux)
 ```bash
-pip install opencv-python numpy
-python src/helmet_cuas_detector.py
+python3 -m pip install -e ".[hardware]"
+python3 src/helmet_cuas_detector.py
 ```
 
 ### 2. Raspberry Pi Zero 2 W Deployment
 ```bash
-pip install -r requirements.txt
+python3 -m pip install -e ".[hardware]"
 python3 src/helmet_cuas_detector.py
 ```
 
+### 3. Unit tests and linting (no camera required)
+```bash
+python3 -m pip install -e ".[dev]"
+pytest
+ruff check .
+ruff format --check .
+```
+
 > **Safety Warning:** Always remove the 16g $CO_2$ cartridge and switch the side-rail Safe/Arm toggle to `OFF` during bench calibration and software testing.
+
+---
+
+## Validation Status
+
+| Evidence | Status |
+| :--- | :--- |
+| Unit tests for looming, freshness, speed/TTC gates, and fire-once state | Automated in CI |
+| Desktop synthetic-distance run | Demonstrated; rerun required |
+| ToF timing, servo pulse endpoints, and Safe/Arm switch | **Bench required** |
+| Field/operational performance | **Not claimed** |
+
+The physical Safe/Arm switch and removed CO₂ cartridge are the primary safety barriers
+during bench work. See the repository-level
+[requirements](../docs/requirements.md), [validation plan](../docs/validation_plan.md),
+and [risk register](../docs/risk_register.md).
