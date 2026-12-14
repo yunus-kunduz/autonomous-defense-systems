@@ -33,11 +33,36 @@ autonomous-ibvs-uav/
 ├── scripts/
 │   └── start_headless_sim.sh                              # Headless Gazebo Harmonic physics server launcher
 ├── src/
+│   ├── ibvs_uav/
+│   │   └── core/                                          # Pure geometry, guidance, payload, mission state
 │   ├── sim_ibvs_strike.py                                 # SITL telemetry + synthetic 3D perspective camera + IBVS controller
 │   └── hardware_ibvs_strike.py                            # Edge-AI flight script with two-stage Safe/Arm payload trigger
+├── tests/
+│   └── test_core.py                                       # Unit tests for projection, limits, payload, and state
+├── pyproject.toml                                         # Package metadata, optional runtime deps, pytest config
 ├── .gitignore
 ├── README.md
 └── requirements.txt
+```
+
+## Core Package and Tests
+
+Safety-relevant logic lives in `src/ibvs_uav/core/` and has no MAVLink, OpenCV, Ultralytics,
+or hardware imports:
+
+- `geometry.py` — body-frame rotation and synthetic pinhole projection.
+- `guidance.py` — IBVS command law with vertical-speed and yaw-rate clamps.
+- `payload.py` — two-stage `SAFE`/`ARMED` policy that fails safe on missing target or
+  invalid altitude.
+- `state.py` — explicit mission-state transitions.
+
+Run the tests without a flight controller or camera:
+
+```bash
+python3 -m pip install -e ".[dev]"
+pytest
+ruff check .
+ruff format --check .
 ```
 
 ---
@@ -46,7 +71,7 @@ autonomous-ibvs-uav/
 
 ### Prerequisites
 - Ubuntu 22.04 (Native or WSL2) with **ArduPilot SITL** and **Gazebo Harmonic**
-- Python 3.10+ (`pip install -r requirements.txt`)
+- Python 3.10+ (`python -m pip install -e ".[sim]"`)
 
 ### Execution Steps
 1. **Terminal 1 — Launch Headless Gazebo Physics Engine:**
@@ -71,7 +96,7 @@ autonomous-ibvs-uav/
 
 For safe field validation of center-of-gravity (CG) dynamics and terminal impact accuracy without pyrotechnics:
 - **3D Enclosure (`hardware/inert_payload_enclosure.scad`):** Mounts to the `30.5x30.5 mm` bottom frame holes, housing an inert ballast chamber (`550g–700g`) and a nose-mounted roller micro limit switch.
-- **Stage 1 — Software Arming (`AUX OUT 1` / Servo 9):** `src/hardware_ibvs_strike.py` keeps the RC PWM switch locked (`1100 µs` Safe) until terminal dive criteria (`alt <= 5.0m` and target centered) are met (`1900 µs` Armed).
+- **Stage 1 — Software Arming (`AUX OUT 1` / Servo 9):** `src/hardware_ibvs_strike.py` keeps the RC PWM switch locked (`1100 µs` Safe) unless a target is present, altitude telemetry is valid, altitude is at or below `5.0 m`, and the target is inside the center tolerance; only then does it command `1900 µs` Armed. Target loss or invalid altitude immediately returns the payload to Safe.
 - **Stage 2 — Hardware Impact & Logging (`AUX OUT 2` / GPIO 51):** Physical nose contact closes the micro switch circuit, activating the buzzer/strobe indicator and logging the exact impact timestamp and GPS coordinates (`BTN` message) to the Cube Orange+ DataFlash log via a `10kΩ / 3.3kΩ` voltage divider.
 
 ---
@@ -82,3 +107,20 @@ For safe field validation of center-of-gravity (CG) dynamics and terminal impact
 2. **Autopilot Configuration:** Load `config/cube_orange_plus_kamikaze.param` onto the Cube Orange+ via Mission Planner and perform accelerometer, compass, and ESC calibrations.
 3. **Edge-AI Setup:** Install JetPack, Ultralytics YOLOv8 (with TensorRT acceleration), and `pymavlink` on the Jetson Orin Nano NVMe SSD.
 4. **Bench & Field Testing:** Complete all items in `docs/preflight_and_safety_checklist.md` (propellers removed) before executing `python3 src/hardware_ibvs_strike.py` outdoors.
+
+---
+
+## Validation Status
+
+| Evidence | Status |
+| :--- | :--- |
+| Unit tests for geometry, guidance clamps, payload policy, and mission state | Automated in CI |
+| SITL guidance with synthetic camera and MAVLink telemetry | Demonstrated; rerun required |
+| Hardware payload Safe/Arm endpoints | **Bench required** |
+| Flight/field behavior | **Not claimed** |
+
+The unit tests verify decision logic, not flight safety. The physical payload servo,
+telemetry-loss behavior, flight-controller failsafes, and airframe tuning must be validated
+on a bench and then in a lawful test environment. See the repository-level
+[requirements](../docs/requirements.md), [validation plan](../docs/validation_plan.md),
+and [risk register](../docs/risk_register.md).
