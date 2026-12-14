@@ -12,8 +12,9 @@ Bu kontrol listesi; Cube Orange+ ve NVIDIA Jetson Orin Nano tabanlı otonom İHA
 - [ ] **İvmeölçer ve Pusula:** 6 eksen ivmeölçer ve Here3+ CAN1 harici pusula kalibrasyonları tamamlandı.
 - [ ] **Seri Port Doğrulaması:**
   - `TELEM2` (`SERIAL2`): `MAVLink2` (`921600` baud) — Jetson Orin Nano haberleşmesi aktif.
-  - `GPS2` (`SERIAL4`/`GPS2`): Benewake TFmini-S LiDAR irtifa okuması (`sonarrange`) aktif.
-  - `SERIAL5`: Mateksys 3901-L0X Optical Flow veri akışı aktif.
+  - `SERIAL3` (`GPS1`): Benewake TFmini-S LiDAR irtifa okuması (`sonarrange`) aktif.
+  - `SERIAL4` (`GPS2`): RadioMaster RP1 ELRS alıcı (`CRSF`/RCIN) veri akışı aktif.
+  - `SERIAL5` (`CONS`): Mateksys 3901-L0X Optical Flow veri akışı aktif; bu portta 5V yoktur, sensör 5V beslemesi UBEC/5V hattından verilmelidir.
 - [ ] **Motor Dönüş Yönleri:** Mission Planner *Motor Test* sekmesinden DShot600 protokolü ile M1–M4 motorlarının dönüş yönleri (CW/CCW) doğrulandı.
 
 ## 3. RC Geçersiz Kılma (Override) ve Failsafe Testleri

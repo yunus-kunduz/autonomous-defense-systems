@@ -15,7 +15,8 @@ PAYLOAD_SERVO_CH = 9
 PWM_SAFE = 1100
 PWM_ARMED = 1900
 ARM_ALTITUDE_M = 5.0
-payload_armed = False
+# None forces the initial SAFE PWM command to be sent after the link is up.
+payload_armed = None
 
 master = mavutil.mavlink_connection(CONNECTION_STR, baud=BAUD_RATE)
 master.wait_heartbeat()
@@ -68,7 +69,11 @@ try:
         if not ret:
             break
         h, w, _ = frame.shape
-        alt = get_alt() or 25.0
+        alt = get_alt()
+        if alt is None:
+            # Do not treat 0 m as a missing sample; keep the payload SAFE until
+            # a valid altitude estimate arrives.
+            alt = 25.0
 
         results = model(frame, conf=0.45, verbose=False)
         best, max_a = None, 0

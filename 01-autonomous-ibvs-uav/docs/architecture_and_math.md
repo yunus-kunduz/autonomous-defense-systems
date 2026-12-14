@@ -10,9 +10,9 @@ Simülasyon ortamında (`src/sim_ibvs_strike.py`), dünya koordinat sistemindeki
 
 $$\begin{bmatrix} b_x \\ b_y \end{bmatrix} = \begin{bmatrix} \cos\psi & \sin\psi \\ -\sin\psi & \cos\psi \end{bmatrix} \begin{bmatrix} T_X - n_x \\ T_Y - n_y \end{bmatrix}$$
 
-İğne deliği kamera modeli (pinhole camera model) ve odak uzaklığı $f = 450\text{ px}$ ile hedefin $640 \times 480$ görüntü düzlemindeki piksel koordinatları $(u, v)$ elde edilir:
+İğne deliği kamera modeli (pinhole camera model) ve odak uzaklığı $f = 450\text{ px}$ ile hedefin $640 \times 480$ görüntü düzlemindeki piksel koordinatları $(u, v)$ elde edilir. Sentetik kamerada ufuk çizgisi $v_{\text{horizon}} = 200\text{ px}$, IBVS hata merkezi ise $(u_0, v_0) = (320, 240)$ alınır:
 
-$$u = u_0 + f \frac{b_y}{b_x}, \quad v = v_0 + f \frac{h}{b_x}$$
+$$u = 320 + f \frac{b_y}{b_x}, \quad v = 200 + f \frac{h}{b_x}$$
 
 ## 3. Image-Based Visual Servoing (IBVS) Kontrol Yasası
 Hedef sınırlandırıcı kutusunun (bounding box) merkezi $(u_c, v_c)$ ile kamera optik merkezi $(u_0, v_0) = (320, 240)$ arasındaki piksel hataları tanımlanır:

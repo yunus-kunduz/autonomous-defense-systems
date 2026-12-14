@@ -20,6 +20,7 @@ To preserve neck ergonomics and center-of-gravity (CG) balance, the hardware is 
 
 ```text
 helmet-cuas-net-launcher/
+├── assets/                                                          # HUD and trigger-terminal validation screenshots
 ├── hardware/
 │   ├── Kask_Ustu_Anti_Drone_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx # Pinout, pneumatic schematic & BOM manual
 │   └── kask_anti_drone_launcher.scad                               # Parametric 3D STL CAD for NVG mount & counterweight box
@@ -31,12 +32,14 @@ helmet-cuas-net-launcher/
 
 ---
 
-## Trigger Logic (3-Stage Verification)
+## Trigger Logic (Multi-Stage Verification)
 
-To prevent false discharges against birds or static obstacles, the `MG90S` pneumatic trigger fires only when three conditions are met simultaneously:
+To prevent false discharges against birds or static obstacles, the `MG90S` pneumatic trigger fires only when all of the following conditions are met:
 1. **Center Collision Cone ROI:** A fast-moving silhouette enters the central `65%` forward field of view.
-2. **Exponential Looming Effect ($\frac{dA}{dt}$):** The target's pixel area expands rapidly across consecutive 120 FPS frames (`>= 28%` growth over 4 frames), confirming a direct collision trajectory.
+2. **Exponential Looming Effect ($\frac{dA}{dt}$):** The target's pixel area expands rapidly across consecutive 120 FPS frames (`>= 32%` growth over 4 frames), confirming a direct collision trajectory.
 3. **ToF Range Gate:** The `VL53L1X` laser rangefinder confirms the target distance is within the **`0.40 m – 3.80 m`** engagement window.
+4. **Closing Speed Gate:** The estimated approach speed is at least **`6.0 m/s`**, filtering out pedestrians and slow objects.
+5. **Time-to-Collision Gate:** The estimated time to impact (`distance / closing speed`) is at most **`0.35 s`**, matching the terminal engagement requirement.
 
 ---
 

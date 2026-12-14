@@ -19,6 +19,8 @@ TARGET_FPS = 120
 WARMUP_SECONDS = 1.5                 # Kamera auto-exposure oturma süresi (erken tetiklemeyi önler)
 
 SERVO_PIN = 18
+# 50 Hz PWM: 2.5% = 0.5 ms, 7.5% = 1.5 ms. Verify both endpoints on the
+# actual MG90S/valve linkage before connecting the CO2 cartridge.
 SERVO_SAFE_DUTY = 2.5
 SERVO_FIRE_DUTY = 7.5
 
@@ -28,6 +30,8 @@ MIN_CONTOUR_AREA = 350
 MAX_DRONE_AREA = int(FRAME_W * FRAME_H * 0.28)  # Kadrajın %28'inden büyük nesneler (insan vb.) elenir
 LOOMING_RATIO_THRESH = 1.32
 MIN_CLOSING_SPEED_MPS = 6.0          # Yürüyen insan (~1.5 m/s) elenir; yalnızca yüksek hızlı hedef tetikler
+MAX_TTC_SECONDS = 0.35               # Çarpışmaya kalan süre üst sınırı (docx ile uyumlu)
+TOF_STALE_SECONDS = 0.30             # ToF verisi bu süreden eskiyse tetikleme kilidi devreye girer
 CENTER_ROI_RATIO = 0.65
 
 class HelmetCUASController:
@@ -117,6 +121,7 @@ def main():
 
     start_time = time.time()
     last_dist = 9.99
+    last_dist_time = 0.0
     closing_speed = 0.0
     print("[SİSTEM] Kamera ısınma süreci (1.5 sn)...")
 
@@ -126,11 +131,19 @@ def main():
             if not ret:
                 break
 
-            elapsed = time.time() - start_time
+            now = time.time()
+            elapsed = now - start_time
             dist = cuas.get_distance_m()
             if dist is not None:
                 last_dist = dist
+                last_dist_time = now
                 closing_speed = cuas.estimate_closing_speed(last_dist)
+
+            # Eski ToF okumasıyla tetikleme yapılmasını engelle.
+            dist_fresh = (now - last_dist_time) <= TOF_STALE_SECONDS
+            if not dist_fresh:
+                closing_speed = 0.0
+                cuas.dist_history.clear()
 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             fg_mask = bg_sub.apply(gray)
@@ -180,15 +193,18 @@ def main():
 
                 # 4 KOŞULLU TETİKLEME: Yatay Drone Silüeti + Looming + ToF Menzil + Yüksek Hız (>= 6 m/s)
                 if (is_approaching
+                        and dist_fresh
                         and (MIN_TRIGGER_DIST_M <= last_dist <= MAX_TRIGGER_DIST_M)
-                        and (closing_speed >= MIN_CLOSING_SPEED_MPS)):
+                        and (closing_speed >= MIN_CLOSING_SPEED_MPS)
+                        and (last_dist / closing_speed <= MAX_TTC_SECONDS)):
                     cuas.trigger_net_launcher()
 
                 color = (0, 0, 255) if is_approaching else (0, 255, 255)
                 cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
             else:
-                if len(cuas.area_history) > 0:
-                    cuas.area_history.pop(0)
+                # Hedef kaybolduğunda eski alan geçmişiyle yanlış looming
+                # tetiklemesi yapılmasını engelle.
+                cuas.area_history.clear()
 
             status = "FIRED (LOCKED)" if cuas.fired else "ARMED - SCANNING"
             cv2.rectangle(frame, (roi_x1, roi_y1), (roi_x2, roi_y2), (255, 180, 0), 1)
@@ -203,7 +219,9 @@ def main():
     finally:
         cuas.cleanup()
         cap.release()
-        cv2.destroyAllWindows()
+        # opencv-python-headless (Raspberry Pi deployment) has no HighGUI.
+        if not HARDWARE_MODE:
+            cv2.destroyAllWindows()
 
 if __name__ == "__main__":
     main()

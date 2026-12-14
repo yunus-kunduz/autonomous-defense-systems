@@ -88,7 +88,7 @@ module top_lid() {
         difference() {
             union() {
                 cube([length_total, width_total, wall]);
-                // Ic gecme dudagi
+                // Ic gecme dudagi (yazdirirken ustte kalir; montajda kapak cevrilir)
                 translate([wall + 0.3, wall + 0.3, wall])
                     cube([length_total - 2*wall - 0.6, width_total - 2*wall - 0.6, 2.0]);
             }
