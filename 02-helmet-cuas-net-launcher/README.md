@@ -58,6 +58,12 @@ Application dependencies are optional extras. For the Raspberry Pi path:
 python3 -m pip install -e ".[hardware]"
 ```
 
+Replay a timestamped area/distance CSV through the same trigger gates:
+
+```bash
+helmet-cuas-replay replay.csv
+```
+
 ---
 
 ## Trigger Logic (Multi-Stage Verification)

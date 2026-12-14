@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "helmet-cuas"
-version = "0.2.0"
+version = "0.3.0"
 description = "Helmet-mounted C-UAS looming and net-launcher safety core"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,6 +22,9 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = []
+
+[project.scripts]
+helmet-cuas-replay = "helmet_cuas.replay:main"
 
 [project.optional-dependencies]
 hardware = [

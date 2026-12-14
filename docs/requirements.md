@@ -26,6 +26,7 @@ not a flight or safety certification.
 | C-04 | Safety limits shall be defined in one obvious place and documented. | Code review |
 | C-05 | The repository shall pass lint and unit tests in CI on supported Python versions. | CI |
 | C-06 | The software shall not require committed credentials to run its test suite. | CI |
+| C-07 | The repository shall provide a hardware-free replay harness for the safety logic. | CLI test + replay tests |
 
 ### 2.2 Project 01 — Autonomous IBVS UAV
 

@@ -118,6 +118,7 @@ for the trigger logic, weight distribution, and hardware notes.
 - [Architecture and safety invariants](docs/architecture.md)
 - [Validation and evidence plan](docs/validation_plan.md)
 - [Risk register](docs/risk_register.md)
+- [FMEA](docs/fmea.md)
 - [Architecture decision record](docs/adr/0001-modular-architecture.md)
 - [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
 - [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
@@ -147,6 +148,16 @@ make check          # Ruff lint/format + both unit-test suites
 CI runs the same checks on Python 3.10, 3.11, and 3.12 and builds both distributions.
 Application dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed
 for the core unit tests.
+
+Offline replay commands are available after installing the development extras:
+
+```bash
+ibvs-replay telemetry.csv --target-north 70 --target-east 25
+helmet-cuas-replay replay.csv
+```
+
+The replay harnesses use the same pure core as the live entry points; they do not replace
+SITL or hardware validation.
 
 ### Safety evidence levels
 

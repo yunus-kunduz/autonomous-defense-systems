@@ -20,8 +20,10 @@ ends with a green CI run and updated documentation.
 
 ## Phase 2 — Replay and SITL integration
 
+- [x] Pure replay harnesses for both projects.
+- [x] Replay tests for positive, negative, stale, and missing-target sequences.
+- [x] CLI entry points and CSV formats documented.
 - [ ] Record a small, licensed negative/positive replay set.
-- [ ] Add a replay harness that feeds timestamps/areas/distances into core.
 - [ ] Add SITL scenario scripts with deterministic seeds and logged metrics.
 - [ ] Add coverage reporting and a threshold for safety-critical modules.
 - [ ] Extract MAVLink/camera/servo adapters behind small interfaces.

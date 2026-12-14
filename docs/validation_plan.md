@@ -48,7 +48,14 @@ configured bounds; terminal event occurs once; RTL is requested on exit.
 ## 4. Replay validation (Project 02)
 
 Record short clips with a target approaching, a person walking, a stationary drone, and a
-camera shake. Replay each clip and log:
+camera shake. Replay each clip through the pure harness:
+
+```bash
+helmet-cuas-replay replay.csv
+```
+
+The CSV format is `timestamp_s,area_px,distance_m`; empty cells represent a missing target
+or range sample. Log for each step:
 
 - contour area sequence and looming ratio;
 - ToF distance and timestamp;

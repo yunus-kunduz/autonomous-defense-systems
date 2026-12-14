@@ -65,6 +65,12 @@ ruff check .
 ruff format --check .
 ```
 
+Replay a telemetry CSV through the same geometry/guidance/payload policy:
+
+```bash
+ibvs-replay telemetry.csv --target-north 70 --target-east 25
+```
+
 ---
 
 ## Quick Start: SITL Simulation (3 Terminals)

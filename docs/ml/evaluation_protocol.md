@@ -51,14 +51,15 @@ Acceptance for a release candidate:
 
 ## 5. Replay harness expectations
 
-The pure core should accept synthetic sequences without a camera. A future harness should
-feed `(timestamp, area)` and `(timestamp, distance)` sequences into:
+The pure core accepts synthetic sequences without a camera. The implemented harness feeds
+`(timestamp, area)` and `(timestamp, distance)` sequences into:
 
 - `LoomingTracker.update(area)`
 - `DistanceTracker.update(distance, timestamp)`
 - `evaluate_trigger(...)`
 
-This allows regression tests for the exact gate logic independent of OpenCV.
+Use `helmet-cuas-replay replay.csv` for a CSV sequence. This allows regression tests for
+the exact gate logic independent of OpenCV.
 
 ## 6. Model governance
 

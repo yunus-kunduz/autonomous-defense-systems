@@ -4,6 +4,24 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.3.0] — 2026-12-14
+
+### Added
+
+- Pure replay harnesses for both projects:
+  - `ibvs-replay` replays NED/yaw telemetry through geometry, guidance, and payload policy.
+  - `helmet-cuas-replay` replays timestamped area/distance sequences through looming,
+    freshness, and trigger gates.
+- Replay tests for approaching, slow, stale, missing-target, and CSV-loading paths.
+- FMEA with UAV and launcher failure modes, RPN scoring, barriers, and verification.
+- CLI entry points for both replay harnesses.
+
+### Changed
+
+- The detector replay path now mirrors the live missing-target behavior: no new distance
+  sample is accepted while the target is absent.
+- Documentation links include the replay harnesses and FMEA.
+
 ## [0.2.0] — 2026-12-14
 
 ### Added
