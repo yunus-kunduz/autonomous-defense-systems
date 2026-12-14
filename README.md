@@ -120,7 +120,14 @@ for the trigger logic, weight distribution, and hardware notes.
 - No field-qualified or independently safety-certified configuration is included in this
   repository.
 
+## Citation
+
+If you use this repository in academic or engineering work, citation metadata is provided
+in [CITATION.cff](CITATION.cff).
+
 ## License
 
-No license file is currently included. Add an explicit license before redistributing or
-using this code outside the repository owner's approved scope.
+This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for the
+full text.
+
+Copyright (c) 2026 Yunus Kunduz.
