@@ -1,0 +1,118 @@
+import time
+import math
+import cv2
+from ultralytics import YOLO
+from pymavlink import mavutil
+
+# Gerçek donanım bağlantısı (Jetson UART: /dev/ttyTHS1 veya USB: /dev/ttyACM0)
+CONNECTION_STR = '/dev/ttyTHS1'
+BAUD_RATE = 921600
+CAMERA_ID = 0
+TARGET_CLASSES = [0, 2, 5, 7]  # COCO: insan, araba, otobüs, kamyon
+
+# İki Kademeli Faydalı Yük / Eğitim Simülatörü Ayarları (Cube Orange+ AUX OUT 1 -> Servo 9)
+PAYLOAD_SERVO_CH = 9
+PWM_SAFE = 1100
+PWM_ARMED = 1900
+ARM_ALTITUDE_M = 5.0
+payload_armed = False
+
+master = mavutil.mavlink_connection(CONNECTION_STR, baud=BAUD_RATE)
+master.wait_heartbeat()
+print("[DONANIM] Uçuş kontrol kartına bağlanıldı!")
+
+model = YOLO("yolov8n.pt")
+cap = cv2.VideoCapture(CAMERA_ID)
+
+def send_vel(vx, vy, vz, yaw_rate):
+    master.mav.set_position_target_local_ned_send(
+        0,
+        master.target_system,
+        master.target_component,
+        mavutil.mavlink.MAV_FRAME_BODY_NED,
+        0b0000011111000111,
+        0, 0, 0,
+        vx, vy, vz,
+        0, 0, 0,
+        0, math.radians(yaw_rate)
+    )
+
+def set_payload_arm(arm_state):
+    global payload_armed
+    if payload_armed == arm_state:
+        return
+    pwm_val = PWM_ARMED if arm_state else PWM_SAFE
+    master.mav.command_long_send(
+        master.target_system,
+        master.target_component,
+        mavutil.mavlink.MAV_CMD_DO_SET_SERVO,
+        0,
+        PAYLOAD_SERVO_CH,
+        pwm_val,
+        0, 0, 0, 0, 0
+    )
+    payload_armed = arm_state
+    state_str = "ARMED (KURULDU)" if arm_state else "SAFE (KILITLI)"
+    print(f"[FAYDALI YUK] Durum degisti: {state_str}")
+
+def get_alt():
+    msg = master.recv_match(type='GLOBAL_POSITION_INT', blocking=False)
+    return (msg.relative_alt / 1000.0) if msg else None
+
+# Başlangıçta faydalı yükü güvenli konuma al
+set_payload_arm(False)
+
+try:
+    while cap.isOpened():
+        ret, frame = cap.read()
+        if not ret:
+            break
+        h, w, _ = frame.shape
+        alt = get_alt() or 25.0
+
+        results = model(frame, conf=0.45, verbose=False)
+        best, max_a = None, 0
+        for r in results:
+            for b in r.boxes:
+                if int(b.cls[0]) in TARGET_CLASSES:
+                    x1, y1, x2, y2 = map(int, b.xyxy[0])
+                    area = (x2 - x1) * (y2 - y1)
+                    if area > max_a:
+                        max_a, best = area, (x1, y1, x2, y2)
+
+        if best:
+            x1, y1, x2, y2 = best
+            err_x = ((x1 + x2) // 2) - (w // 2)
+            err_y = ((y1 + y2) // 2) - (h // 2)
+            vz = max(1.0, min(8.0, 3.0 + 0.015 * err_y))
+            send_vel(12.0, 0.0, vz, 0.08 * err_x)
+
+            # Terminal dalış irtifasına girildiğinde ve hedef merkeze yakınken devreyi kur
+            if alt <= ARM_ALTITUDE_M and abs(err_x) < 80:
+                set_payload_arm(True)
+            else:
+                set_payload_arm(False)
+
+            color = (0, 0, 255) if payload_armed else (0, 165, 255)
+            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+            status_txt = "ARMED" if payload_armed else "SAFE"
+            cv2.putText(frame, f"ALT: {alt:.1f}m | PAYLOAD: {status_txt}", (15, 30),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+
+            if alt <= 1.5:
+                print("[HEDEF] Terminal vurus irtifasina ulasildi.")
+                break
+        else:
+            # Hedef kaybolursa faydalı yükü anında SAFE moda kilitle ve taramaya dön
+            set_payload_arm(False)
+            send_vel(0.0, 0.0, 0.0, 10.0)
+
+        cv2.imshow("Gercek Kamera - YOLOv8 IBVS", frame)
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+finally:
+    # Program kapansa veya hata verse bile çıkarken mutlaka SAFE moda al
+    set_payload_arm(False)
+    cap.release()
+    cv2.destroyAllWindows()
+    master.set_mode('RTL')
