@@ -4,6 +4,8 @@ Research and engineering prototypes for autonomous perception, terminal guidance
 counter-UAS (C-UAS) systems. The repository currently contains two independent projects
 with separate hardware, software, and test procedures.
 
+**Project page:** [yunus-kunduz.github.io/autonomous-defense-systems](https://yunus-kunduz.github.io/autonomous-defense-systems/)
+
 > **Safety and scope**
 >
 > These projects are research/education prototypes, not certified or operational weapon
