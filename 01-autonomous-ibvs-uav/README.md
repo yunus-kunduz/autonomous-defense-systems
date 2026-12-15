@@ -36,8 +36,9 @@ autonomous-ibvs-uav/
 ├── src/
 │   ├── ibvs_uav/
 │   │   ├── core/                                          # Pure geometry, guidance, payload, mission state
-│   │   ├── runtime/                                       # Clock, config, JSONL events, safety supervisor
+│   │   ├── runtime/                                       # Clock, config, events, supervisor, session
 │   │   ├── adapters.py                                    # Telemetry/payload protocols and deterministic fakes
+│   │   ├── hardware_io.py                                 # MAVLink vehicle and OpenCV camera adapters
 │   │   └── scenario.py                                    # Deterministic mission scenario over core + runtime
 │   ├── sim_ibvs_strike.py                                 # SITL telemetry + synthetic 3D perspective camera + IBVS controller
 │   └── hardware_ibvs_strike.py                            # Edge-AI flight script with two-stage Safe/Arm payload trigger
@@ -65,11 +66,19 @@ Runtime support lives in `src/ibvs_uav/runtime/`:
 - `config.py` — validated run/scenario metadata and config fingerprint.
 - `events.py` — versioned JSONL event log.
 - `supervisor.py` — heartbeat and stale-data supervisor with sticky faults.
+- `session.py` — evidence/code-revision gate and optional JSONL sink.
 
 `adapters.py` defines `TelemetrySource` and `PayloadActuator` protocols plus an in-memory
-scripted telemetry source and recording payload. `scenario.py` runs a finite sequence
-through geometry, guidance, payload policy, the supervisor, and the event log. The synthetic
-CSV fixtures in `scenarios/` are regression inputs only, not recorded flight data.
+scripted telemetry source and recording payload. `hardware_io.py` wraps pymavlink and
+OpenCV behind `MavlinkVehicle` and `OpenCVCamera` seams. `scenario.py` runs a finite
+sequence through geometry, guidance, payload policy, the supervisor, and the event log.
+
+`sim_ibvs_strike.py` and `hardware_ibvs_strike.py` create a runtime session, reject a
+missing code revision before connecting, heartbeat/check the supervisor around actuator
+commands, emit derived-metric events, and retain `try/finally` safe shutdown. Set
+`IBVS_CODE_REVISION` outside a git checkout and `IBVS_EVENT_LOG` for durable JSONL evidence.
+The wiring is not hardware or flight validation. The synthetic CSV fixtures in `scenarios/`
+are regression inputs only, not recorded flight data.
 
 Run the tests without a flight controller or camera:
 
@@ -138,8 +147,9 @@ For safe field validation of center-of-gravity (CG) dynamics and terminal impact
 | Evidence | Status |
 | :--- | :--- |
 | Unit tests for geometry, guidance clamps, payload policy, and mission state | Automated in CI |
-| SITL guidance with synthetic camera and MAVLink telemetry | Demonstrated; rerun required |
+| SITL guidance with synthetic camera and MAVLink telemetry | Demonstrated before runtime wiring; rerun required |
 | Adapter/scenario harness with synthetic fixtures | Automated in CI; not SITL or flight evidence |
+| Real MAVLink/OpenCV adapters and live runtime wiring | Fake-object tests only; SITL/bench rerun required |
 | Hardware payload Safe/Arm endpoints | **Bench required** |
 | Flight/field behavior | **Not claimed** |
 

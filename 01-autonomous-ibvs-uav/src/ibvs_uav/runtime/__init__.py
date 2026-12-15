@@ -5,6 +5,7 @@ from __future__ import annotations
 from .clock import Clock, FakeClock, SystemClock
 from .config import EvidenceLevel, RuntimeConfig
 from .events import Event, EventLevel, EventLog
+from .session import RuntimeSession, resolve_code_revision
 from .supervisor import (
     Supervisor,
     SupervisorConfig,
@@ -20,9 +21,11 @@ __all__ = [
     "EvidenceLevel",
     "FakeClock",
     "RuntimeConfig",
+    "RuntimeSession",
     "Supervisor",
     "SupervisorConfig",
     "SupervisorError",
     "SupervisorState",
     "SystemClock",
+    "resolve_code_revision",
 ]

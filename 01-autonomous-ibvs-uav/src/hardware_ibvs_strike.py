@@ -1,11 +1,21 @@
+"""Jetson/real-hardware entry point for the IBVS inert-payload demo.
+
+The pure decision logic lives in :mod:`ibvs_uav.core`; this file owns the camera, YOLO,
+MAVLink, payload servo, and runtime/event wiring. Any run is bench/field work and requires
+explicit evidence review; it is not certified or flight-qualified.
+"""
+
+from __future__ import annotations
+
 import math
 
 import cv2
 from ibvs_uav.core.geometry import CENTER_U, CENTER_V, Projection
-from ibvs_uav.core.guidance import GuidanceConfig, tracking_command
+from ibvs_uav.core.guidance import GuidanceConfig, VelocityCommand, tracking_command
 from ibvs_uav.core.payload import PayloadPolicy, PayloadState
 from ibvs_uav.core.state import MissionState, MissionStateMachine
-from pymavlink import mavutil
+from ibvs_uav.hardware_io import MavlinkVehicle, OpenCVCamera
+from ibvs_uav.runtime import EventLevel, EvidenceLevel, RuntimeSession, SupervisorState
 from ultralytics import YOLO
 
 # Gerçek donanım bağlantısı (Jetson UART: /dev/ttyTHS1 veya USB: /dev/ttyACM0)
@@ -32,155 +42,273 @@ HARDWARE_GUIDANCE = GuidanceConfig(
     vertical_gain_mps_per_px=0.015,
     yaw_gain_deg_s_per_px=0.08,
 )
-# None forces the initial SAFE PWM command to be sent after the link is up.
-payload_armed = None
-
-master = mavutil.mavlink_connection(CONNECTION_STR, baud=BAUD_RATE)
-master.wait_heartbeat()
-print("[DONANIM] Uçuş kontrol kartına bağlanıldı!")
-mission = MissionStateMachine(MissionState.SEARCH)
-
-model = YOLO("yolov8n.pt")
-cap = cv2.VideoCapture(CAMERA_ID)
 
 
-def send_vel(vx, vy, vz, yaw_rate):
-    master.mav.set_position_target_local_ned_send(
-        0,
-        master.target_system,
-        master.target_component,
-        mavutil.mavlink.MAV_FRAME_BODY_NED,
-        0b0000011111000111,
-        0,
-        0,
-        0,
-        vx,
-        vy,
-        vz,
-        0,
-        0,
-        0,
-        0,
-        math.radians(yaw_rate),
-    )
+def _command_data(command: VelocityCommand) -> dict[str, object]:
+    return {
+        "vx_mps": command.vx_mps,
+        "vy_mps": command.vy_mps,
+        "vz_mps": command.vz_mps,
+        "yaw_rate_deg_s": command.yaw_rate_deg_s,
+    }
 
 
-def set_payload_arm(arm_state):
-    global payload_armed
-    if payload_armed == arm_state:
-        return
-    pwm_val = PWM_ARMED if arm_state else PWM_SAFE
-    master.mav.command_long_send(
-        master.target_system,
-        master.target_component,
-        mavutil.mavlink.MAV_CMD_DO_SET_SERVO,
-        0,
-        PAYLOAD_SERVO_CH,
-        pwm_val,
-        0,
-        0,
-        0,
-        0,
-        0,
-    )
-    payload_armed = arm_state
+def _set_payload_arm(
+    vehicle: MavlinkVehicle,
+    runtime: RuntimeSession,
+    arm_state: bool,
+    current: bool | None,
+) -> bool | None:
+    if current == arm_state:
+        return current
+    pwm = PWM_ARMED if arm_state else PWM_SAFE
+    vehicle.set_servo(PAYLOAD_SERVO_CH, pwm)
     state_str = "ARMED (KURULDU)" if arm_state else "SAFE (KILITLI)"
     print(f"[FAYDALI YUK] Durum degisti: {state_str}")
+    runtime.events.emit(
+        "payload.state",
+        component="hardware_ibvs_strike",
+        level=EventLevel.WARNING if arm_state else EventLevel.INFO,
+        data={"state": "ARMED" if arm_state else "SAFE", "pwm": pwm},
+    )
+    return arm_state
 
 
-def get_alt():
-    msg = master.recv_match(type="GLOBAL_POSITION_INT", blocking=False)
-    return (msg.relative_alt / 1000.0) if msg else None
-
-
-# Başlangıçta faydalı yükü güvenli konuma al
-set_payload_arm(False)
-
-try:
-    while cap.isOpened():
-        ret, frame = cap.read()
-        if not ret:
-            break
-        h, w, _ = frame.shape
-        raw_alt = get_alt()
-        altitude_valid = raw_alt is not None
-        # Do not treat 0 m as a missing sample; keep the payload SAFE until
-        # a valid altitude estimate arrives.
-        alt = raw_alt if altitude_valid else 25.0
-
-        results = model(frame, conf=0.45, verbose=False)
-        best, max_a = None, 0
-        for r in results:
-            for b in r.boxes:
-                if int(b.cls[0]) in TARGET_CLASSES:
-                    x1, y1, x2, y2 = map(int, b.xyxy[0])
-                    area = (x2 - x1) * (y2 - y1)
-                    if area > max_a:
-                        max_a, best = area, (x1, y1, x2, y2)
-
-        if best:
-            x1, y1, x2, y2 = best
-            center_x = (x1 + x2) / 2.0
-            center_y = (y1 + y2) / 2.0
-            projection = Projection(
-                u=center_x - (w / 2.0) + CENTER_U,
-                v=center_y - (h / 2.0) + CENTER_V,
-                size_px=max(1, int(math.sqrt(max_a))),
-                distance_m=max(alt, 1.0),
+def _safe_shutdown(
+    runtime: RuntimeSession,
+    vehicle: MavlinkVehicle | None,
+    mission: MissionStateMachine | None,
+) -> None:
+    if vehicle is None:
+        return
+    try:
+        vehicle.set_servo(PAYLOAD_SERVO_CH, PWM_SAFE)
+        runtime.events.emit(
+            "payload.state",
+            component="hardware_ibvs_strike",
+            data={"state": "SAFE", "pwm": PWM_SAFE, "reason": "shutdown"},
+        )
+    except Exception as exc:
+        try:
+            runtime.events.emit(
+                "payload.safe-failed",
+                component="hardware_ibvs_strike",
+                level=EventLevel.ERROR,
+                data={"error": type(exc).__name__},
             )
-            command = tracking_command(projection, HARDWARE_GUIDANCE)
-            send_vel(
-                command.vx_mps,
-                command.vy_mps,
-                command.vz_mps,
-                command.yaw_rate_deg_s,
+        except Exception:
+            pass
+    try:
+        if mission is not None and mission.can_transition(MissionState.RTL):
+            mission.transition(MissionState.RTL)
+        vehicle.set_mode("RTL")
+        runtime.events.emit(
+            "mission.end",
+            component="hardware_ibvs_strike",
+            data={"state": mission.state.value if mission is not None else "UNKNOWN"},
+        )
+    except Exception as exc:
+        try:
+            runtime.events.emit(
+                "mission.rtl-failed",
+                component="hardware_ibvs_strike",
+                level=EventLevel.ERROR,
+                data={"error": type(exc).__name__},
             )
-            err_x = center_x - (w / 2.0)
-            if mission.state is MissionState.SEARCH:
-                mission.transition(MissionState.TRACK)
+        except Exception:
+            pass
 
-            # Terminal dalış irtifasına girildiğinde ve hedef merkeze yakınken devreyi kur.
-            desired = PAYLOAD_POLICY.desired_state(
-                alt,
-                err_x,
-                has_target=True,
-                altitude_valid=altitude_valid,
-            )
-            set_payload_arm(desired is PayloadState.ARMED)
 
-            color = (0, 0, 255) if payload_armed else (0, 165, 255)
-            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-            status_txt = "ARMED" if payload_armed else "SAFE"
-            cv2.putText(
-                frame,
-                f"ALT: {alt:.1f}m | PAYLOAD: {status_txt}",
-                (15, 30),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.7,
-                color,
-                2,
-            )
-
-            if alt <= 1.5:
-                if mission.can_transition(MissionState.TERMINAL):
-                    mission.transition(MissionState.TERMINAL)
-                print("[HEDEF] Terminal vurus irtifasina ulasildi.")
-                break
+def main() -> int:
+    runtime = RuntimeSession.create(
+        "IBVS",
+        scenario_id="ibvs-hardware",
+        evidence_level=EvidenceLevel.BENCH,
+    )
+    vehicle: MavlinkVehicle | None = None
+    camera: OpenCVCamera | None = None
+    mission: MissionStateMachine | None = None
+    payload_armed: bool | None = None
+    try:
+        if runtime.event_path is not None:
+            print(f"[RUNTIME] JSONL events: {runtime.event_path}")
         else:
-            # Hedef kaybolursa faydalı yükü anında SAFE moda kilitle ve taramaya dön
-            if mission.state is MissionState.TRACK:
-                mission.transition(MissionState.SEARCH)
-            set_payload_arm(False)
-            send_vel(0.0, 0.0, 0.0, 10.0)
+            print("[RUNTIME] JSONL sink disabled; set IBVS_EVENT_LOG for durable evidence.")
+        vehicle = MavlinkVehicle.connect(CONNECTION_STR, baud=BAUD_RATE)
+        vehicle.wait_heartbeat()
+        print("[DONANIM] Uçuş kontrol kartına bağlanıldı!")
+        runtime.events.emit(
+            "entrypoint.start",
+            component="hardware_ibvs_strike",
+            data={"connection": CONNECTION_STR, "baud": BAUD_RATE, "mode": "bench"},
+        )
 
-        cv2.imshow("Gercek Kamera - YOLOv8 IBVS", frame)
-        if cv2.waitKey(1) & 0xFF == ord("q"):
-            break
-finally:
-    # Program kapansa veya hata verse bile çıkarken mutlaka SAFE moda al
-    if mission.can_transition(MissionState.RTL):
-        mission.transition(MissionState.RTL)
-    set_payload_arm(False)
-    cap.release()
-    cv2.destroyAllWindows()
-    master.set_mode("RTL")
+        mission = MissionStateMachine(MissionState.SEARCH)
+        model = YOLO("yolov8n.pt")
+        camera = OpenCVCamera.open(CAMERA_ID)
+        runtime.supervisor.heartbeat()
+        payload_armed = _set_payload_arm(vehicle, runtime, False, payload_armed)
+
+        while camera.is_opened:
+            frame = camera.read()
+            if frame is None:
+                break
+
+            driver_state = runtime.supervisor.check()
+            if driver_state is not SupervisorState.OK:
+                runtime.events.emit(
+                    "mission.safe",
+                    component="hardware_ibvs_strike",
+                    level=EventLevel.WARNING,
+                    data={
+                        "reason": driver_state.value,
+                        "detail": runtime.supervisor.reason,
+                    },
+                )
+                break
+            runtime.supervisor.heartbeat()
+
+            h, w, _ = frame.shape
+            raw_alt = vehicle.relative_altitude_m()
+            altitude_valid = raw_alt is not None
+            # A missing altitude sample uses a high fallback so the payload policy
+            # stays SAFE; an actual 0 m reading remains a real low-altitude sample.
+            alt = raw_alt if altitude_valid else 25.0
+
+            results = model(frame, conf=0.45, verbose=False)
+            best, max_a = None, 0
+            for r in results:
+                for b in r.boxes:
+                    if int(b.cls[0]) in TARGET_CLASSES:
+                        x1, y1, x2, y2 = map(int, b.xyxy[0])
+                        area = (x2 - x1) * (y2 - y1)
+                        if area > max_a:
+                            max_a, best = area, (x1, y1, x2, y2)
+
+            # YOLO/geometry work must not turn an old heartbeat into an actuator command.
+            if not runtime.supervisor.is_ok():
+                runtime.events.emit(
+                    "mission.safe",
+                    component="hardware_ibvs_strike",
+                    level=EventLevel.WARNING,
+                    data={
+                        "reason": runtime.supervisor.state.value,
+                        "detail": runtime.supervisor.reason,
+                    },
+                )
+                break
+
+            if best:
+                x1, y1, x2, y2 = best
+                center_x = (x1 + x2) / 2.0
+                center_y = (y1 + y2) / 2.0
+                projection = Projection(
+                    u=center_x - (w / 2.0) + CENTER_U,
+                    v=center_y - (h / 2.0) + CENTER_V,
+                    size_px=max(1, int(math.sqrt(max_a))),
+                    distance_m=max(alt, 1.0),
+                )
+                command = tracking_command(projection, HARDWARE_GUIDANCE)
+                vehicle.send_velocity(
+                    command.vx_mps,
+                    command.vy_mps,
+                    command.vz_mps,
+                    command.yaw_rate_deg_s,
+                )
+                err_x = center_x - (w / 2.0)
+                if mission.state is MissionState.SEARCH:
+                    mission.transition(MissionState.TRACK)
+
+                desired = PAYLOAD_POLICY.desired_state(
+                    alt,
+                    err_x,
+                    has_target=True,
+                    altitude_valid=altitude_valid,
+                )
+                payload_armed = _set_payload_arm(
+                    vehicle,
+                    runtime,
+                    desired is PayloadState.ARMED,
+                    payload_armed,
+                )
+
+                color = (0, 0, 255) if payload_armed else (0, 165, 255)
+                cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+                status_txt = "ARMED" if payload_armed else "SAFE"
+                cv2.putText(
+                    frame,
+                    f"ALT: {alt:.1f}m | PAYLOAD: {status_txt}",
+                    (15, 30),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.7,
+                    color,
+                    2,
+                )
+                runtime.events.emit(
+                    "mission.command",
+                    component="hardware_ibvs_strike",
+                    data={
+                        "altitude_m": alt,
+                        "altitude_valid": altitude_valid,
+                        "state": mission.state.value,
+                        "payload": desired.value,
+                        "horizontal_error_px": err_x,
+                        "command": _command_data(command),
+                    },
+                )
+
+                if alt <= 1.5:
+                    if mission.can_transition(MissionState.TERMINAL):
+                        mission.transition(MissionState.TERMINAL)
+                    runtime.events.emit(
+                        "mission.terminal",
+                        component="hardware_ibvs_strike",
+                        level=EventLevel.WARNING,
+                        data={"altitude_m": alt},
+                    )
+                    print("[HEDEF] Terminal vurus irtifasina ulasildi.")
+                    break
+            else:
+                # Hedef kaybolursa faydalı yükü anında SAFE moda kilitle ve taramaya dön
+                if mission.state is MissionState.TRACK:
+                    mission.transition(MissionState.SEARCH)
+                payload_armed = _set_payload_arm(vehicle, runtime, False, payload_armed)
+                vehicle.send_velocity(0.0, 0.0, 0.0, 10.0)
+                runtime.events.emit(
+                    "mission.command",
+                    component="hardware_ibvs_strike",
+                    data={
+                        "altitude_m": alt,
+                        "altitude_valid": altitude_valid,
+                        "state": mission.state.value,
+                        "payload": "SAFE",
+                        "horizontal_error_px": None,
+                        "command": {
+                            "vx_mps": 0.0,
+                            "vy_mps": 0.0,
+                            "vz_mps": 0.0,
+                            "yaw_rate_deg_s": 10.0,
+                        },
+                    },
+                )
+
+            cv2.imshow("Gercek Kamera - YOLOv8 IBVS", frame)
+            if cv2.waitKey(1) & 0xFF == ord("q"):
+                break
+
+        return 0
+    finally:
+        try:
+            _safe_shutdown(runtime, vehicle, mission)
+            if camera is not None:
+                camera.release()
+        finally:
+            try:
+                cv2.destroyAllWindows()
+            except Exception:
+                pass
+            runtime.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

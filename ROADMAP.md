@@ -30,9 +30,10 @@ ends with a green CI run and updated documentation.
 
 ## Phase 2 — Replay, adapters, and SITL integration
 
-Phase 2 is partially complete: synthetic replay fixtures, pure adapter protocols, and the
-deterministic scenario harness are in place. Real hardware adapters, SITL launch scripts,
-and live entry-point wiring remain.
+Phase 2 is largely complete: synthetic replay fixtures, pure adapter protocols, concrete
+hardware adapters, deterministic scenario harnesses, and live entry-point runtime wiring
+are in place. A licensed replay capture, deterministic SITL launch scripts, and mutation
+targets remain.
 
 - [x] Pure replay harnesses for both projects.
 - [x] Replay tests for positive, negative, stale, and missing-target sequences.
@@ -40,10 +41,11 @@ and live entry-point wiring remain.
 - [x] Add synthetic positive/negative replay fixtures, clearly labeled as non-field data.
 - [x] Define pure adapter protocols and deterministic telemetry/frame/range/actuator fakes.
 - [x] Add a deterministic scenario harness with supervisor checks and JSONL metrics.
+- [x] Implement real MAVLink/camera/ToF/servo adapters with fake-friendly seams.
+- [x] Wire the supervisor and event log into the live entry points behind a code-revision
+      and evidence gate.
 - [ ] Record a small licensed replay set from a genuine SITL or bench capture.
 - [ ] Add SITL launch scripts with deterministic seeds and recorded metrics.
-- [ ] Implement real MAVLink/camera/ToF/servo adapters and refactor the live entry points.
-- [ ] Wire the supervisor and event log into the live entry points.
 - [ ] Add safety-critical branch coverage and mutation-testing targets.
 
 ## Phase 3 — Hardware-in-the-loop and safety review

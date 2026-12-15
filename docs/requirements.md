@@ -27,11 +27,12 @@ not a flight or safety certification.
 | C-05 | The repository shall pass lint and unit tests in CI on supported Python versions. | CI |
 | C-06 | The software shall not require committed credentials to run its test suite. | CI |
 | C-07 | The repository shall provide a hardware-free replay harness for the safety logic. | CLI test + replay tests |
-| C-08 | The runtime layer shall provide versioned JSONL events with run, scenario, code revision, config, and evidence metadata. Entry-point wiring is Phase 2. | Unit + code review |
-| C-09 | The runtime layer shall provide a supervisor that starts stale, becomes OK only after a heartbeat, and latches faults until reset. Entry-point wiring is Phase 2. | Unit + fault injection |
+| C-08 | The runtime layer shall provide versioned JSONL events with run, scenario, code revision, config, and evidence metadata, and live entry points shall emit derived-metric events through it. | Unit + code review + SITL/bench |
+| C-09 | The runtime layer shall provide a supervisor that starts stale, becomes OK only after a heartbeat, and latches faults until reset; live entry points shall check it before actuator commands. | Unit + fault injection + bench |
 | C-10 | Core decision logic shall be covered by property-based tests for bounds and fail-safe invariants. | Hypothesis tests |
 | C-11 | Pure adapter protocols and deterministic fakes shall allow scenario tests without camera, flight-controller, ToF, GPIO, or launcher hardware. | Unit + architecture tests |
 | C-12 | The scenario harness shall log derived metrics through the runtime event log and fail safe on stale supervisors, invalid telemetry, exhausted sources, and step-limit exhaustion. | Unit + scenario tests |
+| C-13 | Concrete hardware adapters shall fail closed when their optional dependency or command is unavailable, and their command framing shall be testable with fake underlying objects. | Unit + bench |
 
 ### 2.2 Project 01 — Autonomous IBVS UAV
 

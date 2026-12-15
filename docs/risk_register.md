@@ -22,7 +22,8 @@ changes.
 | R-14 | Python/OpenCV/ML version drift breaks deployment | M | M | CI matrix, pinned requirements, package build job | CI |
 | R-15 | Hardware test performed with propellers/cartridge installed | L | H | Mandatory checklist sign-off; remove actuators before powered tests | Process control |
 | R-16 | Missing or inconsistent run evidence makes a result irreproducible | M | M | Versioned JSONL events with run ID, scenario ID, code revision, config hash, and evidence level; non-finite values are rejected | Unit + review |
-| R-17 | Supervisor and event log exist but are not yet wired into live entry points | M | H | Documented Phase 2 integration gate; existing `try/finally` safe paths remain authoritative | Code review; Phase 2 |
+| R-17 | Runtime wiring lacks post-integration SITL/bench evidence | M | H | Live entry points now create a `RuntimeSession`, check supervisor freshness around commands, emit events, and retain `try/finally` safe shutdown | Code review; adapter/session tests; SITL/bench rerun required |
+| R-18 | Concrete MAVLink/camera/ToF/servo adapters are only tested with fake underlying objects | M | H | Add bench checks for command framing, ToF interrupt clearing, servo pulse sequence, and event-sink failure before any hardware claim | Fake-object tests; bench required |
 
 ## Review triggers
 
