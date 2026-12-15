@@ -4,6 +4,53 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.5.0] — 2026-12-15
+
+### Added
+
+- Pure adapter seams in both packages:
+  - Project 01: `TelemetrySource`, `PayloadActuator`, `ScriptedTelemetrySource`, and
+    `RecordingPayloadActuator`.
+  - Project 02: `FrameSample`, `FrameSource`, `RangeSource`, `LauncherActuator`, scripted
+    frame/range sources, and a recording launcher.
+- Deterministic scenario harnesses that drive the existing core through the supervisor and
+  JSONL event log:
+  - `ibvs_uav.scenario.run_scenario()` reports steps, armed steps, terminal state, final
+    mission state, safe reason, and commands.
+  - `helmet_cuas.scenario.run_intercept()` reports steps, fire step, gate reasons, and safe
+    reason, while enforcing launcher fire-once behavior.
+- Bounded scenario loops with safe `max-steps` exits and fail-safe handling for invalid
+  telemetry, invalid frame timestamps, stale supervisors, and rejected launcher commands.
+- Synthetic positive/negative replay fixtures under each project's `scenarios/` directory:
+  approach/terminal, offset target, telemetry loss, person walk, and stale ToF. Each fixture
+  README explicitly labels the data as synthetic and non-field.
+- Architecture tests that keep `adapters.py` and `scenario.py` free of hardware/ML imports.
+- Scenario tests for terminal behavior, fire-once behavior, stale-supervisor blocking,
+  invalid input, exhausted sources, and strict JSONL event output.
+
+### Changed
+
+- Package versions are now `0.5.0`.
+- README, architecture, validation, roadmap, changelog, citation metadata, and the project
+  page describe the adapter/scenario boundary and the remaining live-entry-point work.
+- The roadmap splits pure adapter protocols (complete) from real MAVLink/camera/ToF/servo
+  adapters and supervisor wiring (remaining).
+- Automated suite expanded to 124 tests (58 for Project 01, 66 for Project 02), with
+  97.85% and 96.97% coverage respectively.
+
+### Safety
+
+- The scenario harnesses are software integration tests only; they are not SITL, bench,
+  launcher, flight, or field evidence.
+- Scenario loops force the payload/launcher state safe on stale supervisor status, invalid
+  telemetry or timestamps, exhausted sources, rejected launch commands, and step-limit
+  exhaustion.
+- Event data from scenarios is limited to derived metrics and reason strings and must pass
+  the existing strict finite-JSON validation.
+- Live SITL, hardware, and detector entry points are intentionally unchanged; their
+  `try/finally` safe paths remain authoritative until real adapters and supervisor wiring
+  land.
+
 ## [0.4.0] — 2026-12-15
 
 ### Added

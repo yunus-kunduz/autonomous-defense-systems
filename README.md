@@ -37,22 +37,28 @@ autonomous-defense-systems/
 │   ├── docs/                    # Architecture/math and preflight safety checklist
 │   ├── hardware/                # Inert payload enclosure (SCAD) and assembly manual
 │   ├── scripts/                 # Headless Gazebo launcher
+│   ├── scenarios/               # Synthetic replay fixtures (not field data)
 │   ├── src/
 │   │   ├── ibvs_uav/core/       # Pure geometry, guidance, payload, mission state
 │   │   ├── ibvs_uav/runtime/    # Clock, config, JSONL events, safety supervisor
+│   │   ├── ibvs_uav/adapters.py # Telemetry/payload protocols and fakes
+│   │   ├── ibvs_uav/scenario.py # Deterministic mission scenario harness
 │   │   ├── sim_ibvs_strike.py
 │   │   └── hardware_ibvs_strike.py
-│   ├── tests/                   # Core, replay, runtime, property, architecture tests
+│   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
 │   ├── pyproject.toml
 │   └── README.md
 ├── 02-helmet-cuas-net-launcher/
 │   ├── assets/                  # Detector HUD and trigger-terminal screenshots
 │   ├── hardware/                # Launcher enclosure (SCAD) and assembly manual
+│   ├── scenarios/               # Synthetic replay fixtures (not field data)
 │   ├── src/
 │   │   ├── helmet_cuas/core/    # Pure looming, distance, trigger, launcher state
 │   │   ├── helmet_cuas/runtime/ # Clock, config, JSONL events, safety supervisor
+│   │   ├── helmet_cuas/adapters.py  # Frame/range/launcher protocols and fakes
+│   │   ├── helmet_cuas/scenario.py  # Deterministic intercept harness
 │   │   └── helmet_cuas_detector.py
-│   ├── tests/                   # Core, replay, runtime, property, architecture tests
+│   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
 │   ├── pyproject.toml
 │   └── README.md
 ├── docs/                        # Requirements, architecture, validation, risks, ADR, Pages
@@ -160,19 +166,24 @@ Runtime support lives in `src/<package>/runtime/`:
 - `events.py` — versioned JSONL events for evidence and replay logs.
 - `supervisor.py` — heartbeat/stale-data supervisor with sticky faults.
 
-The supervisor is a Phase 2 integration point; current entry points still own their safe
-shutdown paths. The SITL and hardware UAV loops both call the shared `tracking_command`
-guidance law; camera, MAVLink, and servo I/O remain at the entry-point edge.
+The adapter modules (`src/<package>/adapters.py`) define small telemetry/frame/range/
+actuator protocols plus deterministic fakes. The scenario modules (`scenario.py`) drive the
+existing core through the supervisor and JSONL event log for finite test sequences. These
+are library-level seams: the live SITL, hardware, and detector entry points still own their
+`try/finally` safe shutdown paths and have not yet been rewired to the supervisor.
 
-Offline replay commands are available after installing the development extras:
+The synthetic CSV files under each project's `scenarios/` directory are regression fixtures,
+not recorded flight, camera, ToF, or field data. Offline replay commands are available after
+installing the development extras:
 
 ```bash
 ibvs-replay telemetry.csv --target-north 70 --target-east 25
 helmet-cuas-replay replay.csv
 ```
 
-The replay harnesses use the same pure core as the live entry points; they do not replace
-SITL or hardware validation.
+The replay and scenario harnesses use the same pure core as the live entry points; they do
+not replace SITL, bench, or hardware validation. No fixture in this repository is presented
+as recorded sensor or flight evidence.
 
 ### Safety evidence levels
 

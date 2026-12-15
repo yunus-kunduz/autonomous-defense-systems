@@ -11,17 +11,23 @@ autonomous-defense-systems/
 │   ├── src/
 │   │   ├── ibvs_uav/              # installable package
 │   │   │   ├── core/              # pure geometry, guidance, state, payload policy
-│   │   │   └── runtime/           # clock, config, events, supervisor
+│   │   │   ├── runtime/           # clock, config, events, supervisor
+│   │   │   ├── adapters.py        # protocol seams and deterministic fakes
+│   │   │   └── scenario.py        # deterministic mission harness
 │   │   ├── sim_ibvs_strike.py     # SITL entry point
 │   │   └── hardware_ibvs_strike.py
+│   ├── scenarios/                 # synthetic replay fixtures
 │   └── tests/
 ├── 02-helmet-cuas-net-launcher/
 │   ├── src/
 │   │   ├── helmet_cuas/           # installable package
 │   │   │   ├── core/              # looming, distance, trigger, state
-│   │   │   └── runtime/           # clock, config, events, supervisor
+│   │   │   ├── runtime/           # clock, config, events, supervisor
+│   │   │   ├── adapters.py        # protocol seams and deterministic fakes
+│   │   │   └── scenario.py        # deterministic intercept harness
 │   │   ├── helmet_cuas_detector.py
 │   │   └── ...
+│   ├── scenarios/                 # synthetic replay fixtures
 │   └── tests/
 └── docs/                          # shared requirements, validation, risks, ADRs
 ```
@@ -51,8 +57,17 @@ The runtime layer is stdlib-only and hardware-free. It provides:
 - a heartbeat supervisor that starts `STALE`, becomes `OK` only after a heartbeat, and
   latches `FAULT` until an explicit reset.
 
-The supervisor is not yet wired into the live entry points; that integration is a Phase 2
-task. Until then, the existing `try/finally` safe paths remain authoritative.
+The adapter modules define the intended I/O boundary:
+
+```text
+TelemetrySource / PayloadActuator                 (Project 01)
+FrameSource / RangeSource / LauncherActuator      (Project 02)
+```
+
+Deterministic fakes implement these protocols for scenario tests. `scenario.py` drives the
+same core, supervisor, and event log as a future SITL/live loop. The supervisor and event
+log are **not yet wired into the live entry points**; the existing `try/finally` safe paths
+remain authoritative until that integration lands.
 
 ## 2. Project 01 data flow
 
@@ -128,16 +143,18 @@ reproducible only when its `config_hash`, scenario ID, and code revision are rec
 
 ## 6. Extensibility
 
-The pure core supports replay and SITL without hardware. Phase 2 adapters should implement
-small interfaces around MAVLink, camera, ToF, and servo I/O rather than adding conditionals
-inside core logic:
+The pure core supports replay and SITL without hardware. The adapter protocols are the
+intended boundary for MAVLink, camera, ToF, and servo I/O; hardware-specific implementations
+must not add conditionals inside core logic.
 
 ```text
-TelemetrySource / CameraSource / PayloadActuator / Clock   (Project 01)
-FrameSource / RangeSource / LauncherActuator / Clock       (Project 02)
+TelemetrySource / PayloadActuator                 (Project 01)
+FrameSource / RangeSource / LauncherActuator      (Project 02)
 ```
 
-Fake adapters must be able to drive the same scenario as SITL or replay. The expected
-parity check is the sequence of decision events, not pixel-identical frames.
+The fake adapters already drive deterministic scenarios through the same core. The next
+integration step is to implement the real adapters and wire the supervisor/event log into
+the live entry points. The expected parity check is the sequence of decision events and
+reason strings, not pixel-identical frames.
 
 See [ADR 0001](adr/0001-modular-architecture.md) for the decision record.

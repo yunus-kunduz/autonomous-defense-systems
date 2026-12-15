@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "helmet-cuas"
-version = "0.4.0"
+version = "0.5.0"
 description = "Helmet-mounted C-UAS looming and net-launcher safety core"
 readme = "README.md"
 requires-python = ">=3.10"
