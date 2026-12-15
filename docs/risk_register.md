@@ -31,11 +31,21 @@ changes.
 | R-23 | Wheel sign/scale error drives the UGV the wrong way | M | H | Pure differential-drive mixing/clamp; millimetre/second protocol; raised-wheel bench procedure | Unit; bench required |
 | R-24 | UGV operated near people or without independent stop | L | H | Research-only scope; checklist requires raised wheels for bench, fused supply, emergency stop, spotter, no operation near people | Process control; documentation |
 | R-25 | Kinematic simulation is mistaken for hardware validation | M | M | `sim` evidence label and explicit summary note; simulation uses ideal plant with no slip/latency; bench checklist separates evidence levels | Tests + review; bench required |
+| R-26 | Noisy, biased, or outlier RF bearings shift triangulation and create a false track/alert | M | H | Measurement sigma/quality/staleness gates; pair-hypothesis robust loss and Huber Gauss-Newton; residual inlier rejection; uncertainty margin; confirmation hits; hysteresis | Unit/property/simulation; RF bench required |
+| R-27 | Stale, future, missing, or over-uncertain sensor reports leave stale tracks or alerts | M | H | Gate rejects with deterministic reasons; sensor health online/stale/unknown; tracks coast then lost; zone assessment returns UNKNOWN for unconfirmed/coasting/over-uncertain tracks; supervisor degradation stops new alerts | Unit + simulation; RF bench required |
+| R-28 | Cross-target ghost intersection is confirmed from mixed bearings | M | M | New candidates prefer intersections supported by additional unused sensors; three-sensor default simulation confirms two targets; two-sensor persistent-emitter ambiguity documented | Unit + simulation; limitation documented for RF bench review |
+| R-29 | Malformed, spoofed, replayed, or hostile UDP datagrams disrupt fusion or inject sensor geometry | M | M | Bounded receive buffer and datagram budget; strict UTF-8 JSON schema/unknown-key rejection; sensor IDs/positions fixed in local registry; decode errors logged and dropped | Fake-socket tests; datagram authentication/replay threat model and network bench review required |
+| R-30 | Receive-only gateway accidentally transmits, jams, interferes, or violates spectrum law | L | H | No transmit/effector API; architecture test rejects `.send`/`.sendto`/`.sendall`; socket import lazy and receive-only; legal/spectrum review required; no RF hardware included | Architecture test + code review; legal review required |
+| R-31 | Passive RF simulation or fake-socket gateway is mistaken for RF bench/field validation | M | M | Evidence labels (`sim`/`bench`/`field`) and summary note; README/checklist distinguish simulator/fake sockets from RF hardware; no RF/antenna/clock/network validation claimed | Tests + documentation review; RF bench required |
+| R-32 | Sensor-node clock skew, spoofed timestamps, or latency corrupts freshness/association | M | M | Host receive time is authoritative when sender timestamp omitted; future/stale gate rejects bad timestamps; track prediction uses scan time | Unit + simulation; clock-sync/network bench required |
 
 ## Review triggers
 
 - Any change to arming, triggering, failsafe, or actuator endpoints.
-- A new sensor, camera, flight controller, servo, motor controller, or watchdog.
+- A new sensor, camera, flight controller, servo, motor controller, RF receiver, or
+  watchdog.
+- Any change to bearing fusion, track association, perimeter radii/hysteresis, UDP parsing,
+  or the passive receive-only/evidence boundary.
 - A new project or simulation/evidence level.
 - A field test or new operating environment.
 - A reported false positive/false negative.

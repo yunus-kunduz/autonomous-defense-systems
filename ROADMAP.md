@@ -2,7 +2,7 @@
 
 The goal is a professional, testable research baseline before adding features. Each phase
 ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
-Project 03 has its own section below.
+Projects 03 and 04 have their own sections below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -50,9 +50,9 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for Projects 01/02 and run manually with `make mutation`;
-    their local baseline is documented in the validation plan. Survival triage is ongoing.
-    Project 03 adds its own mutation target in v0.8.0.
+  - Mutation targets are configured for all four projects and run manually with
+    `make mutation`; their local baselines are documented in the validation plan. Survival
+    triage is ongoing. Project 04 adds its own mutation target in v0.9.0.
 
 ## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
 
@@ -74,6 +74,42 @@ Software/simulation baseline is complete; physical integration is pending.
       scaling, geofence, and safe-stop paths with wheels raised.
 - [ ] Recorded bench capture and supervised low-speed trial; no field claim until reviewed.
 
+## Project 04 — Passive RF Perimeter Fusion Network (v0.9.0)
+
+Receive-only software/simulation baseline is complete; RF hardware and field integration are
+pending.
+
+- [x] Independent `rf-perimeter` Python package with pure north/east bearing geometry and
+      never-transmit/never-effector scope.
+- [x] Measurement gate with freshness, sigma, quality, unknown-sensor, and invalid-clock
+      rejection reasons plus per-node online/stale/unknown health monitoring.
+- [x] Robust bearing-only triangulation with pair-hypothesis selection, Huber-weighted
+      Gauss-Newton refinement, outlier rejection, covariance semi-axes, and fail-closed
+      geometry/uncertainty errors.
+- [x] Multi-target tracker with angular/position association gates, bounded alpha-beta
+      filtering, confirmation/coasting/reacquisition/loss lifecycle, and multi-sensor
+      support scoring to suppress cross-target ghost intersections.
+- [x] Uncertainty-aware perimeter warning/alert assessment with confirmation/freshness
+      gating, clear-side hysteresis, and no alert on UNKNOWN tracks.
+- [x] Stdlib-only runtime, versioned JSONL events, supervisor, degraded-stop handling, and
+      session bootstrap under `RFPERIM_*` environment variables.
+- [x] Deterministic bearing simulation (`rf-perimeter-sim` / `src/sim_perimeter.py`) with
+      seeded noise, moving emitters, sensor outages, stale/future fault injection, summary
+      JSON, and JSONL event output.
+- [x] Receive-only stdlib UDP `UdpSensorGateway` and `gateway_perimeter.py` entry point with
+      bounded strict JSON parsing, malformed-datagram events, and fail-closed bind/receive
+      error handling; fake-socket tests only.
+- [x] Unit, property, tracker, perimeter, scenario, UDP-seam, simulation, and
+      architecture/no-transmit tests.
+- [x] Project README, receive-only bring-up/safety checklist, requirements `RF-01`–`RF-11`,
+      FMEA/risk updates, and ADR 0003.
+- [ ] Physical passive RF front end, antenna/bearing calibration, sensor-node firmware, and
+      timestamp/clock synchronization.
+- [ ] Authorized receive-only bench test and isolated-network trial; no RF field claim or
+      transmit/jamming/effector capability.
+- [ ] Datagram authentication/replay-protection threat model before any non-isolated
+      network deployment.
+
 ## Phase 3 — Hardware-in-the-loop and safety review
 
 - [ ] Bench fixture for servo pulse measurement and ToF calibration.
@@ -92,4 +128,6 @@ Software/simulation baseline is complete; physical integration is pending.
 - Live pyrotechnics or explosive payloads.
 - Autonomous operation against people.
 - Bypassing the physical Safe/Arm switch.
+- RF transmission, jamming, communications interception, or any effector interface for the
+  passive RF perimeter project.
 - Claims of certified or operational capability.

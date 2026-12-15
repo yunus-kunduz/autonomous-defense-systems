@@ -1,8 +1,8 @@
 # Autonomous Defense Systems
 
 Research and engineering prototypes for autonomous perception, terminal guidance,
-counter-UAS (C-UAS), and ground patrol systems. The repository contains three independent
-projects with separate hardware, software, and test procedures.
+counter-UAS (C-UAS), ground patrol, and passive RF perimeter awareness. The repository
+contains four independent projects with separate hardware, software, and test procedures.
 
 **Project page:** [yunus-kunduz.github.io/autonomous-defense-systems](https://yunus-kunduz.github.io/autonomous-defense-systems/)
 
@@ -13,10 +13,13 @@ projects with separate hardware, software, and test procedures.
 > pyrotechnics or explosives. The helmet launcher uses a compressed CO₂ cartridge and can
 > cause serious injury if discharged accidentally. The ground patrol UGV is a
 > software/simulation baseline with an unvalidated serial adapter; raise the drive wheels
-> and use an independent emergency stop for any powered test. Follow all local laws and
-> airspace rules, use the documented Safe/Arm procedures, and never test near people,
-> animals, or property. Hardware results must be validated on a bench with
-> propellers/payloads removed and wheels raised before any field test.
+> and use an independent emergency stop for any powered test. The passive RF perimeter
+> project is receive-only with no jamming or effector interface; it is simulation and
+> fake-socket only and must not be connected to transmit-capable hardware without
+> legal/spectrum review. Follow all local laws and airspace/radio rules, use the documented
+> Safe/Arm procedures, and never test near people, animals, or property. Hardware results
+> must be validated on a bench with propellers/payloads removed and wheels raised before
+> any field test.
 
 ---
 
@@ -27,6 +30,7 @@ projects with separate hardware, software, and test procedures.
 | [01 — Autonomous IBVS UAV](01-autonomous-ibvs-uav/) | YOLOv8 target detection, MAVLink telemetry, image-based visual servoing (IBVS), terminal dive guidance, and a two-stage inert payload simulator. | Cube Orange+ / ArduPilot, Jetson Orin Nano, Python, OpenCV, pymavlink, Gazebo Harmonic SITL |
 | [02 — Helmet C-UAS Net Launcher](02-helmet-cuas-net-launcher/) | Helmet-mounted detection of fast incoming drones using a global-shutter camera, looming-effect analysis, and VL53L1X range/time-to-collision gates; triggers a CO₂ net launcher. | Raspberry Pi Zero 2 W, Arducam global-shutter camera, VL53L1X, MG90S servo, Python, OpenCV |
 | [03 — Autonomous Ground Patrol UGV](03-autonomous-ground-patrol-ugv/) | Differential-drive waypoint patrol with obstacle stop, geofence, battery/tilt/telemetry safety gates, deterministic kinematic simulation, and a serial adapter seam. | Pure Python, pyserial (optional), microcontroller serial link with fused local pose and range; hardware not yet validated |
+| [04 — Passive RF Perimeter Fusion Network](04-passive-rf-perimeter/) | Receive-only bearing-only sensor fusion, robust multi-sensor triangulation, multi-target tracking, and uncertainty-aware perimeter alerts with no RF transmitter or effector. | Pure Python standard library, deterministic bearing simulation, receive-only UDP gateway seam; RF hardware/field not validated |
 
 ---
 
@@ -78,6 +82,19 @@ autonomous-defense-systems/
 │   │   ├── sim_patrol.py             # Dependency-free kinematic simulation
 │   │   └── hardware_patrol.py        # Serial entry point (fake-tested only)
 │   ├── tests/                   # Core, runtime, scenario, simulation, hardware, property tests
+│   ├── pyproject.toml
+│   └── README.md
+├── 04-passive-rf-perimeter/
+│   ├── docs/                    # Receive-only bring-up and safety checklist
+│   ├── src/
+│   │   ├── rf_perimeter/core/   # Geometry, measurement gate, triangulation, tracker, perimeter
+│   │   ├── rf_perimeter/runtime/ # Clock, config, events, supervisor, runtime session
+│   │   ├── rf_perimeter/adapters.py    # SensorFeed protocol and deterministic RF environment
+│   │   ├── rf_perimeter/network_io.py  # Receive-only stdlib UDP gateway adapter
+│   │   ├── rf_perimeter/scenario.py    # Passive perimeter watch loop and event logging
+│   │   ├── sim_perimeter.py            # Dependency-free bearing simulation
+│   │   └── gateway_perimeter.py        # Receive-only UDP entry point (fake-tested only)
+│   ├── tests/                   # Core, tracker, perimeter, runtime, UDP, simulation, property tests
 │   ├── pyproject.toml
 │   └── README.md
 ├── docs/                        # Requirements, architecture, validation, risks, ADR, Pages
@@ -161,6 +178,25 @@ validation. The optional serial entry point is documented in
 the [bring-up checklist](03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
 before connecting a motor driver or battery.
 
+### 4. Passive RF Perimeter Fusion Network (simulation)
+
+The passive RF package, simulation, and UDP gateway use only the Python standard library:
+
+```bash
+cd 04-passive-rf-perimeter
+python3 -m pip install -e ".[dev]"
+python3 src/sim_perimeter.py --steps 80
+```
+
+Use `--output summary.json` and `RFPERIM_EVENT_LOG=events.jsonl` to record a simulation
+summary and JSONL events. `--stale-measurements`, `--future-measurements`, and sensor
+outages demonstrate fail-closed rejection with no tracks or alerts. This is passive
+bearing-only simulation evidence (`sim`), not RF hardware, bench, or field validation. The
+receive-only UDP gateway has no transmitter or effector interface and is tested only with
+fake sockets; read the
+[bring-up checklist](04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md) before
+connecting real receivers or network interfaces.
+
 ---
 
 ## Documentation
@@ -170,8 +206,9 @@ before connecting a motor driver or battery.
 - [Validation and evidence plan](docs/validation_plan.md)
 - [Risk register](docs/risk_register.md)
 - [FMEA](docs/fmea.md)
-- [Architecture decision record](docs/adr/0001-modular-architecture.md) and
-  [UGV decision record](docs/adr/0002-ugv-safety-architecture.md)
+- [Architecture decision record](docs/adr/0001-modular-architecture.md),
+  [UGV decision record](docs/adr/0002-ugv-safety-architecture.md), and
+  [passive RF decision record](docs/adr/0003-passive-rf-safety-architecture.md)
 - [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
 - [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
 - [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
@@ -181,6 +218,8 @@ before connecting a motor driver or battery.
 - [Helmet launcher assembly and wiring manual](02-helmet-cuas-net-launcher/hardware/Kask_Ustu_Anti_Drone_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
 - [Ground patrol UGV README](03-autonomous-ground-patrol-ugv/README.md) and
   [bring-up and safety checklist](03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
+- [Passive RF perimeter README](04-passive-rf-perimeter/README.md) and
+  [receive-only bring-up and safety checklist](04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md)
 - [ArduCopter parameter set](01-autonomous-ibvs-uav/config/cube_orange_plus_kamikaze.param)
 
 ---
@@ -196,19 +235,20 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "02-helmet-cuas-net-launcher[dev]" \
-                      -e "03-autonomous-ground-patrol-ugv[dev]"
+                      -e "03-autonomous-ground-patrol-ugv[dev]" \
+                      -e "04-passive-rf-perimeter[dev]"
 make check          # Ruff + strict mypy + coverage-gated tests
 make mutation       # optional manual mutation run (install [dev,mutation] extras)
 ```
 
-CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all three distributions,
+CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all four distributions,
 smoke-installs each wheel, and checks package metadata with `twine check`. Application
 dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed for the core
 unit tests. Property-based tests use Hypothesis; coverage is enforced at 90% for each
-package. The current suite has 280 tests (Project 01: 98, Project 02: 90, Project 03: 92),
-with 100.00% statement coverage for Project 01, 99.90% for Project 02, and 99.76% for
-Project 03. Mutation testing is configured for the safety-critical modules but is a manual
-review aid, not a CI gate; see the
+package. The current suite has 390 tests (Project 01: 98, Project 02: 90, Project 03: 92,
+Project 04: 110), with 100.00% statement coverage for Project 01, 99.90% for Project 02,
+99.76% for Project 03, and 97.92% for Project 04. Mutation testing is configured for the
+safety-critical modules but is a manual review aid, not a CI gate; see the
 [validation plan](docs/validation_plan.md#21-mutation-testing).
 
 Runtime support lives in `src/<package>/runtime/`:
@@ -220,18 +260,20 @@ Runtime support lives in `src/<package>/runtime/`:
 - `session.py` — code-revision/evidence gate and optional JSONL sink bootstrap.
 
 The adapter modules (`src/<package>/adapters.py`) define small telemetry/frame/range/
-actuator protocols plus deterministic fakes. `hardware_io.py` provides concrete MAVLink,
-OpenCV, VL53L1X, GPIO-servo, and pyserial rover adapters with fake-friendly seams. The
-scenario modules (`scenario.py`) drive the existing core through the supervisor and JSONL
-event log for finite test sequences.
+actuator/sensor-feed protocols plus deterministic fakes. `hardware_io.py` provides concrete
+MAVLink, OpenCV, VL53L1X, GPIO-servo, and pyserial rover adapters with fake-friendly seams;
+Project 04 uses `network_io.py` for a receive-only stdlib UDP gateway seam. The scenario
+modules (`scenario.py`) drive the existing core through the supervisor and JSONL event log
+for finite test sequences.
 
-The live SITL, hardware, detector, and UGV entry points create a `RuntimeSession`, verify
-the code revision before opening hardware, heartbeat/check the supervisor around actuator
-commands, emit derived-metric events, and retain their `try/finally` safe shutdown paths.
-Set `IBVS_CODE_REVISION`, `HELMET_CODE_REVISION`, or `PATROL_CODE_REVISION` when running
-outside a git checkout. Set `IBVS_EVENT_LOG`, `HELMET_EVENT_LOG`, or `PATROL_EVENT_LOG` to
-append one JSON object per line to a file; otherwise events remain in-memory. This wiring is
-software integration only and has not been revalidated on SITL, bench, or hardware.
+The SITL, hardware, detector, UGV, and passive RF entry points create a `RuntimeSession`,
+verify the code revision before opening hardware or a socket, heartbeat/check the
+supervisor around processing, emit derived-metric events, and retain their `try/finally`
+shutdown paths. Set `IBVS_CODE_REVISION`, `HELMET_CODE_REVISION`, `PATROL_CODE_REVISION`,
+or `RFPERIM_CODE_REVISION` when running outside a git checkout. Set `IBVS_EVENT_LOG`,
+`HELMET_EVENT_LOG`, `PATROL_EVENT_LOG`, or `RFPERIM_EVENT_LOG` to append one JSON object per
+line to a file; otherwise events remain in-memory. This wiring is software integration
+only and has not been revalidated on SITL, bench, or hardware.
 
 The synthetic CSV files under the Project 01/02 `scenarios/` directories are regression fixtures,
 not recorded flight, camera, ToF, or field data. Offline replay commands are available after
@@ -245,19 +287,25 @@ helmet-cuas-replay replay.csv
 The replay and scenario harnesses use the same pure core as the live entry points; they do
 not replace SITL, bench, or hardware validation. Project 03 additionally ships a
 dependency-free kinematic simulation (`patrol-ugv-sim` / `src/sim_patrol.py`) with
-deterministic events and fault-injection flags. No fixture or simulation output in this
-repository is presented as recorded sensor, flight, bench, or field evidence.
+deterministic events and fault-injection flags. Project 04 ships a deterministic
+bearing-only RF perimeter simulation (`rf-perimeter-sim` / `src/sim_perimeter.py`) and a
+receive-only UDP gateway (`rf-perimeter-gateway` / `src/gateway_perimeter.py`, fake-tested
+only). No fixture or simulation output in this repository is presented as recorded sensor,
+RF, flight, bench, or field evidence.
 
 ### Safety evidence levels
 
 - **Automated:** geometry, command clamps, payload policy, state transitions, looming,
-  freshness, trigger gates, drive limits, route/dwell, obstacle hysteresis, geofence, and
-  UGV safety-gate ordering.
+  freshness, trigger gates, drive limits, route/dwell, obstacle hysteresis, geofence, UGV
+  safety-gate ordering, bearing geometry, measurement gating, robust triangulation,
+  outlier rejection, track lifecycle, ghost-support scoring, and uncertainty-aware
+  perimeter alerting.
 - **Simulation / SITL / desktop replay:** integration behavior only; not flight, driving,
-  or field validation.
+  RF, or field validation.
 - **Bench required:** camera/ToF calibration, servo endpoints, Safe/Arm switch, payload
-  output, power, motor direction, wheel speed, range sensor, battery/tilt scaling, and
-  independent stop/watchdog behavior.
+  output, power, motor direction, wheel speed, range sensor, battery/tilt scaling,
+  independent stop/watchdog behavior, RF antenna/bearing calibration, receiver timing, and
+  sensor-network security.
 - **Not claimed:** flight-qualified, injury-safe, or operational performance.
 
 See [the validation plan](docs/validation_plan.md) for the full matrix.
@@ -267,10 +315,10 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 ## Verification status and limitations
 
 - Core safety logic has unit, property-based, and fault-injection tests plus CI coverage
-  gates in all three projects; this is not a substitute for hardware validation. Mutation
+  gates in all four projects; this is not a substitute for hardware validation. Mutation
   testing is configured for the safety-critical modules; local baselines are recorded for
-  all three projects (Project 03: 645/854 killed, 75.5%). Survivors are not yet fully
-  triaged.
+  all four projects (Project 03: 645/854 killed, 75.5%; Project 04: 1632/2200 killed,
+  74.2%). Survivors are not yet fully triaged.
 - Real adapters are tested with fake MAVLink/camera/GPIO/serial objects only. They have not
   been validated with a flight controller, camera, ToF sensor, servo, launcher, motor
   controller, or physical UGV.
@@ -285,6 +333,12 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
   microcontroller firmware, motor controller, motor driver, range sensor, battery/tilt
   monitor, or independent watchdog has been integrated or bench-tested. The serial adapter
   speaks a JSON/millimetre-per-second protocol that the vehicle firmware must implement.
+- Project 04's passive bearing-only simulation and tracker pass automated tests, but no RF
+  front end, antenna calibration, sensor-node clock synchronization, physical sensor
+  deployment, or network-security review has been performed. The UDP gateway is tested with
+  fake sockets only and is receive-only; no transmit, jamming, or effector capability is
+  present. Two sensors observing multiple persistent emitters remain geometrically
+  ambiguous (ghost intersections); the demo uses three sensors and documents this limit.
 - Hardware assembly drawings and CAD are prototypes. Verify fastener fit, center of
   gravity, cable strain relief, and fail-safe behavior before use.
 - No field-qualified or independently safety-certified configuration is included in this

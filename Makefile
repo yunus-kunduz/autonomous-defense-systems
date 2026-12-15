@@ -21,6 +21,7 @@ install-dev:
 	$(PYTHON) -m pip install -e "01-autonomous-ibvs-uav[dev]"
 	$(PYTHON) -m pip install -e "02-helmet-cuas-net-launcher[dev]"
 	$(PYTHON) -m pip install -e "03-autonomous-ground-patrol-ugv[dev]"
+	$(PYTHON) -m pip install -e "04-passive-rf-perimeter[dev]"
 
 format:
 	$(RUFF) format .
@@ -33,15 +34,18 @@ typecheck:
 	cd 01-autonomous-ibvs-uav && $(MYPY) src/ibvs_uav
 	cd 02-helmet-cuas-net-launcher && $(MYPY) src/helmet_cuas
 	cd 03-autonomous-ground-patrol-ugv && $(MYPY) src/patrol_ugv src/sim_patrol.py src/hardware_patrol.py
+	cd 04-passive-rf-perimeter && $(MYPY) src/rf_perimeter src/sim_perimeter.py src/gateway_perimeter.py
 
 test:
 	cd 01-autonomous-ibvs-uav && $(PYTEST) $(COV)
 	cd 02-helmet-cuas-net-launcher && $(PYTEST) $(COV)
 	cd 03-autonomous-ground-patrol-ugv && $(PYTEST) $(COV)
+	cd 04-passive-rf-perimeter && $(PYTEST) $(COV)
 
 mutation:
 	cd 01-autonomous-ibvs-uav && $(MUTMUT) run
 	cd 02-helmet-cuas-net-launcher && $(MUTMUT) run
 	cd 03-autonomous-ground-patrol-ugv && $(MUTMUT) run
+	cd 04-passive-rf-perimeter && $(MUTMUT) run
 
 check: lint typecheck test

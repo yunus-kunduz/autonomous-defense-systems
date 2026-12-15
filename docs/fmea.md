@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the three research prototypes. It complements
+This is a lightweight design-review FMEA for the four research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -43,19 +43,38 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | G-07 | Wheel sign/scale error | Vehicle drives in the wrong direction | 4 | 3 | 2 | 24 | Differential mix/clamp; mm/s protocol; raised-wheel direction check | Unit; bench required |
 | G-08 | Kinematic simulation treated as physical validation | Unsafe confidence / field incident | 5 | 2 | 2 | 20 | `sim` evidence label, explicit summary note, checklist, docs distinguish ideal plant from hardware | Tests + review; bench required |
 
-## 4. Review checklist
+## 4. Project 04 — Passive RF Perimeter Fusion Network
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| P4-01 | Stale, future, missing, or invalid bearing measurement | Stale track or false alert | 4 | 3 | 2 | 24 | Gate rejects invalid clock/unknown sensor/future/stale/sigma/quality with reasons; health monitor marks nodes stale/unknown; tracks coast/lost; no new alert | Unit + simulation |
+| P4-02 | Outlier or biased bearing pulls triangulated position | Track/alert displaced from true emitter | 4 | 3 | 2 | 24 | Pair-hypothesis Huber loss selection, Huber-weighted Gauss-Newton, residual inlier gate, covariance/uncertainty limit | Unit/property; RF bench required |
+| P4-03 | Coincident/short baseline or parallel ray geometry produces bad fix | Large or ambiguous position error | 4 | 2 | 1 | 8 | Distinct-sensor/baseline checks; matrix condition/eigenvalue geometry gate; `FusionError` fails closed; no update/creation | Unit |
+| P4-04 | Cross-target bearing pairing creates ghost track | False target/alert | 4 | 3 | 2 | 24 | New candidates scored by multi-sensor support; three-sensor default simulation resolves two emitters; two-sensor persistent-emitter ambiguity documented | Unit + simulation; RF bench review required |
+| P4-05 | Alert raised on tentative, coasting, or high-uncertainty track | False alarm/response | 3 | 3 | 2 | 18 | `evaluate_perimeter` returns UNKNOWN unless confirmed/fresh/bounded uncertainty; uncertainty margin; confirmation hits; clear hysteresis | Unit + simulation |
+| P4-06 | Malformed, spoofed, or replayed UDP datagram | Corrupted fusion or injection | 4 | 3 | 2 | 24 | Bounded strict JSON parser, unknown-key rejection, local sensor registry, datagram budget, decode-error events; authentication/replay protection absent and documented | Fake-socket tests; network threat-model review required |
+| P4-07 | UDP bind/receive/close failure or stalled supervisor | Stale processing or unhandled exception | 4 | 2 | 2 | 16 | `HardwareIOError` raised; entry point returns nonzero and closes socket/sink in `finally`; supervisor fault ends `DEGRADED` and suppresses new alerts | Fake-socket + unit tests; bench required |
+| P4-08 | Receive-only software accidentally gains transmit or effector path | Legal/spectrum interference or unsafe action | 5 | 1 | 1 | 5 | Passive-only scope; no send/effector API; architecture test rejects send calls and socket imports outside lazy gateway; legal/spectrum review before hardware | Architecture test + code review |
+| P4-09 | Simulation/fake-socket output treated as RF hardware/field evidence | Unsafe confidence in unvalidated capability | 4 | 2 | 2 | 16 | `sim`/`bench`/`field` evidence labels, summary note, README and receive-only checklist; no RF front end/antenna/clock/field validation claimed | Tests + documentation review; RF bench required |
+
+## 5. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
 - [ ] Fire/arm commands are single-shot unless a documented reset occurs.
 - [ ] Physical safety barriers (switch, cartridge, propeller removal) are verified.
 - [ ] Residual risk is recorded in the risk register.
-- [ ] Any new sensor or actuator adds a failure mode and a test.
+- [ ] Any new sensor, RF receiver, or actuator adds a failure mode and a test.
+- [ ] Passive RF changes preserve receive-only scope and do not claim unperformed bench or
+      field validation.
 
-## 5. Limitations
+## 6. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
-reliability, aviation, motor-vehicle, or medical-device review. Hardware tests must be
-performed with actuators isolated, the CO₂ cartridge removed, propellers/payloads removed,
-and UGV drive wheels raised. The UGV microcontroller firmware and independent watchdog are
-outside this repository and must be reviewed before any powered test.
+reliability, aviation, motor-vehicle, medical-device, or RF/spectrum review. Hardware tests
+must be performed with actuators isolated, the CO₂ cartridge removed, propellers/payloads
+removed, and UGV drive wheels raised. The UGV microcontroller firmware and independent
+watchdog are outside this repository and must be reviewed before any powered test. The
+passive RF project has no RF front end, antenna calibration, clock synchronization, or
+datagram authentication included; any real receiver/network deployment requires separate
+legal/spectrum and security review and must remain receive-only with no effector interface.
