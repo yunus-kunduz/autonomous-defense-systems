@@ -26,10 +26,10 @@ helmet-cuas-net-launcher/
 │   └── kask_anti_drone_launcher.scad                               # Parametric 3D STL CAD for NVG mount & counterweight box
 ├── src/
 │   ├── helmet_cuas/
-│   │   └── core/                                                   # Pure looming, distance, trigger, launcher state
+│   │   ├── core/                                                   # Pure looming, distance, trigger, launcher state
+│   │   └── runtime/                                                # Clock, config, JSONL events, safety supervisor
 │   └── helmet_cuas_detector.py                                     # 120 FPS detector + ToF/trigger entry point
-├── tests/
-│   └── test_core.py                                                # Unit tests for every trigger gate and state transition
+├── tests/                                                          # Core, replay, runtime, property, and architecture tests
 ├── pyproject.toml                                                  # Package metadata, optional hardware deps, pytest config
 ├── README.md
 └── requirements.txt
@@ -45,9 +45,17 @@ laptop:
 - `core/trigger.py` — ordered range/speed/TTC gates with a stable reason string.
 - `core/state.py` — fire-once launcher state machine.
 
+Runtime support lives in `src/helmet_cuas/runtime/`:
+
+- `clock.py` — deterministic fake clock for tests.
+- `config.py` — validated run/scenario metadata and config fingerprint.
+- `events.py` — versioned JSONL event log.
+- `supervisor.py` — heartbeat and stale-data supervisor with sticky faults.
+
 ```bash
 python3 -m pip install -e ".[dev]"
-pytest
+pytest --cov --cov-fail-under=90
+mypy src/helmet_cuas
 ruff check .
 ruff format --check .
 ```

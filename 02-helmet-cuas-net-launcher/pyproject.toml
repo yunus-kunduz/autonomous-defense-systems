@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "helmet-cuas"
-version = "0.3.0"
+version = "0.4.0"
 description = "Helmet-mounted C-UAS looming and net-launcher safety core"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -36,11 +36,17 @@ hardware = [
 ]
 dev = [
     "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.0",
+    "mypy>=1.10",
     "ruff>=0.6",
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+helmet_cuas = ["py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -51,3 +57,20 @@ addopts = "-ra"
 [tool.coverage.run]
 source = ["helmet_cuas"]
 branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_configs = true
+show_error_codes = true
+pretty = true

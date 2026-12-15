@@ -25,13 +25,36 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Distance tracker | Freshness, closing speed, TTC | CUAS-04, CUAS-05, CUAS-06 |
 | Trigger evaluator | Each gate independently blocks; all gates allow | CUAS-01…CUAS-06 |
 | Launcher state | Fire-once and safe transitions | CUAS-07 |
+| Runtime events | Schema, sequence, config fingerprint, JSONL sink | C-08 |
+| Supervisor | Starts stale, heartbeat, stale timeout, sticky fault, clock rollback | C-09 |
+| Property invariants | Clamp bounds, rotation distance, fail-safe gates, finite speed | C-10 |
+| Architecture | Core has no hardware/ML imports | N-01 |
 
 Run locally:
 
 ```bash
-make test
 make lint
+make typecheck
+make test
+make check
 ```
+
+`make test` enforces a 90% coverage floor for each package. The current suites cover the
+core, replay, runtime, property, and architecture checks; hardware entry points are
+validated by bench procedures instead of unit coverage.
+
+## 2.1 Fault-injection matrix
+
+| Injected fault | Expected safe behavior |
+| :--- | :--- |
+| Heartbeat stops | Supervisor becomes `STALE`; entry point takes safe path |
+| Clock moves backwards | Supervisor latches `FAULT` |
+| Invalid/NaN clock | Supervisor latches `FAULT` |
+| Missing target | Payload `SAFE`; looming history cleared |
+| Stale ToF | Closing speed zeroed; trigger blocked |
+| NaN/out-of-range range | Trigger blocked with a stable reason |
+| Invalid config | Runtime startup rejects it before actuation |
+| Event sink failure | Logging error must not silently arm/trigger |
 
 ## 3. SITL validation (Project 01)
 
@@ -87,6 +110,7 @@ targets/stale ToF never trigger.
 ## 6. Release checklist
 
 - [ ] CI green on Python 3.10/3.11/3.12 for both packages.
+- [ ] Strict `mypy` and 90% coverage gate pass for both packages.
 - [ ] Unit tests cover every safety gate.
 - [ ] No known credentials in tree/history.
 - [ ] README limits match code constants.

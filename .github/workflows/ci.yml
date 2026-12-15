@@ -47,8 +47,16 @@ jobs:
           ruff check .
           ruff format --check .
 
-      - name: Unit tests
-        run: pytest -ra
+      - name: Type check
+        run: |
+          if [ "${{ matrix.project }}" = "01-autonomous-ibvs-uav" ]; then
+            mypy src/ibvs_uav
+          else
+            mypy src/helmet_cuas
+          fi
+
+      - name: Unit tests with coverage
+        run: pytest -ra --cov --cov-report=term-missing --cov-fail-under=90
 
   package:
     name: Build distributions

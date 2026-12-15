@@ -27,6 +27,9 @@ not a flight or safety certification.
 | C-05 | The repository shall pass lint and unit tests in CI on supported Python versions. | CI |
 | C-06 | The software shall not require committed credentials to run its test suite. | CI |
 | C-07 | The repository shall provide a hardware-free replay harness for the safety logic. | CLI test + replay tests |
+| C-08 | Runtime components shall emit versioned JSONL events with run, scenario, code revision, config, and evidence metadata. | Unit + code review |
+| C-09 | A safety supervisor shall start stale, become OK only after a heartbeat, and latch faults until reset. | Unit + fault injection |
+| C-10 | Core decision logic shall be covered by property-based tests for bounds and fail-safe invariants. | Hypothesis tests |
 
 ### 2.2 Project 01 — Autonomous IBVS UAV
 
@@ -80,7 +83,8 @@ not a flight or safety certification.
 A software release may be tagged only when:
 
 1. CI is green for both packages on Python 3.10, 3.11, and 3.12.
-2. Core unit tests pass and cover the safety gates listed above.
+2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
+   floor; strict `mypy` passes for both packages.
 3. README and safety docs match the code's actual limits.
 4. No known secrets are present in the working tree or current history.
 5. Hardware-dependent claims are marked as `BENCH REQUIRED` or `FIELD REQUIRED`.

@@ -34,11 +34,11 @@ autonomous-ibvs-uav/
 │   └── start_headless_sim.sh                              # Headless Gazebo Harmonic physics server launcher
 ├── src/
 │   ├── ibvs_uav/
-│   │   └── core/                                          # Pure geometry, guidance, payload, mission state
+│   │   ├── core/                                          # Pure geometry, guidance, payload, mission state
+│   │   └── runtime/                                       # Clock, config, JSONL events, safety supervisor
 │   ├── sim_ibvs_strike.py                                 # SITL telemetry + synthetic 3D perspective camera + IBVS controller
 │   └── hardware_ibvs_strike.py                            # Edge-AI flight script with two-stage Safe/Arm payload trigger
-├── tests/
-│   └── test_core.py                                       # Unit tests for projection, limits, payload, and state
+├── tests/                                                 # Core, replay, runtime, property, and architecture tests
 ├── pyproject.toml                                         # Package metadata, optional runtime deps, pytest config
 ├── .gitignore
 ├── README.md
@@ -56,11 +56,19 @@ or hardware imports:
   invalid altitude.
 - `state.py` — explicit mission-state transitions.
 
+Runtime support lives in `src/ibvs_uav/runtime/`:
+
+- `clock.py` — deterministic fake clock for tests.
+- `config.py` — validated run/scenario metadata and config fingerprint.
+- `events.py` — versioned JSONL event log.
+- `supervisor.py` — heartbeat and stale-data supervisor with sticky faults.
+
 Run the tests without a flight controller or camera:
 
 ```bash
 python3 -m pip install -e ".[dev]"
-pytest
+pytest --cov --cov-fail-under=90
+mypy src/ibvs_uav
 ruff check .
 ruff format --check .
 ```

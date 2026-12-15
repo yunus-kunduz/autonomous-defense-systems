@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from .geometry import Projection
@@ -52,6 +53,12 @@ def tracking_command(
     descends faster. Positive horizontal error means the target is right of center, so the
     commanded yaw rate is positive (clockwise).
     """
+
+    if not all(
+        math.isfinite(value) for value in (projection.u, projection.v, projection.distance_m)
+    ):
+        # A malformed detection must never become an aggressive command.
+        return scan_command(config)
 
     error_u, error_v = projection.errors()
     yaw_rate = clamp(
