@@ -1,6 +1,6 @@
 # System Requirements and Acceptance Criteria
 
-This document converts the three prototypes into explicit, testable requirements. It is
+This document converts the four prototypes into explicit, testable requirements. It is
 the baseline for the architecture, test plan, and release checklist. Requirements marked
 `SIM` are verifiable in simulation; requirements marked `BENCH`/`FIELD` require hardware.
 
@@ -11,9 +11,11 @@ the baseline for the architecture, test plan, and release checklist. Requirement
 | 01 — Autonomous IBVS UAV | Research prototype for vision-based terminal guidance with an inert payload simulator | Live explosives, operational targeting, autonomous employment against people, certified flight clearance |
 | 02 — Helmet C-UAS Net Launcher | Research prototype for short-range detection and a manually supervised CO₂ net launch | Injury-capable use near people, unattended operation, defeating aircraft in protected airspace, certified PPE |
 | 03 — Autonomous Ground Patrol UGV | Research prototype for supervised differential-drive waypoint patrol with obstacle, geofence, and telemetry safety gates | Unsupervised operation near people, weaponized payloads, operation without an independent motor cut-off/watchdog, certified autonomous navigation |
+| 04 — Passive RF Perimeter Fusion Network | Research prototype for receive-only bearing-only sensor fusion, multi-target tracking, and uncertainty-aware perimeter alerting | RF transmission, jamming, communications interception, kinetic/non-kinetic effectors, operation near people, certified surveillance or operational C-UAS use |
 
-All three projects are **research/education artifacts**. A successful unit test or
-simulation/SITL run is not a flight, driving, or safety certification.
+All four projects are **research/education artifacts**. A successful unit test,
+simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, field, or
+safety certification.
 
 ## 2. Functional requirements
 
@@ -77,16 +79,32 @@ simulation/SITL run is not a flight, driving, or safety certification.
 | UGV-09 | The serial rover adapter shall fail closed on a missing `pyserial`, closed port, serial read/write error, or malformed/incomplete telemetry frame; it shall send an explicit stop command for stop and context exit. | Unit + fake transport; bench required |
 | UGV-10 | The kinematic simulation shall write a summary and optional JSONL events labelled `sim` evidence, and shall never claim hardware, bench, or field validation. | Unit + CLI run |
 
+### 2.5 Project 04 — Passive RF Perimeter Fusion Network
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| RF-01 | The project shall be receive-only: core, adapters, gateway, and entry points shall contain no transmit/jamming/interception call or effector interface. | Unit + architecture test + code review |
+| RF-02 | Bearings shall use local tangent-plane north/east metres and compass radians clockwise from north wrapped to `[-pi, pi)`; non-finite inputs shall be rejected. | Unit + property tests |
+| RF-03 | The measurement gate shall reject invalid clock, unknown sensor, future timestamp, stale timestamp, excessive sigma, and low quality in a deterministic documented order with reason codes; sensor health shall classify nodes as online, stale, or unknown. | Unit |
+| RF-04 | Robust bearing-only fusion shall require at least two distinct configured sensors, reject duplicate/unknown sensors, coincident or too-short baselines, poor geometry, excessive uncertainty, and inconsistent residuals, and expose position covariance semi-axes. | Unit + property tests |
+| RF-05 | Multi-target tracking shall associate at most one bearing per sensor per track using angular and position gates, bound velocity, expose `TENTATIVE`/`CONFIRMED`/`COASTING`/`LOST` lifecycle with confirmation hits and miss budgets, and support reacquisition and reset. | Unit |
+| RF-06 | New track candidates shall prefer intersections supported by additional unused sensors to suppress cross-target ghost tracks when at least three sensors observe the scene; the two-sensor persistent-emitter ambiguity shall be documented. | Unit + simulation + code review |
+| RF-07 | Perimeter assessment shall return `UNKNOWN` for tentative, unconfirmed, coasting, or over-uncertain tracks; alerts/warnings shall require confirmed fresh tracks, apply an uncertainty margin, preserve boundary hysteresis, and escalate without hysteresis delay. | Unit + simulation |
+| RF-08 | The passive scenario shall gate measurements, monitor node health, process tracker/zone events, stop processing and emit `perimeter.degraded` without new alerts on supervisor stale/fault, and label simulation evidence as `sim`. | Unit + simulation |
+| RF-09 | The deterministic bearing simulation shall write a summary and optional JSONL events, demonstrate seeded noise/fault injection, and never claim RF hardware, bench, or field validation. | Unit + CLI run |
+| RF-10 | The UDP gateway shall be receive-only, parse bounded strict-schema JSON datagrams, reject unknown keys/malformed/non-finite values with recorded decode errors, keep sensor positions local, and fail closed on bind/receive/close errors; it is fake-tested only and provides no authentication/replay protection. | Unit + fake socket; bench/network review required |
+| RF-11 | The project shall document a receive-only bring-up/safety checklist, legal/spectrum boundary, missing RF/antenna/clock/network validation, and absence of transmit or effector capability. | Documentation review |
+
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 | :--- | :--- |
-| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, or ML dependencies. |
+| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, or socket dependencies. |
 | N-02 | Public functions and dataclasses shall have type hints and deterministic behavior where practical. |
 | N-03 | Pure logic shall be covered by unit tests that run on a laptop without special hardware. |
 | N-04 | Runtime code shall fail safe on exceptions and lost links. |
 | N-05 | Documentation shall distinguish simulation, bench, and field evidence. |
-| N-06 | The repository shall remain buildable as three independent Python packages. |
+| N-06 | The repository shall remain buildable as four independent Python packages. |
 
 ## 4. Constraints and assumptions
 
@@ -98,14 +116,19 @@ simulation/SITL run is not a flight, driving, or safety certification.
 - The ground patrol UGV assumes a differential-drive chassis with a microcontroller that
   provides fused local-frame pose and forward range over a serial link and enforces an
   independent motor watchdog. That firmware is not included or validated in this repository.
-- Field use is subject to local law, airspace rules, and the operator's safety review.
+- The passive RF perimeter project assumes locally configured sensor positions, receive-only
+  bearing sensor nodes, and an isolated/authorized UDP sensor network. No RF front end,
+  antenna calibration, cross-node clock synchronization, or datagram authentication is
+  included or validated.
+- Field use and radio reception are subject to local law, airspace/spectrum rules, and the
+  operator's safety and legal review.
 - No trained model weights are guaranteed to be present in the repository.
 
 ## 5. Release acceptance gate
 
 A software release may be tagged only when:
 
-1. CI is green for all three packages on Python 3.10, 3.11, and 3.12.
+1. CI is green for all four packages on Python 3.10, 3.11, and 3.12.
 2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
    floor; strict `mypy` passes for all packages.
 3. README and safety docs match the code's actual limits.

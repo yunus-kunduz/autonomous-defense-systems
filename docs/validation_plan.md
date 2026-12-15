@@ -6,10 +6,10 @@
 | :--- | :--- | :--- |
 | Unit | Pure decision logic and limits | Laptop / CI |
 | Replay | Detector behavior on recorded or synthetic frames | Laptop |
-| Sim | Closed-loop kinematic patrol and safety-gate integration | Laptop / pure Python |
+| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, and safety-gate integration | Laptop / pure Python |
 | SITL | MAVLink + guidance + synthetic camera integration | ArduPilot SITL / Gazebo |
-| Bench | Sensor, servo, PWM, power, motor, watchdog, and safe-state behavior | Hardware with actuators removed/isolated and wheels raised |
-| Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety review |
+| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, and passive RF receiver/bearing/network behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF setup with legal review |
+| Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety/spectrum review |
 
 A lower level never substitutes for a higher level when hardware behavior is claimed.
 
@@ -44,7 +44,15 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Serial rover adapter | Lazy pyserial import, JSON frames, malformed/timeout fail-safe, `M`/`S` framing | UGV-09 |
 | UGV simulation | Summary and JSONL event output, fault-injection flags, `sim` evidence label | UGV-10 |
 | JSONL durability | One complete JSON object per line across multiple session events | C-14 |
-| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML imports | N-01 |
+| Bearing geometry | Compass north/east vectors, angle wrap half-open bounds, validation | RF-02 |
+| RF measurement gate and health | Rejection reasons/order, node online/stale/unknown, invalid clock | RF-03 |
+| Robust triangulation | Exact/noisy fusion, outlier removal, poor geometry/uncertainty/coincident failures, covariance | RF-04 |
+| RF tracker | Lifecycle, confirmation, coasting/reacquisition/loss, gates, velocity clamp, multi-target, ghost support scoring | RF-05, RF-06 |
+| RF perimeter assessment | Unknown/alert/warning/clear, uncertainty margin, clear hysteresis, immediate escalation | RF-07 |
+| RF passive scenario | Default alert run, stale/future rejection, supervisor degradation, clear on coast/loss, events | RF-08 |
+| RF UDP gateway | Fake-socket bind/scan/close, strict JSON schema, malformed accounting, budget/error paths, no send calls | RF-10 |
+| RF simulation entry point | Summary/JSONL output, `sim` label, noise/seed, stale/future/outage faults, argument validation | RF-09 |
+| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket imports; gateway imports socket lazily and has no transmit calls | N-01, RF-01 |
 
 Run locally:
 
@@ -58,11 +66,14 @@ make mutation   # manual, optional; requires the mutation extras
 
 `make test` enforces a 90% coverage floor for each package. The current suites cover the
 core, replay, runtime, session, hardware-adapter seams, scenario, property, architecture,
-metrics, SITL dry-run checks, UGV kinematic simulation, and serial rover framing; hardware
-entry points are validated by bench procedures instead of unit coverage. Concrete
-MAVLink/camera/ToF/servo/serial adapters are tested with fake underlying objects only.
-Scenario tests and UGV simulation use only in-memory adapters, synthetic inputs, and a
-kinematic plant; they are not SITL, bench, driving, or field evidence.
+metrics, SITL dry-run checks, UGV kinematic simulation, serial rover framing, passive RF
+bearing geometry, measurement gating, robust triangulation, tracking, perimeter alerting,
+receive-only UDP parsing/error seams, and RF bearing simulation; hardware and RF entry
+points are validated by bench procedures instead of unit coverage. Concrete
+MAVLink/camera/ToF/servo/serial adapters are tested with fake underlying objects only, and
+the RF UDP gateway is tested only with fake sockets. Scenario tests, UGV simulation, and RF
+simulation use only in-memory adapters, synthetic/simulated inputs, and kinematic/bearing
+models; they are not SITL, bench, driving, RF hardware, or field evidence.
 
 ## 2.1 Mutation testing
 
@@ -73,29 +84,36 @@ root target:
 ```bash
 python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
                       -e "02-helmet-cuas-net-launcher[dev,mutation]" \
-                      -e "03-autonomous-ground-patrol-ugv[dev,mutation]"
+                      -e "03-autonomous-ground-patrol-ugv[dev,mutation]" \
+                      -e "04-passive-rf-perimeter[dev,mutation]"
 make mutation
 ```
 
 The configured targets cover geometry/guidance, payload/trigger gates, UGV drive/route/
-obstacle/safety/mission gates, and runtime session/supervisor code. The architecture test is
-excluded from the mutant run because mutmut injects its own import trampoline; architecture
-is still checked by the normal suite.
+obstacle/safety/mission gates, passive RF geometry/measurement/triangulation/tracker/
+perimeter logic, and runtime session/supervisor code. The architecture test is excluded
+from the mutant run because mutmut injects its own import trampoline; architecture is still
+checked by the normal suite.
 
-Local baseline at the v0.7.0 revision (mutmut 3.10.0, Python 3.12):
+Local baseline (mutmut 3.10.0, Python 3.12; Projects 01–02 at v0.7.0, Project 03 added in
+v0.8.0, Project 04 added in v0.9.0):
 
 | Project | Killed | Total | Killed share |
 | :--- | ---: | ---: | ---: |
 | 01 | 207 | 273 | 75.8% |
 | 02 | 341 | 443 | 77.0% |
 | 03 | 645 | 854 | 75.5% |
+| 04 | 1632 | 2200 | 74.2% |
 
 Project 03 was added in v0.8.0 with mutation targets covering its kinematics, guidance,
 route, geofence, obstacle guard, safety gate, mission state machine, session, and
-supervisor. Its baseline was recorded locally with the same mutmut/Python versions.
-Mutation testing is a baseline/review aid, not a release gate. Surviving mutants are not yet
-fully triaged as missing tests versus equivalent mutants, and a mutation score is not
-evidence of hardware, flight, launcher, driving, or field safety.
+supervisor. Project 04 was added in v0.9.0 with mutation targets covering geometry,
+measurement gating/health, robust triangulation, multi-target tracking, perimeter
+assessment, session, and supervisor. Baselines were recorded locally with the same
+mutmut/Python versions. Mutation testing is a baseline/review aid, not a release gate.
+Surviving mutants are not yet fully triaged as missing tests versus equivalent mutants, and
+a mutation score is not evidence of hardware, flight, launcher, driving, RF, or field
+safety.
 
 ## 2.2 Fault-injection matrix
 
@@ -116,6 +134,12 @@ evidence of hardware, flight, launcher, driving, or field safety.
 | Geofence breach | UGV safety gate stops and enters `SAFE` |
 | Malformed or timed-out serial frame | Rover adapter returns no telemetry/range; UGV stops; `finally` sends `S` |
 | Serial read/write failure | `HardwareIOError` propagates; entry point `finally` attempts `S` and closes the port |
+| Stale/future bearing measurements | RF gate rejects all reports; no tracks and no alerts |
+| Missing/stale sensor reports | Sensor health marks node stale/unknown; tracks coast then are lost; no new alert |
+| Poor-geometry or outlier bearing | Fusion fails closed or drops the outlier; no bad track update/alert |
+| Supervisor fault during passive watch | Scenario ends `DEGRADED`, emits `perimeter.degraded`, and suppresses new alerts |
+| Malformed/oversized/unknown-key UDP datagram | Gateway records decode error and drops it; valid samples still scan |
+| UDP bind/receive/close failure | Gateway raises `HardwareIOError`; entry point returns nonzero and closes socket/event sink |
 
 ## 3. UGV kinematic simulation (Project 03)
 
@@ -135,6 +159,60 @@ This is pure software simulation, not SITL, bench, or field evidence.
 Acceptance: default run reaches `IDLE` with `route_complete: true` and `returned_home: true`;
 fault runs stop before any wheel command; event JSONL contains one object per line and the
 `evidence_level` is `sim`. Do not label these outputs as bench or field validation.
+
+## 3.1 Passive RF perimeter simulation (Project 04)
+
+This is a deterministic bearing-only software simulation, not RF front-end, bench, or field
+evidence. The package and simulation use only the Python standard library and never access a
+radio or transmit.
+
+1. From `04-passive-rf-perimeter/`, install the dev extra and run:
+   ```bash
+   python3 src/sim_perimeter.py --steps 80 --dt 0.5 --output logs/sim/summary.json
+   ```
+2. Set `RFPERIM_EVENT_LOG=logs/sim/events.jsonl` to record the event stream; set
+   `RFPERIM_CODE_REVISION` when running outside a git checkout.
+3. Repeat with `--stale-measurements`, `--future-measurements`, and enough
+   `--outage-sensor` flags to leave fewer than two active sensors. Each fault-injection run
+   exits non-zero with no confirmed tracks or alert transitions.
+4. Record the summary, event-log path, seed, noise sigma, code revision, accepted/rejected
+   counts, track lifecycle counts, alert transitions, and zone states.
+5. Confirm the summary note states that this is passive bearing-only simulation only, not RF
+   hardware, bench, or field validation. A single-sensor outage may reduce alert certainty
+   because the uncertainty margin grows; do not disable the uncertainty check to force an
+alert.
+
+Acceptance: the default run reaches `final_state: "COMPLETE"`, confirms the two simulated
+emitters, reports `highest_alert: "alert"` after the converging emitter enters the protected
+zone, emits alert/clear events without any effector output, and writes one complete JSON
+object per JSONL line with `evidence_level: "sim"`. Stale/future/insufficient-sensor runs
+reject measurements and produce no alerts. With only two sensors and multiple persistent
+emitters, cross-target ghost intersections remain a documented geometric limitation; the
+three-sensor default uses multi-sensor support scoring to avoid confirming such ghosts.
+
+## 3.2 Receive-only UDP gateway seam (Project 04)
+
+The UDP gateway is an I/O seam only and is tested with fake sockets; no physical RF sensor
+node, packet timing, antenna geometry, or network-security deployment has been validated.
+
+1. Run the automated gateway tests and confirm malformed JSON/UTF-8, unknown keys, missing
+   fields, wrong types, non-finite numbers, oversized/budget limits, bind failure, receive
+   timeout/error, close failure, and closed-gateway paths.
+2. Verify the architecture test rejects `.send(`, `.sendto(`, and `.sendall(` in all source
+   files and requires the socket import to stay lazy inside `network_io.py`.
+3. On an isolated localhost/lab network only and after legal/spectrum review, run:
+   ```bash
+   RFPERIM_CODE_REVISION=<revision> python3 src/gateway_perimeter.py \
+     --bind 127.0.0.1 --port 5055 --steps 120 --evidence-level bench
+   ```
+4. Feed only authorized passive bearing-node datagrams using the strict JSON schema in
+   `04-passive-rf-perimeter/README.md`; sensor positions remain locally configured.
+5. Record decode-error counts, socket/port, evidence level, events, tracks, alerts, and any
+   failure exit codes. Do not connect transmit-capable hardware, a jammer, or an effector.
+
+Acceptance: no send call exists; malformed data is dropped and logged; valid bounded data is
+gated and tracked; bind/receive/close failures fail closed. Fake-socket tests are not bench
+or field evidence.
 
 ## 4. SITL validation (Project 01)
 
@@ -231,11 +309,34 @@ targets/stale ToF never trigger.
 - [ ] Run at low speed with a spotter and record summary plus JSONL events; do not disable a
       safety gate to make a run pass.
 
+### Project 04 (receive-only; no RF hardware validated)
+
+- [ ] Obtain legal/spectrum review; confirm all radios are receive-only and no transmit,
+      jammer, launcher, or effector interface is connected.
+- [ ] Measure/configure sensor local north/east positions and verify compass bearing
+      zero/rotation convention with an authorized non-transmitting reference or shielded
+      test source.
+- [ ] Record per-node bearing bias/uncertainty and verify `sigma_rad`/quality rejection
+      limits; never update sensor positions from network data.
+- [ ] Verify host receive timestamps, node clock skew, freshness/future rejection, duplicate/
+      reordered/lost packets, and malformed/oversized datagram handling.
+- [ ] Confirm bind failure, receive timeout/error, closed socket, and `finally` cleanup
+      return documented nonzero codes without stale processing.
+- [ ] Confirm no send/transmit call and firewall-block unexpected outbound traffic.
+- [ ] Review lack of datagram authentication/replay protection before any non-isolated
+      network use.
+- [ ] Validate alert/warning radii, uncertainty margin, confirmation hits, and clear
+      hysteresis against an authorized synthetic/bench input set; confirm tentative,
+      coasting, and over-uncertain tracks never alert; record observed outputs only after
+      they occur.
+- [ ] Follow the full
+      [receive-only bring-up checklist](../04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md).
+
 ## 7. Release checklist
 
-- [ ] CI green on Python 3.10/3.11/3.12 for all three packages.
-- [ ] Strict `mypy` and 90% coverage gate pass for all three packages.
-- [ ] Unit tests cover every safety gate across all three projects.
+- [ ] CI green on Python 3.10/3.11/3.12 for all four packages.
+- [ ] Strict `mypy` and 90% coverage gate pass for all four packages.
+- [ ] Unit tests cover every safety gate across all four projects.
 - [ ] No known credentials in tree/history.
 - [ ] README limits match code constants.
 - [ ] Hardware claims labeled with evidence level.

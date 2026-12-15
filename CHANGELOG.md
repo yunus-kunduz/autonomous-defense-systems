@@ -4,6 +4,69 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.9.0] — 2026-12-15
+
+### Added
+
+- Project 04, `04-passive-rf-perimeter` (`rf-perimeter` package):
+  - pure standard-library core with local north/east geometry and compass bearings;
+  - validated sensor registry, measurement freshness/sigma/quality gating with reason
+    codes, and per-node online/stale/unknown health monitoring;
+  - robust bearing-only fusion with closed-form ray-intersection initialization,
+    pair-hypothesis Huber loss selection, damped Gauss-Newton refinement, residual outlier
+    rejection, covariance/semi-axis calculation, and fail-closed geometry/uncertainty
+    errors;
+  - deterministic multi-target tracker with angular/position association gates, bounded
+    alpha-beta filtering, explicit `TENTATIVE`/`CONFIRMED`/`COASTING`/`LOST` lifecycle,
+    reacquisition/reset, and multi-sensor support scoring to suppress cross-target ghosts
+    with three or more sensors;
+  - uncertainty-aware circular perimeter assessment with confirmation/freshness gating,
+    uncertainty margin, clear-side hysteresis, immediate escalation, and no alert on
+    `UNKNOWN` tracks;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, supervisor,
+    runtime session) under `RFPERIM_CODE_REVISION` and `RFPERIM_EVENT_LOG`;
+  - deterministic passive bearing simulation (`sim_perimeter.py` / `rf-perimeter-sim`)
+    with seeded noise, moving emitters, sensor-outage/stale/future fault injection, summary
+    JSON, and JSONL event output;
+  - receive-only stdlib UDP `UdpSensorGateway` and `gateway_perimeter.py` entry point with
+    bounded strict JSON parsing, unknown-key rejection, malformed-datagram events, local
+    sensor positions, and fail-closed bind/receive/close handling; fake-socket tests only;
+  - unit, property, tracker, perimeter, scenario, UDP-seam, simulation, and
+    architecture/no-transmit tests;
+  - project README and receive-only bring-up/safety checklist.
+- `docs/adr/0003-passive-rf-safety-architecture.md` and passive RF requirements
+  `RF-01`–`RF-11`.
+- Root Makefile and CI matrix entries for the fourth package, including wheel build, wheel
+  smoke import, and entry-point module smoke check.
+- Project 04 mutation-testing target for the safety-critical core and runtime modules.
+
+### Changed
+
+- Package versions are now `0.9.0` across all four packages.
+- README, requirements, architecture, validation plan, risk register (`R-26`–`R-32`),
+  FMEA (`P4-01`–`P4-09`), roadmap, citation metadata, contributing/security guides, and
+  project page now cover Project 04 and its receive-only evidence boundary.
+- Automated suite expanded to 390 tests (Project 01: 98, Project 02: 90, Project 03: 92,
+  Project 04: 110), with 100.00%, 99.90%, 99.76%, and 97.92% statement/branch coverage
+  respectively.
+- Project 04 mutation baseline recorded locally: 1632/2200 mutants killed
+  (74.2%); survivor triage remains pending.
+
+### Safety
+
+- Project 04 is passive and receive-only: it contains no RF front end, transmitter, jammer,
+  communications interception, or kinetic/non-kinetic effector interface. Simulation and
+  fake-socket tests are not RF hardware, bench, or field validation.
+- No antenna/bearing calibration, sensor-node firmware, cross-node clock synchronization,
+  datagram authentication/replay protection, or physical sensor deployment is included.
+  Legal/spectrum review is required before connecting real receivers or network interfaces.
+- Bearing-only tracking with only two sensors and multiple persistent emitters retains
+  geometric ghost ambiguity; the three-sensor demo uses multi-sensor support scoring and
+  the limitation is documented.
+- Existing Project 01/02/03 limitations remain: no live SITL rerun, no bench/field UGV or
+  hardware validation, synthetic-only replay fixtures, unrotated previously exposed
+  credentials, and pending mutation-survivor triage.
+
 ## [0.8.0] — 2026-12-15
 
 ### Added

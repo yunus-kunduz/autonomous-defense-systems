@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, and a ground patrol UGV.">
+  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a ground patrol UGV, and a passive RF perimeter fusion network.">
   <title>Autonomous Defense Systems</title>
   <style>
     :root {
@@ -111,13 +111,13 @@
       <div class="eyebrow">Research &amp; engineering prototypes</div>
       <h1>Autonomous Defense Systems</h1>
       <p class="lead">
-        Autonomous perception, terminal guidance, counter-UAS, and ground patrol safety
-        research. The repository contains three independent hardware/software prototypes
-        with documented test and safety procedures.
+        Autonomous perception, terminal guidance, counter-UAS, ground patrol, and passive RF
+        perimeter-awareness research. The repository contains four independent
+        hardware/software prototypes with documented test and safety procedures.
       </p>
       <div class="actions">
         <a class="button primary" href="https://github.com/yunus-kunduz/autonomous-defense-systems">View source on GitHub</a>
-        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.8.0">v0.8.0 release</a>
+        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.9.0">v0.9.0 release</a>
         <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/LICENSE">MIT License</a>
       </div>
     </header>
@@ -129,8 +129,11 @@
       a compressed CO₂ cartridge—remove it for bench tests and follow the documented
       Safe/Arm procedure. The ground patrol UGV is a software/simulation baseline with an
       unvalidated serial adapter; raise the drive wheels and use an independent emergency
-      stop for any powered test. Validate hardware with propellers/payloads removed and
-      wheels raised before any field test, and follow all local laws and airspace rules.
+      stop for any powered test. The passive RF perimeter project is receive-only with no
+      jamming or effector interface; it is simulation/fake-socket only, has no RF hardware
+      or field validation, and requires legal/spectrum review before connecting real
+      receivers. Validate hardware with propellers/payloads removed and wheels raised before
+      any field test, and follow all local laws and airspace/radio rules.
     </div>
 
     <section>
@@ -184,6 +187,23 @@
           </div>
           <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/03-autonomous-ground-patrol-ugv">Open project →</a>
         </article>
+
+        <article class="card">
+          <div class="number">04</div>
+          <h2>Passive RF Perimeter Fusion Network</h2>
+          <p>
+            Receive-only bearing-only fusion with robust triangulation, multi-target
+            tracking, uncertainty-aware perimeter alerts, deterministic bearing simulation,
+            and a fake-tested receive-only UDP gateway seam. No transmit or effector path.
+          </p>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">Bearing-Only</span>
+            <span class="tag">Robust Fusion</span>
+            <span class="tag">Receive-Only</span>
+          </div>
+          <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/04-passive-rf-perimeter">Open project →</a>
+        </article>
       </div>
     </section>
 
@@ -197,7 +217,10 @@
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/risk_register.md">Risk register</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/fmea.md">Failure mode and effects analysis</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0002-ugv-safety-architecture.md">UGV safety architecture decision record</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0003-passive-rf-safety-architecture.md">Passive RF safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md">UGV bring-up and safety checklist</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md">Passive RF receive-only bring-up and safety checklist</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/README.md">Passive RF perimeter README</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md">UAV preflight and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/architecture_and_math.md">IBVS architecture and control math</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/CITATION.cff">Citation metadata</a></li>

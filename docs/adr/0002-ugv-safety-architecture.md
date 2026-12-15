@@ -46,7 +46,7 @@ stop; that firmware is explicitly outside this repository until implemented and 
   reasons and a single stop path.
 - The closed-loop simulation exercises the same core and scenario code used by the serial
   entry point.
-- The event log uses one JSON object per line across all three projects, so multi-event
+- The event log uses one JSON object per line across all projects, so multi-event
   runs can be reduced deterministically.
 
 ### Negative / trade-offs
