@@ -29,16 +29,18 @@ autonomous-defense-systems/
 ### Dependency rule
 
 ```text
-entry points / adapters  --->  runtime  --->  core (pure Python)
-        |                         |              ^
-        |                         |              |
-   OpenCV, MAVLink, GPIO     clock, events,     no hardware imports
-                             supervisor
+entry points / adapters  --->  core (pure Python)
+        |
+        +----------------->  runtime (stdlib-only)
+                             clock, config, events, supervisor
+
+   OpenCV, MAVLink, GPIO     neither layer imports hardware
 ```
 
 Core modules must not import OpenCV, NumPy, pymavlink, Ultralytics, Adafruit, or
-RPi.GPIO. This keeps safety logic testable on any machine and prevents a hardware import
-failure from changing the decision logic under test.
+RPi.GPIO. Runtime modules must import only the standard library and relative modules.
+This keeps safety logic testable on any machine and prevents a hardware import failure
+from changing the decision logic under test.
 
 The runtime layer is stdlib-only and hardware-free. It provides:
 

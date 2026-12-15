@@ -147,10 +147,11 @@ python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
 make check          # Ruff + strict mypy + coverage-gated tests
 ```
 
-CI runs the same checks on Python 3.10, 3.11, and 3.12 and builds both distributions.
-Application dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed
-for the core unit tests. Property-based tests use Hypothesis; coverage is enforced at 90%
-for each package.
+CI runs the same checks on Python 3.10, 3.11, and 3.12, builds both distributions,
+smoke-installs each wheel, and checks package metadata with `twine check`. Application
+dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed for the core
+unit tests. Property-based tests use Hypothesis; coverage is enforced at 90% for each
+package.
 
 Runtime support lives in `src/<package>/runtime/`:
 
@@ -160,7 +161,8 @@ Runtime support lives in `src/<package>/runtime/`:
 - `supervisor.py` — heartbeat/stale-data supervisor with sticky faults.
 
 The supervisor is a Phase 2 integration point; current entry points still own their safe
-shutdown paths.
+shutdown paths. The SITL and hardware UAV loops both call the shared `tracking_command`
+guidance law; camera, MAVLink, and servo I/O remain at the entry-point edge.
 
 Offline replay commands are available after installing the development extras:
 

@@ -1,6 +1,8 @@
 import math
 
 import cv2
+from ibvs_uav.core.geometry import CENTER_U, CENTER_V, Projection
+from ibvs_uav.core.guidance import GuidanceConfig, tracking_command
 from ibvs_uav.core.payload import PayloadPolicy, PayloadState
 from ibvs_uav.core.state import MissionState, MissionStateMachine
 from pymavlink import mavutil
@@ -21,6 +23,14 @@ PAYLOAD_CENTER_TOLERANCE_PX = 80.0
 PAYLOAD_POLICY = PayloadPolicy(
     arm_altitude_m=ARM_ALTITUDE_M,
     center_tolerance_px=PAYLOAD_CENTER_TOLERANCE_PX,
+)
+HARDWARE_GUIDANCE = GuidanceConfig(
+    forward_speed_mps=12.0,
+    min_descent_mps=1.0,
+    max_descent_mps=8.0,
+    base_descent_mps=3.0,
+    vertical_gain_mps_per_px=0.015,
+    yaw_gain_deg_s_per_px=0.08,
 )
 # None forces the initial SAFE PWM command to be sent after the link is up.
 payload_armed = None
@@ -110,10 +120,22 @@ try:
 
         if best:
             x1, y1, x2, y2 = best
-            err_x = ((x1 + x2) // 2) - (w // 2)
-            err_y = ((y1 + y2) // 2) - (h // 2)
-            vz = max(1.0, min(8.0, 3.0 + 0.015 * err_y))
-            send_vel(12.0, 0.0, vz, 0.08 * err_x)
+            center_x = (x1 + x2) / 2.0
+            center_y = (y1 + y2) / 2.0
+            projection = Projection(
+                u=center_x - (w / 2.0) + CENTER_U,
+                v=center_y - (h / 2.0) + CENTER_V,
+                size_px=max(1, int(math.sqrt(max_a))),
+                distance_m=max(alt, 1.0),
+            )
+            command = tracking_command(projection, HARDWARE_GUIDANCE)
+            send_vel(
+                command.vx_mps,
+                command.vy_mps,
+                command.vz_mps,
+                command.yaw_rate_deg_s,
+            )
+            err_x = center_x - (w / 2.0)
             if mission.state is MissionState.SEARCH:
                 mission.transition(MissionState.TRACK)
 

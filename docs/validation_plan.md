@@ -53,8 +53,8 @@ validated by bench procedures instead of unit coverage.
 | Missing target | Payload `SAFE`; looming history cleared |
 | Stale ToF | Closing speed zeroed; trigger blocked |
 | NaN/out-of-range range | Trigger blocked with a stable reason |
-| Invalid config | Runtime startup rejects it before actuation |
-| Event sink failure | Logging error must not silently arm/trigger |
+| Invalid config mapping | `RuntimeConfig` rejects wrong types, unknown keys, and missing code revisions before a run can claim evidence |
+| Event sink failure | Logging error propagates; the event is not recorded as successfully persisted and the entry point takes its safe path |
 
 ## 3. SITL validation (Project 01)
 

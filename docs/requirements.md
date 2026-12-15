@@ -27,8 +27,8 @@ not a flight or safety certification.
 | C-05 | The repository shall pass lint and unit tests in CI on supported Python versions. | CI |
 | C-06 | The software shall not require committed credentials to run its test suite. | CI |
 | C-07 | The repository shall provide a hardware-free replay harness for the safety logic. | CLI test + replay tests |
-| C-08 | Runtime components shall emit versioned JSONL events with run, scenario, code revision, config, and evidence metadata. | Unit + code review |
-| C-09 | A safety supervisor shall start stale, become OK only after a heartbeat, and latch faults until reset. | Unit + fault injection |
+| C-08 | The runtime layer shall provide versioned JSONL events with run, scenario, code revision, config, and evidence metadata. Entry-point wiring is Phase 2. | Unit + code review |
+| C-09 | The runtime layer shall provide a supervisor that starts stale, becomes OK only after a heartbeat, and latches faults until reset. Entry-point wiring is Phase 2. | Unit + fault injection |
 | C-10 | Core decision logic shall be covered by property-based tests for bounds and fail-safe invariants. | Hypothesis tests |
 
 ### 2.2 Project 01 — Autonomous IBVS UAV

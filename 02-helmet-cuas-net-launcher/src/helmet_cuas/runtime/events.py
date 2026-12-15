@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
@@ -11,6 +12,21 @@ from .clock import Clock
 from .config import RuntimeConfig
 
 SCHEMA_VERSION = "1.0"
+
+
+def _validate_event_value(value: object, path: str) -> None:
+    """Reject non-finite floats so emitted JSONL is valid strict JSON."""
+
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError(f"{path} must be finite")
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            if not isinstance(key, str) or not key:
+                raise ValueError(f"{path} keys must be non-empty strings")
+            _validate_event_value(item, f"{path}.{key}")
+    elif isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            _validate_event_value(item, f"{path}[{index}]")
 
 
 class EventLevel(str, Enum):
@@ -54,11 +70,21 @@ class Event:
         }
 
     def to_json(self) -> str:
-        return json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"), default=str)
+        return json.dumps(
+            self.to_dict(),
+            sort_keys=True,
+            separators=(",", ":"),
+            default=str,
+            allow_nan=False,
+        )
 
 
 class EventLog:
-    """Append-only event collector with an optional JSONL sink."""
+    """Append-only event collector with an optional JSONL sink.
+
+    The collector is intended for a single control loop. It is not thread-safe, and it
+    keeps the events it successfully emits in memory for inspection and tests.
+    """
 
     def __init__(
         self,
@@ -91,9 +117,14 @@ class EventLog:
             raise ValueError("event must not be empty")
         if not component.strip():
             raise ValueError("component must not be empty")
+        timestamp_s = self._clock.monotonic()
+        if not math.isfinite(timestamp_s):
+            raise ValueError("event timestamp_s must be finite")
+        event_data = dict(data or {})
+        _validate_event_value(event_data, "data")
         record = Event(
             sequence=self._sequence,
-            timestamp_s=self._clock.monotonic(),
+            timestamp_s=timestamp_s,
             run_id=self._config.run_id,
             scenario_id=self._config.scenario_id,
             evidence_level=self._config.evidence_level.value,
@@ -102,10 +133,11 @@ class EventLog:
             component=component,
             event=event,
             level=level,
-            data=dict(data or {}),
+            data=event_data,
         )
+        if self._sink is not None:
+            # Do not claim an event in memory when the durable sink rejected it.
+            self._sink(record.to_json())
         self._sequence += 1
         self._events.append(record)
-        if self._sink is not None:
-            self._sink(record.to_json())
         return record

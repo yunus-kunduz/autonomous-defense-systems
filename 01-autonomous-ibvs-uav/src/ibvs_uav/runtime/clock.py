@@ -39,3 +39,19 @@ class FakeClock:
             raise ValueError("seconds must be finite and non-negative")
         self._now_s += float(seconds)
         return self._now_s
+
+    def set(self, value_s: float) -> float:
+        """Set an absolute clock value for fault-injection tests."""
+
+        if not math.isfinite(value_s):
+            raise ValueError("value_s must be finite")
+        self._now_s = float(value_s)
+        return self._now_s
+
+    def rewind(self, seconds: float) -> float:
+        """Move the clock backwards for rollback tests."""
+
+        if not math.isfinite(seconds) or seconds < 0.0:
+            raise ValueError("seconds must be finite and non-negative")
+        self._now_s -= float(seconds)
+        return self._now_s
