@@ -43,6 +43,8 @@ Entry points may import those dependencies and call core functions.
 
 - Real MAVLink, camera, ToF, and servo adapters and live supervisor/event-log wiring are in
   place; revalidate them in deterministic SITL and on the bench.
-- Add SITL launch/replay capture, safety-critical branch coverage, and mutation tests for
-  safety gates.
+- Project 01 has checked-in SITL launch helpers, a run manifest, and a strict event-metrics
+  reducer. A full Gazebo/ArduPilot run still needs to be recorded and reviewed.
+- Safety-critical branch tests and mutation targets are in place for both packages. Use
+  `make mutation` as a manual review aid, not as a release gate yet.
 - Keep entry points thin; they should configure, acquire, call core, and actuate.

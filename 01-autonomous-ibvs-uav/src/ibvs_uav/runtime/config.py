@@ -12,7 +12,7 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .supervisor import SupervisorConfig
+    from .supervisor import SupervisorConfig  # pragma: no cover
 
 
 _CONFIG_KEYS = frozenset(

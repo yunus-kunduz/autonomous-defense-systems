@@ -10,6 +10,7 @@ from helmet_cuas.runtime import (
     RuntimeSession,
     resolve_code_revision,
 )
+from helmet_cuas.runtime import session as session_module
 
 
 def test_resolve_code_revision_prefers_explicit_then_environment(
@@ -46,6 +47,27 @@ def test_resolve_code_revision_rejects_missing_source(
         resolve_code_revision("TEST")
     with pytest.raises(ValueError):
         resolve_code_revision("")
+
+
+def test_resolve_code_revision_reads_a_clean_git_head(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("TEST_CODE_REVISION", raising=False)
+
+    def found(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        del args, kwargs
+        return subprocess.CompletedProcess(["git"], 0, "abc1234\n", "")
+
+    monkeypatch.setattr(subprocess, "run", found)
+    assert resolve_code_revision("TEST") == "abc1234"
+
+    def empty(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        del args, kwargs
+        return subprocess.CompletedProcess(["git"], 0, "\n", "")
+
+    monkeypatch.setattr(subprocess, "run", empty)
+    with pytest.raises(RuntimeError, match="TEST_CODE_REVISION"):
+        resolve_code_revision("TEST")
 
 
 def test_runtime_session_writes_jsonl_and_closes(tmp_path) -> None:
@@ -124,5 +146,77 @@ def test_runtime_session_requires_a_code_revision(monkeypatch: pytest.MonkeyPatc
             "TEST",
             scenario_id="no-revision",
             evidence_level=EvidenceLevel.BENCH,
+            clock=FakeClock(),
+        )
+
+
+def test_runtime_session_without_sink_keeps_events_in_memory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("TEST_EVENT_LOG", raising=False)
+    session = RuntimeSession.create(
+        "TEST",
+        scenario_id="memory-only",
+        evidence_level=EvidenceLevel.UNIT,
+        code_revision="abc1234",
+        clock=FakeClock(),
+    )
+
+    assert session.event_path is None
+    event = session.events.emit("memory-event", component="test")
+    assert event.sequence == 0
+    session.close()
+
+
+def test_runtime_session_closes_the_sink_if_event_log_setup_fails(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "events.jsonl"
+
+    class FakeHandle:
+        closed = False
+
+        def close(self) -> None:
+            self.closed = True
+
+    handle = FakeHandle()
+    monkeypatch.setattr(type(path), "open", lambda *args, **kwargs: handle)
+
+    def fail_event_log(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        raise RuntimeError("event-log-init")
+
+    monkeypatch.setattr(session_module, "EventLog", fail_event_log)
+
+    with pytest.raises(RuntimeError, match="event-log-init"):
+        RuntimeSession.create(
+            "TEST",
+            scenario_id="sink-failure",
+            evidence_level=EvidenceLevel.UNIT,
+            code_revision="abc1234",
+            event_path=path,
+            clock=FakeClock(),
+        )
+
+    assert handle.closed is True
+
+
+def test_runtime_session_propagates_event_log_setup_failure_without_a_sink(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("TEST_EVENT_LOG", raising=False)
+
+    def fail_event_log(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        raise RuntimeError("event-log-init")
+
+    monkeypatch.setattr(session_module, "EventLog", fail_event_log)
+
+    with pytest.raises(RuntimeError, match="event-log-init"):
+        RuntimeSession.create(
+            "TEST",
+            scenario_id="no-sink-failure",
+            evidence_level=EvidenceLevel.UNIT,
+            code_revision="abc1234",
             clock=FakeClock(),
         )

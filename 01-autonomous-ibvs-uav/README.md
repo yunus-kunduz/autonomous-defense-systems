@@ -1,6 +1,9 @@
 # Autonomous UAV Image-Based Visual Servoing (IBVS) Terminal Guidance System
 
-An end-to-end autonomous target detection, tracking, and terminal dive guidance pipeline built on **ArduPilot**, **MAVLink**, **YOLOv8**, and **Image-Based Visual Servoing (IBVS)**. The architecture is validated in a Software-in-the-Loop (SITL) environment and designed for direct deployment on **CubePilot Cube Orange+** and **NVIDIA Jetson Orin Nano**, including a two-stage Safe/Arm inert training payload simulator.
+An end-to-end autonomous target detection, tracking, and terminal dive guidance pipeline built on **ArduPilot**, **MAVLink**, **YOLOv8**, and **Image-Based Visual Servoing (IBVS)**. The architecture was demonstrated in a Software-in-the-Loop (SITL) environment before the runtime-wired revision; the current revision still needs a fresh SITL rerun. It is designed for direct deployment on **CubePilot Cube Orange+** and **NVIDIA Jetson Orin Nano**, including a two-stage Safe/Arm inert training payload simulator.
+
+> The screenshots below are historical SITL/HUD captures from earlier revisions. They are
+> not evidence for the runtime-wired revision or for hardware/flight behavior.
 
 ---
 
@@ -23,7 +26,8 @@ autonomous-ibvs-uav/
 ├── assets/                                                # Simulation and hardware test screenshots
 ├── config/
 │   ├── .wslconfig                                         # WSL2 memory/CPU allocation config for Windows hosts
-│   └── cube_orange_plus_kamikaze.param                    # Pre-configured ArduCopter parameters (MAVLink2, Failsafes, AUX1/2)
+│   ├── cube_orange_plus_kamikaze.param                    # Pre-configured ArduCopter parameters (MAVLink2, Failsafes, AUX1/2)
+│   └── sitl_deterministic.param                           # Fixed wind/simulation-speed settings for repeatable SITL runs
 ├── docs/
 │   ├── architecture_and_math.md                           # Coordinate frames, pinhole projection, and IBVS control laws
 │   └── preflight_and_safety_checklist.md                  # Mandatory bench and field safety verification checklist
@@ -32,17 +36,20 @@ autonomous-ibvs-uav/
 │   └── Otonom_IHA_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx # Avionics power distribution, pinout, and assembly manual
 ├── scenarios/                                             # Synthetic replay fixtures (not flight data)
 ├── scripts/
-│   └── start_headless_sim.sh                              # Headless Gazebo Harmonic physics server launcher
+│   ├── start_headless_sim.sh                              # Headless Gazebo Harmonic physics server launcher
+│   ├── start_ardupilot_sitl.sh                            # Fixed-port, fixed-parameter ArduCopter SITL launcher
+│   └── run_ibvs_sitl.sh                                   # Controller runner with manifest, event log, and metrics
 ├── src/
 │   ├── ibvs_uav/
 │   │   ├── core/                                          # Pure geometry, guidance, payload, mission state
 │   │   ├── runtime/                                       # Clock, config, events, supervisor, session
 │   │   ├── adapters.py                                    # Telemetry/payload protocols and deterministic fakes
 │   │   ├── hardware_io.py                                 # MAVLink vehicle and OpenCV camera adapters
+│   │   ├── metrics.py                                     # Strict JSONL event-log summary helper
 │   │   └── scenario.py                                    # Deterministic mission scenario over core + runtime
 │   ├── sim_ibvs_strike.py                                 # SITL telemetry + synthetic 3D perspective camera + IBVS controller
 │   └── hardware_ibvs_strike.py                            # Edge-AI flight script with two-stage Safe/Arm payload trigger
-├── tests/                                                 # Core, replay, runtime, property, and architecture tests
+├── tests/                                                 # Core, replay, runtime, metrics, SITL-script, property, and architecture tests
 ├── pyproject.toml                                         # Package metadata, optional runtime deps, pytest config
 ├── .gitignore
 ├── README.md
@@ -90,6 +97,10 @@ ruff check .
 ruff format --check .
 ```
 
+The optional mutation target is configured for the guidance, payload, mission-state, and
+runtime session/supervisor modules. Install `.[dev,mutation]` and run `make mutation` from
+the repository root. The current mutation baseline is documented in the validation plan; it is not a CI gate.
+
 Replay a telemetry CSV through the same geometry/guidance/payload policy:
 
 ```bash
@@ -106,21 +117,46 @@ pytest tests/test_scenario.py
 - Python 3.10+ (`python -m pip install -e ".[sim]"`)
 
 ### Execution Steps
-1. **Terminal 1 — Launch Headless Gazebo Physics Engine:**
+1. **Validate the launch commands (optional but recommended):**
    ```bash
-   chmod +x scripts/start_headless_sim.sh
+   ./scripts/start_headless_sim.sh --dry-run
+   ./scripts/start_ardupilot_sitl.sh --dry-run
+   ./scripts/run_ibvs_sitl.sh --dry-run
+   ```
+   `run_ibvs_sitl.sh` requires a code revision from `IBVS_CODE_REVISION` or the git
+   `HEAD`. The dry run still writes a manifest under `logs/sitl/<run-id>/`.
+
+2. **Terminal 1 — Launch Headless Gazebo Physics Engine:**
+   ```bash
    ./scripts/start_headless_sim.sh
    ```
-2. **Terminal 2 — Start ArduCopter SITL:**
+
+3. **Terminal 2 — Start ArduCopter SITL:**
    ```bash
-   cd ~/ardupilot/Tools/autotest
-   ./sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --out=127.0.0.1:14555
+   ./scripts/start_ardupilot_sitl.sh
    ```
-   *Wait until `EKF3 IMU0 is using GPS` appears.*
-3. **Terminal 3 — Run IBVS Visual Guidance Controller:**
+   The helper uses `127.0.0.1:14555`, `config/sitl_deterministic.param`, `-w`, and fixed
+   speedup/sysid values. Wait until `EKF3 IMU0 is using GPS` appears.
+
+4. **Terminal 3 — Run IBVS Visual Guidance Controller and Record Metrics:**
    ```bash
-   python3 src/sim_ibvs_strike.py
+   IBVS_SITL_SEED=0 ./scripts/run_ibvs_sitl.sh
    ```
+   By default the run writes:
+   - `logs/sitl/<run-id>/manifest.json` — seed, revision, connection, evidence level;
+   - `logs/sitl/<run-id>/events.jsonl` — versioned runtime events;
+   - `logs/sitl/<run-id>/summary.json` — deterministic metrics such as command counts,
+     terminal events, payload states, altitude/range extrema, and safe reasons.
+
+   Summarize or re-summarize any run directly:
+   ```bash
+   python3 -m ibvs_uav.metrics logs/sitl/<run-id>/events.jsonl \
+       --output logs/sitl/<run-id>/summary.json
+   ```
+
+> **Evidence note:** the launch helpers and metrics reducer are dry-run/unit tested. A full
+> Gazebo/ArduPilot run must still be performed and reviewed; no SITL result is claimed by
+> this revision.
 
 ---
 
@@ -147,9 +183,11 @@ For safe field validation of center-of-gravity (CG) dynamics and terminal impact
 | Evidence | Status |
 | :--- | :--- |
 | Unit tests for geometry, guidance clamps, payload policy, and mission state | Automated in CI |
-| SITL guidance with synthetic camera and MAVLink telemetry | Demonstrated before runtime wiring; rerun required |
+| SITL guidance with synthetic camera and MAVLink telemetry | Demonstrated before runtime wiring; fresh rerun required |
+| Deterministic SITL launch, manifest, event log, and metrics helpers | Dry-run/unit tested; no live SITL run recorded for this revision |
 | Adapter/scenario harness with synthetic fixtures | Automated in CI; not SITL or flight evidence |
 | Real MAVLink/OpenCV adapters and live runtime wiring | Fake-object tests only; SITL/bench rerun required |
+| Branch and mutation coverage of safety modules | Branch suite in CI; mutation baseline only, not a release gate |
 | Hardware payload Safe/Arm endpoints | **Bench required** |
 | Flight/field behavior | **Not claimed** |
 

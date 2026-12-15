@@ -1,10 +1,17 @@
 from __future__ import annotations
 
 import math
+import sys
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from helmet_cuas.hardware_io import OpenCVCamera, RPiServoLauncher, VL53L1XRangeSource
+from helmet_cuas.hardware_io import (
+    HardwareIOError,
+    OpenCVCamera,
+    RPiServoLauncher,
+    VL53L1XRangeSource,
+)
 
 
 class FakeSensor:
@@ -83,6 +90,58 @@ def test_servo_launcher_failure_attempts_safe() -> None:
 
     assert launcher.pulse() is False
     assert pwm.duties == [2.5, 0]
+
+
+def test_servo_launcher_failure_while_attempting_safe_still_returns_false() -> None:
+    class FailingPwm:
+        def ChangeDutyCycle(self, duty: float) -> None:
+            raise RuntimeError(f"pwm failure at {duty}")
+
+        def stop(self) -> None:
+            pass
+
+    launcher = RPiServoLauncher(FailingPwm(), sleep=lambda _: None)
+
+    assert launcher.pulse() is False
+
+
+def test_open_cv_camera_open_configures_capture(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeCapture:
+        def __init__(self) -> None:
+            self.settings: list[tuple[int, int]] = []
+
+        def isOpened(self) -> bool:
+            return True
+
+        def set(self, key: int, value: int) -> None:
+            self.settings.append((key, value))
+
+    capture = FakeCapture()
+    cv2 = SimpleNamespace(
+        VideoCapture=lambda camera_id: capture,
+        CAP_PROP_FRAME_WIDTH=3,
+        CAP_PROP_FRAME_HEIGHT=4,
+        CAP_PROP_FPS=5,
+    )
+    monkeypatch.setitem(sys.modules, "cv2", cv2)
+
+    camera = OpenCVCamera.open(1, width=640, height=480, fps=30)
+
+    assert camera.is_opened is True
+    assert capture.settings == [(3, 640), (4, 480), (5, 30)]
+
+    default_camera = OpenCVCamera.open(0)
+    assert default_camera.is_opened is True
+    assert capture.settings == [(3, 640), (4, 480), (5, 30)]
+
+
+def test_open_cv_camera_missing_dependency_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(sys.modules, "cv2", None)
+
+    with pytest.raises(HardwareIOError, match="OpenCV"):
+        OpenCVCamera.open(0)
 
 
 def test_open_cv_camera_fake_seam() -> None:

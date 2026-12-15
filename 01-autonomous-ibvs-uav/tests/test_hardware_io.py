@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import math
+import sys
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from ibvs_uav import hardware_io
-from ibvs_uav.hardware_io import MavlinkVehicle, OpenCVCamera
+from ibvs_uav.hardware_io import HardwareIOError, MavlinkVehicle, OpenCVCamera
 
 
 class FakeMav:
@@ -124,9 +126,34 @@ def test_mavlink_connect_and_basic_commands(monkeypatch: pytest.MonkeyPatch) -> 
     assert velocity_args[-1] == pytest.approx(math.radians(90.0))
 
 
+def test_mavlink_connect_without_baud(monkeypatch: pytest.MonkeyPatch) -> None:
+    master = FakeMaster()
+    mavutil = FakeMavutil(master)
+    monkeypatch.setattr(hardware_io, "_mavutil", lambda: mavutil)
+
+    MavlinkVehicle.connect("udp:127.0.0.1:14555")
+
+    assert mavutil.connection == ("udp:127.0.0.1:14555", None)
+
+
+def test_mavlink_missing_dependency_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "pymavlink", None)
+
+    with pytest.raises(HardwareIOError, match="pymavlink"):
+        hardware_io._mavutil()
+
+
+def test_mavlink_dependency_loader_returns_the_module(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_mavutil = object()
+    monkeypatch.setitem(sys.modules, "pymavlink", SimpleNamespace(mavutil=fake_mavutil))
+
+    assert hardware_io._mavutil() is fake_mavutil
+
+
 def test_mavlink_drain_state_keeps_latest_complete_sample() -> None:
     vehicle, master, _ = _vehicle()
     master.messages = [
+        FakeMessage("HEARTBEAT"),
         FakeMessage("LOCAL_POSITION_NED", x=10.0, y=20.0, z=-30.0),
         FakeMessage("ATTITUDE", yaw=0.25),
     ]
@@ -186,3 +213,34 @@ def test_open_cv_camera_fake_seam() -> None:
     assert camera.read() == "frame"
     camera.release()
     assert capture.released is True
+
+
+def test_open_cv_camera_open_uses_the_lazy_cv2_module(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class FakeCapture:
+        def isOpened(self) -> bool:
+            return True
+
+    capture = FakeCapture()
+    calls: list[int] = []
+
+    def video_capture(camera_id: int) -> FakeCapture:
+        calls.append(camera_id)
+        return capture
+
+    monkeypatch.setitem(sys.modules, "cv2", SimpleNamespace(VideoCapture=video_capture))
+
+    camera = OpenCVCamera.open(2)
+
+    assert calls == [2]
+    assert camera.is_opened is True
+
+
+def test_open_cv_camera_missing_dependency_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(sys.modules, "cv2", None)
+
+    with pytest.raises(HardwareIOError, match="OpenCV"):
+        OpenCVCamera.open(0)

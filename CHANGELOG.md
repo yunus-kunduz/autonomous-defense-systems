@@ -4,6 +4,53 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.7.0] — 2026-12-15
+
+### Added
+
+- Deterministic Project 01 SITL launch helpers:
+  - `scripts/start_ardupilot_sitl.sh` pins ArduCopter SITL to
+    `127.0.0.1:14555`, a fixed sysid/speedup, `-w`, and
+    `config/sitl_deterministic.param`;
+  - `scripts/start_headless_sim.sh` is hardened with a dry-run mode and configurable
+    ArduPilot Gazebo paths;
+  - `scripts/run_ibvs_sitl.sh` requires a code revision, exports a fixed seed and
+    run identifier, writes a run manifest, records the JSONL event log, and reduces it
+    to a metrics summary.
+- `ibvs_uav.metrics`, a stdlib-only JSONL summarizer with a CLI. It rejects empty,
+  mixed-run, malformed, non-finite, and backwards-timestamp event streams.
+- `config/sitl_deterministic.param` records fixed wind and simulation-speed settings for
+  repeatable desktop runs.
+- Safety-branch tests for mission/scenario transitions, distance/looming validation, replay
+  CSV failures, runtime clocks, event validation, supervisor heartbeat state, session
+  failure cleanup, and hardware-adapter failure paths.
+- Optional `mutation` extras and `[tool.mutmut]` targets for the safety-critical core and
+  runtime modules in both projects, plus a manual `make mutation` target.
+
+### Changed
+
+- Package versions are now `0.7.0`.
+- Project 01 missing OpenCV now raises a fail-closed `HardwareIOError` instead of leaking
+  an import error from the camera adapter.
+- SITL documentation now uses the checked-in launch helpers and documents manifest,
+  event-log, and summary paths.
+- Automated suite expanded to 186 tests (97 for Project 01, 89 for Project 02), with
+  100.00% and 99.90% statement coverage respectively.
+- A local mutation baseline was recorded for the configured targets: Project 01 killed
+  207 of 273 mutants; Project 02 killed 341 of 443. Mutation scoring is a manual review
+  aid, not a CI gate in this release.
+
+### Safety
+
+- The SITL helpers have been syntax-checked and dry-run tested only. No Gazebo/ArduPilot
+  process was started for this revision, and no SITL, bench, flight, launcher, or field
+  validation is claimed.
+- The metrics helper describes an event log; it does not establish the evidence level or
+  correctness of the run that produced it.
+- No licensed or recorded replay data was added. Existing CSV fixtures remain synthetic
+  regression inputs.
+- No live pyrotechnics, autonomous operation against people, or Safe/Arm bypass is added.
+
 ## [0.6.0] — 2026-12-15
 
 ### Added

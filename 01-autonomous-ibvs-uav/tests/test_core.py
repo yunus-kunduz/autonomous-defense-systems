@@ -158,5 +158,6 @@ def test_mission_state_machine_rejects_invalid_transition() -> None:
 def test_mission_state_machine_fault_and_reset() -> None:
     machine = MissionStateMachine(MissionState.TRACK)
     assert machine.fault() is MissionState.FAULT
+    assert machine.fault() is MissionState.FAULT  # idempotent
     assert machine.transition(MissionState.RTL) is MissionState.RTL
     assert machine.reset() is MissionState.INIT

@@ -58,6 +58,21 @@ def test_looming_config_validation() -> None:
         LoomingConfig(growth_ratio=1.0)
 
 
+def test_looming_growth_ratio_handles_empty_and_single_sample_windows() -> None:
+    tracker = LoomingTracker(LoomingConfig(window_frames=3))
+
+    assert tracker.growth_ratio == 0.0
+    tracker.update(400)
+    assert tracker.growth_ratio == 1.0
+
+
+def test_distance_config_validation() -> None:
+    with pytest.raises(ValueError, match="history_size"):
+        DistanceConfig(history_size=1)
+    with pytest.raises(ValueError, match="stale_after_s"):
+        DistanceConfig(stale_after_s=0.0)
+
+
 def test_distance_closing_speed_and_freshness() -> None:
     tracker = DistanceTracker(DistanceConfig(stale_after_s=0.30))
     tracker.update(3.8, 0.0)
@@ -232,4 +247,18 @@ def test_launcher_rejects_invalid_transition_and_handles_fault() -> None:
         launcher.transition(LauncherState.FIRING)
 
     assert launcher.fault() is LauncherState.FAULT
+    assert launcher.fault() is LauncherState.FAULT  # idempotent
     assert launcher.reset() is LauncherState.SAFE
+
+
+def test_launcher_fire_and_mark_fired_cover_armed_and_safe_holds() -> None:
+    armed = LauncherStateMachine(LauncherState.ARMED)
+    assert armed.fire() is True
+    assert armed.state is LauncherState.FIRING
+
+    safe = LauncherStateMachine()
+    assert safe.mark_fired() is LauncherState.SAFE
+
+    faulted = LauncherStateMachine(LauncherState.FAULT)
+    assert faulted.fire() is False
+    assert faulted.state is LauncherState.FAULT

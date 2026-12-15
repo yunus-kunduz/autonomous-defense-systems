@@ -78,6 +78,10 @@ ruff check .
 ruff format --check .
 ```
 
+The optional mutation target covers looming, distance, trigger, launcher-state, and runtime
+session/supervisor modules. Install `.[dev,mutation]` and run `make mutation` from the
+repository root. The current mutation baseline is documented in the validation plan; it is not a CI gate.
+
 Application dependencies are optional extras. For the Raspberry Pi path:
 
 ```bash
@@ -138,6 +142,7 @@ ruff format --check .
 | Desktop synthetic-distance run | Demonstrated before runtime wiring; rerun required |
 | Adapter/scenario harness with synthetic fixtures | Automated in CI; not camera, launcher, or field evidence |
 | Real camera/ToF/servo adapters and live runtime wiring | Fake-object tests only; bench rerun required |
+| Branch and mutation coverage of safety modules | Branch suite in CI; mutation baseline only, not a release gate |
 | ToF timing, servo pulse endpoints, and Safe/Arm switch | **Bench required** |
 | Field/operational performance | **Not claimed** |
 

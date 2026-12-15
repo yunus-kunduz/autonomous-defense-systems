@@ -175,8 +175,10 @@ def run_scenario(
         )
 
         if terminal:
-            if mission.can_transition(MissionState.TERMINAL):
-                mission.transition(MissionState.TERMINAL)
+            # A visible target has just promoted SEARCH to TRACK, so TERMINAL is allowed by
+            # the mission graph. Let an invalid transition fail closed if that invariant
+            # ever changes instead of emitting a terminal event in the wrong state.
+            mission.transition(MissionState.TERMINAL)
             events.emit(
                 "mission.terminal",
                 component="scenario",

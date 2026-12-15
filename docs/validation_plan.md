@@ -31,6 +31,8 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Hardware adapters | MAVLink command framing/telemetry parsing, ToF polling, servo pulse sequence, OpenCV seams with fake objects | C-11, C-12, C-13 |
 | Property invariants | Clamp bounds, rotation distance, fail-safe gates, finite speed | C-10 |
 | Adapter/scenario harness | Scripted telemetry/frames/ranges, terminal/fire-once behavior, stale and invalid-input safe exits | C-11, C-12, UAV-04…UAV-08, CUAS-01…CUAS-07 |
+| Event metrics | Empty/mixed-run logs, schema and metadata checks, non-finite measurements, backwards timestamps, CLI output | C-08 |
+| SITL launch helpers | Shell syntax, fixed port/sysid/speedup, parameter file, seed validation, manifest contents | C-08, N-05 |
 | Architecture | Core, runtime, adapters, and scenarios have no hardware/ML imports | N-01 |
 
 Run locally:
@@ -40,16 +42,45 @@ make lint
 make typecheck
 make test
 make check
+make mutation   # manual, optional; requires the mutation extras
 ```
 
 `make test` enforces a 90% coverage floor for each package. The current suites cover the
-core, replay, runtime, session, hardware-adapter seams, scenario, property, and architecture
-checks; hardware entry points are validated by bench procedures instead of unit coverage.
-Concrete MAVLink/camera/ToF/servo adapters are tested with fake underlying objects only.
-Scenario tests use only in-memory adapters and synthetic fixtures; they are not SITL,
-bench, or field evidence.
+core, replay, runtime, session, hardware-adapter seams, scenario, property, architecture,
+metrics, and SITL dry-run checks; hardware entry points are validated by bench procedures
+instead of unit coverage. Concrete MAVLink/camera/ToF/servo adapters are tested with fake
+underlying objects only. Scenario tests use only in-memory adapters and synthetic fixtures;
+they are not SITL, bench, or field evidence.
 
-## 2.1 Fault-injection matrix
+## 2.1 Mutation testing
+
+Mutation testing is a manual, non-gating review aid for safety-critical decision code. The
+targets are configured in each `pyproject.toml`; install the optional extras and run the
+root target:
+
+```bash
+python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
+                      -e "02-helmet-cuas-net-launcher[dev,mutation]"
+make mutation
+```
+
+The configured targets cover geometry/guidance, payload/trigger gates, mission/launcher
+states, and runtime session/supervisor code. The architecture test is excluded from the
+mutant run because mutmut injects its own import trampoline; architecture is still checked
+by the normal suite.
+
+Local baseline at this revision (mutmut 3.10.0, Python 3.12):
+
+| Project | Killed | Total | Killed share |
+| :--- | ---: | ---: | ---: |
+| 01 | 207 | 273 | 75.8% |
+| 02 | 341 | 443 | 77.0% |
+
+This is a baseline, not a release gate. Surviving mutants are not yet fully triaged as
+missing tests versus equivalent mutants, and a mutation score is not evidence of hardware,
+flight, launcher, or field safety.
+
+## 2.2 Fault-injection matrix
 
 | Injected fault | Expected safe behavior |
 | :--- | :--- |
@@ -66,18 +97,35 @@ bench, or field evidence.
 
 ## 3. SITL validation (Project 01)
 
-1. Start the headless Gazebo server.
-2. Start ArduCopter SITL and confirm heartbeat and parameter load.
-3. Set `IBVS_CODE_REVISION` if running outside a git checkout; optionally set
-   `IBVS_EVENT_LOG` to append JSONL evidence.
-4. Run the simulator controller.
-5. Record: takeoff altitude, time to first lock, terminal altitude/range, mode changes,
-   payload state transitions, supervisor transitions, event-log path, and any MAVLink
-   errors.
-6. Repeat with target offset, target loss, and `q` abort to verify search/RTL behavior.
+The checked-in helpers pin the connection endpoint, parameter file, sysid, and speedup so a
+run can be reproduced. They do not themselves prove a run happened.
+
+1. From `01-autonomous-ibvs-uav/`, check the launch commands without starting processes:
+   ```bash
+   ./scripts/start_headless_sim.sh --dry-run
+   ./scripts/start_ardupilot_sitl.sh --dry-run
+   ./scripts/run_ibvs_sitl.sh --dry-run
+   ```
+2. Start the headless Gazebo server with `./scripts/start_headless_sim.sh`.
+3. Start ArduCopter SITL with `./scripts/start_ardupilot_sitl.sh` and confirm heartbeat and
+   parameter load.
+4. Set `IBVS_CODE_REVISION` if running outside a git checkout; optionally override
+   `IBVS_SITL_SEED`, `IBVS_RUN_ID`, or `IBVS_LOG_DIR`.
+5. Run `./scripts/run_ibvs_sitl.sh`. The helper writes `manifest.json`, `events.jsonl`, and
+   `summary.json` under `logs/sitl/<run-id>/` by default. The manifest records the seed,
+   code revision, fixed connection, and evidence level; the summary is produced by
+   `python3 -m ibvs_uav.metrics <events.jsonl>`.
+6. Record: takeoff altitude, time to first lock, terminal altitude/range, mode changes,
+   payload state transitions, supervisor transitions, event-log path, summary path, and any
+   MAVLink errors.
+7. Repeat with target offset, target loss, and `q` abort to verify search/RTL behavior.
 
 Acceptance: no payload arm event before the altitude/centering gate; commands remain within
-configured bounds; terminal event occurs once; RTL is requested on exit.
+configured bounds; terminal event occurs once; RTL is requested on exit; the manifest and
+summary refer to the same run ID and code revision.
+
+> **Status:** the scripts are syntax-checked and dry-run tested. No live Gazebo/ArduPilot
+> run has been recorded for this revision, so no SITL result is claimed here.
 
 ## 4. Replay validation (Project 02)
 
