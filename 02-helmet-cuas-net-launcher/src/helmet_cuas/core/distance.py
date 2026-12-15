@@ -81,15 +81,19 @@ class DistanceTracker:
         return (first_distance - last_distance) / dt
 
     def is_fresh(self, now_s: float) -> bool:
-        if self.last_timestamp_s is None:
+        if not math.isfinite(now_s) or self.last_timestamp_s is None:
             return False
-        return (now_s - self.last_timestamp_s) <= self.config.stale_after_s
+        age = now_s - self.last_timestamp_s
+        return 0.0 <= age <= self.config.stale_after_s
 
     def snapshot(self, now_s: float) -> DistanceSnapshot:
         """Return the values a trigger evaluator may safely use at ``now_s``."""
 
         fresh = self.is_fresh(now_s)
-        age = None if self.last_timestamp_s is None else now_s - self.last_timestamp_s
+        age = None
+        if self.last_timestamp_s is not None and math.isfinite(now_s):
+            delta = now_s - self.last_timestamp_s
+            age = delta if delta >= 0.0 else None
         closing_speed = self.closing_speed_mps() if fresh else 0.0
         ttc = None
         if fresh and self.last_distance_m is not None and closing_speed > 0.0:

@@ -5,8 +5,8 @@ abstract: "Research prototypes for autonomous IBVS UAV terminal guidance and a h
 authors:
   - family-names: "Kunduz"
     given-names: "Yunus"
-date-released: "2026-12-14"
-version: "0.3.0"
+date-released: "2026-12-15"
+version: "0.4.0"
 license: "MIT"
 repository-code: "https://github.com/yunus-kunduz/autonomous-defense-systems"
 keywords:

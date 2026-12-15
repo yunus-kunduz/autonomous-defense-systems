@@ -11,14 +11,15 @@ autonomous-defense-systems/
 │   ├── src/
 │   │   ├── ibvs_uav/              # installable package
 │   │   │   ├── core/              # pure geometry, guidance, state, payload policy
-│   │   │   └── ...
+│   │   │   └── runtime/           # clock, config, events, supervisor
 │   │   ├── sim_ibvs_strike.py     # SITL entry point
 │   │   └── hardware_ibvs_strike.py
 │   └── tests/
 ├── 02-helmet-cuas-net-launcher/
 │   ├── src/
 │   │   ├── helmet_cuas/           # installable package
-│   │   │   └── core/              # looming, distance, trigger, state
+│   │   │   ├── core/              # looming, distance, trigger, state
+│   │   │   └── runtime/           # clock, config, events, supervisor
 │   │   ├── helmet_cuas_detector.py
 │   │   └── ...
 │   └── tests/
@@ -28,15 +29,28 @@ autonomous-defense-systems/
 ### Dependency rule
 
 ```text
-entry points / adapters  --->  core (pure Python)
-        |                         ^
-        |                         |
-   OpenCV, MAVLink, GPIO     no hardware imports
+entry points / adapters  --->  runtime  --->  core (pure Python)
+        |                         |              ^
+        |                         |              |
+   OpenCV, MAVLink, GPIO     clock, events,     no hardware imports
+                             supervisor
 ```
 
 Core modules must not import OpenCV, NumPy, pymavlink, Ultralytics, Adafruit, or
 RPi.GPIO. This keeps safety logic testable on any machine and prevents a hardware import
 failure from changing the decision logic under test.
+
+The runtime layer is stdlib-only and hardware-free. It provides:
+
+- a monotonic clock and a deterministic fake clock;
+- validated run/scenario metadata and a stable config fingerprint;
+- versioned JSONL events (`schema_version`, `run_id`, `scenario_id`, `config_hash`,
+  `code_revision`, `evidence_level`);
+- a heartbeat supervisor that starts `STALE`, becomes `OK` only after a heartbeat, and
+  latches `FAULT` until an explicit reset.
+
+The supervisor is not yet wired into the live entry points; that integration is a Phase 2
+task. Until then, the existing `try/finally` safe paths remain authoritative.
 
 ## 2. Project 01 data flow
 
@@ -95,17 +109,33 @@ Key invariants:
 | Invalid state transition | Raise explicit error; entry point returns to safe path | Same |
 | Process exception | `finally` forces payload/servo safe | `finally` forces servo safe and cleanup |
 
-## 5. Configuration and secrets
+## 5. Configuration, events, and secrets
 
 - Safety limits live in module-level constants or frozen dataclasses with documented units.
 - Runtime credentials are environment/local-config values, never committed defaults.
 - Real secrets are excluded by `.gitignore`; committed examples use `CHANGEME` placeholders.
 - A secret that was ever pushed is considered compromised and must be rotated.
+- Runtime events are JSONL records with a schema version, sequence, monotonic timestamp,
+  run ID, scenario ID, code revision, config fingerprint, component, event name, level,
+  and data.
+- Event data must never contain credentials, personal data, or raw video. Record derived
+  metrics and reason strings instead.
+
+The event schema is the evidence trail for replay, SITL, and bench runs. A run is
+reproducible only when its `config_hash`, scenario ID, and code revision are recorded.
 
 ## 6. Extensibility
 
-The pure core supports replay and SITL without hardware. Future adapters should implement
+The pure core supports replay and SITL without hardware. Phase 2 adapters should implement
 small interfaces around MAVLink, camera, ToF, and servo I/O rather than adding conditionals
-inside core logic.
+inside core logic:
+
+```text
+TelemetrySource / CameraSource / PayloadActuator / Clock   (Project 01)
+FrameSource / RangeSource / LauncherActuator / Clock       (Project 02)
+```
+
+Fake adapters must be able to drive the same scenario as SITL or replay. The expected
+parity check is the sequence of decision events, not pixel-identical frames.
 
 See [ADR 0001](adr/0001-modular-architecture.md) for the decision record.

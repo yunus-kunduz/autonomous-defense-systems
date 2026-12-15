@@ -4,6 +4,45 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.4.0] — 2026-12-15
+
+### Added
+
+- Stdlib-only runtime layer in both packages:
+  - deterministic `FakeClock` and production `SystemClock`;
+  - validated `RuntimeConfig` with stable SHA-256 config fingerprints;
+  - versioned JSONL event log with run/scenario/code-revision/evidence metadata;
+  - heartbeat supervisor that starts `STALE`, becomes `OK` only after a heartbeat, and
+    latches `FAULT` until an explicit reset.
+- Hypothesis property tests for clamps, rotation distance, projection bounds, payload
+  fail-safe behavior, trigger gates, and finite closing-speed estimates.
+- Architecture tests that reject hardware/ML imports inside core.
+- Fault-injection tests for stale heartbeats, clock rollback, invalid clocks, sticky
+  faults, and reset behavior.
+- `py.typed` markers and strict `mypy` checks for both packages.
+- CI type-check and 90% coverage gates; package builds still run after quality checks.
+- Automated suite expanded to 90 tests (43 for Project 01, 47 for Project 02).
+
+### Changed
+
+- Development extras now include `pytest-cov`, `hypothesis`, and `mypy`.
+- `make check` now runs Ruff, strict `mypy`, and coverage-gated tests.
+- README, architecture, requirements, validation plan, risk register, and roadmap document
+  the runtime layer and its Phase 2 integration boundary.
+
+### Safety
+
+- Non-finite projection values now fall back to the slow scan command instead of producing
+  an aggressive guidance command.
+- Distance freshness rejects non-finite or backwards timestamps, so a clock rollback cannot
+  make stale ToF data look fresh.
+- The supervisor rejects a heartbeat timestamp that moves backwards instead of accepting it
+  as fresh evidence.
+- The supervisor is not yet wired into the live entry points. Existing `try/finally` safe
+  paths remain authoritative until Phase 2 adapter integration.
+- Event data is explicitly limited to derived metrics and reason strings; no credentials,
+  raw video, or personal data.
+
 ## [0.3.0] — 2026-12-14
 
 ### Added

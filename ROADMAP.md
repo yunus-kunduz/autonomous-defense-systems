@@ -18,6 +18,16 @@ ends with a green CI run and updated documentation.
 - [x] Requirements, architecture, validation, risk, ADR, and evaluation protocol docs.
 - [x] README links and documented limitations.
 
+## Phase 1.5 — Runtime, coverage, and fault injection (this change)
+
+- [x] Strict `mypy` checks for both core packages.
+- [x] 90% coverage floor with branch coverage.
+- [x] Hypothesis property tests for bounds and fail-safe invariants.
+- [x] Versioned JSONL runtime events and stable config fingerprints.
+- [x] Deterministic fake clock and heartbeat/stale-data supervisor.
+- [x] Fault-injection and architecture tests (no hardware imports in core).
+- [x] CI type-check and coverage gates.
+
 ## Phase 2 — Replay and SITL integration
 
 - [x] Pure replay harnesses for both projects.
@@ -25,7 +35,8 @@ ends with a green CI run and updated documentation.
 - [x] CLI entry points and CSV formats documented.
 - [ ] Record a small, licensed negative/positive replay set.
 - [ ] Add SITL scenario scripts with deterministic seeds and logged metrics.
-- [ ] Add coverage reporting and a threshold for safety-critical modules.
+- [ ] Wire the supervisor and event log into the live entry points.
+- [ ] Add safety-critical branch coverage and mutation-testing targets.
 - [ ] Extract MAVLink/camera/servo adapters behind small interfaces.
 
 ## Phase 3 — Hardware-in-the-loop and safety review

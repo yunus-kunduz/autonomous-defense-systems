@@ -1,0 +1,206 @@
+from __future__ import annotations
+
+import json
+import math
+
+import pytest
+from helmet_cuas.runtime import (
+    EventLevel,
+    EventLog,
+    EvidenceLevel,
+    FakeClock,
+    RuntimeConfig,
+    Supervisor,
+    SupervisorConfig,
+    SupervisorError,
+    SupervisorState,
+)
+
+
+def test_fake_clock_is_deterministic_and_validates_input() -> None:
+    clock = FakeClock(10.0)
+
+    assert clock.monotonic() == 10.0
+    assert clock.advance(0.5) == 10.5
+    assert clock.monotonic() == 10.5
+
+    with pytest.raises(ValueError):
+        clock.advance(-1.0)
+    with pytest.raises(ValueError):
+        clock.advance(math.nan)
+    with pytest.raises(ValueError):
+        FakeClock(math.inf)
+
+
+def test_runtime_config_fingerprint_is_stable() -> None:
+    config = RuntimeConfig(
+        run_id="run-1",
+        scenario_id="approach",
+        evidence_level=EvidenceLevel.SITL,
+        stale_after_s=0.4,
+    )
+
+    assert config.as_dict()["evidence_level"] == "sitl"
+    assert config.fingerprint() == config.fingerprint()
+    assert len(config.fingerprint()) == 64
+
+    with pytest.raises(ValueError):
+        RuntimeConfig(run_id="", scenario_id="approach")
+    with pytest.raises(ValueError):
+        RuntimeConfig(run_id="run", scenario_id="approach", stale_after_s=0.0)
+
+
+def test_config_fingerprint_ignores_run_id_but_tracks_scenario() -> None:
+    first = RuntimeConfig(
+        run_id="run-a",
+        scenario_id="approach",
+        evidence_level=EvidenceLevel.SITL,
+        stale_after_s=0.4,
+    )
+    second = RuntimeConfig(
+        run_id="run-b",
+        scenario_id="approach",
+        evidence_level=EvidenceLevel.SITL,
+        stale_after_s=0.4,
+    )
+    other = RuntimeConfig(
+        run_id="run-c",
+        scenario_id="telemetry-loss",
+        evidence_level=EvidenceLevel.SITL,
+        stale_after_s=0.4,
+    )
+
+    assert first.fingerprint() == second.fingerprint()
+    assert first.fingerprint() != other.fingerprint()
+    assert first.as_dict()["run_id"] == "run-a"
+    assert "run_id" not in first.config_fields()
+
+
+def test_runtime_config_from_mapping() -> None:
+    config = RuntimeConfig.from_mapping(
+        {
+            "run_id": "run-2",
+            "scenario_id": "telemetry-loss",
+            "evidence_level": "bench",
+            "stale_after_s": "0.25",
+            "code_revision": "deadbee",
+        }
+    )
+
+    assert config.run_id == "run-2"
+    assert config.evidence_level is EvidenceLevel.BENCH
+    assert config.stale_after_s == 0.25
+    assert config.code_revision == "deadbee"
+
+    with pytest.raises(ValueError):
+        RuntimeConfig.from_mapping({"evidence_level": "made-up"})
+
+
+def test_event_log_emits_versioned_jsonl() -> None:
+    clock = FakeClock(5.0)
+    config = RuntimeConfig(
+        run_id="run-3",
+        scenario_id="unit",
+        evidence_level=EvidenceLevel.UNIT,
+        stale_after_s=0.5,
+        code_revision="abc1234",
+    )
+    lines: list[str] = []
+    log = EventLog(config, clock, sink=lines.append)
+
+    first = log.emit("heartbeat", component="test", data={"source": "unit"})
+    clock.advance(1.0)
+    second = log.emit(
+        "payload-safe",
+        component="payload",
+        level=EventLevel.WARNING,
+        data={"reason": "target-lost"},
+    )
+
+    assert first.sequence == 0
+    assert second.sequence == 1
+    assert second.timestamp_s == 6.0
+    assert len(log.events) == 2
+    assert len(lines) == 2
+
+    payload = json.loads(lines[0])
+    assert payload["schema_version"] == "1.0"
+    assert payload["run_id"] == "run-3"
+    assert payload["config_hash"] == config.fingerprint()
+    assert payload["code_revision"] == "abc1234"
+    assert payload["level"] == "info"
+    assert payload["data"] == {"source": "unit"}
+
+    with pytest.raises(ValueError):
+        log.emit("", component="test")
+    with pytest.raises(ValueError):
+        log.emit("event", component="")
+
+
+def test_event_sink_failure_is_not_swallowed() -> None:
+    config = RuntimeConfig(run_id="run-4", scenario_id="sink-failure")
+    clock = FakeClock(0.0)
+
+    def fail_sink(_: str) -> None:
+        raise RuntimeError("disk-full")
+
+    log = EventLog(config, clock, sink=fail_sink)
+
+    with pytest.raises(RuntimeError, match="disk-full"):
+        log.emit("heartbeat", component="test")
+
+
+def test_supervisor_fails_safe_until_heartbeat_and_then_goes_stale() -> None:
+    clock = FakeClock(0.0)
+    supervisor = Supervisor(SupervisorConfig(stale_after_s=0.5), clock)
+
+    assert supervisor.state is SupervisorState.STALE
+    assert supervisor.is_ok() is False
+    with pytest.raises(SupervisorError):
+        supervisor.require_ok()
+
+    assert supervisor.heartbeat() is SupervisorState.OK
+    assert supervisor.is_ok() is True
+    assert supervisor.require_ok() is None
+
+    clock.advance(0.5)
+    assert supervisor.check() is SupervisorState.OK
+
+    clock.advance(0.01)
+    assert supervisor.check() is SupervisorState.STALE
+    assert supervisor.reason == "heartbeat-stale"
+    with pytest.raises(SupervisorError, match="heartbeat-stale"):
+        supervisor.require_ok()
+
+
+def test_supervisor_fault_is_sticky_and_reset_returns_to_stale() -> None:
+    clock = FakeClock(1.0)
+    supervisor = Supervisor(SupervisorConfig(stale_after_s=0.5), clock)
+    supervisor.heartbeat()
+
+    assert supervisor.fault("servo-disconnected") is SupervisorState.FAULT
+    assert supervisor.heartbeat() is SupervisorState.FAULT
+    assert supervisor.reason == "servo-disconnected"
+
+    assert supervisor.reset() is SupervisorState.STALE
+    assert supervisor.heartbeat() is SupervisorState.OK
+
+    with pytest.raises(ValueError):
+        supervisor.fault("")
+
+
+def test_supervisor_detects_clock_rollback_and_invalid_clock() -> None:
+    supervisor = Supervisor(SupervisorConfig(stale_after_s=0.5), FakeClock(10.0))
+    supervisor.heartbeat(10.0)
+
+    assert supervisor.check(9.0) is SupervisorState.FAULT
+    assert supervisor.reason == "clock-went-backwards"
+
+    heartbeat_rollback = Supervisor(SupervisorConfig(stale_after_s=0.5), FakeClock(10.0))
+    heartbeat_rollback.heartbeat(10.0)
+    assert heartbeat_rollback.heartbeat(9.0) is SupervisorState.FAULT
+    assert heartbeat_rollback.reason == "clock-went-backwards"
+
+    broken = Supervisor(SupervisorConfig(stale_after_s=0.5), FakeClock(10.0))
+    assert broken.heartbeat(math.nan) is SupervisorState.FAULT
+    assert broken.reason == "clock is not finite"

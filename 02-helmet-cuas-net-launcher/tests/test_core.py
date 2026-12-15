@@ -78,6 +78,19 @@ def test_distance_closing_speed_and_freshness() -> None:
     assert stale.ttc_s is None
 
 
+def test_distance_rejects_invalid_or_backwards_now() -> None:
+    tracker = DistanceTracker(DistanceConfig(stale_after_s=0.30))
+    tracker.update(3.0, 10.0)
+
+    assert tracker.is_fresh(float("nan")) is False
+    assert tracker.is_fresh(float("inf")) is False
+    assert tracker.is_fresh(9.0) is False
+    assert tracker.snapshot(float("nan")).age_s is None
+    assert tracker.snapshot(9.0).fresh is False
+    assert tracker.snapshot(9.0).age_s is None
+    assert tracker.snapshot(10.0).fresh is True
+
+
 def test_distance_ttc_and_invalid_samples() -> None:
     tracker = DistanceTracker()
     tracker.update(None, 0.0)

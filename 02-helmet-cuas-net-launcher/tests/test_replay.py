@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from helmet_cuas.replay import ReplaySample, load_csv, run_replay
+import json
+
+from helmet_cuas.replay import ReplaySample, load_csv, main, run_replay
 
 
 def test_replay_fast_approaching_target_triggers_once() -> None:
@@ -72,3 +74,19 @@ def test_replay_csv_loader(tmp_path) -> None:
     assert len(samples) == 2
     assert samples[0].area_px == 400.0
     assert samples[1].distance_m is None
+
+
+def test_replay_cli_prints_json_lines(tmp_path, capsys) -> None:
+    path = tmp_path / "replay.csv"
+    path.write_text(
+        "timestamp_s,area_px,distance_m\n0.0,400,3.8\n0.1,500,3.2\n0.2,560,2.6\n0.3,600,2.0\n",
+        encoding="utf-8",
+    )
+
+    assert main([str(path)]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    last = json.loads(lines[-1])
+
+    assert len(lines) == 4
+    assert last["fire"] is True
+    assert last["reason"] == "all-gates-passed"

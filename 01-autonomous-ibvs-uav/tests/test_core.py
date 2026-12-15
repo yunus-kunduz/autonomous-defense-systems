@@ -87,6 +87,15 @@ def test_tracking_command_clamps_vertical_and_yaw_rates() -> None:
     assert low.vz_mps == pytest.approx(config.min_descent_mps)
 
 
+def test_tracking_command_falls_back_on_nonfinite_projection() -> None:
+    config = GuidanceConfig()
+    expected = scan_command(config)
+
+    assert tracking_command(Projection(float("nan"), 240.0, 20, 20.0), config) == expected
+    assert tracking_command(Projection(320.0, float("nan"), 20, 20.0), config) == expected
+    assert tracking_command(Projection(320.0, 240.0, 20, float("nan")), config) == expected
+
+
 def test_scan_and_terminal_conditions() -> None:
     config = GuidanceConfig()
     assert scan_command(config).vx_mps == pytest.approx(1.0)

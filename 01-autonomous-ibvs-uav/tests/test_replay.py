@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import json
 import math
 
-from ibvs_uav.replay import TelemetrySample, load_csv, run_replay
+from ibvs_uav.replay import TelemetrySample, load_csv, main, run_replay
 
 
 def test_replay_far_target_tracks_but_keeps_payload_safe() -> None:
@@ -57,3 +58,16 @@ def test_replay_csv_loader(tmp_path) -> None:
     assert len(samples) == 2
     assert samples[1].north_m == 10.0
     assert samples[1].yaw_rad == 0.1
+
+
+def test_replay_cli_prints_json_lines(tmp_path, capsys) -> None:
+    path = tmp_path / "telemetry.csv"
+    path.write_text("north_m,east_m,altitude_m,yaw_rad\n0,0,25,0\n", encoding="utf-8")
+
+    assert main([str(path), "--target-north", "70", "--target-east", "25"]) == 0
+    output = capsys.readouterr().out.strip()
+    payload = json.loads(output)
+
+    assert payload["index"] == 0
+    assert payload["visible"] is True
+    assert payload["payload"] == "SAFE"
