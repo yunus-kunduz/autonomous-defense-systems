@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the two research prototypes. It complements
+This is a lightweight design-review FMEA for the three research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -30,7 +30,20 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | H-07 | CO₂ cartridge/valve mechanical failure | Injury or uncontrolled discharge | 5 | 2 | 3 | 30 | Mechanical guard, pressure-rated parts, cartridge removed for bench, no live testing near people | Engineering/bench review |
 | H-08 | Camera vibration/rolling shutter | Looming distortion or missed target | 4 | 3 | 3 | 36 | Global-shutter camera, replay clips, mounting stiffness review | Replay + bench |
 
-## 3. Review checklist
+## 3. Project 03 — Autonomous Ground Patrol UGV
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| G-01 | Missing, stale, or invalid forward-range sample | UGV drives into an obstacle | 5 | 3 | 2 | 30 | Obstacle guard starts blocked; missing/stale/future/invalid samples block; clear requires fresh sample past 1.2 m | Unit + simulation; bench required |
+| G-02 | Range sensor noise near stop threshold | Stop/start chatter | 3 | 3 | 2 | 18 | Stop 0.8 m / clear 1.2 m hysteresis | Unit |
+| G-03 | Telemetry loss, stale pose, or future timestamp | Guidance uses invalid state | 5 | 2 | 2 | 20 | Ordered safety gate checks missing/future/stale before command; stops and enters `SAFE` | Unit + simulation; bench required |
+| G-04 | Low battery or excessive tilt | Loss of control or motor brownout | 4 | 2 | 2 | 16 | Battery/tilt thresholds in safety gate; stop and `SAFE`; bench scaling check | Unit + simulation; bench required |
+| G-05 | Geofence breach or runaway patrol | Vehicle leaves the test area | 5 | 2 | 2 | 20 | Circular geofence gate; route return state; step-limit and supervisor safe exits | Unit + simulation; bench required |
+| G-06 | Serial link loss or malformed frame | Motors hold last command | 5 | 2 | 3 | 30 | Host clears frame and stops; `finally` sends `S`; firmware watchdog is required but not included | Fake-transport tests; firmware + bench required |
+| G-07 | Wheel sign/scale error | Vehicle drives in the wrong direction | 4 | 3 | 2 | 24 | Differential mix/clamp; mm/s protocol; raised-wheel direction check | Unit; bench required |
+| G-08 | Kinematic simulation treated as physical validation | Unsafe confidence / field incident | 5 | 2 | 2 | 20 | `sim` evidence label, explicit summary note, checklist, docs distinguish ideal plant from hardware | Tests + review; bench required |
+
+## 4. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
@@ -39,8 +52,10 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 - [ ] Residual risk is recorded in the risk register.
 - [ ] Any new sensor or actuator adds a failure mode and a test.
 
-## 4. Limitations
+## 5. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
-reliability, aviation, or medical-device review. Hardware tests must be performed with
-actuators isolated and the CO₂ cartridge removed.
+reliability, aviation, motor-vehicle, or medical-device review. Hardware tests must be
+performed with actuators isolated, the CO₂ cartridge removed, propellers/payloads removed,
+and UGV drive wheels raised. The UGV microcontroller firmware and independent watchdog are
+outside this repository and must be reviewed before any powered test.

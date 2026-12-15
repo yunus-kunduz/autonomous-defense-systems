@@ -99,7 +99,7 @@ class RuntimeSession:
             handle = event_handle
 
             def write_line(line: str) -> None:
-                event_handle.write(line)
+                event_handle.write(line + "\n")
 
             sink = write_line
 

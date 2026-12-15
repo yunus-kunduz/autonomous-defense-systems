@@ -220,3 +220,21 @@ def test_runtime_session_propagates_event_log_setup_failure_without_a_sink(
             code_revision="abc1234",
             clock=FakeClock(),
         )
+
+
+def test_runtime_session_writes_one_json_object_per_line(tmp_path) -> None:
+    path = tmp_path / "events.jsonl"
+    with RuntimeSession.create(
+        "TEST",
+        scenario_id="jsonl-lines",
+        evidence_level=EvidenceLevel.UNIT,
+        code_revision="abc1234",
+        event_path=path,
+        clock=FakeClock(),
+    ) as session:
+        session.events.emit("first", component="test")
+        session.events.emit("second", component="test")
+
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert [json.loads(line)["event"] for line in lines] == ["first", "second"]
+    assert [json.loads(line)["sequence"] for line in lines] == [0, 1]

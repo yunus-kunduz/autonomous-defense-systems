@@ -9,17 +9,18 @@ COV ?= --cov --cov-report=term-missing --cov-fail-under=90
 
 help:
 	@echo "Targets:"
-	@echo "  install-dev  Install both packages with test/lint dependencies"
+	@echo "  install-dev  Install all packages with test/lint dependencies"
 	@echo "  format       Format Python files with Ruff"
 	@echo "  lint         Run Ruff checks and formatting verification"
-	@echo "  typecheck    Run strict mypy checks for both Python packages"
-	@echo "  test         Run unit tests with coverage for both projects"
+	@echo "  typecheck    Run strict mypy checks for all Python packages"
+	@echo "  test         Run unit tests with coverage for all projects"
 	@echo "  mutation     Run the manual mutation-testing target (mutmut)"
 	@echo "  check        Run lint, typecheck, and test"
 
 install-dev:
 	$(PYTHON) -m pip install -e "01-autonomous-ibvs-uav[dev]"
 	$(PYTHON) -m pip install -e "02-helmet-cuas-net-launcher[dev]"
+	$(PYTHON) -m pip install -e "03-autonomous-ground-patrol-ugv[dev]"
 
 format:
 	$(RUFF) format .
@@ -31,13 +32,16 @@ lint:
 typecheck:
 	cd 01-autonomous-ibvs-uav && $(MYPY) src/ibvs_uav
 	cd 02-helmet-cuas-net-launcher && $(MYPY) src/helmet_cuas
+	cd 03-autonomous-ground-patrol-ugv && $(MYPY) src/patrol_ugv src/sim_patrol.py src/hardware_patrol.py
 
 test:
 	cd 01-autonomous-ibvs-uav && $(PYTEST) $(COV)
 	cd 02-helmet-cuas-net-launcher && $(PYTEST) $(COV)
+	cd 03-autonomous-ground-patrol-ugv && $(PYTEST) $(COV)
 
 mutation:
 	cd 01-autonomous-ibvs-uav && $(MUTMUT) run
 	cd 02-helmet-cuas-net-launcher && $(MUTMUT) run
+	cd 03-autonomous-ground-patrol-ugv && $(MUTMUT) run
 
 check: lint typecheck test

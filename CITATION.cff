@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this repository in academic or engineering work, please cite it using the metadata below."
 title: "Autonomous Defense Systems"
-abstract: "Research prototypes for autonomous IBVS UAV terminal guidance and a helmet-mounted counter-UAS net launcher, including ArduPilot/MAVLink, YOLOv8, Raspberry Pi, and hardware safety documentation."
+abstract: "Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, and a differential-drive ground patrol UGV, including ArduPilot/MAVLink, YOLOv8, Raspberry Pi, kinematic simulation, and hardware safety documentation."
 authors:
   - family-names: "Kunduz"
     given-names: "Yunus"
 date-released: "2026-12-15"
-version: "0.7.0"
+version: "0.8.0"
 license: "MIT"
 repository-code: "https://github.com/yunus-kunduz/autonomous-defense-systems"
 keywords:
@@ -19,4 +19,8 @@ keywords:
   - "counter-UAS"
   - "Raspberry Pi"
   - "embedded systems"
+  - "ground robot"
+  - "UGV"
+  - "differential drive"
+  - "safety simulation"
 type: "software"
