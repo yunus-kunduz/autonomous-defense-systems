@@ -21,7 +21,8 @@ capabilities, `PATCH` for fixes and documentation.
   faults, and reset behavior.
 - `py.typed` markers and strict `mypy` checks for both packages.
 - CI type-check and 90% coverage gates; package builds still run after quality checks.
-- Automated suite expanded to 90 tests (43 for Project 01, 47 for Project 02).
+- CI smoke-installs each built wheel, imports its runtime package, and runs `twine check`.
+- Automated suite expanded to 98 tests (47 for Project 01, 51 for Project 02).
 
 ### Changed
 
@@ -32,12 +33,19 @@ capabilities, `PATCH` for fixes and documentation.
 
 ### Safety
 
+- The hardware UAV loop now calls the shared `tracking_command` guidance law instead of
+  duplicating unclamped yaw/descent math.
 - Non-finite projection values now fall back to the slow scan command instead of producing
   an aggressive guidance command.
 - Distance freshness rejects non-finite or backwards timestamps, so a clock rollback cannot
   make stale ToF data look fresh.
 - The supervisor rejects a heartbeat timestamp that moves backwards instead of accepting it
-  as fresh evidence.
+  as fresh evidence. An empty fault reason latches `unspecified-fault` instead of raising
+  and leaving the supervisor in `OK`.
+- Event logs reject non-finite timestamps and data, emit strict JSON (`allow_nan=False`),
+  and do not record an event in memory when the sink write fails.
+- `RuntimeConfig.from_mapping` rejects unknown keys, wrong types, empty identifiers, and
+  `bool` freshness limits; non-unit evidence requires an explicit code revision.
 - The supervisor is not yet wired into the live entry points. Existing `try/finally` safe
   paths remain authoritative until Phase 2 adapter integration.
 - Event data is explicitly limited to derived metrics and reason strings; no credentials,

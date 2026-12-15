@@ -110,12 +110,14 @@ class Supervisor:
             raise SupervisorError(f"supervisor is {state.value}: {self._reason or 'unknown'}")
 
     def fault(self, reason: str) -> SupervisorState:
-        """Latch a fault. Only an explicit ``reset`` clears it."""
+        """Latch a fault. Only an explicit ``reset`` clears it.
 
-        if not reason.strip():
-            raise ValueError("reason must not be empty")
+        ``fault`` must always fail closed, even if the caller only has an empty exception
+        message. An empty reason is recorded as ``unspecified-fault``.
+        """
+
         self._state = SupervisorState.FAULT
-        self._reason = reason
+        self._reason = reason.strip() or "unspecified-fault"
         return self._state
 
     def reset(self) -> SupervisorState:

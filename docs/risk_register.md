@@ -21,8 +21,8 @@ changes.
 | R-13 | Unlawful use or operation in restricted airspace | L | H | README warning; operator responsibility; local law/airspace review | Documentation |
 | R-14 | Python/OpenCV/ML version drift breaks deployment | M | M | CI matrix, pinned requirements, package build job | CI |
 | R-15 | Hardware test performed with propellers/cartridge installed | L | H | Mandatory checklist sign-off; remove actuators before powered tests | Process control |
-| R-16 | Missing or inconsistent run evidence makes a result irreproducible | M | M | Versioned JSONL events with run ID, scenario ID, config hash, and evidence level | Unit + review |
-| R-17 | Supervisor exists but is not yet wired into live entry points | M | H | Documented Phase 2 integration gate; existing `try/finally` safe paths remain authoritative | Code review; Phase 2 |
+| R-16 | Missing or inconsistent run evidence makes a result irreproducible | M | M | Versioned JSONL events with run ID, scenario ID, code revision, config hash, and evidence level; non-finite values are rejected | Unit + review |
+| R-17 | Supervisor and event log exist but are not yet wired into live entry points | M | H | Documented Phase 2 integration gate; existing `try/finally` safe paths remain authoritative | Code review; Phase 2 |
 
 ## Review triggers
 

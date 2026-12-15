@@ -6,8 +6,9 @@ require explicit test evidence and a safety review.
 
 ## Development setup
 
-Python 3.10+ is required. The unit-test suite uses only the standard library plus `pytest`;
-optional application dependencies are not needed for the core tests.
+Python 3.10+ is required. The core test suite uses `pytest`, `pytest-cov`, `hypothesis`,
+and `mypy` in addition to the standard library; optional application dependencies are not
+needed for the core tests.
 
 ```bash
 python3 -m venv .venv
@@ -31,9 +32,10 @@ python -m pip install -r requirements.txt
 ## Before opening a pull request
 
 1. Keep changes scoped to one project unless a root-level change is required.
-2. Add or update unit tests for pure logic (geometry, guidance, state machines, trigger
-   gating, freshness checks).
-3. Run `make check` and `make format`.
+2. Add or update unit and property tests for pure logic (geometry, guidance, state
+   machines, trigger gating, freshness checks).
+3. Run `make check`; this includes Ruff, strict `mypy`, and the 90% coverage gate. Run
+   `make format` before committing formatting changes.
 4. Update the relevant README, safety checklist, or risk register when behavior or limits
    change.
 5. Describe hardware validation separately from software tests. Do not claim a flight or

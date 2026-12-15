@@ -9,7 +9,7 @@ ends with a green CI run and updated documentation.
 - Documentation and credential cleanup.
 - Repository-wide README, security policy, contribution guide.
 
-## Phase 1 — Architecture and quality gates (this change)
+## Phase 1 — Architecture and quality gates (complete)
 
 - [x] Pure core packages for both projects.
 - [x] Unit tests for geometry, guidance, payload policy, mission/launcher state, looming,
@@ -18,7 +18,7 @@ ends with a green CI run and updated documentation.
 - [x] Requirements, architecture, validation, risk, ADR, and evaluation protocol docs.
 - [x] README links and documented limitations.
 
-## Phase 1.5 — Runtime, coverage, and fault injection (this change)
+## Phase 1.5 — Runtime, coverage, and fault injection (v0.4.0)
 
 - [x] Strict `mypy` checks for both core packages.
 - [x] 90% coverage floor with branch coverage.

@@ -1,28 +1,53 @@
 from __future__ import annotations
 
-import re
+import ast
+import sys
+from collections.abc import Iterator
 from pathlib import Path
 
-FORBIDDEN_IMPORTS = (
-    "adafruit",
-    "board",
-    "busio",
-    "cv2",
-    "numpy",
-    "pymavlink",
-    "RPi",
-    "ultralytics",
+PACKAGE_DIR = Path(__file__).parents[1] / "src" / "helmet_cuas"
+FORBIDDEN_IMPORTS = frozenset(
+    {
+        "adafruit",
+        "board",
+        "busio",
+        "cv2",
+        "numpy",
+        "pymavlink",
+        "RPi",
+        "ultralytics",
+    }
 )
 
 
-def test_core_and_runtime_have_no_hardware_or_ml_imports() -> None:
-    package_dir = Path(__file__).parents[1] / "src" / "helmet_cuas"
+def _imported_top_level_modules(path: Path) -> Iterator[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                yield alias.name.split(".", 1)[0]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            yield node.module.split(".", 1)[0]
 
+
+def test_core_and_runtime_have_no_hardware_or_ml_imports() -> None:
     for folder in ("core", "runtime"):
-        for path in (package_dir / folder).glob("*.py"):
-            text = path.read_text(encoding="utf-8")
-            for module in FORBIDDEN_IMPORTS:
-                pattern = rf"^\s*(?:from|import)\s+{re.escape(module)}\b"
-                assert re.search(pattern, text, flags=re.MULTILINE) is None, (
-                    f"{path.name} must not import {module}"
+        for path in (PACKAGE_DIR / folder).rglob("*.py"):
+            for module in _imported_top_level_modules(path):
+                assert module not in FORBIDDEN_IMPORTS, (
+                    f"{path.relative_to(PACKAGE_DIR)} must not import {module}"
                 )
+
+
+def test_runtime_imports_only_stdlib_and_relative_modules() -> None:
+    for path in (PACKAGE_DIR / "runtime").rglob("*.py"):
+        for module in _imported_top_level_modules(path):
+            assert module in sys.stdlib_module_names, (
+                f"{path.relative_to(PACKAGE_DIR)} imports non-stdlib module {module}"
+            )
+
+
+def test_entry_points_use_core_trigger() -> None:
+    text = (PACKAGE_DIR.parent / "helmet_cuas_detector.py").read_text(encoding="utf-8")
+    assert "from helmet_cuas.core.trigger import" in text
+    assert "evaluate_trigger(" in text
