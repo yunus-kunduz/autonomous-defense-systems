@@ -26,7 +26,9 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Trigger evaluator | Each gate independently blocks; all gates allow | CUAS-01…CUAS-06 |
 | Launcher state | Fire-once and safe transitions | CUAS-07 |
 | Runtime events | Schema, sequence, config fingerprint, JSONL sink | C-08 |
+| Runtime session | Code-revision gate, optional sink, missing-revision abort, close/idempotence | C-08, C-09 |
 | Supervisor | Starts stale, heartbeat, stale timeout, sticky fault, clock rollback | C-09 |
+| Hardware adapters | MAVLink command framing/telemetry parsing, ToF polling, servo pulse sequence, OpenCV seams with fake objects | C-11, C-12, C-13 |
 | Property invariants | Clamp bounds, rotation distance, fail-safe gates, finite speed | C-10 |
 | Adapter/scenario harness | Scripted telemetry/frames/ranges, terminal/fire-once behavior, stale and invalid-input safe exits | C-11, C-12, UAV-04…UAV-08, CUAS-01…CUAS-07 |
 | Architecture | Core, runtime, adapters, and scenarios have no hardware/ML imports | N-01 |
@@ -41,9 +43,11 @@ make check
 ```
 
 `make test` enforces a 90% coverage floor for each package. The current suites cover the
-core, replay, runtime, scenario, property, and architecture checks; hardware entry points
-are validated by bench procedures instead of unit coverage. Scenario tests use only
-in-memory adapters and synthetic fixtures; they are not SITL, bench, or field evidence.
+core, replay, runtime, session, hardware-adapter seams, scenario, property, and architecture
+checks; hardware entry points are validated by bench procedures instead of unit coverage.
+Concrete MAVLink/camera/ToF/servo adapters are tested with fake underlying objects only.
+Scenario tests use only in-memory adapters and synthetic fixtures; they are not SITL,
+bench, or field evidence.
 
 ## 2.1 Fault-injection matrix
 
@@ -56,16 +60,21 @@ in-memory adapters and synthetic fixtures; they are not SITL, bench, or field ev
 | Stale ToF | Closing speed zeroed; trigger blocked |
 | NaN/out-of-range range | Trigger blocked with a stable reason |
 | Invalid config mapping | `RuntimeConfig` rejects wrong types, unknown keys, and missing code revisions before a run can claim evidence |
+| Missing code revision | `RuntimeSession` aborts before the entry point opens hardware |
 | Event sink failure | Logging error propagates; the event is not recorded as successfully persisted and the entry point takes its safe path |
+| Optional hardware dependency missing | Concrete adapter raises a fail-closed error before a command is sent |
 
 ## 3. SITL validation (Project 01)
 
 1. Start the headless Gazebo server.
 2. Start ArduCopter SITL and confirm heartbeat and parameter load.
-3. Run the simulator controller.
-4. Record: takeoff altitude, time to first lock, terminal altitude/range, mode changes,
-   payload state transitions, and any MAVLink errors.
-5. Repeat with target offset, target loss, and `q` abort to verify search/RTL behavior.
+3. Set `IBVS_CODE_REVISION` if running outside a git checkout; optionally set
+   `IBVS_EVENT_LOG` to append JSONL evidence.
+4. Run the simulator controller.
+5. Record: takeoff altitude, time to first lock, terminal altitude/range, mode changes,
+   payload state transitions, supervisor transitions, event-log path, and any MAVLink
+   errors.
+6. Repeat with target offset, target loss, and `q` abort to verify search/RTL behavior.
 
 Acceptance: no payload arm event before the altitude/centering gate; commands remain within
 configured bounds; terminal event occurs once; RTL is requested on exit.
@@ -102,8 +111,11 @@ targets/stale ToF never trigger.
 - [ ] Payload servo disconnected from flight battery; observe PWM at boot and on target loss.
 - [ ] Verify `SAFE`/`ARMED` endpoints with a servo tester before linkage connection.
 - [ ] Confirm altitude source and `GLOBAL_POSITION_INT` timestamp behavior.
+- [ ] Verify MAVLink mode, arm, takeoff, velocity, and servo command framing with a
+      flight-controller bench setup.
 - [ ] Verify failsafe/RTL mode with propellers removed.
-- [ ] Confirm payload remains safe on telemetry loss.
+- [ ] Confirm payload remains safe on telemetry loss, supervisor stale/fault, and event-sink
+      failure.
 
 ### Project 02
 
@@ -111,6 +123,7 @@ targets/stale ToF never trigger.
 - [ ] Verify servo starts at safe duty and returns to safe after a commanded pulse.
 - [ ] Measure pulse width at the servo with an oscilloscope/logic analyzer.
 - [ ] Verify ToF timing budget, I²C address, and stale-reading behavior.
+- [ ] Verify the real ToF adapter clears interrupts and returns safe on read failure.
 - [ ] Verify physical Safe/Arm switch independently blocks actuation.
 - [ ] Check center of gravity and rail rigidity with the cartridge absent, then inert dummy.
 

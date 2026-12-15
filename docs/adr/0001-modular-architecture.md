@@ -34,13 +34,15 @@ Entry points may import those dependencies and call core functions.
 ### Negative / trade-offs
 
 - Entry-point scripts need a small amount of glue code.
-- Some legacy script structure remains around the core until adapters are extracted.
+- Hardware adapters still require bench validation; fake-object tests only prove command
+  framing and safe transitions.
 - The package boundary must be maintained deliberately; adding a hardware import to core is
   a review-blocking violation.
 
 ## Follow-up
 
-- Extract MAVLink, camera, ToF, and servo adapters when replay/hardware-in-the-loop support
-  is added.
-- Add coverage reporting and mutation tests for safety gates.
+- Real MAVLink, camera, ToF, and servo adapters and live supervisor/event-log wiring are in
+  place; revalidate them in deterministic SITL and on the bench.
+- Add SITL launch/replay capture, safety-critical branch coverage, and mutation tests for
+  safety gates.
 - Keep entry points thin; they should configure, acquire, call core, and actuate.

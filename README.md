@@ -40,8 +40,9 @@ autonomous-defense-systems/
 │   ├── scenarios/               # Synthetic replay fixtures (not field data)
 │   ├── src/
 │   │   ├── ibvs_uav/core/       # Pure geometry, guidance, payload, mission state
-│   │   ├── ibvs_uav/runtime/    # Clock, config, JSONL events, safety supervisor
+│   │   ├── ibvs_uav/runtime/    # Clock, config, events, supervisor, runtime session
 │   │   ├── ibvs_uav/adapters.py # Telemetry/payload protocols and fakes
+│   │   ├── ibvs_uav/hardware_io.py # MAVLink and OpenCV adapters
 │   │   ├── ibvs_uav/scenario.py # Deterministic mission scenario harness
 │   │   ├── sim_ibvs_strike.py
 │   │   └── hardware_ibvs_strike.py
@@ -54,8 +55,9 @@ autonomous-defense-systems/
 │   ├── scenarios/               # Synthetic replay fixtures (not field data)
 │   ├── src/
 │   │   ├── helmet_cuas/core/    # Pure looming, distance, trigger, launcher state
-│   │   ├── helmet_cuas/runtime/ # Clock, config, JSONL events, safety supervisor
+│   │   ├── helmet_cuas/runtime/ # Clock, config, events, supervisor, runtime session
 │   │   ├── helmet_cuas/adapters.py  # Frame/range/launcher protocols and fakes
+│   │   ├── helmet_cuas/hardware_io.py # OpenCV, VL53L1X, and GPIO servo adapters
 │   │   ├── helmet_cuas/scenario.py  # Deterministic intercept harness
 │   │   └── helmet_cuas_detector.py
 │   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
@@ -165,12 +167,21 @@ Runtime support lives in `src/<package>/runtime/`:
 - `config.py` — validated run metadata and stable config fingerprints.
 - `events.py` — versioned JSONL events for evidence and replay logs.
 - `supervisor.py` — heartbeat/stale-data supervisor with sticky faults.
+- `session.py` — code-revision/evidence gate and optional JSONL sink bootstrap.
 
 The adapter modules (`src/<package>/adapters.py`) define small telemetry/frame/range/
-actuator protocols plus deterministic fakes. The scenario modules (`scenario.py`) drive the
-existing core through the supervisor and JSONL event log for finite test sequences. These
-are library-level seams: the live SITL, hardware, and detector entry points still own their
-`try/finally` safe shutdown paths and have not yet been rewired to the supervisor.
+actuator protocols plus deterministic fakes. `hardware_io.py` provides concrete MAVLink,
+OpenCV, VL53L1X, and GPIO-servo adapters with fake-friendly seams. The scenario modules
+(`scenario.py`) drive the existing core through the supervisor and JSONL event log for
+finite test sequences.
+
+The live SITL, hardware, and detector entry points now create a `RuntimeSession`, verify
+the code revision before opening hardware, heartbeat/check the supervisor around actuator
+commands, emit derived-metric events, and retain their `try/finally` safe shutdown paths.
+Set `IBVS_CODE_REVISION` or `HELMET_CODE_REVISION` when running outside a git checkout.
+Set `IBVS_EVENT_LOG` or `HELMET_EVENT_LOG` to append JSONL evidence to a file; otherwise
+events remain in-memory. This wiring is software integration only and has not been
+revalidated on SITL or hardware.
 
 The synthetic CSV files under each project's `scenarios/` directory are regression fixtures,
 not recorded flight, camera, ToF, or field data. Offline replay commands are available after
@@ -202,12 +213,14 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 
 - Core safety logic has unit, property-based, and fault-injection tests plus CI coverage
   gates in both projects; this is not a substitute for hardware validation.
+- Real adapters are tested with fake MAVLink/camera/GPIO objects only. They have not been
+  validated with a flight controller, camera, ToF sensor, servo, or launcher.
 - The UAV pipeline is demonstrated in SITL with a synthetic perspective camera and
-  MAVLink telemetry; it is not a substitute for flight-controller tuning or real sensor
-  calibration.
-- The helmet detector has a desktop simulation path and a Raspberry Pi path, but the ToF
-  range gate, servo PWM endpoints, camera exposure, and Safe/Arm switch must be calibrated
-  on the actual assembly.
+  MAVLink telemetry; the runtime-wired entry point requires a fresh SITL rerun and is not
+  a substitute for flight-controller tuning or real sensor calibration.
+- The helmet detector has a desktop simulation path and a runtime-wired Raspberry Pi path,
+  but the ToF range gate, servo PWM endpoints, camera exposure, and Safe/Arm switch must be
+  calibrated on the actual assembly.
 - Hardware assembly drawings and CAD are prototypes. Verify fastener fit, center of
   gravity, cable strain relief, and fail-safe behavior before use.
 - No field-qualified or independently safety-certified configuration is included in this

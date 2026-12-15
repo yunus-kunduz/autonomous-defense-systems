@@ -1,10 +1,22 @@
+"""Helmet C-UAS detector entry point.
+
+The pure geometry, looming, distance, trigger, and state logic lives in
+:mod:`helmet_cuas.core`; this file owns OpenCV, the ToF sensor, the GPIO servo, and the
+runtime/event wiring. Desktop mode is a synthetic software test, not field evidence.
+"""
+
+from __future__ import annotations
+
 import time
+from typing import Any
 
 import cv2
 from helmet_cuas.core.distance import DistanceConfig, DistanceTracker
 from helmet_cuas.core.looming import LoomingConfig, LoomingTracker
 from helmet_cuas.core.state import LauncherState, LauncherStateMachine
 from helmet_cuas.core.trigger import TriggerConfig, TriggerInputs, evaluate_trigger
+from helmet_cuas.hardware_io import OpenCVCamera, RPiServoLauncher, VL53L1XRangeSource
+from helmet_cuas.runtime import EventLevel, EvidenceLevel, RuntimeSession
 
 try:
     import adafruit_vl53l1x  # type: ignore
@@ -58,14 +70,16 @@ LOOMING_CONFIG = LoomingConfig(
 
 
 class HelmetCUASController:
-    def __init__(self):
+    def __init__(self) -> None:
         self.launcher = LauncherStateMachine(LauncherState.SAFE)
         self.looming = LoomingTracker(LOOMING_CONFIG)
         self.distance = DistanceTracker(
             DistanceConfig(history_size=5, stale_after_s=TOF_STALE_SECONDS)
         )
-        self.pwm = None
-        self.tof = None
+        self.pwm: Any | None = None
+        self.tof: Any | None = None
+        self.range_source: VL53L1XRangeSource | None = None
+        self.launcher_actuator: RPiServoLauncher | None = None
 
         if HARDWARE_MODE:
             GPIO.setmode(GPIO.BCM)
@@ -74,30 +88,31 @@ class HelmetCUASController:
             self.pwm.start(SERVO_SAFE_DUTY)
             time.sleep(0.3)
             self.pwm.ChangeDutyCycle(0)
+            self.launcher_actuator = RPiServoLauncher(
+                self.pwm,
+                safe_duty=SERVO_SAFE_DUTY,
+                fire_duty=SERVO_FIRE_DUTY,
+            )
 
             i2c = busio.I2C(board.SCL, board.SDA)
             self.tof = adafruit_vl53l1x.VL53L1X(i2c)
             self.tof.distance_mode = 2
             self.tof.timing_budget = 33
             self.tof.start_ranging()
+            self.range_source = VL53L1XRangeSource(self.tof)
             print("[DONANIM] VL53L1X ToF ve MG90S Servo (SAFE) başlatıldı.")
 
     @property
-    def fired(self):
+    def fired(self) -> bool:
         return self.launcher.fired
 
-    def get_distance_m(self):
-        if HARDWARE_MODE and self.tof is not None:
-            if self.tof.data_ready:
-                dist_cm = self.tof.distance
-                self.tof.clear_interrupt()
-                if dist_cm is not None and dist_cm > 0:
-                    return dist_cm / 100.0
-            return None
+    def get_distance_m(self) -> float | None:
+        if self.range_source is not None:
+            return self.range_source.poll(time.time())
         # Masaüstü simülasyonda yaklaşma hızı testi için yapay 12 m/s yaklaşma üretir
         return max(0.8, 3.8 - ((time.time() * 12.0) % 3.2))
 
-    def trigger_net_launcher(self):
+    def trigger_net_launcher(self) -> None:
         if not self.launcher.fire():
             return
         print(
@@ -106,13 +121,10 @@ class HelmetCUASController:
 
         pulse_complete = False
         try:
-            if HARDWARE_MODE and self.pwm is not None:
-                self.pwm.ChangeDutyCycle(SERVO_FIRE_DUTY)
-                time.sleep(0.25)
-                self.pwm.ChangeDutyCycle(SERVO_SAFE_DUTY)
-                time.sleep(0.25)
-                self.pwm.ChangeDutyCycle(0)
-            pulse_complete = True
+            if self.launcher_actuator is not None:
+                pulse_complete = self.launcher_actuator.pulse()
+            else:
+                pulse_complete = True
         finally:
             if pulse_complete:
                 if self.launcher.state is LauncherState.FIRING:
@@ -120,49 +132,99 @@ class HelmetCUASController:
             else:
                 self.launcher.fault()
 
-    def cleanup(self):
-        if HARDWARE_MODE:
-            if self.tof is not None:
-                self.tof.stop_ranging()
-            if self.pwm is not None:
+    def cleanup(self) -> None:
+        try:
+            if self.launcher_actuator is not None:
+                self.launcher_actuator.close()
+            elif self.pwm is not None:
                 self.pwm.ChangeDutyCycle(SERVO_SAFE_DUTY)
                 time.sleep(0.2)
                 self.pwm.stop()
-            GPIO.cleanup()
+        finally:
+            try:
+                if self.range_source is not None:
+                    self.range_source.close()
+            finally:
+                if HARDWARE_MODE:
+                    GPIO.cleanup()
 
 
-def main():
-    cuas = HelmetCUASController()
-    cap = cv2.VideoCapture(CAMERA_ID)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, FRAME_W)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_H)
-    cap.set(cv2.CAP_PROP_FPS, TARGET_FPS)
-
-    bg_sub = cv2.createBackgroundSubtractorMOG2(history=40, varThreshold=36, detectShadows=False)
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
-
-    roi_x1 = int(FRAME_W * (1 - CENTER_ROI_RATIO) / 2)
-    roi_x2 = int(FRAME_W * (1 + CENTER_ROI_RATIO) / 2)
-    roi_y1 = int(FRAME_H * (1 - CENTER_ROI_RATIO) / 2)
-    roi_y2 = int(FRAME_H * (1 + CENTER_ROI_RATIO) / 2)
-
-    start_time = time.time()
-    last_dist = 9.99
-    closing_speed = 0.0
-    print("[SİSTEM] Kamera ısınma süreci (1.5 sn)...")
-
+def main() -> int:
+    runtime = RuntimeSession.create(
+        "HELMET",
+        scenario_id="helmet-detector",
+        evidence_level=EvidenceLevel.BENCH if HARDWARE_MODE else EvidenceLevel.REPLAY,
+    )
+    cuas: HelmetCUASController | None = None
+    camera: OpenCVCamera | None = None
     try:
-        while cap.isOpened():
-            ret, frame = cap.read()
-            if not ret:
+        if runtime.event_path is not None:
+            print(f"[RUNTIME] JSONL events: {runtime.event_path}")
+        else:
+            print("[RUNTIME] JSONL sink disabled; set HELMET_EVENT_LOG for durable evidence.")
+        cuas = HelmetCUASController()
+        camera = OpenCVCamera.open(
+            CAMERA_ID,
+            width=FRAME_W,
+            height=FRAME_H,
+            fps=TARGET_FPS,
+        )
+        runtime.events.emit(
+            "entrypoint.start",
+            component="helmet_cuas_detector",
+            data={
+                "hardware_mode": HARDWARE_MODE,
+                "camera_id": CAMERA_ID,
+                "frame_width": FRAME_W,
+                "frame_height": FRAME_H,
+            },
+        )
+
+        bg_sub = cv2.createBackgroundSubtractorMOG2(
+            history=40, varThreshold=36, detectShadows=False
+        )
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+
+        roi_x1 = int(FRAME_W * (1 - CENTER_ROI_RATIO) / 2)
+        roi_x2 = int(FRAME_W * (1 + CENTER_ROI_RATIO) / 2)
+        roi_y1 = int(FRAME_H * (1 - CENTER_ROI_RATIO) / 2)
+        roi_y2 = int(FRAME_H * (1 + CENTER_ROI_RATIO) / 2)
+
+        start_time = time.time()
+        last_dist = 9.99
+        closing_speed = 0.0
+        last_event_s = 0.0
+        warmup_announced = False
+        had_target = False
+        runtime.supervisor.heartbeat()
+        print("[SİSTEM] Kamera ısınma süreci (1.5 sn)...")
+
+        while camera.is_opened:
+            frame = camera.read()
+            if frame is None:
                 break
+
+            # The camera/UI can block; check freshness before any CV or actuator work.
+            if not runtime.supervisor.is_ok():
+                runtime.events.emit(
+                    "cuas.safe",
+                    component="helmet_cuas_detector",
+                    level=EventLevel.WARNING,
+                    data={
+                        "reason": runtime.supervisor.state.value,
+                        "detail": runtime.supervisor.reason,
+                    },
+                )
+                break
+            runtime.supervisor.heartbeat()
 
             now = time.time()
             elapsed = now - start_time
-            cuas.distance.update(cuas.get_distance_m(), now)
-            distance = cuas.distance.snapshot(now)
-            last_dist = distance.distance_m if distance.distance_m is not None else 9.99
-            closing_speed = distance.closing_speed_mps
+            distance = cuas.get_distance_m()
+            cuas.distance.update(distance, now)
+            snapshot = cuas.distance.snapshot(now)
+            last_dist = snapshot.distance_m if snapshot.distance_m is not None else 9.99
+            closing_speed = snapshot.closing_speed_mps
 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             fg_mask = bg_sub.apply(gray)
@@ -170,6 +232,13 @@ def main():
 
             # Isınma süresi dolmadan tetikleme mekanizması kilitlidir
             if elapsed < WARMUP_SECONDS:
+                if not warmup_announced:
+                    runtime.events.emit(
+                        "cuas.warmup",
+                        component="helmet_cuas_detector",
+                        data={"warmup_seconds": WARMUP_SECONDS},
+                    )
+                    warmup_announced = True
                 cv2.putText(
                     frame, "WARMING UP...", (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1
                 )
@@ -201,6 +270,13 @@ def main():
                         best_box = (x, y, w, h, area)
 
             if best_box:
+                if not had_target:
+                    runtime.events.emit(
+                        "cuas.target-acquired",
+                        component="helmet_cuas_detector",
+                        data={"area_px": best_box[4], "distance_m": last_dist},
+                    )
+                    had_target = True
                 x, y, w, h, area = best_box
                 is_approaching = False if cuas.fired else cuas.looming.update(area)
 
@@ -210,18 +286,56 @@ def main():
                         TriggerInputs(
                             looming=is_approaching,
                             fired=cuas.fired,
-                            distance=distance,
+                            distance=snapshot,
                         ),
                         TRIGGER_CONFIG,
                     )
                     if decision.fire:
+                        # Re-check after CV work and immediately before the actuator.
+                        if not runtime.supervisor.is_ok():
+                            runtime.events.emit(
+                                "cuas.safe",
+                                component="helmet_cuas_detector",
+                                level=EventLevel.WARNING,
+                                data={
+                                    "reason": runtime.supervisor.state.value,
+                                    "detail": runtime.supervisor.reason,
+                                },
+                            )
+                            break
                         cuas.trigger_net_launcher()
+                        runtime.events.emit(
+                            "cuas.fire",
+                            component="helmet_cuas_detector",
+                            level=EventLevel.WARNING,
+                            data={
+                                "distance_m": last_dist,
+                                "closing_speed_mps": closing_speed,
+                                "looming": is_approaching,
+                                "fired": cuas.fired,
+                                "launcher_state": cuas.launcher.state.value,
+                            },
+                        )
+                        if cuas.launcher.state is LauncherState.FAULT:
+                            runtime.events.emit(
+                                "cuas.launcher-fault",
+                                component="helmet_cuas_detector",
+                                level=EventLevel.ERROR,
+                                data={"reason": "servo pulse did not complete"},
+                            )
 
                 color = (0, 0, 255) if is_approaching else (0, 255, 255)
                 cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
             else:
                 # Hedef kaybolduğunda eski alan/mesafe geçmişiyle yanlış tetikleme
                 # yapılmasını engelle.
+                if had_target:
+                    runtime.events.emit(
+                        "cuas.target-lost",
+                        component="helmet_cuas_detector",
+                        data={"distance_m": last_dist},
+                    )
+                    had_target = False
                 cuas.looming.reset()
                 cuas.distance.clear()
 
@@ -237,18 +351,54 @@ def main():
                 1,
             )
 
+            if now - last_event_s >= 0.5:
+                runtime.events.emit(
+                    "cuas.tick",
+                    component="helmet_cuas_detector",
+                    data={
+                        "distance_m": last_dist,
+                        "closing_speed_mps": closing_speed,
+                        "fired": cuas.fired,
+                        "launcher_state": cuas.launcher.state.value,
+                        "has_target": best_box is not None,
+                    },
+                )
+                last_event_s = now
+
             if not HARDWARE_MODE:
                 cv2.imshow("Helmet C-UAS Detector", frame)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
 
+        return 0
     finally:
-        cuas.cleanup()
-        cap.release()
-        # opencv-python-headless (Raspberry Pi deployment) has no HighGUI.
-        if not HARDWARE_MODE:
-            cv2.destroyAllWindows()
+        try:
+            if cuas is not None:
+                cuas.cleanup()
+        finally:
+            try:
+                if camera is not None:
+                    camera.release()
+            finally:
+                try:
+                    # opencv-python-headless (Raspberry Pi deployment) has no HighGUI.
+                    if not HARDWARE_MODE:
+                        cv2.destroyAllWindows()
+                finally:
+                    try:
+                        runtime.events.emit(
+                            "cuas.end",
+                            component="helmet_cuas_detector",
+                            data={
+                                "launcher_state": (
+                                    cuas.launcher.state.value if cuas is not None else "UNKNOWN"
+                                ),
+                                "fired": cuas.fired if cuas is not None else False,
+                            },
+                        )
+                    finally:
+                        runtime.close()
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

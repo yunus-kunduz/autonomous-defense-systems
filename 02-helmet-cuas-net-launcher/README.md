@@ -28,8 +28,9 @@ helmet-cuas-net-launcher/
 ├── src/
 │   ├── helmet_cuas/
 │   │   ├── core/                                                   # Pure looming, distance, trigger, launcher state
-│   │   ├── runtime/                                                # Clock, config, JSONL events, safety supervisor
+│   │   ├── runtime/                                                # Clock, config, events, supervisor, session
 │   │   ├── adapters.py                                             # Frame/range/launcher protocols and deterministic fakes
+│   │   ├── hardware_io.py                                          # OpenCV, VL53L1X, and GPIO servo adapters
 │   │   └── scenario.py                                             # Deterministic intercept scenario over core + runtime
 │   └── helmet_cuas_detector.py                                     # 120 FPS detector + ToF/trigger entry point
 ├── tests/                                                          # Core, replay, runtime, property, and architecture tests
@@ -54,10 +55,18 @@ Runtime support lives in `src/helmet_cuas/runtime/`:
 - `config.py` — validated run/scenario metadata and config fingerprint.
 - `events.py` — versioned JSONL event log.
 - `supervisor.py` — heartbeat and stale-data supervisor with sticky faults.
+- `session.py` — evidence/code-revision gate and optional JSONL sink.
 
 `adapters.py` defines `FrameSource`, `RangeSource`, and `LauncherActuator` protocols plus
-in-memory scripted sources and a recording launcher. `scenario.py` runs a finite sequence
-through looming, distance, trigger, launcher state, the supervisor, and the event log. The
+in-memory scripted sources and a recording launcher. `hardware_io.py` wraps OpenCV,
+VL53L1X, and GPIO PWM behind `OpenCVCamera`, `VL53L1XRangeSource`, and `RPiServoLauncher`
+seams. `scenario.py` runs a finite sequence through looming, distance, trigger, launcher
+state, the supervisor, and the event log.
+
+`helmet_cuas_detector.py` creates a runtime session before touching GPIO, heartbeat/checks
+the supervisor around detection and firing, emits derived-metric events, and retains
+`try/finally` cleanup. Set `HELMET_CODE_REVISION` outside a git checkout and
+`HELMET_EVENT_LOG` for durable JSONL evidence. The wiring is not hardware validation. The
 synthetic CSV fixtures in `scenarios/` are regression inputs only, not recorded camera or
 ToF data.
 
@@ -126,8 +135,9 @@ ruff format --check .
 | Evidence | Status |
 | :--- | :--- |
 | Unit tests for looming, freshness, speed/TTC gates, and fire-once state | Automated in CI |
-| Desktop synthetic-distance run | Demonstrated; rerun required |
+| Desktop synthetic-distance run | Demonstrated before runtime wiring; rerun required |
 | Adapter/scenario harness with synthetic fixtures | Automated in CI; not camera, launcher, or field evidence |
+| Real camera/ToF/servo adapters and live runtime wiring | Fake-object tests only; bench rerun required |
 | ToF timing, servo pulse endpoints, and Safe/Arm switch | **Bench required** |
 | Field/operational performance | **Not claimed** |
 

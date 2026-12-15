@@ -11,8 +11,9 @@ autonomous-defense-systems/
 │   ├── src/
 │   │   ├── ibvs_uav/              # installable package
 │   │   │   ├── core/              # pure geometry, guidance, state, payload policy
-│   │   │   ├── runtime/           # clock, config, events, supervisor
+│   │   │   ├── runtime/           # clock, config, events, supervisor, session
 │   │   │   ├── adapters.py        # protocol seams and deterministic fakes
+│   │   │   ├── hardware_io.py     # MAVLink/OpenCV adapters
 │   │   │   └── scenario.py        # deterministic mission harness
 │   │   ├── sim_ibvs_strike.py     # SITL entry point
 │   │   └── hardware_ibvs_strike.py
@@ -22,8 +23,9 @@ autonomous-defense-systems/
 │   ├── src/
 │   │   ├── helmet_cuas/           # installable package
 │   │   │   ├── core/              # looming, distance, trigger, state
-│   │   │   ├── runtime/           # clock, config, events, supervisor
+│   │   │   ├── runtime/           # clock, config, events, supervisor, session
 │   │   │   ├── adapters.py        # protocol seams and deterministic fakes
+│   │   │   ├── hardware_io.py     # OpenCV/VL53L1X/GPIO adapters
 │   │   │   └── scenario.py        # deterministic intercept harness
 │   │   ├── helmet_cuas_detector.py
 │   │   └── ...
@@ -55,7 +57,9 @@ The runtime layer is stdlib-only and hardware-free. It provides:
 - versioned JSONL events (`schema_version`, `run_id`, `scenario_id`, `config_hash`,
   `code_revision`, `evidence_level`);
 - a heartbeat supervisor that starts `STALE`, becomes `OK` only after a heartbeat, and
-  latches `FAULT` until an explicit reset.
+  latches `FAULT` until an explicit reset;
+- a `RuntimeSession` bootstrap that resolves the code revision, constructs the supervisor
+  and event log, and optionally opens a JSONL sink before hardware initialization.
 
 The adapter modules define the intended I/O boundary:
 
@@ -64,10 +68,14 @@ TelemetrySource / PayloadActuator                 (Project 01)
 FrameSource / RangeSource / LauncherActuator      (Project 02)
 ```
 
-Deterministic fakes implement these protocols for scenario tests. `scenario.py` drives the
-same core, supervisor, and event log as a future SITL/live loop. The supervisor and event
-log are **not yet wired into the live entry points**; the existing `try/finally` safe paths
-remain authoritative until that integration lands.
+Deterministic fakes implement these protocols for scenario tests. `hardware_io.py`
+implements concrete MAVLink/OpenCV, OpenCV/VL53L1X, and GPIO-servo adapters with small
+fake-friendly seams. The live SITL, hardware, and detector entry points create a
+`RuntimeSession`, check the supervisor around actuator commands, emit events, and retain
+their `try/finally` safe paths. A missing code revision aborts before hardware opens; set
+`IBVS_CODE_REVISION`/`HELMET_CODE_REVISION` outside a git checkout and
+`IBVS_EVENT_LOG`/`HELMET_EVENT_LOG` for a durable sink. This wiring is software integration
+only; it has not been revalidated on SITL, bench, or field hardware.
 
 ## 2. Project 01 data flow
 
@@ -123,8 +131,10 @@ Key invariants:
 | Telemetry loss/stale altitude | Payload `SAFE`; no arm | N/A |
 | Target loss | Search state; payload `SAFE` | Clear looming history |
 | ToF loss/stale | N/A | Freshness gate blocks trigger |
+| Supervisor stale/fault | Stop guidance; payload `SAFE`; RTL path | Clear history; no trigger |
 | Invalid state transition | Raise explicit error; entry point returns to safe path | Same |
 | Process exception | `finally` forces payload/servo safe | `finally` forces servo safe and cleanup |
+| Event sink failure | Logging error propagates; `finally` safe path runs | Same |
 
 ## 5. Configuration, events, and secrets
 
@@ -152,9 +162,10 @@ TelemetrySource / PayloadActuator                 (Project 01)
 FrameSource / RangeSource / LauncherActuator      (Project 02)
 ```
 
-The fake adapters already drive deterministic scenarios through the same core. The next
-integration step is to implement the real adapters and wire the supervisor/event log into
-the live entry points. The expected parity check is the sequence of decision events and
-reason strings, not pixel-identical frames.
+The concrete adapters and live runtime wiring are now in place. Remaining Phase 2 work is a
+deterministic SITL launch/replay capture and safety-critical branch/mutation targets. The
+expected parity check is the sequence of decision events and reason strings, not
+pixel-identical frames. No SITL, bench, flight, launcher, or field evidence is claimed by
+the software wiring alone.
 
 See [ADR 0001](adr/0001-modular-architecture.md) for the decision record.

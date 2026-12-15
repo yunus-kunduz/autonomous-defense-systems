@@ -4,6 +4,53 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.6.0] — 2026-12-15
+
+### Added
+
+- `RuntimeSession` bootstrap in both `runtime/session.py` modules:
+  - resolves an explicit `code_revision`, `<PREFIX>_CODE_REVISION`, or the current git
+    `HEAD`;
+  - creates the validated `RuntimeConfig`, supervisor, and event log;
+  - optionally opens `<PREFIX>_EVENT_LOG` as a line-buffered JSONL sink before hardware
+    initialization;
+  - exposes idempotent `close()` and context-manager cleanup.
+- Concrete hardware adapters with fake-friendly seams:
+  - Project 01: `MavlinkVehicle` for heartbeat, mode/arm/takeoff, body-frame velocity,
+    servo, local telemetry, and relative altitude; `OpenCVCamera` for capture/release.
+  - Project 02: `OpenCVCamera`, `VL53L1XRangeSource`, and `RPiServoLauncher` for pulse and
+    safe-duty sequencing.
+- Live entry-point runtime wiring:
+  - `sim_ibvs_strike.py`, `hardware_ibvs_strike.py`, and `helmet_cuas_detector.py` create a
+    runtime session before opening hardware;
+  - heartbeat/check the supervisor around actuator commands;
+  - emit start, command/tick, target, terminal, safe, and shutdown events;
+  - retain `try/finally` safe shutdown and force payload/servo safe on exit.
+- Unit tests for runtime sessions, MAVLink command framing/telemetry parsing, ToF polling,
+  servo pulse ordering/failure safeing, and OpenCV seams.
+- `C-13` and R-18 document the adapter fail-closed/bench-validation boundary.
+
+### Changed
+
+- Package versions are now `0.6.0`.
+- README, architecture, requirements, validation plan, risk register, ADR, roadmap,
+  changelog, citation metadata, and the project page describe the adapter/runtime wiring.
+- Live runs require a code revision when not executed from a git checkout; set
+  `IBVS_CODE_REVISION` or `HELMET_CODE_REVISION`.
+- Automated suite expanded to 146 tests (69 for Project 01, 77 for Project 02), with
+  95.67% and 94.27% coverage respectively.
+
+### Safety
+
+- The supervisor is now checked before actuator commands in live loops, including after
+  YOLO/OpenCV processing and immediately before a launcher pulse.
+- Event-sink failures propagate instead of being reported as persisted; the entry-point
+  `finally` path then forces the payload/servo safe.
+- Concrete adapters are tested only with fake MAVLink/camera/GPIO objects. No SITL rerun,
+  bench, flight, launcher, or field validation is claimed by this release.
+- Desktop detector mode remains a synthetic software run, not camera or field evidence.
+- No live pyrotechnics, autonomous operation against people, or Safe/Arm bypass is added.
+
 ## [0.5.0] — 2026-12-15
 
 ### Added
