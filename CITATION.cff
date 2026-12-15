@@ -6,7 +6,7 @@ authors:
   - family-names: "Kunduz"
     given-names: "Yunus"
 date-released: "2026-12-15"
-version: "0.6.0"
+version: "0.7.0"
 license: "MIT"
 repository-code: "https://github.com/yunus-kunduz/autonomous-defense-systems"
 keywords:

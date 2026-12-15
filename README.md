@@ -33,16 +33,17 @@ with separate hardware, software, and test procedures.
 autonomous-defense-systems/
 ├── 01-autonomous-ibvs-uav/
 │   ├── assets/                  # SITL, Jetson HUD, and Mission Planner screenshots
-│   ├── config/                  # ArduCopter parameter set and WSL configuration
+│   ├── config/                  # ArduCopter parameters and fixed SITL settings
 │   ├── docs/                    # Architecture/math and preflight safety checklist
 │   ├── hardware/                # Inert payload enclosure (SCAD) and assembly manual
-│   ├── scripts/                 # Headless Gazebo launcher
+│   ├── scripts/                 # Headless Gazebo, ArduPilot SITL, and run/metrics helpers
 │   ├── scenarios/               # Synthetic replay fixtures (not field data)
 │   ├── src/
 │   │   ├── ibvs_uav/core/       # Pure geometry, guidance, payload, mission state
 │   │   ├── ibvs_uav/runtime/    # Clock, config, events, supervisor, runtime session
 │   │   ├── ibvs_uav/adapters.py # Telemetry/payload protocols and fakes
 │   │   ├── ibvs_uav/hardware_io.py # MAVLink and OpenCV adapters
+│   │   ├── ibvs_uav/metrics.py  # Strict JSONL event-log summary helper
 │   │   ├── ibvs_uav/scenario.py # Deterministic mission scenario harness
 │   │   ├── sim_ibvs_strike.py
 │   │   └── hardware_ibvs_strike.py
@@ -91,8 +92,13 @@ Then follow the three-terminal procedure in
 [01-autonomous-ibvs-uav/README.md](01-autonomous-ibvs-uav/README.md):
 
 1. Start the headless Gazebo physics server with `scripts/start_headless_sim.sh`.
-2. Start ArduCopter SITL with `sim_vehicle.py`.
-3. Run `python3 src/sim_ibvs_strike.py`.
+2. Start ArduCopter SITL with `scripts/start_ardupilot_sitl.sh`.
+3. Run `scripts/run_ibvs_sitl.sh`, which records a manifest, JSONL events, and a metrics
+   summary under `logs/sitl/<run-id>/`.
+
+Use `--dry-run` on each helper to inspect the command and manifest paths without starting
+processes. The helpers are dry-run tested; no live SITL result is claimed for the
+runtime-wired revision.
 
 Hardware deployment uses `src/hardware_ibvs_strike.py`; read the
 [preflight and safety checklist](01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md)
@@ -153,13 +159,17 @@ python -m pip install --upgrade pip
 python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "02-helmet-cuas-net-launcher[dev]"
 make check          # Ruff + strict mypy + coverage-gated tests
+make mutation       # optional manual mutation run (install [dev,mutation] extras)
 ```
 
 CI runs the same checks on Python 3.10, 3.11, and 3.12, builds both distributions,
 smoke-installs each wheel, and checks package metadata with `twine check`. Application
 dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed for the core
 unit tests. Property-based tests use Hypothesis; coverage is enforced at 90% for each
-package.
+package. The current suite has 186 tests, with 100.00% statement coverage for Project 01
+and 99.90% for Project 02. Mutation testing is configured for the safety-critical modules
+but is a manual review aid, not a CI gate; see the
+[validation plan](docs/validation_plan.md#21-mutation-testing).
 
 Runtime support lives in `src/<package>/runtime/`:
 
@@ -212,12 +222,15 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 ## Verification status and limitations
 
 - Core safety logic has unit, property-based, and fault-injection tests plus CI coverage
-  gates in both projects; this is not a substitute for hardware validation.
+  gates in both projects; this is not a substitute for hardware validation. Mutation
+  testing is configured for the safety-critical modules and has a recorded local baseline,
+  but survivors are not yet fully triaged.
 - Real adapters are tested with fake MAVLink/camera/GPIO objects only. They have not been
   validated with a flight controller, camera, ToF sensor, servo, or launcher.
-- The UAV pipeline is demonstrated in SITL with a synthetic perspective camera and
-  MAVLink telemetry; the runtime-wired entry point requires a fresh SITL rerun and is not
-  a substitute for flight-controller tuning or real sensor calibration.
+- The UAV pipeline was demonstrated in SITL with a synthetic perspective camera and MAVLink
+  telemetry before the runtime-wired revision. Deterministic launch and metrics helpers are
+  now checked in, but the runtime-wired entry point still requires a fresh SITL rerun and is
+  not a substitute for flight-controller tuning or real sensor calibration.
 - The helmet detector has a desktop simulation path and a runtime-wired Raspberry Pi path,
   but the ToF range gate, servo PWM endpoints, camera exposure, and Safe/Arm switch must be
   calibrated on the actual assembly.

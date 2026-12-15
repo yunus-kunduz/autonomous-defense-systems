@@ -30,10 +30,10 @@ ends with a green CI run and updated documentation.
 
 ## Phase 2 — Replay, adapters, and SITL integration
 
-Phase 2 is largely complete: synthetic replay fixtures, pure adapter protocols, concrete
-hardware adapters, deterministic scenario harnesses, and live entry-point runtime wiring
-are in place. A licensed replay capture, deterministic SITL launch scripts, and mutation
-targets remain.
+Phase 2 is nearly complete: synthetic replay fixtures, pure adapter protocols, concrete
+hardware adapters, deterministic scenario harnesses, live entry-point runtime wiring, fixed
+SITL launch helpers, and mutation-testing targets are in place. A licensed replay capture
+and a real SITL/bench run remain pending.
 
 - [x] Pure replay harnesses for both projects.
 - [x] Replay tests for positive, negative, stale, and missing-target sequences.
@@ -45,8 +45,12 @@ targets remain.
 - [x] Wire the supervisor and event log into the live entry points behind a code-revision
       and evidence gate.
 - [ ] Record a small licensed replay set from a genuine SITL or bench capture.
-- [ ] Add SITL launch scripts with deterministic seeds and recorded metrics.
-- [ ] Add safety-critical branch coverage and mutation-testing targets.
+- [x] Add SITL launch scripts with deterministic seeds and recorded metrics.
+  - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
+    Gazebo/ArduPilot run and its recorded output remain pending.
+- [x] Add safety-critical branch coverage and mutation-testing targets.
+  - Mutation targets are configured for both packages and run manually with `make mutation`;
+    the local baseline is documented in the validation plan. Survival triage is ongoing.
 
 ## Phase 3 — Hardware-in-the-loop and safety review
 

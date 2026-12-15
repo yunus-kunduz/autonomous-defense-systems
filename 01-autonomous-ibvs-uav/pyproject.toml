@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ibvs-uav"
-version = "0.6.0"
+version = "0.7.0"
 description = "Autonomous IBVS UAV research core and SITL/hardware entry points"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -45,6 +45,9 @@ dev = [
     "mypy>=1.10",
     "ruff>=0.6",
 ]
+mutation = [
+    "mutmut==3.10.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -77,3 +80,17 @@ strict = true
 warn_unused_configs = true
 show_error_codes = true
 pretty = true
+
+[tool.mutmut]
+source_paths = ["src/ibvs_uav"]
+only_mutate = [
+    "src/ibvs_uav/core/guidance.py",
+    "src/ibvs_uav/core/payload.py",
+    "src/ibvs_uav/core/state.py",
+    "src/ibvs_uav/runtime/session.py",
+    "src/ibvs_uav/runtime/supervisor.py",
+]
+mutants_dir = "mutants"
+also_copy = ["scenarios", "scripts", "config"]
+mutate_only_covered_lines = true
+pytest_add_cli_args_test_selection = ["tests", "--ignore=tests/test_architecture.py"]

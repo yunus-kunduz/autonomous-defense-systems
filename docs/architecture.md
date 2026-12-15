@@ -162,10 +162,11 @@ TelemetrySource / PayloadActuator                 (Project 01)
 FrameSource / RangeSource / LauncherActuator      (Project 02)
 ```
 
-The concrete adapters and live runtime wiring are now in place. Remaining Phase 2 work is a
-deterministic SITL launch/replay capture and safety-critical branch/mutation targets. The
-expected parity check is the sequence of decision events and reason strings, not
-pixel-identical frames. No SITL, bench, flight, launcher, or field evidence is claimed by
-the software wiring alone.
+The concrete adapters and live runtime wiring are now in place. Project 01 also ships
+deterministic SITL launch helpers plus a strict JSONL-to-metrics reducer, and both projects
+have configured mutation targets for safety-critical modules. A licensed replay capture and
+a fresh SITL/bench run remain pending. The expected parity check is the sequence of decision
+events and reason strings, not pixel-identical frames. No SITL, bench, flight, launcher, or
+field evidence is claimed by the software wiring alone.
 
 See [ADR 0001](adr/0001-modular-architecture.md) for the decision record.

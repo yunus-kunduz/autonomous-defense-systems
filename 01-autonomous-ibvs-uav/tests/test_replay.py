@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 
+import pytest
 from ibvs_uav.replay import TelemetrySample, load_csv, main, run_replay
 
 
@@ -58,6 +59,23 @@ def test_replay_csv_loader(tmp_path) -> None:
     assert len(samples) == 2
     assert samples[1].north_m == 10.0
     assert samples[1].yaw_rad == 0.1
+
+
+def test_replay_csv_loader_skips_blank_rows_and_rejects_invalid_rows(tmp_path) -> None:
+    blank = tmp_path / "blank.csv"
+    blank.write_text(
+        "north_m,east_m,altitude_m,yaw_rad\n0,0,25,0\n,,,\n",
+        encoding="utf-8",
+    )
+    assert len(load_csv(blank)) == 1
+
+    invalid = tmp_path / "invalid.csv"
+    invalid.write_text(
+        "north_m,east_m,altitude_m,yaw_rad\nnot-a-number,0,25,0\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="invalid telemetry row"):
+        load_csv(invalid)
 
 
 def test_replay_cli_prints_json_lines(tmp_path, capsys) -> None:

@@ -88,6 +88,25 @@ def test_scenario_exhausted_source_ends_safely() -> None:
     assert any(event.event == "mission.end" for event in events.events)
 
 
+def test_scenario_target_loss_returns_track_to_search() -> None:
+    clock = FakeClock(0.0)
+    events = EventLog(_config("target-loss"), clock)
+    supervisor = Supervisor(SupervisorConfig(stale_after_s=0.5), clock)
+    telemetry = ScriptedTelemetrySource(
+        [
+            TelemetrySample(0.0, 0.0, 4.0, 0.0),
+            TelemetrySample(0.0, 100.0, 4.0, 0.0),
+        ]
+    )
+    payload = RecordingPayloadActuator()
+
+    report = run_scenario(10.0, 0.0, telemetry, payload, supervisor, events)
+
+    assert report.steps == 2
+    assert report.final_state.value == "SEARCH"
+    assert payload.armed is False
+
+
 def test_scenario_stale_supervisor_forces_safe() -> None:
     clock = FakeClock(0.0)
     events = EventLog(_config("stale"), clock)

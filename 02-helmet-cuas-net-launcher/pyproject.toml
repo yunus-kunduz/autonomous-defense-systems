@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "helmet-cuas"
-version = "0.6.0"
+version = "0.7.0"
 description = "Helmet-mounted C-UAS looming and net-launcher safety core"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -41,6 +41,9 @@ dev = [
     "mypy>=1.10",
     "ruff>=0.6",
 ]
+mutation = [
+    "mutmut==3.10.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -73,3 +76,18 @@ strict = true
 warn_unused_configs = true
 show_error_codes = true
 pretty = true
+
+[tool.mutmut]
+source_paths = ["src/helmet_cuas"]
+only_mutate = [
+    "src/helmet_cuas/core/distance.py",
+    "src/helmet_cuas/core/looming.py",
+    "src/helmet_cuas/core/state.py",
+    "src/helmet_cuas/core/trigger.py",
+    "src/helmet_cuas/runtime/session.py",
+    "src/helmet_cuas/runtime/supervisor.py",
+]
+mutants_dir = "mutants"
+also_copy = ["scenarios", "scripts", "config"]
+mutate_only_covered_lines = true
+pytest_add_cli_args_test_selection = ["tests", "--ignore=tests/test_architecture.py"]

@@ -1,0 +1,5 @@
+# Fixed SITL conditions for repeatable desktop integration runs.
+# These values are applied on top of the ArduCopter frame defaults.
+SIM_SPEEDUP 1
+SIM_WIND_DIR 0
+SIM_WIND_SPD 0

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 
+import pytest
 from helmet_cuas.replay import ReplaySample, load_csv, main, run_replay
 
 
@@ -74,6 +75,23 @@ def test_replay_csv_loader(tmp_path) -> None:
     assert len(samples) == 2
     assert samples[0].area_px == 400.0
     assert samples[1].distance_m is None
+
+
+def test_replay_csv_loader_skips_blank_rows_and_rejects_invalid_rows(tmp_path) -> None:
+    blank = tmp_path / "blank.csv"
+    blank.write_text(
+        "timestamp_s,area_px,distance_m\n0.0,400,3.8\n,,\n",
+        encoding="utf-8",
+    )
+    assert len(load_csv(blank)) == 1
+
+    invalid = tmp_path / "invalid.csv"
+    invalid.write_text(
+        "timestamp_s,area_px,distance_m\nnot-a-number,400,3.8\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="invalid replay row"):
+        load_csv(invalid)
 
 
 def test_replay_cli_prints_json_lines(tmp_path, capsys) -> None:

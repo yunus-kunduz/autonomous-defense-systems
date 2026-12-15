@@ -181,7 +181,10 @@ class OpenCVCamera:
 
     @classmethod
     def open(cls, camera_id: int) -> OpenCVCamera:
-        import cv2  # type: ignore[import-not-found]
+        try:
+            import cv2  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise HardwareIOError("OpenCV is required for the UAV camera adapter") from exc
 
         return cls(cv2.VideoCapture(camera_id))
 

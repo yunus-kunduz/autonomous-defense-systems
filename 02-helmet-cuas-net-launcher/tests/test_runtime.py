@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 
 import pytest
 from helmet_cuas.runtime import (
@@ -14,6 +15,7 @@ from helmet_cuas.runtime import (
     SupervisorConfig,
     SupervisorError,
     SupervisorState,
+    SystemClock,
 )
 
 
@@ -39,6 +41,12 @@ def test_fake_clock_is_deterministic_and_validates_input() -> None:
         clock.set(math.nan)
     with pytest.raises(ValueError):
         FakeClock(math.inf)
+
+
+def test_system_clock_reads_monotonic_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(time, "monotonic", lambda: 42.5)
+
+    assert SystemClock().monotonic() == 42.5
 
 
 def test_runtime_config_fingerprint_is_stable() -> None:
@@ -212,8 +220,15 @@ def test_event_log_rejects_non_finite_values() -> None:
         log.emit("heartbeat", component="test", data={"value": math.inf})
     with pytest.raises(ValueError, match="data.items\\[0\\] must be finite"):
         log.emit("heartbeat", component="test", data={"items": [math.nan]})
+    with pytest.raises(ValueError, match="keys must be non-empty strings"):
+        log.emit("heartbeat", component="test", data={1: "value"})  # type: ignore[dict-item]
+    with pytest.raises(ValueError, match="keys must be non-empty strings"):
+        log.emit("heartbeat", component="test", data={"": "value"})
 
     assert log.events == ()
+
+    event = log.emit("heartbeat", component="test", data={"items": []})
+    assert event.data == {"items": []}
 
 
 def test_supervisor_config_rejects_invalid_limits() -> None:
@@ -228,11 +243,13 @@ def test_supervisor_fails_safe_until_heartbeat_and_then_goes_stale() -> None:
     supervisor = Supervisor(SupervisorConfig(stale_after_s=0.5), clock)
 
     assert supervisor.state is SupervisorState.STALE
+    assert supervisor.last_heartbeat_s is None
     assert supervisor.is_ok() is False
     with pytest.raises(SupervisorError):
         supervisor.require_ok()
 
     assert supervisor.heartbeat() is SupervisorState.OK
+    assert supervisor.last_heartbeat_s == 0.0
     assert supervisor.is_ok() is True
     assert supervisor.require_ok() is None
 
