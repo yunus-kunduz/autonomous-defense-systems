@@ -30,12 +30,15 @@ autonomous-ibvs-uav/
 ├── hardware/
 │   ├── inert_payload_enclosure.scad                       # Parametric 3D printable STL enclosure for inert CG & impact testing
 │   └── Otonom_IHA_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx # Avionics power distribution, pinout, and assembly manual
+├── scenarios/                                             # Synthetic replay fixtures (not flight data)
 ├── scripts/
 │   └── start_headless_sim.sh                              # Headless Gazebo Harmonic physics server launcher
 ├── src/
 │   ├── ibvs_uav/
 │   │   ├── core/                                          # Pure geometry, guidance, payload, mission state
-│   │   └── runtime/                                       # Clock, config, JSONL events, safety supervisor
+│   │   ├── runtime/                                       # Clock, config, JSONL events, safety supervisor
+│   │   ├── adapters.py                                    # Telemetry/payload protocols and deterministic fakes
+│   │   └── scenario.py                                    # Deterministic mission scenario over core + runtime
 │   ├── sim_ibvs_strike.py                                 # SITL telemetry + synthetic 3D perspective camera + IBVS controller
 │   └── hardware_ibvs_strike.py                            # Edge-AI flight script with two-stage Safe/Arm payload trigger
 ├── tests/                                                 # Core, replay, runtime, property, and architecture tests
@@ -63,6 +66,11 @@ Runtime support lives in `src/ibvs_uav/runtime/`:
 - `events.py` — versioned JSONL event log.
 - `supervisor.py` — heartbeat and stale-data supervisor with sticky faults.
 
+`adapters.py` defines `TelemetrySource` and `PayloadActuator` protocols plus an in-memory
+scripted telemetry source and recording payload. `scenario.py` runs a finite sequence
+through geometry, guidance, payload policy, the supervisor, and the event log. The synthetic
+CSV fixtures in `scenarios/` are regression inputs only, not recorded flight data.
+
 Run the tests without a flight controller or camera:
 
 ```bash
@@ -77,6 +85,7 @@ Replay a telemetry CSV through the same geometry/guidance/payload policy:
 
 ```bash
 ibvs-replay telemetry.csv --target-north 70 --target-east 25
+pytest tests/test_scenario.py
 ```
 
 ---
@@ -130,6 +139,7 @@ For safe field validation of center-of-gravity (CG) dynamics and terminal impact
 | :--- | :--- |
 | Unit tests for geometry, guidance clamps, payload policy, and mission state | Automated in CI |
 | SITL guidance with synthetic camera and MAVLink telemetry | Demonstrated; rerun required |
+| Adapter/scenario harness with synthetic fixtures | Automated in CI; not SITL or flight evidence |
 | Hardware payload Safe/Arm endpoints | **Bench required** |
 | Flight/field behavior | **Not claimed** |
 

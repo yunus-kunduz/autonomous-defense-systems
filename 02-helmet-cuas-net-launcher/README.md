@@ -24,10 +24,13 @@ helmet-cuas-net-launcher/
 ├── hardware/
 │   ├── Kask_Ustu_Anti_Drone_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx # Pinout, pneumatic schematic & BOM manual
 │   └── kask_anti_drone_launcher.scad                               # Parametric 3D STL CAD for NVG mount & counterweight box
+├── scenarios/                                                      # Synthetic replay fixtures (not sensor data)
 ├── src/
 │   ├── helmet_cuas/
 │   │   ├── core/                                                   # Pure looming, distance, trigger, launcher state
-│   │   └── runtime/                                                # Clock, config, JSONL events, safety supervisor
+│   │   ├── runtime/                                                # Clock, config, JSONL events, safety supervisor
+│   │   ├── adapters.py                                             # Frame/range/launcher protocols and deterministic fakes
+│   │   └── scenario.py                                             # Deterministic intercept scenario over core + runtime
 │   └── helmet_cuas_detector.py                                     # 120 FPS detector + ToF/trigger entry point
 ├── tests/                                                          # Core, replay, runtime, property, and architecture tests
 ├── pyproject.toml                                                  # Package metadata, optional hardware deps, pytest config
@@ -52,6 +55,12 @@ Runtime support lives in `src/helmet_cuas/runtime/`:
 - `events.py` — versioned JSONL event log.
 - `supervisor.py` — heartbeat and stale-data supervisor with sticky faults.
 
+`adapters.py` defines `FrameSource`, `RangeSource`, and `LauncherActuator` protocols plus
+in-memory scripted sources and a recording launcher. `scenario.py` runs a finite sequence
+through looming, distance, trigger, launcher state, the supervisor, and the event log. The
+synthetic CSV fixtures in `scenarios/` are regression inputs only, not recorded camera or
+ToF data.
+
 ```bash
 python3 -m pip install -e ".[dev]"
 pytest --cov --cov-fail-under=90
@@ -70,6 +79,7 @@ Replay a timestamped area/distance CSV through the same trigger gates:
 
 ```bash
 helmet-cuas-replay replay.csv
+pytest tests/test_scenario.py
 ```
 
 ---
@@ -117,6 +127,7 @@ ruff format --check .
 | :--- | :--- |
 | Unit tests for looming, freshness, speed/TTC gates, and fire-once state | Automated in CI |
 | Desktop synthetic-distance run | Demonstrated; rerun required |
+| Adapter/scenario harness with synthetic fixtures | Automated in CI; not camera, launcher, or field evidence |
 | ToF timing, servo pulse endpoints, and Safe/Arm switch | **Bench required** |
 | Field/operational performance | **Not claimed** |
 

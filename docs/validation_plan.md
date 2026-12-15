@@ -28,7 +28,8 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Runtime events | Schema, sequence, config fingerprint, JSONL sink | C-08 |
 | Supervisor | Starts stale, heartbeat, stale timeout, sticky fault, clock rollback | C-09 |
 | Property invariants | Clamp bounds, rotation distance, fail-safe gates, finite speed | C-10 |
-| Architecture | Core has no hardware/ML imports | N-01 |
+| Adapter/scenario harness | Scripted telemetry/frames/ranges, terminal/fire-once behavior, stale and invalid-input safe exits | C-11, C-12, UAV-04…UAV-08, CUAS-01…CUAS-07 |
+| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML imports | N-01 |
 
 Run locally:
 
@@ -40,8 +41,9 @@ make check
 ```
 
 `make test` enforces a 90% coverage floor for each package. The current suites cover the
-core, replay, runtime, property, and architecture checks; hardware entry points are
-validated by bench procedures instead of unit coverage.
+core, replay, runtime, scenario, property, and architecture checks; hardware entry points
+are validated by bench procedures instead of unit coverage. Scenario tests use only
+in-memory adapters and synthetic fixtures; they are not SITL, bench, or field evidence.
 
 ## 2.1 Fault-injection matrix
 
@@ -76,6 +78,11 @@ camera shake. Replay each clip through the pure harness:
 ```bash
 helmet-cuas-replay replay.csv
 ```
+
+The repository currently ships **synthetic** positive/negative fixtures under
+`02-helmet-cuas-net-launcher/scenarios/` and `01-autonomous-ibvs-uav/scenarios/`; these are
+software regression inputs, not recorded sensor or flight data. Replace or supplement them
+with licensed recordings when camera/SITL data collection is available.
 
 The CSV format is `timestamp_s,area_px,distance_m`; empty cells represent a missing target
 or range sample. Log for each step:

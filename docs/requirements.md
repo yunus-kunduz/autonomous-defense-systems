@@ -30,6 +30,8 @@ not a flight or safety certification.
 | C-08 | The runtime layer shall provide versioned JSONL events with run, scenario, code revision, config, and evidence metadata. Entry-point wiring is Phase 2. | Unit + code review |
 | C-09 | The runtime layer shall provide a supervisor that starts stale, becomes OK only after a heartbeat, and latches faults until reset. Entry-point wiring is Phase 2. | Unit + fault injection |
 | C-10 | Core decision logic shall be covered by property-based tests for bounds and fail-safe invariants. | Hypothesis tests |
+| C-11 | Pure adapter protocols and deterministic fakes shall allow scenario tests without camera, flight-controller, ToF, GPIO, or launcher hardware. | Unit + architecture tests |
+| C-12 | The scenario harness shall log derived metrics through the runtime event log and fail safe on stale supervisors, invalid telemetry, exhausted sources, and step-limit exhaustion. | Unit + scenario tests |
 
 ### 2.2 Project 01 — Autonomous IBVS UAV
 

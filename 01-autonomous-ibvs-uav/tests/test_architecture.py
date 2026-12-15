@@ -39,6 +39,15 @@ def test_core_and_runtime_have_no_hardware_or_ml_imports() -> None:
                 )
 
 
+def test_adapter_and_scenario_modules_have_no_hardware_imports() -> None:
+    for name in ("adapters.py", "scenario.py"):
+        path = PACKAGE_DIR / name
+        for module in _imported_top_level_modules(path):
+            assert module not in FORBIDDEN_IMPORTS, (
+                f"{path.relative_to(PACKAGE_DIR)} must not import {module}"
+            )
+
+
 def test_runtime_imports_only_stdlib_and_relative_modules() -> None:
     for path in (PACKAGE_DIR / "runtime").rglob("*.py"):
         for module in _imported_top_level_modules(path):
