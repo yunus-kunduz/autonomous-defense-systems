@@ -4,6 +4,61 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.8.0] — 2026-12-15
+
+### Added
+
+- Project 03, `03-autonomous-ground-patrol-ugv` (`patrol-ugv` package):
+  - pure differential-drive kinematics, bounded waypoint guidance, monotonic route/dwell,
+    circular geofence, fail-safe obstacle guard with hysteresis, ordered safety gate, and
+    explicit mission state machine;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, supervisor,
+    runtime session) with `SIM` evidence level;
+  - `RoverPlant` protocol, deterministic `ScriptedPlant`, and closed-loop `SimulatedPlant`;
+  - deterministic patrol scenario with return-home behavior, safe stops, and events;
+  - dependency-free kinematic simulation entry point (`sim_patrol.py` /
+    `patrol-ugv-sim`) with summary JSON, optional JSONL event output, and fault-injection
+    flags for low battery, tilt, obstacle, and missing range;
+  - optional pyserial `SerialRover` adapter and `hardware_patrol.py` entry point with
+    line-oriented JSON telemetry, millimetre/second wheel commands, explicit stop `S`,
+    lazy pyserial import, and fake-transport tests;
+  - project README and bench bring-up/safety checklist.
+- `docs/adr/0002-ugv-safety-architecture.md` and UGV requirements `UGV-01`–`UGV-10`.
+- Root Makefile and CI matrix entries for the third package, including wheel build and
+  smoke import.
+- Project 03 mutation-testing target for the safety-critical core and runtime modules.
+
+### Fixed
+
+- Durable runtime event sinks in all three packages now append a newline after each JSON
+  event. Previously consecutive events were written as one concatenated line, which broke
+  deterministic JSONL parsing for multi-event runs. Added a regression test per package
+  (`C-14`).
+
+### Changed
+
+- Package versions are now `0.8.0`.
+- README, requirements, architecture, validation plan, risk register, FMEA, roadmap,
+  citation metadata, and the project page now cover Project 03 and its evidence boundary.
+- Automated suite expanded to 280 tests (Project 01: 98, Project 02: 90, Project 03: 92),
+  with 100.00%, 99.90%, and 99.76% statement coverage respectively.
+- Project 03 mutation baseline recorded locally: 645/854 mutants killed (75.5%); survivor
+  triage remains pending.
+
+### Safety
+
+- Project 03's kinematic simulation is software-only evidence. No microcontroller firmware,
+  motor controller, motor driver, range sensor, battery/tilt monitor, independent watchdog,
+  or physical UGV has been integrated or bench-tested.
+- The serial rover adapter is tested only against fake transports and assumes firmware-side
+  command clamping, communication watchdog, and emergency stop. No bench, driving, or field
+  validation is claimed.
+- Project 03 does not add a weapon, live payload, autonomous operation against people, or
+  any bypass of an independent stop.
+- Existing Project 01/02 limitations remain: no live SITL rerun, no bench/field validation,
+  synthetic-only replay fixtures, unrotated previously exposed credentials, and pending
+  mutation-survivor triage.
+
 ## [0.7.0] — 2026-12-15
 
 ### Added

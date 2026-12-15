@@ -23,12 +23,15 @@ jobs:
         project:
           - 01-autonomous-ibvs-uav
           - 02-helmet-cuas-net-launcher
+          - 03-autonomous-ground-patrol-ugv
         python-version: ["3.10", "3.11", "3.12"]
         include:
           - project: 01-autonomous-ibvs-uav
             package: ibvs_uav
           - project: 02-helmet-cuas-net-launcher
             package: helmet_cuas
+          - project: 03-autonomous-ground-patrol-ugv
+            package: patrol_ugv
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -69,6 +72,8 @@ jobs:
             package: ibvs_uav
           - project: 02-helmet-cuas-net-launcher
             package: helmet_cuas
+          - project: 03-autonomous-ground-patrol-ugv
+            package: patrol_ugv
     defaults:
       run:
         working-directory: ${{ matrix.project }}

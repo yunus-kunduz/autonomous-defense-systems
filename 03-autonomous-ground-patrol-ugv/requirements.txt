@@ -1,0 +1,3 @@
+# Runtime core and simulation have no third-party dependencies.
+# Optional hardware serial support:
+pyserial>=3.5

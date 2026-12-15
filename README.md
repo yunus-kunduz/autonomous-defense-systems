@@ -1,8 +1,8 @@
 # Autonomous Defense Systems
 
-Research and engineering prototypes for autonomous perception, terminal guidance, and
-counter-UAS (C-UAS) systems. The repository currently contains two independent projects
-with separate hardware, software, and test procedures.
+Research and engineering prototypes for autonomous perception, terminal guidance,
+counter-UAS (C-UAS), and ground patrol systems. The repository contains three independent
+projects with separate hardware, software, and test procedures.
 
 **Project page:** [yunus-kunduz.github.io/autonomous-defense-systems](https://yunus-kunduz.github.io/autonomous-defense-systems/)
 
@@ -11,10 +11,12 @@ with separate hardware, software, and test procedures.
 > These projects are research/education prototypes, not certified or operational weapon
 > systems. The UAV project uses an **inert training payload**; do not substitute live
 > pyrotechnics or explosives. The helmet launcher uses a compressed CO₂ cartridge and can
-> cause serious injury if discharged accidentally. Follow all local laws and airspace
-> rules, use the documented Safe/Arm procedures, and never test near people, animals, or
-> property. Hardware results must be validated on a bench with propellers/payloads removed
-> before any field test.
+> cause serious injury if discharged accidentally. The ground patrol UGV is a
+> software/simulation baseline with an unvalidated serial adapter; raise the drive wheels
+> and use an independent emergency stop for any powered test. Follow all local laws and
+> airspace rules, use the documented Safe/Arm procedures, and never test near people,
+> animals, or property. Hardware results must be validated on a bench with
+> propellers/payloads removed and wheels raised before any field test.
 
 ---
 
@@ -24,6 +26,7 @@ with separate hardware, software, and test procedures.
 | :--- | :--- | :--- |
 | [01 — Autonomous IBVS UAV](01-autonomous-ibvs-uav/) | YOLOv8 target detection, MAVLink telemetry, image-based visual servoing (IBVS), terminal dive guidance, and a two-stage inert payload simulator. | Cube Orange+ / ArduPilot, Jetson Orin Nano, Python, OpenCV, pymavlink, Gazebo Harmonic SITL |
 | [02 — Helmet C-UAS Net Launcher](02-helmet-cuas-net-launcher/) | Helmet-mounted detection of fast incoming drones using a global-shutter camera, looming-effect analysis, and VL53L1X range/time-to-collision gates; triggers a CO₂ net launcher. | Raspberry Pi Zero 2 W, Arducam global-shutter camera, VL53L1X, MG90S servo, Python, OpenCV |
+| [03 — Autonomous Ground Patrol UGV](03-autonomous-ground-patrol-ugv/) | Differential-drive waypoint patrol with obstacle stop, geofence, battery/tilt/telemetry safety gates, deterministic kinematic simulation, and a serial adapter seam. | Pure Python, pyserial (optional), microcontroller serial link with fused local pose and range; hardware not yet validated |
 
 ---
 
@@ -62,6 +65,19 @@ autonomous-defense-systems/
 │   │   ├── helmet_cuas/scenario.py  # Deterministic intercept harness
 │   │   └── helmet_cuas_detector.py
 │   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
+│   ├── pyproject.toml
+│   └── README.md
+├── 03-autonomous-ground-patrol-ugv/
+│   ├── docs/                    # Bench bring-up and safety checklist
+│   ├── src/
+│   │   ├── patrol_ugv/core/     # Pure kinematics, guidance, route, geofence, obstacle, safety, mission
+│   │   ├── patrol_ugv/runtime/  # Clock, config, events, supervisor, runtime session
+│   │   ├── patrol_ugv/adapters.py    # RoverPlant protocol, scripted and kinematic plants
+│   │   ├── patrol_ugv/hardware_io.py # Optional pyserial rover adapter
+│   │   ├── patrol_ugv/scenario.py    # Closed-loop patrol scenario and event logging
+│   │   ├── sim_patrol.py             # Dependency-free kinematic simulation
+│   │   └── hardware_patrol.py        # Serial entry point (fake-tested only)
+│   ├── tests/                   # Core, runtime, scenario, simulation, hardware, property tests
 │   ├── pyproject.toml
 │   └── README.md
 ├── docs/                        # Requirements, architecture, validation, risks, ADR, Pages
@@ -126,6 +142,25 @@ Before any powered test, remove the CO₂ cartridge and set the side-rail Safe/A
 to **OFF**. See [02-helmet-cuas-net-launcher/README.md](02-helmet-cuas-net-launcher/README.md)
 for the trigger logic, weight distribution, and hardware notes.
 
+### 3. Autonomous Ground Patrol UGV (simulation)
+
+The UGV package and simulation have no third-party runtime dependencies:
+
+```bash
+cd 03-autonomous-ground-patrol-ugv
+python3 -m pip install -e ".[dev]"
+python3 src/sim_patrol.py --steps 800
+```
+
+Use `--output summary.json` and `PATROL_EVENT_LOG=events.jsonl` to record a simulation
+summary and JSONL events. Fault-injection flags such as `--battery-v 10.0`,
+`--tilt-rad 0.9`, `--range-m 0.3`, and `--no-range` stop before any motor command and exit
+non-zero. This is pure kinematic simulation evidence (`sim`), not hardware, bench, or field
+validation. The optional serial entry point is documented in
+[03-autonomous-ground-patrol-ugv/README.md](03-autonomous-ground-patrol-ugv/README.md); read
+the [bring-up checklist](03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
+before connecting a motor driver or battery.
+
 ---
 
 ## Documentation
@@ -135,7 +170,8 @@ for the trigger logic, weight distribution, and hardware notes.
 - [Validation and evidence plan](docs/validation_plan.md)
 - [Risk register](docs/risk_register.md)
 - [FMEA](docs/fmea.md)
-- [Architecture decision record](docs/adr/0001-modular-architecture.md)
+- [Architecture decision record](docs/adr/0001-modular-architecture.md) and
+  [UGV decision record](docs/adr/0002-ugv-safety-architecture.md)
 - [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
 - [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
 - [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
@@ -143,6 +179,8 @@ for the trigger logic, weight distribution, and hardware notes.
 - [UAV preflight and safety checklist](01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md)
 - [UAV assembly and wiring manual](01-autonomous-ibvs-uav/hardware/Otonom_IHA_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
 - [Helmet launcher assembly and wiring manual](02-helmet-cuas-net-launcher/hardware/Kask_Ustu_Anti_Drone_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
+- [Ground patrol UGV README](03-autonomous-ground-patrol-ugv/README.md) and
+  [bring-up and safety checklist](03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
 - [ArduCopter parameter set](01-autonomous-ibvs-uav/config/cube_orange_plus_kamikaze.param)
 
 ---
@@ -150,25 +188,27 @@ for the trigger logic, weight distribution, and hardware notes.
 ## Development and quality gates
 
 The safety-relevant logic is split into pure Python `core` packages so it can be tested
-without a camera, flight controller, or Raspberry Pi.
+without a camera, flight controller, Raspberry Pi, or motor controller.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
-                      -e "02-helmet-cuas-net-launcher[dev]"
+                      -e "02-helmet-cuas-net-launcher[dev]" \
+                      -e "03-autonomous-ground-patrol-ugv[dev]"
 make check          # Ruff + strict mypy + coverage-gated tests
 make mutation       # optional manual mutation run (install [dev,mutation] extras)
 ```
 
-CI runs the same checks on Python 3.10, 3.11, and 3.12, builds both distributions,
+CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all three distributions,
 smoke-installs each wheel, and checks package metadata with `twine check`. Application
 dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed for the core
 unit tests. Property-based tests use Hypothesis; coverage is enforced at 90% for each
-package. The current suite has 186 tests, with 100.00% statement coverage for Project 01
-and 99.90% for Project 02. Mutation testing is configured for the safety-critical modules
-but is a manual review aid, not a CI gate; see the
+package. The current suite has 280 tests (Project 01: 98, Project 02: 90, Project 03: 92),
+with 100.00% statement coverage for Project 01, 99.90% for Project 02, and 99.76% for
+Project 03. Mutation testing is configured for the safety-critical modules but is a manual
+review aid, not a CI gate; see the
 [validation plan](docs/validation_plan.md#21-mutation-testing).
 
 Runtime support lives in `src/<package>/runtime/`:
@@ -181,19 +221,19 @@ Runtime support lives in `src/<package>/runtime/`:
 
 The adapter modules (`src/<package>/adapters.py`) define small telemetry/frame/range/
 actuator protocols plus deterministic fakes. `hardware_io.py` provides concrete MAVLink,
-OpenCV, VL53L1X, and GPIO-servo adapters with fake-friendly seams. The scenario modules
-(`scenario.py`) drive the existing core through the supervisor and JSONL event log for
-finite test sequences.
+OpenCV, VL53L1X, GPIO-servo, and pyserial rover adapters with fake-friendly seams. The
+scenario modules (`scenario.py`) drive the existing core through the supervisor and JSONL
+event log for finite test sequences.
 
-The live SITL, hardware, and detector entry points now create a `RuntimeSession`, verify
+The live SITL, hardware, detector, and UGV entry points create a `RuntimeSession`, verify
 the code revision before opening hardware, heartbeat/check the supervisor around actuator
 commands, emit derived-metric events, and retain their `try/finally` safe shutdown paths.
-Set `IBVS_CODE_REVISION` or `HELMET_CODE_REVISION` when running outside a git checkout.
-Set `IBVS_EVENT_LOG` or `HELMET_EVENT_LOG` to append JSONL evidence to a file; otherwise
-events remain in-memory. This wiring is software integration only and has not been
-revalidated on SITL or hardware.
+Set `IBVS_CODE_REVISION`, `HELMET_CODE_REVISION`, or `PATROL_CODE_REVISION` when running
+outside a git checkout. Set `IBVS_EVENT_LOG`, `HELMET_EVENT_LOG`, or `PATROL_EVENT_LOG` to
+append one JSON object per line to a file; otherwise events remain in-memory. This wiring is
+software integration only and has not been revalidated on SITL, bench, or hardware.
 
-The synthetic CSV files under each project's `scenarios/` directory are regression fixtures,
+The synthetic CSV files under the Project 01/02 `scenarios/` directories are regression fixtures,
 not recorded flight, camera, ToF, or field data. Offline replay commands are available after
 installing the development extras:
 
@@ -203,16 +243,21 @@ helmet-cuas-replay replay.csv
 ```
 
 The replay and scenario harnesses use the same pure core as the live entry points; they do
-not replace SITL, bench, or hardware validation. No fixture in this repository is presented
-as recorded sensor or flight evidence.
+not replace SITL, bench, or hardware validation. Project 03 additionally ships a
+dependency-free kinematic simulation (`patrol-ugv-sim` / `src/sim_patrol.py`) with
+deterministic events and fault-injection flags. No fixture or simulation output in this
+repository is presented as recorded sensor, flight, bench, or field evidence.
 
 ### Safety evidence levels
 
 - **Automated:** geometry, command clamps, payload policy, state transitions, looming,
-  freshness, and trigger gates.
-- **SITL / desktop replay:** integration behavior only; not flight or field validation.
+  freshness, trigger gates, drive limits, route/dwell, obstacle hysteresis, geofence, and
+  UGV safety-gate ordering.
+- **Simulation / SITL / desktop replay:** integration behavior only; not flight, driving,
+  or field validation.
 - **Bench required:** camera/ToF calibration, servo endpoints, Safe/Arm switch, payload
-  output, power, and mechanical fit.
+  output, power, motor direction, wheel speed, range sensor, battery/tilt scaling, and
+  independent stop/watchdog behavior.
 - **Not claimed:** flight-qualified, injury-safe, or operational performance.
 
 See [the validation plan](docs/validation_plan.md) for the full matrix.
@@ -222,11 +267,13 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 ## Verification status and limitations
 
 - Core safety logic has unit, property-based, and fault-injection tests plus CI coverage
-  gates in both projects; this is not a substitute for hardware validation. Mutation
-  testing is configured for the safety-critical modules and has a recorded local baseline,
-  but survivors are not yet fully triaged.
-- Real adapters are tested with fake MAVLink/camera/GPIO objects only. They have not been
-  validated with a flight controller, camera, ToF sensor, servo, or launcher.
+  gates in all three projects; this is not a substitute for hardware validation. Mutation
+  testing is configured for the safety-critical modules; local baselines are recorded for
+  all three projects (Project 03: 645/854 killed, 75.5%). Survivors are not yet fully
+  triaged.
+- Real adapters are tested with fake MAVLink/camera/GPIO/serial objects only. They have not
+  been validated with a flight controller, camera, ToF sensor, servo, launcher, motor
+  controller, or physical UGV.
 - The UAV pipeline was demonstrated in SITL with a synthetic perspective camera and MAVLink
   telemetry before the runtime-wired revision. Deterministic launch and metrics helpers are
   now checked in, but the runtime-wired entry point still requires a fresh SITL rerun and is
@@ -234,6 +281,10 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 - The helmet detector has a desktop simulation path and a runtime-wired Raspberry Pi path,
   but the ToF range gate, servo PWM endpoints, camera exposure, and Safe/Arm switch must be
   calibrated on the actual assembly.
+- Project 03's kinematic simulation and safety gates pass automated tests, but no
+  microcontroller firmware, motor controller, motor driver, range sensor, battery/tilt
+  monitor, or independent watchdog has been integrated or bench-tested. The serial adapter
+  speaks a JSON/millimetre-per-second protocol that the vehicle firmware must implement.
 - Hardware assembly drawings and CAD are prototypes. Verify fastener fit, center of
   gravity, cable strain relief, and fail-safe behavior before use.
 - No field-qualified or independently safety-certified configuration is included in this

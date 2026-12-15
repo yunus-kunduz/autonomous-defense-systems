@@ -1,7 +1,8 @@
 # Roadmap
 
 The goal is a professional, testable research baseline before adding features. Each phase
-ends with a green CI run and updated documentation.
+ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
+Project 03 has its own section below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -49,8 +50,29 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for both packages and run manually with `make mutation`;
-    the local baseline is documented in the validation plan. Survival triage is ongoing.
+  - Mutation targets are configured for Projects 01/02 and run manually with `make mutation`;
+    their local baseline is documented in the validation plan. Survival triage is ongoing.
+    Project 03 adds its own mutation target in v0.8.0.
+
+## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
+
+Software/simulation baseline is complete; physical integration is pending.
+
+- [x] Independent `patrol-ugv` Python package with pure differential-drive core.
+- [x] Bounded waypoint guidance, monotonic route/dwell, circular geofence, and fail-safe
+      obstacle guard with hysteresis.
+- [x] Ordered safety gate for telemetry freshness, battery, tilt, geofence, and obstacles.
+- [x] Explicit mission state machine with `SAFE`/`FAULT` latches and guarded reset.
+- [x] Stdlib-only runtime, versioned JSONL events, supervisor, and session bootstrap.
+- [x] Deterministic closed-loop kinematic simulation with summary and JSONL output.
+- [x] Fake-tested optional pyserial rover adapter and serial hardware entry point.
+- [x] Unit, property, scenario, simulation, hardware-seam, and architecture tests.
+- [x] Project documentation and bench bring-up/safety checklist.
+- [x] Durable JSONL sink now writes one complete JSON object per line across all projects.
+- [ ] Microcontroller firmware with command clamp, serial watchdog, and emergency stop.
+- [ ] Bench validation of motor direction, speed scaling, range sensor, battery/tilt
+      scaling, geofence, and safe-stop paths with wheels raised.
+- [ ] Recorded bench capture and supervised low-speed trial; no field claim until reviewed.
 
 ## Phase 3 — Hardware-in-the-loop and safety review
 

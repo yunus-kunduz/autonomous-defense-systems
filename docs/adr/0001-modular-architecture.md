@@ -48,3 +48,5 @@ Entry points may import those dependencies and call core functions.
 - Safety-critical branch tests and mutation targets are in place for both packages. Use
   `make mutation` as a manual review aid, not as a release gate yet.
 - Keep entry points thin; they should configure, acquire, call core, and actuate.
+- Project 03 extends this decision with its own package and safety architecture in
+  [ADR 0002](0002-ugv-safety-architecture.md).

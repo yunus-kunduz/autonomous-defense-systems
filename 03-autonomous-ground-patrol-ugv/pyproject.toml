@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patrol-ugv"
+version = "0.8.0"
+description = "Autonomous ground patrol UGV safety core, kinematic simulation, and serial adapter"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yunus Kunduz" }]
+keywords = ["ugv", "patrol", "differential-drive", "safety", "simulation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = []
+
+[tool.setuptools]
+py-modules = ["sim_patrol", "hardware_patrol"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+patrol_ugv = ["py.typed"]
+
+[project.scripts]
+patrol-ugv-sim = "sim_patrol:main"
+patrol-ugv-hardware = "hardware_patrol:main"
+
+[project.optional-dependencies]
+hardware = [
+    "pyserial>=3.5",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.0",
+    "mypy>=1.10",
+    "ruff>=0.6",
+]
+mutation = [
+    "mutmut==3.10.0",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["patrol_ugv"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_configs = true
+show_error_codes = true
+pretty = true
+
+[tool.mutmut]
+source_paths = ["src/patrol_ugv"]
+only_mutate = [
+    "src/patrol_ugv/core/geofence.py",
+    "src/patrol_ugv/core/guidance.py",
+    "src/patrol_ugv/core/kinematics.py",
+    "src/patrol_ugv/core/mission.py",
+    "src/patrol_ugv/core/obstacle.py",
+    "src/patrol_ugv/core/route.py",
+    "src/patrol_ugv/core/safety.py",
+    "src/patrol_ugv/runtime/session.py",
+    "src/patrol_ugv/runtime/supervisor.py",
+]
+mutants_dir = "mutants"
+also_copy = ["src/sim_patrol.py", "src/hardware_patrol.py"]
+mutate_only_covered_lines = true
+pytest_add_cli_args_test_selection = ["tests", "--ignore=tests/test_architecture.py"]
