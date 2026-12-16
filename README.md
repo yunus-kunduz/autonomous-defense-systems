@@ -1,8 +1,9 @@
 # Autonomous Defense Systems
 
 Research and engineering prototypes for autonomous perception, terminal guidance,
-counter-UAS (C-UAS), ground patrol, and passive RF perimeter awareness. The repository
-contains four independent projects with separate hardware, software, and test procedures.
+counter-UAS (C-UAS), ground patrol, passive RF perimeter awareness, and passive navigation
+integrity monitoring. The repository contains five independent projects with separate
+hardware, software, and test procedures.
 
 **Project page:** [yunus-kunduz.github.io/autonomous-defense-systems](https://yunus-kunduz.github.io/autonomous-defense-systems/)
 
@@ -16,10 +17,12 @@ contains four independent projects with separate hardware, software, and test pr
 > and use an independent emergency stop for any powered test. The passive RF perimeter
 > project is receive-only with no jamming or effector interface; it is simulation and
 > fake-socket only and must not be connected to transmit-capable hardware without
-> legal/spectrum review. Follow all local laws and airspace/radio rules, use the documented
-> Safe/Arm procedures, and never test near people, animals, or property. Hardware results
-> must be validated on a bench with propellers/payloads removed and wheels raised before
-> any field test.
+> legal/spectrum review. The navigation integrity monitor is read-only, simulation-only,
+> and has no receiver, RF, actuator, or vehicle-control interface; it is not a certified
+> navigation or integrity system and must not be used as the sole navigation source.
+> Follow all local laws and airspace/radio rules, use the documented Safe/Arm procedures,
+> and never test near people, animals, or property. Hardware results must be validated on a
+> bench with propellers/payloads removed and wheels raised before any field test.
 
 ---
 
@@ -31,6 +34,7 @@ contains four independent projects with separate hardware, software, and test pr
 | [02 — Helmet C-UAS Net Launcher](02-helmet-cuas-net-launcher/) | Helmet-mounted detection of fast incoming drones using a global-shutter camera, looming-effect analysis, and VL53L1X range/time-to-collision gates; triggers a CO₂ net launcher. | Raspberry Pi Zero 2 W, Arducam global-shutter camera, VL53L1X, MG90S servo, Python, OpenCV |
 | [03 — Autonomous Ground Patrol UGV](03-autonomous-ground-patrol-ugv/) | Differential-drive waypoint patrol with obstacle stop, geofence, battery/tilt/telemetry safety gates, deterministic kinematic simulation, and a serial adapter seam. | Pure Python, pyserial (optional), microcontroller serial link with fused local pose and range; hardware not yet validated |
 | [04 — Passive RF Perimeter Fusion Network](04-passive-rf-perimeter/) | Receive-only bearing-only sensor fusion, robust multi-sensor triangulation, multi-target tracking, and uncertainty-aware perimeter alerts with no RF transmitter or effector. | Pure Python standard library, deterministic bearing simulation, receive-only UDP gateway seam; RF hardware/field not validated |
+| [05 — Navigation Integrity and GNSS Fault-Exclusion Monitor](05-navigation-integrity-monitor/) | Read-only planar GNSS/odometry fusion with a bounded Kalman filter, innovation gating, fault exclusion, quarantine/recovery, protection-level monitoring, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic GNSS/odometry simulation; no receiver, RF hardware, actuator, or control interface |
 
 ---
 
@@ -95,6 +99,17 @@ autonomous-defense-systems/
 │   │   ├── sim_perimeter.py            # Dependency-free bearing simulation
 │   │   └── gateway_perimeter.py        # Receive-only UDP entry point (fake-tested only)
 │   ├── tests/                   # Core, tracker, perimeter, runtime, UDP, simulation, property tests
+│   ├── pyproject.toml
+│   └── README.md
+├── 05-navigation-integrity-monitor/
+│   ├── docs/                    # Passive bring-up and evidence-boundary checklist
+│   ├── src/
+│   │   ├── nav_integrity/core/       # Geometry, measurement gate, Kalman filter, integrity monitor
+│   │   ├── nav_integrity/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   ├── nav_integrity/adapters.py # Read-only sensor protocol and GNSS/odometry simulation
+│   │   ├── nav_integrity/scenario.py # Finite monitor loop and event logging
+│   │   └── sim_nav_integrity.py      # Dependency-free navigation simulation entry point
+│   ├── tests/                   # Core, tracker, scenario, simulation, runtime, property tests
 │   ├── pyproject.toml
 │   └── README.md
 ├── docs/                        # Requirements, architecture, validation, risks, ADR, Pages
@@ -197,6 +212,27 @@ fake sockets; read the
 [bring-up checklist](04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md) before
 connecting real receivers or network interfaces.
 
+### 5. Navigation Integrity and GNSS Fault-Exclusion Monitor (simulation)
+
+The navigation monitor package and simulation use only the Python standard library:
+
+```bash
+cd 05-navigation-integrity-monitor
+python3 -m pip install -e ".[dev]"
+python3 src/sim_nav_integrity.py --steps 80
+```
+
+The default deterministic run injects a GNSS step fault at step 25, reports exclusion and
+quarantine, recovers after consistent measurements, and finishes `NOMINAL`. Use
+`--output summary.json` and `NAVINT_EVENT_LOG=events.jsonl` to record a summary and JSONL
+events. Stale/future/outage flags and long sensor outages must fail closed with a non-zero
+exit, and a covariance violation latches `UNTRUSTED`. This is passive planar
+GNSS/odometry simulation evidence (`sim`) only: no receiver, antenna, RF, odometry
+hardware, bench, field, or flight validation exists. The monitor is read-only with no
+actuator, network, or control-command interface; read the
+[bring-up and evidence-boundary checklist](05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+before considering any real source integration.
+
 ---
 
 ## Documentation
@@ -207,8 +243,9 @@ connecting real receivers or network interfaces.
 - [Risk register](docs/risk_register.md)
 - [FMEA](docs/fmea.md)
 - [Architecture decision record](docs/adr/0001-modular-architecture.md),
-  [UGV decision record](docs/adr/0002-ugv-safety-architecture.md), and
-  [passive RF decision record](docs/adr/0003-passive-rf-safety-architecture.md)
+  [UGV decision record](docs/adr/0002-ugv-safety-architecture.md),
+  [passive RF decision record](docs/adr/0003-passive-rf-safety-architecture.md), and
+  [navigation integrity decision record](docs/adr/0004-navigation-integrity-safety-architecture.md)
 - [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
 - [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
 - [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
@@ -220,6 +257,8 @@ connecting real receivers or network interfaces.
   [bring-up and safety checklist](03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
 - [Passive RF perimeter README](04-passive-rf-perimeter/README.md) and
   [receive-only bring-up and safety checklist](04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md)
+- [Navigation integrity monitor README](05-navigation-integrity-monitor/README.md) and
+  [passive bring-up and evidence-boundary checklist](05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 - [ArduCopter parameter set](01-autonomous-ibvs-uav/config/cube_orange_plus_kamikaze.param)
 
 ---
@@ -236,18 +275,20 @@ python -m pip install --upgrade pip
 python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "02-helmet-cuas-net-launcher[dev]" \
                       -e "03-autonomous-ground-patrol-ugv[dev]" \
-                      -e "04-passive-rf-perimeter[dev]"
+                      -e "04-passive-rf-perimeter[dev]" \
+                      -e "05-navigation-integrity-monitor[dev]"
 make check          # Ruff + strict mypy + coverage-gated tests
 make mutation       # optional manual mutation run (install [dev,mutation] extras)
 ```
 
-CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all four distributions,
+CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all five distributions,
 smoke-installs each wheel, and checks package metadata with `twine check`. Application
 dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed for the core
 unit tests. Property-based tests use Hypothesis; coverage is enforced at 90% for each
-package. The current suite has 390 tests (Project 01: 98, Project 02: 90, Project 03: 92,
-Project 04: 110), with 100.00% statement coverage for Project 01, 99.90% for Project 02,
-99.76% for Project 03, and 97.92% for Project 04. Mutation testing is configured for the
+package. The current suite has 578 tests (Project 01: 98, Project 02: 90, Project 03: 92,
+Project 04: 110, Project 05: 188), with 100.00% statement coverage for Project 01, 99.90%
+for Project 02, 99.76% for Project 03, 97.92% for Project 04, and 99.11% for Project 05.
+Mutation testing is configured for the
 safety-critical modules but is a manual review aid, not a CI gate; see the
 [validation plan](docs/validation_plan.md#21-mutation-testing).
 
@@ -262,18 +303,21 @@ Runtime support lives in `src/<package>/runtime/`:
 The adapter modules (`src/<package>/adapters.py`) define small telemetry/frame/range/
 actuator/sensor-feed protocols plus deterministic fakes. `hardware_io.py` provides concrete
 MAVLink, OpenCV, VL53L1X, GPIO-servo, and pyserial rover adapters with fake-friendly seams;
-Project 04 uses `network_io.py` for a receive-only stdlib UDP gateway seam. The scenario
+Project 04 uses `network_io.py` for a receive-only stdlib UDP gateway seam. Project 05's
+adapters define a read-only navigation sensor source plus a deterministic simulated
+GNSS/odometry environment; it has no hardware, network, or actuator adapter. The scenario
 modules (`scenario.py`) drive the existing core through the supervisor and JSONL event log
 for finite test sequences.
 
-The SITL, hardware, detector, UGV, and passive RF entry points create a `RuntimeSession`,
-verify the code revision before opening hardware or a socket, heartbeat/check the
-supervisor around processing, emit derived-metric events, and retain their `try/finally`
-shutdown paths. Set `IBVS_CODE_REVISION`, `HELMET_CODE_REVISION`, `PATROL_CODE_REVISION`,
-or `RFPERIM_CODE_REVISION` when running outside a git checkout. Set `IBVS_EVENT_LOG`,
-`HELMET_EVENT_LOG`, `PATROL_EVENT_LOG`, or `RFPERIM_EVENT_LOG` to append one JSON object per
-line to a file; otherwise events remain in-memory. This wiring is software integration
-only and has not been revalidated on SITL, bench, or hardware.
+The SITL, hardware, detector, UGV, passive RF, and navigation-sim entry points create a
+`RuntimeSession`, verify the code revision before opening hardware, a socket, or starting
+the monitor, heartbeat/check the supervisor around processing, emit derived-metric events,
+and retain their `try/finally` shutdown paths. Set `IBVS_CODE_REVISION`,
+`HELMET_CODE_REVISION`, `PATROL_CODE_REVISION`, `RFPERIM_CODE_REVISION`, or
+`NAVINT_CODE_REVISION` when running outside a git checkout. Set `IBVS_EVENT_LOG`,
+`HELMET_EVENT_LOG`, `PATROL_EVENT_LOG`, `RFPERIM_EVENT_LOG`, or `NAVINT_EVENT_LOG` to append
+one JSON object per line to a file; otherwise events remain in-memory. This wiring is
+software integration only and has not been revalidated on SITL, bench, or hardware.
 
 The synthetic CSV files under the Project 01/02 `scenarios/` directories are regression fixtures,
 not recorded flight, camera, ToF, or field data. Offline replay commands are available after
@@ -290,22 +334,27 @@ dependency-free kinematic simulation (`patrol-ugv-sim` / `src/sim_patrol.py`) wi
 deterministic events and fault-injection flags. Project 04 ships a deterministic
 bearing-only RF perimeter simulation (`rf-perimeter-sim` / `src/sim_perimeter.py`) and a
 receive-only UDP gateway (`rf-perimeter-gateway` / `src/gateway_perimeter.py`, fake-tested
-only). No fixture or simulation output in this repository is presented as recorded sensor,
-RF, flight, bench, or field evidence.
+only). Project 05 ships a deterministic planar GNSS/odometry integrity simulation
+(`nav-integrity-sim` / `src/sim_nav_integrity.py`) with calibrated chi-square gating, fault
+declaration, quarantine/recovery, and fail-closed latched `UNTRUSTED` behavior. No fixture
+or simulation output in this repository is presented as recorded sensor, GNSS, RF, flight,
+bench, or field evidence.
 
 ### Safety evidence levels
 
 - **Automated:** geometry, command clamps, payload policy, state transitions, looming,
   freshness, trigger gates, drive limits, route/dwell, obstacle hysteresis, geofence, UGV
   safety-gate ordering, bearing geometry, measurement gating, robust triangulation,
-  outlier rejection, track lifecycle, ghost-support scoring, and uncertainty-aware
-  perimeter alerting.
+  outlier rejection, track lifecycle, ghost-support scoring, uncertainty-aware perimeter
+  alerting, planar filtering, innovation/Mahalanobis gating, fault quarantine/recovery,
+  protection-level limits, and latched `UNTRUSTED` behavior.
 - **Simulation / SITL / desktop replay:** integration behavior only; not flight, driving,
-  RF, or field validation.
+  RF, GNSS receiver, or field validation.
 - **Bench required:** camera/ToF calibration, servo endpoints, Safe/Arm switch, payload
   output, power, motor direction, wheel speed, range sensor, battery/tilt scaling,
-  independent stop/watchdog behavior, RF antenna/bearing calibration, receiver timing, and
-  sensor-network security.
+  independent stop/watchdog behavior, RF antenna/bearing calibration, receiver timing,
+  sensor-network security, GNSS/odometry coordinate and timing calibration, and passive
+  navigation-source timing.
 - **Not claimed:** flight-qualified, injury-safe, or operational performance.
 
 See [the validation plan](docs/validation_plan.md) for the full matrix.
@@ -315,10 +364,13 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 ## Verification status and limitations
 
 - Core safety logic has unit, property-based, and fault-injection tests plus CI coverage
-  gates in all four projects; this is not a substitute for hardware validation. Mutation
+  gates in all five projects; this is not a substitute for hardware validation. Mutation
   testing is configured for the safety-critical modules; local baselines are recorded for
-  all four projects (Project 03: 645/854 killed, 75.5%; Project 04: 1632/2200 killed,
-  74.2%). Survivors are not yet fully triaged.
+  all five projects (Project 03: 645/854 killed, 75.5%; Project 04: 1632/2200 killed,
+  74.2%; Project 05: 1777/2061 killed, 86.2%). A first-pass Project 05 survivor review
+  found mostly validation/error-detail and internal-state variants not distinguished by
+  current tests; remaining survivors are not yet fully triaged as missing tests versus
+  equivalent mutants.
 - Real adapters are tested with fake MAVLink/camera/GPIO/serial objects only. They have not
   been validated with a flight controller, camera, ToF sensor, servo, launcher, motor
   controller, or physical UGV.
@@ -339,6 +391,13 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
   fake sockets only and is receive-only; no transmit, jamming, or effector capability is
   present. Two sensors observing multiple persistent emitters remain geometrically
   ambiguous (ghost intersections); the demo uses three sensors and documents this limit.
+- Project 05's planar GNSS/odometry monitor and deterministic fault simulation pass
+  automated tests, but no GNSS receiver, antenna, odometry hardware, serial integration,
+  coordinate calibration, real-time timing, or recorded real navigation data has been
+  validated. It uses local tangent north/east metres rather than a global geodesic model;
+  it is not a certified RAIM/integrity implementation and must not be the sole navigation
+  source. It has no RF, network, actuator, or control-command interface, and GNSS
+  interference testing requires separate legal/RF review.
 - Hardware assembly drawings and CAD are prototypes. Verify fastener fit, center of
   gravity, cable strain relief, and fail-safe behavior before use.
 - No field-qualified or independently safety-certified configuration is included in this

@@ -2,8 +2,9 @@
 
 This repository contains safety-relevant research prototypes. Contributions are welcome,
 but changes that affect guidance, payload arming, launcher triggering, UGV motion limits,
-RF bearing fusion/tracking/perimeter alerts, or hardware limits require explicit test
-evidence and a safety review.
+RF bearing fusion/tracking/perimeter alerts, navigation filter/integrity/fault-exclusion or
+protection-level limits, or hardware limits require explicit test evidence and a safety
+review.
 
 ## Development setup
 
@@ -18,7 +19,8 @@ python -m pip install --upgrade pip
 python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "02-helmet-cuas-net-launcher[dev]" \
                       -e "03-autonomous-ground-patrol-ugv[dev]" \
-                      -e "04-passive-rf-perimeter[dev]"
+                      -e "04-passive-rf-perimeter[dev]" \
+                      -e "05-navigation-integrity-monitor[dev]"
 make check
 ```
 
@@ -33,21 +35,24 @@ python -m pip install -r requirements.txt
 
 cd ../04-passive-rf-perimeter
 python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation/gateway
+
+cd ../05-navigation-integrity-monitor
+python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only monitor
 ```
 
 ## Before opening a pull request
 
 1. Keep changes scoped to one project unless a root-level change is required.
 2. Add or update unit and property tests for pure logic (geometry, guidance, state
-   machines, trigger gating, freshness checks, bearing fusion, tracking, and perimeter
-   alerting).
+   machines, trigger gating, freshness checks, bearing fusion, tracking, perimeter
+   alerting, navigation filtering, and integrity/fault-exclusion logic).
 3. Run `make check`; this includes Ruff, strict `mypy`, and the 90% coverage gate. Run
    `make format` before committing formatting changes.
 4. Update the relevant README, safety checklist, or risk register when behavior or limits
    change.
 5. Describe hardware/RF validation separately from software tests. Do not claim a flight,
-   launcher, UGV, RF bench, or field test that was not performed. Fake-socket tests are not
-   RF bench evidence.
+   launcher, UGV, RF bench, navigation receiver/odometry bench, or field test that was not
+   performed. Fake-socket and navigation simulation tests are not hardware bench evidence.
 
 ## Safety rules for hardware changes
 
@@ -59,7 +64,12 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation/gateway
 - Keep the passive RF project receive-only: do not add transmit, jamming, interception, or
   effector interfaces, and do not connect real antennas/receivers without legal/spectrum
   review.
-- Do not include live credentials, private keys, RF captures, or personal data in commits.
+- Keep the navigation integrity monitor passive/read-only: do not add a GNSS receiver,
+  serial/network/hardware adapter, guidance, actuator, or control-command interface, and do
+  not generate real GNSS interference. Do not present simulation as receiver or bench
+  validation.
+- Do not include live credentials, private keys, RF/navigation captures, or personal data
+  in commits.
 
 ## Commit style
 

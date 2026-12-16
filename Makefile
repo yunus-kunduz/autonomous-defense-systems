@@ -22,6 +22,7 @@ install-dev:
 	$(PYTHON) -m pip install -e "02-helmet-cuas-net-launcher[dev]"
 	$(PYTHON) -m pip install -e "03-autonomous-ground-patrol-ugv[dev]"
 	$(PYTHON) -m pip install -e "04-passive-rf-perimeter[dev]"
+	$(PYTHON) -m pip install -e "05-navigation-integrity-monitor[dev]"
 
 format:
 	$(RUFF) format .
@@ -35,17 +36,20 @@ typecheck:
 	cd 02-helmet-cuas-net-launcher && $(MYPY) src/helmet_cuas
 	cd 03-autonomous-ground-patrol-ugv && $(MYPY) src/patrol_ugv src/sim_patrol.py src/hardware_patrol.py
 	cd 04-passive-rf-perimeter && $(MYPY) src/rf_perimeter src/sim_perimeter.py src/gateway_perimeter.py
+	cd 05-navigation-integrity-monitor && $(MYPY) src/nav_integrity src/sim_nav_integrity.py
 
 test:
 	cd 01-autonomous-ibvs-uav && $(PYTEST) $(COV)
 	cd 02-helmet-cuas-net-launcher && $(PYTEST) $(COV)
 	cd 03-autonomous-ground-patrol-ugv && $(PYTEST) $(COV)
 	cd 04-passive-rf-perimeter && $(PYTEST) $(COV)
+	cd 05-navigation-integrity-monitor && $(PYTEST) $(COV)
 
 mutation:
 	cd 01-autonomous-ibvs-uav && $(MUTMUT) run
 	cd 02-helmet-cuas-net-launcher && $(MUTMUT) run
 	cd 03-autonomous-ground-patrol-ugv && $(MUTMUT) run
 	cd 04-passive-rf-perimeter && $(MUTMUT) run
+	cd 05-navigation-integrity-monitor && $(MUTMUT) run
 
 check: lint typecheck test

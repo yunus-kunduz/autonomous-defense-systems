@@ -25,6 +25,7 @@ jobs:
           - 02-helmet-cuas-net-launcher
           - 03-autonomous-ground-patrol-ugv
           - 04-passive-rf-perimeter
+          - 05-navigation-integrity-monitor
         python-version: ["3.10", "3.11", "3.12"]
         include:
           - project: 01-autonomous-ibvs-uav
@@ -35,6 +36,8 @@ jobs:
             package: patrol_ugv
           - project: 04-passive-rf-perimeter
             package: rf_perimeter
+          - project: 05-navigation-integrity-monitor
+            package: nav_integrity
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -62,6 +65,8 @@ jobs:
         run: |
           if [ "${{ matrix.project }}" = "04-passive-rf-perimeter" ]; then
             mypy src/rf_perimeter src/sim_perimeter.py src/gateway_perimeter.py
+          elif [ "${{ matrix.project }}" = "05-navigation-integrity-monitor" ]; then
+            mypy src/nav_integrity src/sim_nav_integrity.py
           else
             mypy src/${{ matrix.package }}
           fi
@@ -84,6 +89,8 @@ jobs:
             package: patrol_ugv
           - project: 04-passive-rf-perimeter
             package: rf_perimeter
+          - project: 05-navigation-integrity-monitor
+            package: nav_integrity
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -108,4 +115,7 @@ jobs:
           python -c "import ${{ matrix.package }}, ${{ matrix.package }}.runtime"
           if [ "${{ matrix.project }}" = "04-passive-rf-perimeter" ]; then
             python -c "import sim_perimeter, gateway_perimeter"
+          fi
+          if [ "${{ matrix.project }}" = "05-navigation-integrity-monitor" ]; then
+            python -c "import sim_nav_integrity"
           fi

@@ -9,7 +9,8 @@ no long-term support branch is currently maintained.
 
 Please do not open a public issue for a vulnerability that could enable unsafe actuation,
 credential exposure, remote control of hardware, unintended RF transmission/interference,
-or alert suppression/spoofing in the passive RF prototype.
+alert suppression/spoofing in the passive RF prototype, or navigation integrity state
+corruption/false-trust/misleading untrusted navigation estimates.
 
 Report privately to the repository owner through GitHub's private vulnerability reporting
 or the contact listed in `CITATION.cff`. Include:
@@ -34,8 +35,11 @@ fix and coordinated disclosure.
 ## Safety-relevant reports
 
 A bug that can cause unintended payload arming, launcher discharge, motor spin-up, RF
-transmission/interference, missed or spoofed perimeter alerts, or loss of failsafe behavior
-is treated as safety-critical. Stop hardware/RF testing and use the Safe/Arm or receive-only
-bring-up procedures in the relevant project README until the issue is resolved. The passive
-RF UDP gateway does not yet provide datagram authentication/replay protection and must only
-be used on an isolated, authorized network.
+transmission/interference, missed or spoofed perimeter alerts, corrupted navigation
+integrity/fault-exclusion/protection-level reporting, or loss of failsafe behavior is
+treated as safety-critical. Stop hardware/RF testing and use the Safe/Arm, receive-only, or
+passive navigation bring-up procedures in the relevant project README until the issue is
+resolved. The passive RF UDP gateway does not yet provide datagram authentication/replay
+protection and must only be used on an isolated, authorized network. The navigation
+integrity monitor has no hardware/network interface and must never be used as the sole
+navigation source or connected to a control loop.

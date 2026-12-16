@@ -38,6 +38,14 @@ changes.
 | R-30 | Receive-only gateway accidentally transmits, jams, interferes, or violates spectrum law | L | H | No transmit/effector API; architecture test rejects `.send`/`.sendto`/`.sendall`; socket import lazy and receive-only; legal/spectrum review required; no RF hardware included | Architecture test + code review; legal review required |
 | R-31 | Passive RF simulation or fake-socket gateway is mistaken for RF bench/field validation | M | M | Evidence labels (`sim`/`bench`/`field`) and summary note; README/checklist distinguish simulator/fake sockets from RF hardware; no RF/antenna/clock/network validation claimed | Tests + documentation review; RF bench required |
 | R-32 | Sensor-node clock skew, spoofed timestamps, or latency corrupts freshness/association | M | M | Host receive time is authoritative when sender timestamp omitted; future/stale gate rejects bad timestamps; track prediction uses scan time | Unit + simulation; clock-sync/network bench required |
+| R-33 | Tight navigation gates falsely exclude a healthy GNSS/odometry source or delayed fault declaration lets biased measurements through | M | M | Configurable chi-square gate, consecutive-reject declaration, quarantine, and recovery streak; accepted measurements reported separately; deterministic fault-injection simulation | Unit + simulation; real noise calibration required |
+| R-34 | GNSS multipath, spoofing, or a persistent step bias is not reliably detected by innovation gating | M | H | Innovation/Mahalanobis rejection, per-source fault exclusion, fail-closed stale/PL/covariance states; simulation injects a documented GNSS step bias; no certified RAIM/spoofing claim | Unit + simulation only; authorized receiver/bench validation required |
+| R-35 | Invalid, stale, future, unknown, or wrong-kind navigation samples corrupt the fused state | M | M | Deterministic measurement gate rejects with stable reasons before fusion; local sensor registry and accepted-sample health tracking | Unit + simulation |
+| R-36 | Singular, non-finite, or excessive filter covariance yields an overconfident navigation solution | L | H | Bounded prediction, Joseph-form updates, finite/singularity checks, and explicit covariance limits; violation latches `UNTRUSTED` until reset | Unit + property tests; real timing/sigma tuning required |
+| R-37 | Long GNSS outage with frequent odometry updates hides slow position drift and dead-reckoned state is mistaken for trusted navigation | M | H | Absolute-staleness and protection-level degradation; dead-reckoning flag; covariance/protection limits and latched `UNTRUSTED`; simulation demonstrates fail-closed bundle outage; monitor never drives a vehicle | Unit + simulation; bench/flight review required |
+| R-38 | Planar navigation simulation is mistaken for receiver, odometry hardware, RF, bench, or field validation | M | M | `sim` evidence label, explicit summary non-hardware note, README/checklist evidence boundary, and non-zero fail-closed exit tests; no hardware adapter included | Tests + documentation review; bench required |
+| R-39 | Read-only navigation monitor is connected to an actuator/control loop or real GNSS interference is generated | L | H | No actuator/guidance/network/RF/control API; architecture tests forbid hardware/socket/actuator imports and send/GPIO calls; checklist prohibits real GNSS interference and control integration | Architecture test + code review; process control |
+| R-40 | Coordinate-frame, sign, time-base, or odometry-scale mismatch corrupts navigation fusion | M | H | Local north/east metre and m/s convention documented; finite validation, timestamp gating, and checklist require calibration/conversion review before hardware integration | Unit + simulation; bench calibration required |
 
 ## Review triggers
 
@@ -46,6 +54,9 @@ changes.
   watchdog.
 - Any change to bearing fusion, track association, perimeter radii/hysteresis, UDP parsing,
   or the passive receive-only/evidence boundary.
+- Any change to navigation filter covariance, measurement gates, fault declaration/recovery
+  hysteresis, protection-level/dead-reckoning limits, `UNTRUSTED` latch, or read-only source
+  boundary.
 - A new project or simulation/evidence level.
 - A field test or new operating environment.
 - A reported false positive/false negative.
