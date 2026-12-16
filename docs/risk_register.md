@@ -54,6 +54,14 @@ changes.
 | R-46 | Timing simulation is mistaken for PPS/NTP/receiver/oscillator/bench/field validation | M | M | `sim` evidence label, explicit summary non-hardware note, README/checklist boundary, and non-zero fail-closed exit tests; no timing hardware adapter included | Tests + documentation review; bench required |
 | R-47 | Read-only timing monitor is connected to a system clock, oscillator control loop, actuator, or live timing service | L | H | No clock-write/control/network/RF API; architecture tests forbid hardware/socket/os/subprocess/clock-setting imports and send/GPIO calls; checklist prohibits live-service manipulation and control integration | Architecture test + code review; process control |
 | R-48 | Sign, epoch, timestamp, or uncertainty-scale mismatch corrupts timing-offset fusion | M | H | Source-minus-local offset seconds and seconds-per-second convention documented; finite validation, timestamp/quality/uncertainty gates, and checklist require sign/epoch calibration review before hardware integration | Unit + simulation; bench calibration required |
+| R-49 | Tight acoustic residual/uncertainty gates falsely quarantine a healthy channel or delayed declaration lets a biased channel influence the bearing | M | M | Configurable residual/uncertainty/jump limits, consecutive-reject declaration, quarantine, and consecutive recovery streak; accepted measurements reported separately; deterministic fault-injection simulation | Unit + simulation; real acoustic-array calibration required |
+| R-50 | A single large TDOA bias or outlier pulls the far-field bearing solution away from truth | M | H | Exhaustive two-observation seed selection maximizing inliers and minimizing capped normalized residual; hard residual inlier gate; Huber IRLS refinement; bearing uncertainty/jump latch; deterministic channel step-bias simulation | Unit + simulation; real array/field calibration required |
+| R-51 | Invalid, stale, future, unknown, duplicate, reference-mismatched, over-uncertain, or low-quality TDOA observation corrupts the bearing state | M | M | Deterministic measurement gate rejects with stable reasons before solving; local array registry; accepted-observation channel health only | Unit + simulation |
+| R-52 | Degenerate array geometry, singular information, inconsistent direction norm, or non-finite numerical state produces a bad bearing | L | H | Non-collinear aperture check, minimum eigenvalue/determinant gate, direction-norm consistency check, finite normal-equation/covariance checks, fail-closed `BearingError`/latched `UNTRUSTED` | Unit + property tests; physical array geometry review required |
+| R-53 | Bearing uncertainty exceedance, bearing jump, or solver failure is presented as trusted monitoring | M | H | `max_bearing_std_deg`/`bearing_jump_gate_deg`/solver errors latch `UNTRUSTED`; latched snapshot omits bearing metrics; scenario stops and exits non-zero | Unit + scenario simulation |
+| R-54 | Acoustic simulation is mistaken for audio-capture, microphone/array, waveform, RF, bench, field, or localization validation | M | M | `sim` evidence label, explicit non-audio/non-hardware summary note, README/checklist boundary, and non-zero fail-closed exit tests; no audio/microphone adapter included | Tests + documentation review; bench required |
+| R-55 | Read-only acoustic monitor is connected to audio capture, raw-audio storage, network, surveillance/targeting, or an actuator/control loop | L | H | No capture/recording/network/control API; architecture tests forbid audio/network/hardware imports and send/GPIO/capture calls; checklist prohibits raw-audio persistence, surveillance/targeting, acoustic interference, and control integration | Architecture test + code review; process control |
+| R-56 | Coordinate-frame, sign, reference-microphone, uncertainty-scale, or array-geometry mismatch corrupts bearing estimation | M | H | `tdoa_i = -(delta_p_i · u)/c` and east/north/compass conventions documented; local validated array; finite/time/sigma/quality gates; checklist requires coordinate/sign/geometry calibration review before integration | Unit + simulation; bench calibration required |
 
 ## Review triggers
 
@@ -68,6 +76,9 @@ changes.
 - Any change to the clock-offset filter covariance, timing measurement gates,
   fault declaration/recovery thresholds, protection-level/holdover limits, `UNTRUSTED`
   latch, or read-only timing-source boundary.
+- Any change to acoustic bearing geometry/solver seeding, TDOA measurement gates,
+  channel fault declaration/recovery thresholds, bearing uncertainty/jump limits,
+  `UNTRUSTED` latch, or read-only/no-audio-capture acoustic boundary.
 - A new project or simulation/evidence level.
 - A field test or new operating environment.
 - A reported false positive/false negative.

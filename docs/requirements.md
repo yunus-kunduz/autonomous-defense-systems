@@ -1,6 +1,6 @@
 # System Requirements and Acceptance Criteria
 
-This document converts the six prototypes into explicit, testable requirements. It is
+This document converts the seven prototypes into explicit, testable requirements. It is
 the baseline for the architecture, test plan, and release checklist. Requirements marked
 `SIM` are verifiable in simulation; requirements marked `BENCH`/`FIELD` require hardware.
 
@@ -14,10 +14,11 @@ the baseline for the architecture, test plan, and release checklist. Requirement
 | 04 — Passive RF Perimeter Fusion Network | Research prototype for receive-only bearing-only sensor fusion, multi-target tracking, and uncertainty-aware perimeter alerting | RF transmission, jamming, communications interception, kinetic/non-kinetic effectors, operation near people, certified surveillance or operational C-UAS use |
 | 05 — Navigation Integrity Monitor | Research prototype for passive, read-only planar GNSS/odometry fusion, innovation gating, fault exclusion/recovery, and navigation-trust reporting | GNSS/RF transmission, jamming, spoofing, interception, receiver/antenna/odometry hardware integration, guidance or actuator commands, certified or sole-source navigation |
 | 06 — Passive Timing-Integrity and Holdover Monitor | Research prototype for passive, read-only local timing-offset monitoring, bounded two-state clock filtering, source exclusion/recovery, holdover reporting, and timing-trust error reporting | PPS/GNSS timing receiver or oscillator integration, NTP/PTP network queries, RF transmission/capture, jamming, spoofing, interception, system-clock writes, clock discipline, actuator/control commands, certified timing or time-transfer guarantees |
+| 07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor | Research prototype for passive, read-only planar TDOA bearing solving, measurement gating, channel fault quarantine/recovery, channel health, and acoustic-bearing trust reporting | Audio capture or raw-waveform persistence, microphone/array hardware integration, waveform/near-field acoustic localization, RF/network transmit or interception, jamming or acoustic interference, actuator/control/effector commands, surveillance/targeting, certified acoustic or localization guarantees |
 
-All six projects are **research/education artifacts**. A successful unit test,
+All seven projects are **research/education artifacts**. A successful unit test,
 simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, timing
-receiver/oscillator bench, field, or safety certification.
+receiver/oscillator bench, acoustic-array/microphone bench, field, or safety certification.
 
 ## 2. Functional requirements
 
@@ -126,16 +127,31 @@ receiver/oscillator bench, field, or safety certification.
 | TIM-09 | Runtime bootstrap shall use the `TIMINGINT` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
 | TIM-10 | The project shall document a passive timing bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated PPS/NTP/receiver/oscillator/system-clock/RF/bench/field use. | Documentation review |
 
+### 2.8 Project 07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| ACO-01 | The project shall be passive and read-only: core, adapters, scenario, and entry point shall have no audio-capture, raw-audio persistence, microphone hardware, network, socket, RF, serial, actuator, or control-command interface, and shall not synthesize waveforms, jam/interfere, or target/surveil people. | Unit + architecture test + code review |
+| ACO-02 | Microphone positions and receipts shall use validated finite local east/north metres with a configured reference microphone and non-collinear planar aperture. TDOA scalars shall be node-minus-reference seconds with positive one-sigma uncertainty and quality in `(0, 1]`; the measurement gate shall reject invalid clock, reference mismatch, unknown node, duplicate node, future timestamp, staleness, excessive uncertainty, and low quality in a deterministic documented order with reason codes. | Unit + property tests |
+| ACO-03 | The robust far-field solver shall use `tdoa_i = -(delta_p_i · u)/c`, compass bearings clockwise from north, exhaustive two-observation seeding maximizing inlier count then minimizing capped squared normalized residual, hard residual inlier exclusion, and Huber IRLS refinement. It shall fail closed on degenerate geometry/eigenvalue, inconsistent direction norm, non-finite covariance/normal equations, or insufficient inliers, and report bearing, bearing std, residual RMS, and inlier/total counts. | Unit + property tests |
+| ACO-04 | Steady-state channel residuals beyond the fault threshold shall reject the observation; consecutive rejects shall declare a per-channel fault and quarantine that channel; only observations actually accepted into the bearing shall be reported as accepted; recovery shall require configured consecutive hits within the recovery residual threshold and emit a cleared-fault event. | Unit + scenario simulation |
+| ACO-05 | Trust modes shall distinguish `INITIALIZING`, `MONITORING`, `DEGRADED`, and latched `UNTRUSTED`. Channel exclusion/quarantine, bearing std above the alert limit, or rejected measurements shall report `DEGRADED`; initial or steady-state bearing std above the max, bearing jump beyond the gate, solver/inlier failure, or invalid clock shall latch `UNTRUSTED` until explicit reset. | Unit + scenario simulation |
+| ACO-06 | An `UNTRUSTED` snapshot shall omit bearing metrics while preserving available channel ages and fault context; the scenario shall stop on `UNTRUSTED` and report `UNTRUSTED` final-state precedence, `DEGRADED` on supervisor fault, `INITIALIZING` when uninitialized, and `COMPLETE` only when ending `MONITORING`. | Unit + scenario tests |
+| ACO-07 | The acoustic scenario shall validate supervisor health around every scan, publish trust/fault/recovery/health events through versioned runtime events, expose non-reference channel online/stale/unknown health, end `DEGRADED` on supervisor fault even if not initialized, and stop fail-closed on supervisor fault or latched `UNTRUSTED`. | Unit + scenario tests |
+| ACO-08 | The deterministic seeded acoustic simulation shall exercise planar TDOA noise, bearing motion, timestamp offsets, channel outages, and a channel step bias by default, record summary and optional JSONL events labelled `sim` with a non-hardware/non-audio note, exit `0` only for `COMPLETE` plus `MONITORING`, and fail closed on stale/future/outage/fault/error configurations. | Unit + CLI tests |
+| ACO-09 | Runtime bootstrap shall use the `ACOUSTIC` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
+| ACO-10 | The project shall document a passive acoustic bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated audio, microphone/array, waveform, RF, bench, field, SITL, and localization use. | Documentation review |
+
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 | :--- | :--- |
-| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, socket, network, system-clock write, or actuator dependencies. |
+| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, audio/microphone hardware, socket, network, system-clock write, or actuator dependencies. |
 | N-02 | Public functions and dataclasses shall have type hints and deterministic behavior where practical. |
 | N-03 | Pure logic shall be covered by unit tests that run on a laptop without special hardware. |
 | N-04 | Runtime code shall fail safe on exceptions and lost links. |
 | N-05 | Documentation shall distinguish simulation, bench, and field evidence. |
-| N-06 | The repository shall remain buildable as six independent Python packages. |
+| N-06 | The repository shall remain buildable as seven independent Python packages. |
 
 ## 4. Constraints and assumptions
 
@@ -161,16 +177,24 @@ receiver/oscillator bench, field, or safety certification.
   defensible uncertainty/quality values. No PPS/GNSS timing receiver, oscillator, serial
   adapter, NTP/PTP network client, system-clock write, RF capture, traceable time
   calibration, or real timing capture is included or validated.
-- Field use and radio reception (including any future GNSS or timing-receiver work) are
-  subject to local law, airspace/spectrum rules, and the operator's safety and legal
-  review. Do not generate real GNSS/RF interference or manipulate live timing services.
+- The acoustic-bearing project assumes only configured planar microphone coordinates in
+  local east/north metres and local node-minus-reference TDOA scalar reports in seconds
+  with comparable monotonic timestamps, positive uncertainty, and quality values. No
+  microphone array, audio-capture front end, raw audio/waveform processing, acoustic
+  calibration, privacy/legal review for acoustic collection, near-field/multipath model,
+  serial/network adapter, or real acoustic capture is included or validated.
+- Field use, radio reception, and acoustic testing (including any future GNSS,
+  timing-receiver, microphone-array, or audio work) are subject to local law,
+  airspace/spectrum/privacy rules, and the operator's safety and legal review. Do not
+  generate real GNSS/RF/acoustic interference, manipulate live timing services, record raw
+  audio or personal data, or use any prototype for surveillance/targeting/effector control.
 - No trained model weights are guaranteed to be present in the repository.
 
 ## 5. Release acceptance gate
 
 A software release may be tagged only when:
 
-1. CI is green for all six packages on Python 3.10, 3.11, and 3.12.
+1. CI is green for all seven packages on Python 3.10, 3.11, and 3.12.
 2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
    floor; strict `mypy` passes for all packages.
 3. README and safety docs match the code's actual limits.

@@ -6,9 +6,9 @@
 | :--- | :--- | :--- |
 | Unit | Pure decision logic and limits | Laptop / CI |
 | Replay | Detector behavior on recorded or synthetic frames | Laptop |
-| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, passive timing-offset/holdover integrity, and safety-gate integration | Laptop / pure Python |
+| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, passive timing-offset/holdover integrity, passive planar-wavefront acoustic-bearing integrity, and safety-gate integration | Laptop / pure Python |
 | SITL | MAVLink + guidance + synthetic camera integration | ArduPilot SITL / Gazebo |
-| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, passive navigation-source, and passive timing-source behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF, authorized non-interfering navigation setup, and read-only timing-source setup with no system-clock write and legal/safety review |
+| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, passive navigation-source, passive timing-source, and passive acoustic-array/TDOA behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF, authorized non-interfering navigation setup, read-only timing-source setup with no system-clock write, and read-only acoustic-array setup with no raw-audio capture/persistence and privacy/legal/safety review |
 | Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety/spectrum review |
 
 A lower level never substitutes for a higher level when hardware behavior is claimed.
@@ -56,12 +56,17 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Navigation filter | Bounded prediction, Joseph updates, 2D innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | NAV-03 |
 | Navigation integrity | Nominal fusion, fault declaration, quarantine/recovery hysteresis, stale/PL degradation, latched `UNTRUSTED`, reset | NAV-04…NAV-06 |
 | Navigation scenario/simulation | Default fault/recovery, supervisor degradation/initializing precedence, untrusted loop stop, stale/empty/outage faults, summary/JSONL, CLI fail-closed | NAV-07…NAV-09 |
-| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket imports; gateway imports socket lazily and has no transmit calls; navigation and timing code have no actuator/network/RF/clock-write seam | N-01, RF-01, NAV-01, TIM-01 |
+| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket/audio-capture imports; gateway imports socket lazily and has no transmit calls; navigation, timing, and acoustic code have no actuator/network/RF/clock-write/raw-audio seam | N-01, RF-01, NAV-01, TIM-01, ACO-01 |
 | Timing clock math/gate | Finite offset/age validation, sample/spec validation, deterministic rejection reasons/order, source health online/stale/unknown | TIM-02 |
 | Timing clock filter | Bounded prediction, Joseph offset updates, scalar innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | TIM-03 |
 | Timing integrity | Locked initialization, fault declaration, quarantine/recovery hysteresis, primary staleness/holdover, protection-level degradation, covariance/holdover latches, reset | TIM-04…TIM-06 |
 | Timing scenario/simulation | Default fault/recovery/holdover, supervisor degradation precedence, untrusted loop stop, stale/empty/primary/combined outage faults, summary/JSONL, CLI fail-closed | TIM-07…TIM-09 |
 | Timing architecture | No hardware/network/socket/os/subprocess/system-clock-write or actuator seam; timing simulation read-only and labels non-hardware `sim` evidence | TIM-01, TIM-10 |
+| Acoustic geometry/gate | Microphone array/reference/aperture validation, TDOA sign prediction, compass wrap, finite observation/spec validation, deterministic rejection reasons/order, channel health online/stale/unknown | ACO-02 |
+| Acoustic robust solver | Exact far-field bearings, exhaustive pair seeding with outlier rejection, Huber IRLS, degenerate geometry/eigenvalue/norm/numeric failures, custom config, covariance-derived std and inlier RMS | ACO-03 |
+| Acoustic integrity | Initialization, channel residual declaration, quarantine/recovery hysteresis, bearing uncertainty/jump latches, invalid-clock latch, latched snapshot metrics omission, reset | ACO-04…ACO-06 |
+| Acoustic scenario/simulation | Default channel fault/recovery, supervisor degradation precedence, untrusted loop stop, stale/future/jump/initial-uncertainty/persistent-fault/outage paths, summary/JSONL, CLI fail-closed | ACO-07…ACO-09 |
+| Acoustic architecture | No audio/microphone/network/socket/os/subprocess or actuator seam; no waveform/raw-audio/transmit capture calls; acoustic simulation read-only and labels non-audio/non-hardware `sim` evidence | ACO-01, ACO-10 |
 
 Run locally:
 
@@ -79,14 +84,17 @@ metrics, SITL dry-run checks, UGV kinematic simulation, serial rover framing, pa
 bearing geometry, measurement gating, robust triangulation, tracking, perimeter alerting,
 receive-only UDP parsing/error seams, deterministic GNSS/odometry simulation, planar
 filter/integrity gating, navigation fault exclusion/recovery, deterministic timing-offset
-simulation, two-state clock-offset filter/integrity gating, and timing fault exclusion/
-holdover recovery; hardware, navigation receiver, timing receiver, and RF entry points are
+simulation, two-state clock-offset filter/integrity gating, timing fault exclusion/
+holdover recovery, deterministic planar-wavefront acoustic-bearing simulation, robust
+far-field TDOA solving, and acoustic channel fault exclusion/recovery; hardware,
+navigation receiver, timing receiver, acoustic-array/microphone, and RF entry points are
 validated by bench procedures instead of unit coverage. Concrete MAVLink/camera/ToF/servo/
 serial adapters are tested with fake underlying objects only, and the RF UDP gateway is
 tested only with fake sockets. Scenario tests, UGV simulation, RF simulation, navigation
-simulation, and timing simulation use only in-memory adapters, synthetic/simulated inputs,
-and kinematic/bearing/GNSS-odometry/clock-offset models; they are not SITL, bench, driving,
-RF hardware, navigation receiver, timing receiver, or field evidence.
+simulation, timing simulation, and acoustic simulation use only in-memory adapters,
+synthetic/simulated inputs, and kinematic/bearing/GNSS-odometry/clock-offset/TDOA models;
+they are not SITL, bench, driving, RF hardware, navigation receiver, timing receiver,
+microphone/acoustic-array hardware, raw-audio, or field evidence.
 
 ## 2.1 Mutation testing
 
@@ -100,21 +108,23 @@ python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
                       -e "03-autonomous-ground-patrol-ugv[dev,mutation]" \
                       -e "04-passive-rf-perimeter[dev,mutation]" \
                       -e "05-navigation-integrity-monitor[dev,mutation]" \\
-                      -e "06-passive-timing-integrity-monitor[dev,mutation]"
+                      -e "06-passive-timing-integrity-monitor[dev,mutation]" \\
+                      -e "07-passive-acoustic-bearing-monitor[dev,mutation]"
 make mutation
 ```
 
 The configured targets cover geometry/guidance, payload/trigger gates, UGV drive/route/
 obstacle/safety/mission gates, passive RF geometry/measurement/triangulation/tracker/
 perimeter logic, navigation geometry/measurement gate/Kalman filter/integrity monitor,
-timing clock math/measurement gate/clock filter/integrity monitor, and runtime
+timing clock math/measurement gate/clock filter/integrity monitor, acoustic clock math/
+array geometry/solver/TDOA measurement gate/integrity monitor, and runtime
 session/supervisor code. The architecture test is excluded from the mutant run
 because mutmut injects its own import trampoline; architecture is still checked by the
 normal suite.
 
 Local baseline (mutmut 3.10.0, Python 3.12; Projects 01–02 at v0.7.0, Project 03 added in
 v0.8.0, Project 04 added in v0.9.0, Project 05 added in v0.10.0, Project 06 added in
-v0.11.0):
+v0.11.0, Project 07 added in v0.12.0):
 
 | Project | Killed | Total | Killed share |
 | :--- | ---: | ---: | ---: |
@@ -124,6 +134,7 @@ v0.11.0):
 | 04 | 1632 | 2200 | 74.2% |
 | 05 | 1777 | 2061 | 86.2% |
 | 06 | 1732 | 1872 | 92.5% |
+| 07 | 2022 | 2442 | 82.8% |
 
 Project 03 was added in v0.8.0 with mutation targets covering its kinematics, guidance,
 route, geofence, obstacle guard, safety gate, mission state machine, session, and
@@ -142,10 +153,22 @@ transitions, and supervisor/session clock and file-handle contracts. The remaini
 survivors are predominantly validation/diagnostic text and case changes,
 `require_finite` field-label changes, equivalent falsy or internal-state variants, and
 partial-initialization guards that cannot occur through the public API. The one suspicious
-mutant changes the JSONL append mode open flag; it is not counted as killed. The baseline
-is not used as a release gate. Baselines were recorded locally with the same
+mutant changes the JSONL append mode open flag; it is not counted as killed. Project 07
+targets clock math, microphone-array geometry/robust bearing solver, TDOA measurement
+gating/health, acoustic integrity/fault exclusion, session, and supervisor. Its local
+baseline recorded 2022 killed and 413 surviving mutants out of 2442 (82.8%), with 6
+timeouts and 1 tool-classified suspicious mutant, no skipped mutants. A first-pass
+survivor triage found survivors predominantly in validation/diagnostic text and casing,
+`require_finite` field labels, error-detail changes, and equivalent optional/default
+argument variants (`strict=None`, omitted optional arguments), plus dataclass validation
+message and small reset/process/solver internal-state variants not distinguished by
+current tests. The 6 timeouts are in `predict_tdoa_s`; the suspicious mutant changes
+`_last_timestamp_s` to `None` in an initializing process path and is not counted as
+killed. No additional targeted tests were added after this baseline; remaining survivors
+should be reviewed before treating mutation coverage as a fault-detection measure. The
+baseline is not used as a release gate. Baselines were recorded locally with the same
 mutmut/Python versions. Mutation testing is a baseline/review aid, not evidence of
-hardware, flight, launcher, driving, RF, navigation, timing, or field safety.
+hardware, flight, launcher, driving, RF, navigation, timing, acoustic, or field safety.
 
 ## 2.2 Fault-injection matrix
 
@@ -182,6 +205,10 @@ hardware, flight, launcher, driving, RF, navigation, timing, or field safety.
 | Primary timing-reference outage or excessive covariance | Bounded `HOLDOVER` is reported while age is below the horizon; covariance limit or holdover horizon latches `UNTRUSTED` and the scenario stops |
 | Combined primary/backup timing outage | Covariance/holdover limit latches `UNTRUSTED` and stops; no locked timing solution is reported |
 | Invalid timing CLI/filter configuration | Entry point exits `2`; invalid snapshot/filter state raises and fails closed with no system-clock or output path available |
+| Stale/future/unknown/reference-mismatched/duplicate acoustic TDOA sample | Acoustic gate rejects with stable reason; no solver update or accepted count; monitor remains `INITIALIZING` when no scan initializes |
+| Acoustic channel residual bias/outlier | Pair-seeded solver/limit rejects outlier; repeated residual rejects declare and quarantine channel; recover only after consecutive recovery hits |
+| Acoustic degenerate array/solver failure, uncertainty exceedance, or bearing jump | Solver/geometry/limit failures latch `UNTRUSTED` with bearing metrics omitted; scenario stops and exits nonzero |
+| Invalid acoustic CLI/monitor configuration | Entry point exits `2`; invalid snapshot/monitor state raises and fails closed with no audio-capture or output/actuator path available |
 
 ## 3. UGV kinematic simulation (Project 03)
 
@@ -325,6 +352,44 @@ outage runs fail closed; no system-clock write, network, RF, or actuator output 
 offsets are local offset seconds and no PPS/NTP/traceable-time/clock-discipline claim is
 made. Timing bench work must follow the
 [bring-up and evidence-boundary checklist](../06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+
+## 3.5 Acoustic-bearing simulation (Project 07)
+
+This is deterministic planar-wavefront TDOA simulation only, not audio capture, waveform,
+microphone/array, RF, bench, field, SITL, or localization-certification evidence. The
+package and simulation use only the Python standard library and have no audio-capture,
+raw-audio persistence, microphone, network, RF, or control/actuator interface.
+
+1. From `07-passive-acoustic-bearing-monitor/`, install the dev extra and run:
+   ```bash
+   python3 src/sim_acoustic_bearing.py --steps 100 --dt 0.25 --output logs/sim/summary.json
+   ```
+2. Set `ACOUSTIC_EVENT_LOG=logs/sim/events.jsonl` to record the event stream; set
+   `ACOUSTIC_CODE_REVISION` when running outside a git checkout.
+3. Confirm the default run emits one `MIC2` channel-fault declaration, one recovery, three
+   mode events, `highest_mode: "DEGRADED"`, finishes `final_state: "COMPLETE"` plus
+   `final_mode: "MONITORING"`, and exits `0`. Record seed, array geometry, bearing/rate,
+   noise/uncertainty, step-fault window/bias, residual/uncertainty/jump limits, accepted/
+   rejected counts, and final bearing error.
+4. Repeat with `--stale-measurements` and `--future-measurements`. Each must exit non-zero,
+   remain `INITIALIZING`, report no bearing solution, and show rejected reasons.
+5. Run a tight `--bearing-jump-gate-deg` (for example `--steps 10 --bearing-jump-gate-deg
+   0.0001`) and a tight `--max-bearing-std-deg`; both must latch `UNTRUSTED`, emit
+   `acoustic.untrusted-latched`, stop the loop, and exit `1`.
+6. Run `--steps 60 --fault-start 5 --fault-duration 60` and confirm a persistent channel
+   fault ends `DEGRADED` with nonzero exit; run a channel outage with
+   `--outage-channel MIC2 --outage-start 5 --outage-duration 10` and confirm remaining
+   healthy channels can still solve or the monitor fails closed, without raw audio.
+7. Record the summary, event-log path, code revision, mode/fault/recovery transitions, and
+   the explicit non-audio/non-hardware note. Confirm events are one JSON object per line
+   with `evidence_level: "sim"`.
+
+Acceptance: the default run recovers to `MONITORING` after channel quarantine/recovery;
+stale/future, persistent fault, jump, and uncertainty runs fail closed; no audio-capture,
+raw-audio storage, network, RF, or actuator output exists; coordinates are local planar
+east/north metres, TDOA observations are local scalars, and no waveform/microphone/array or
+localization claim is made. Acoustic bench work must follow the
+[bring-up and evidence-boundary checklist](../07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 4. SITL validation (Project 01)
 
@@ -487,11 +552,35 @@ targets/stale ToF never trigger.
 - [ ] Follow the full
       [passive timing bring-up and evidence-boundary checklist](../06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
+### Project 07 (passive, read-only; no audio/microphone/array hardware validated)
+
+- [ ] Obtain safety/privacy/legal review; connect no audio-capture or raw-audio-storage
+      pipeline, network, RF hardware, actuator, motor, flight-control, effector, or
+      surveillance/targeting/control interface. Never record raw audio or personal data,
+      target/surveil people, or generate acoustic interference.
+- [ ] Use only an authorized passive scalar-TDOA feed or locally injected simulation and
+      verify node-minus-reference seconds sign convention, local east/north microphone
+      coordinates, reference mic, and compass bearing convention in test notes.
+- [ ] Confirm unknown nodes, reference mismatches, duplicate nodes, and non-collinear
+      aperture requirements cannot enter solving; verify stale/future/uncertainty/quality
+      rejection limits and channel online/stale/unknown health.
+- [ ] Exercise authorized synthetic or locally injected TDOA bias (not acoustic
+      interference) and confirm robust pair-seeded solving, channel fault declaration,
+      quarantine, and consecutive recovery hysteresis.
+- [ ] Verify degenerate geometry/solver failure, bearing uncertainty exceedance, bearing
+      jump, invalid-clock latch, latched snapshot metrics omission, explicit reset, and
+      supervisor fail-closed exit.
+- [ ] Confirm finite JSON summary and JSONL event evidence are labelled `bench` only when a
+      real passive scalar-TDOA bench run occurs; do not mislabel simulation or replay. Never
+      connect the monitor to audio capture, raw-audio storage, network, or effector/control.
+- [ ] Follow the full
+      [passive acoustic bring-up and evidence-boundary checklist](../07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
+
 ## 7. Release checklist
 
-- [ ] CI green on Python 3.10/3.11/3.12 for all six packages.
-- [ ] Strict `mypy` and 90% coverage gate pass for all six packages.
-- [ ] Unit tests cover every safety gate across all six projects.
+- [ ] CI green on Python 3.10/3.11/3.12 for all seven packages.
+- [ ] Strict `mypy` and 90% coverage gate pass for all seven packages.
+- [ ] Unit tests cover every safety gate across all seven projects.
 - [ ] No known credentials in tree/history.
 - [ ] README limits match code constants.
 - [ ] Hardware claims labeled with evidence level.

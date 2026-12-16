@@ -27,6 +27,7 @@ jobs:
           - 04-passive-rf-perimeter
           - 05-navigation-integrity-monitor
           - 06-passive-timing-integrity-monitor
+          - 07-passive-acoustic-bearing-monitor
         python-version: ["3.10", "3.11", "3.12"]
         include:
           - project: 01-autonomous-ibvs-uav
@@ -41,6 +42,8 @@ jobs:
             package: nav_integrity
           - project: 06-passive-timing-integrity-monitor
             package: timing_integrity
+          - project: 07-passive-acoustic-bearing-monitor
+            package: acoustic_bearing
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -72,6 +75,8 @@ jobs:
             mypy src/nav_integrity src/sim_nav_integrity.py
           elif [ "${{ matrix.project }}" = "06-passive-timing-integrity-monitor" ]; then
             mypy src/timing_integrity src/sim_timing_integrity.py
+          elif [ "${{ matrix.project }}" = "07-passive-acoustic-bearing-monitor" ]; then
+            mypy src/acoustic_bearing src/sim_acoustic_bearing.py
           else
             mypy src/${{ matrix.package }}
           fi
@@ -98,6 +103,8 @@ jobs:
             package: nav_integrity
           - project: 06-passive-timing-integrity-monitor
             package: timing_integrity
+          - project: 07-passive-acoustic-bearing-monitor
+            package: acoustic_bearing
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -128,4 +135,7 @@ jobs:
           fi
           if [ "${{ matrix.project }}" = "06-passive-timing-integrity-monitor" ]; then
             python -c "import sim_timing_integrity"
+          fi
+          if [ "${{ matrix.project }}" = "07-passive-acoustic-bearing-monitor" ]; then
+            python -c "import sim_acoustic_bearing"
           fi

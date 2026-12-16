@@ -2,7 +2,7 @@
 
 ## 1. Repository shape
 
-The repository stays a six-project monorepo because the projects share safety
+The repository stays a seven-project monorepo because the projects share safety
 philosophy, documentation conventions, and CI, but have different hardware and deployment
 targets.
 
@@ -76,6 +76,16 @@ autonomous-defense-systems/
 │   │   │   └── scenario.py        # finite holdover/trust loop and event logging
 │   │   └── sim_timing_integrity.py # dependency-free timing simulation entry point
 │   └── tests/
+├── 07-passive-acoustic-bearing-monitor/
+│   ├── docs/                      # passive acoustic bring-up and evidence-boundary checklist
+│   ├── src/
+│   │   ├── acoustic_bearing/      # installable package
+│   │   │   ├── core/              # clock math, array geometry/solver, measurement gate, integrity monitor
+│   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   ├── adapters.py        # read-only TDOA source and deterministic planar-wavefront sim
+│   │   │   └── scenario.py        # finite acoustic-bearing watch loop and event logging
+│   │   └── sim_acoustic_bearing.py # dependency-free acoustic simulation entry point
+│   └── tests/
 └── docs/                          # shared requirements, validation, risks, ADRs
 ```
 
@@ -91,14 +101,17 @@ entry points / adapters  --->  core (pure Python)
 ```
 
 Core modules must not import OpenCV, NumPy, pymavlink, Ultralytics, Adafruit, RPi.GPIO,
-pyserial, motor-driver, RF, receiver, timing-receiver, network, os, subprocess, or socket
-libraries in timing/navigation cores. Runtime modules must import only the standard library
-and relative modules. Project 04 adapters and scenario are also hardware/socket-free;
-`network_io.py` imports `socket` lazily inside `open()` and only ever receives. Project 05
-core, adapters, scenario, and simulation entry point are read-only and hardware-free, with
-no GNSS receiver, RF, network, serial, or control output seam. Project 06 core, adapters,
-scenario, and simulation entry point are read-only and hardware-free, with no PPS/NTP
-client, RF, system-clock write, oscillator, serial, network, or control output seam. This
+pyserial, motor-driver, RF, receiver, timing-receiver, audio-capture/microphone, network,
+os, subprocess, or socket libraries in timing/navigation/acoustic cores. Runtime modules
+must import only the standard library and relative modules. Project 04 adapters and
+scenario are also hardware/socket-free; `network_io.py` imports `socket` lazily inside
+`open()` and only ever receives. Project 05 core, adapters, scenario, and simulation entry
+point are read-only and hardware-free, with no GNSS receiver, RF, network, serial, or
+control output seam. Project 06 core, adapters, scenario, and simulation entry point are
+read-only and hardware-free, with no PPS/NTP client, RF, system-clock write, oscillator,
+serial, network, or control output seam. Project 07 core, adapters, scenario, and
+simulation entry point are read-only and hardware-free, with no audio-capture/microphone,
+raw-audio persistence, wave synthesis, RF, serial, network, or control output seam. This
 keeps safety logic testable on any machine and prevents a hardware/network import failure
 from changing the decision logic under test.
 
@@ -122,6 +135,7 @@ RoverPlant                                        (Project 03)
 SensorFeed                                        (Project 04; receive-only)
 NavigationSensorSource                            (Project 05; read-only)
 TimingSensorSource                                (Project 06; read-only)
+AcousticObservationSource                         (Project 07; read-only)
 ```
 
 Deterministic fakes implement these protocols for scenario tests. `hardware_io.py`
@@ -130,17 +144,20 @@ with small fake-friendly seams. Project 04 uses `network_io.py`, a receive-only 
 gateway with fake-socket tests and no send API, plus a deterministic bearing simulator.
 Project 05 uses read-only adapters with a deterministic planar GNSS/odometry simulator and
 no hardware/network seam. Project 06 uses read-only adapters with a deterministic PPS/TOD
-clock-offset simulator and no hardware/network/system-clock seam. The SITL, hardware,
-detector, UGV, passive RF, navigation, and timing entry points create a `RuntimeSession`,
-check the supervisor around processing/actuator commands, emit events, and retain their
-`try/finally` safe paths. A missing code revision aborts before hardware opens, a socket
-binds, a clock is touched, or monitoring starts; set `IBVS_CODE_REVISION`/
+clock-offset simulator and no hardware/network/system-clock seam. Project 07 uses read-only
+adapters with a deterministic planar-wavefront TDOA simulator and no audio-capture,
+microphone, network, or hardware seam. The SITL, hardware, detector, UGV, passive RF,
+navigation, timing, and acoustic entry points create a `RuntimeSession`, check the
+supervisor around processing/actuator commands, emit events, and retain their `try/finally`
+safe paths. A missing code revision aborts before hardware opens, a socket binds, a clock
+is touched, a microphone opens, or monitoring starts; set `IBVS_CODE_REVISION`/
 `HELMET_CODE_REVISION`/`PATROL_CODE_REVISION`/`RFPERIM_CODE_REVISION`/
-`NAVINT_CODE_REVISION`/`TIMINGINT_CODE_REVISION` outside a git checkout and
-`IBVS_EVENT_LOG`/`HELMET_EVENT_LOG`/`PATROL_EVENT_LOG`/`RFPERIM_EVENT_LOG`/
-`NAVINT_EVENT_LOG`/`TIMINGINT_EVENT_LOG` for a durable JSONL sink. The sink writes one JSON
-object per line. This wiring is software integration only; it has not been revalidated on
-SITL, bench, field hardware, RF hardware, timing hardware, or navigation hardware.
+`NAVINT_CODE_REVISION`/`TIMINGINT_CODE_REVISION`/`ACOUSTIC_CODE_REVISION` outside a git
+checkout and `IBVS_EVENT_LOG`/`HELMET_EVENT_LOG`/`PATROL_EVENT_LOG`/`RFPERIM_EVENT_LOG`/
+`NAVINT_EVENT_LOG`/`TIMINGINT_EVENT_LOG`/`ACOUSTIC_EVENT_LOG` for a durable JSONL sink.
+The sink writes one JSON object per line. This wiring is software integration only; it
+has not been revalidated on SITL, bench, field hardware, RF hardware, timing hardware,
+navigation hardware, or microphone/acoustic hardware.
 
 ## 2. Project 01 data flow
 
@@ -337,33 +354,85 @@ Key invariants:
   labelled `sim` and carries a non-hardware note; exit `0` requires final `LOCKED` mode.
   No PPS/NTP/receiver/oscillator/RF bench or field test exists.
 
-## 8. Failure handling
+## 8. Project 07 data flow
 
-| Failure | 01 response | 02 response | 03 response | 04 response | 05 response | 06 response |
-| :--- | :--- | :--- | :--- | :--- | :--- | --- |
-| Camera loss | Stop guidance; do not arm; RTL/failsafe path | Stop detection; clear history; no trigger | N/A | N/A | N/A | N/A |
-| Telemetry loss/stale altitude | Payload `SAFE`; no arm | N/A | Safety gate stops; `SAFE` | N/A | N/A | N/A |
-| Target loss | Search state; payload `SAFE` | Clear looming history | N/A | Missing bearings coast then drop the track; no new alert | N/A | N/A |
-| ToF/range loss/stale | N/A | Freshness gate blocks trigger | Obstacle guard blocks; `SAFE` | N/A | N/A | N/A |
-| Low battery / excessive tilt | N/A | N/A | Safety gate stops; `SAFE` | N/A | N/A | N/A |
-| Geofence breach | N/A | N/A | Safety gate stops; `SAFE` | N/A | N/A | N/A |
-| Stale/future/over-uncertain bearing | N/A | N/A | N/A | Gate rejects with reason; no fusion/alert | N/A | N/A |
-| Poor geometry / outlier bearing | N/A | N/A | N/A | Fusion raises `FusionError`; track coasts or outlier is removed | N/A | N/A |
-| Malformed/spoofed UDP datagram | N/A | N/A | N/A | Dropped and recorded as `gateway.decode_error`; local sensor registry is authoritative | N/A | N/A |
-| Invalid/stale/future GNSS or odometry sample | N/A | N/A | N/A | N/A | Gate rejects with reason; no filter update; staleness/rejections degrade | N/A |
-| Innovation outside gate | N/A | N/A | N/A | N/A | Reject; consecutive rejects declare fault and quarantine source; recover after streak | N/A |
-| GNSS/odometry outage or covariance limit | N/A | N/A | N/A | N/A | Stale position degrades; dead reckoning is not trusted `NOMINAL`; excessive covariance latches `UNTRUSTED` and stops | N/A |
-| Invalid/stale/future/unknown timing-offset sample | N/A | N/A | N/A | N/A | N/A | Gate rejects with stable reason; no filter update; rejections report `HOLDOVER` |
-| Timing innovation outside gate | N/A | N/A | N/A | N/A | N/A | Reject; consecutive rejects declare source fault and quarantine; recover after streak |
-| Primary timing-source outage or covariance limit | N/A | N/A | N/A | N/A | N/A | Bounded `HOLDOVER` reported; covariance limit or holdover horizon latches `UNTRUSTED` and stops |
-| Combined primary and backup timing outage | N/A | N/A | N/A | N/A | N/A | Holdover horizon or covariance latches `UNTRUSTED` and stops; no locked timing solution |
-| Bind/receive/close I/O failure | N/A | N/A | N/A | `HardwareIOError`; entry point closes socket and returns nonzero | N/A (no I/O seam) | N/A (no I/O seam) |
-| Supervisor stale/fault | Stop guidance; payload `SAFE`; RTL path | Clear history; no trigger | Stop motors; `SAFE` | Stop processing, `DEGRADED`, no new alerts | Stop monitoring, final `DEGRADED`, no scan after fault | Stop monitoring, final `DEGRADED`, no scan after fault |
-| Invalid state transition | Raise explicit error; entry point returns to safe path | Same | Raise; entry point safe path | Raise; entry point fails closed and exits nonzero | Invalid configuration/arguments rejected; invalid snapshot/filter state raises and fails closed | Invalid CLI/config rejected; invalid snapshot/filter state raises and fails closed |
-| Process exception | `finally` forces payload/servo safe | `finally` forces servo safe and cleanup | `finally` sends `S`, closes serial, closes event sink | `finally` closes receive socket and event sink | `finally` closes event sink; no effector exists to safe | `finally` closes event sink; no system-clock write or actuator path exists |
-| Event sink failure | Logging error propagates; `finally` safe path runs | Same | Same | Same | Logging error propagates; entry point exits nonzero; no hardware/output path exists | Logging error propagates; entry point exits nonzero; no clock-write/output path exists |
+```mermaid
+flowchart LR
+    Source[Configured local TDOA source or simulator] --> Gate[Measurement clock/reference/node/duplicate/staleness/uncertainty/quality gate]
+    Gate --> Solver[Robust far-field bearing solver with pair seeding and Huber IRLS]
+    Solver --> Fault[Channel residual gate, quarantine, recovery]
+    Fault --> Integrity[Bearing uncertainty/jump limits and trust mode]
+    Integrity --> Scenario[Finite acoustic-bearing watch scenario]
+    Supervisor[Heartbeat supervisor] --> Scenario
+    Scenario --> Events[Bearing/fault/recovery/health events and summary only]
+```
 
-## 9. Configuration, events, and secrets
+Key invariants:
+
+- The project is read-only and passive: there is no audio-capture, raw-audio persistence,
+  waveform synthesis, microphone hardware, RF, network, socket, serial, actuator, or
+  control-command interface. Accepted inputs are configured local node-minus-reference TDOA
+  scalar observations only.
+- All geometry uses finite local east/north metres with a configured reference and
+  non-collinear planar aperture; `tdoa_i = -(delta_p_i · u)/c` and compass bearing
+  clockwise from north are documented. Invalid clocks, reference mismatch, unknown nodes,
+  duplicate nodes, future timestamps, stale samples, excessive uncertainty, and low quality
+  are rejected before solving with stable reason codes; health is online, stale, or unknown
+  per configured non-reference channel.
+- Solver seeding evaluates every observation pair, maximizes residual inliers then
+  minimizes capped squared normalized residual, hard-excludes observations beyond the
+  solver residual gate, and refines with Huber IRLS. Degenerate geometry/eigenvalue,
+  inconsistent direction norm, non-finite normal equations/covariance, and insufficient
+  inliers fail closed with stable `BearingError` reasons.
+- Steady-state channel residuals above the fault threshold are rejected; consecutive
+  rejects declare and quarantine a channel; quarantined observations count as recovery
+  evidence only within the recovery residual threshold and require the configured
+  consecutive streak to clear. Only observations actually accepted into the solved bearing
+  are reported as accepted.
+- `MONITORING` requires an initialized solution, no faulted channel, bearing std within the
+  alert limit, and no rejected measurement in the scan. Channel exclusion/quarantine, high
+  bearing std above the alert limit, or rejections give `DEGRADED`. Initial or steady-state
+  bearing std above the max, a bearing jump beyond the gate, solver/inlier failure, or
+  invalid clock latches `UNTRUSTED` until explicit reset; its snapshot omits bearing metrics
+  and the scenario stops.
+- A supervisor fault produces `DEGRADED` final state even if the monitor has not
+  initialized; an `UNTRUSTED` snapshot takes final-state precedence and stops the loop.
+- The simulator is seeded and deterministic with finite channel step-bias and outage
+  windows. Evidence is labelled `sim` and carries a non-audio/non-hardware note; exit `0`
+  requires final state `COMPLETE` plus final mode `MONITORING`. No real audio capture,
+  waveform/microphone/array bench, RF, or field test exists.
+
+## 9. Failure handling
+
+| Failure | 01 response | 02 response | 03 response | 04 response | 05 response | 06 response | 07 response |
+| :--- | :--- | :--- | :--- | :--- | :--- | --- | --- |
+| Camera loss | Stop guidance; do not arm; RTL/failsafe path | Stop detection; clear history; no trigger | N/A | N/A | N/A | N/A | N/A |
+| Telemetry loss/stale altitude | Payload `SAFE`; no arm | N/A | Safety gate stops; `SAFE` | N/A | N/A | N/A | N/A |
+| Target loss | Search state; payload `SAFE` | Clear looming history | N/A | Missing bearings coast then drop the track; no new alert | N/A | N/A | N/A |
+| ToF/range loss/stale | N/A | Freshness gate blocks trigger | Obstacle guard blocks; `SAFE` | N/A | N/A | N/A | N/A |
+| Low battery / excessive tilt | N/A | N/A | Safety gate stops; `SAFE` | N/A | N/A | N/A | N/A |
+| Geofence breach | N/A | N/A | Safety gate stops; `SAFE` | N/A | N/A | N/A | N/A |
+| Stale/future/over-uncertain bearing | N/A | N/A | N/A | Gate rejects with reason; no fusion/alert | N/A | N/A | N/A |
+| Poor geometry / outlier bearing | N/A | N/A | N/A | Fusion raises `FusionError`; track coasts or outlier is removed | N/A | N/A | N/A |
+| Malformed/spoofed UDP datagram | N/A | N/A | N/A | Dropped and recorded as `gateway.decode_error`; local sensor registry is authoritative | N/A | N/A | N/A |
+| Invalid/stale/future GNSS or odometry sample | N/A | N/A | N/A | N/A | Gate rejects with reason; no filter update; staleness/rejections degrade | N/A | N/A |
+| Innovation outside gate | N/A | N/A | N/A | N/A | Reject; consecutive rejects declare fault and quarantine source; recover after streak | N/A | N/A |
+| GNSS/odometry outage or covariance limit | N/A | N/A | N/A | N/A | Stale position degrades; dead reckoning is not trusted `NOMINAL`; excessive covariance latches `UNTRUSTED` and stops | N/A | N/A |
+| Invalid/stale/future/unknown timing-offset sample | N/A | N/A | N/A | N/A | N/A | Gate rejects with stable reason; no filter update; rejections report `HOLDOVER` | N/A |
+| Timing innovation outside gate | N/A | N/A | N/A | N/A | N/A | Reject; consecutive rejects declare source fault and quarantine; recover after streak | N/A |
+| Primary timing-source outage or covariance limit | N/A | N/A | N/A | N/A | N/A | Bounded `HOLDOVER` reported; covariance limit or holdover horizon latches `UNTRUSTED` and stops | N/A |
+| Combined primary and backup timing outage | N/A | N/A | N/A | N/A | N/A | Holdover horizon or covariance latches `UNTRUSTED` and stops; no locked timing solution | N/A |
+| Invalid/stale/future/unknown/reference-mismatched/duplicate acoustic TDOA sample | N/A | N/A | N/A | N/A | N/A | N/A | Gate rejects with stable reason; no solver update; rejections report `DEGRADED` or `INITIALIZING` |
+| Acoustic channel residual bias/outlier | N/A | N/A | N/A | N/A | N/A | N/A | Pair-seeded robust solver/limit excludes outlier; repeated residual rejects declare and quarantine channel; recover only after consecutive recovery hits |
+| Acoustic degenerate geometry, singular solver, bearing uncertainty, or bearing jump | N/A | N/A | N/A | N/A | N/A | N/A | Solver/geometry errors or uncertainty/jump exceedance latch `UNTRUSTED` with bearing metrics omitted; scenario stops and exits nonzero |
+| Bind/receive/close I/O failure | N/A | N/A | N/A | `HardwareIOError`; entry point closes socket and returns nonzero | N/A (no I/O seam) | N/A (no I/O seam) | N/A |
+| Supervisor stale/fault | Stop guidance; payload `SAFE`; RTL path | Clear history; no trigger | Stop motors; `SAFE` | Stop processing, `DEGRADED`, no new alerts | Stop monitoring, final `DEGRADED`, no scan after fault | Stop monitoring, final `DEGRADED`, no scan after fault | Stop monitoring, final `DEGRADED`, no scan after fault |
+| Invalid state transition | Raise explicit error; entry point returns to safe path | Same | Raise; entry point safe path | Raise; entry point fails closed and exits nonzero | Invalid configuration/arguments rejected; invalid snapshot/filter state raises and fails closed | Invalid CLI/config rejected; invalid snapshot/filter state raises and fails closed | Invalid CLI/config rejected; invalid snapshot/monitor state raises and fails closed |
+| Process exception | `finally` forces payload/servo safe | `finally` forces servo safe and cleanup | `finally` sends `S`, closes serial, closes event sink | `finally` closes receive socket and event sink | `finally` closes event sink; no effector exists to safe | `finally` closes event sink; no system-clock write or actuator path exists | `finally` closes event sink; no audio-capture or actuator path exists |
+| Event sink failure | Logging error propagates; `finally` safe path runs | Same | Same | Same | Logging error propagates; entry point exits nonzero; no hardware/output path exists | Logging error propagates; entry point exits nonzero; no clock-write/output path exists | Logging error propagates; entry point exits nonzero; no audio-capture/actuator path exists |
+
+
+## 10. Configuration, events, and secrets
 
 - Safety limits live in module-level constants or frozen dataclasses with documented units.
 - Runtime credentials are environment/local-config values, never committed defaults.
@@ -383,15 +452,19 @@ Key invariants:
   environment hooks; timing-source specs, filter/integrity limits, and simulation geometry
   are CLI or local configuration. Measurements are local simulation objects with no
   network, system-clock, or credential fields.
+- Project 07 secrets/config: `ACOUSTIC_CODE_REVISION` and `ACOUSTIC_EVENT_LOG` are the only
+  environment hooks; microphone array geometry, reference microphone, solver/integrity
+  limits, and simulation parameters are CLI or local configuration. Observations are local
+  TDOA scalars with no raw audio, network, or credential fields.
 - Event data must never contain credentials, personal data, or raw video/RF/navigation/
-  timing captures. Record derived metrics and reason strings instead.
+  timing/audio captures. Record derived metrics and reason strings instead.
 
 The event schema is the evidence trail for replay, SITL, RF simulation, and bench runs. A
 run is reproducible only when its `config_hash`, scenario ID, and code revision are
 recorded. Evidence labels (`sim`, `replay`, `bench`, `field`) must match the actual harness;
 fake-socket gateway tests are not RF bench evidence.
 
-## 10. Extensibility
+## 11. Extensibility
 
 The pure core supports replay and SITL without hardware. The adapter protocols are the
 intended boundary for MAVLink, camera, ToF, and servo I/O; hardware-specific implementations
@@ -404,6 +477,7 @@ RoverPlant                                        (Project 03)
 SensorFeed                                        (Project 04; receive-only)
 NavigationSensorSource                            (Project 05; read-only)
 TimingSensorSource                                (Project 06; read-only)
+AcousticObservationSource                         (Project 07; read-only)
 ```
 
 The concrete adapters and live runtime wiring are now in place. Project 01 also ships
@@ -412,17 +486,21 @@ a deterministic kinematic simulation plus a serial adapter seam; Project 04 ship
 deterministic bearing simulation plus a receive-only UDP gateway seam (fake-tested only);
 Project 05 ships a deterministic planar GNSS/odometry integrity simulation with no hardware
 or network seam. Project 06 ships a deterministic passive timing-offset/holdover integrity
-simulation with no hardware, network, system-clock-write, or actuator seam. All six
-projects have configured mutation targets for safety-critical modules. A licensed replay
-capture, a fresh SITL run, hardware/bench validation for the UGV, passive RF
-antenna/sensor/network bench validation, GNSS receiver/odometry/bench validation, and
-PPS/NTP/receiver/oscillator timing bench validation remain pending. The expected parity
-check is the sequence of decision events and reason strings, not pixel-identical frames. No
-SITL, bench, flight, launcher, driving, RF, GNSS receiver, timing receiver, navigation, or
-field evidence is claimed by the software wiring or simulation alone.
+simulation with no hardware, network, system-clock-write, or actuator seam. Project 07
+ships a deterministic passive planar-wavefront TDOA bearing-integrity simulation with no
+audio-capture, microphone, raw-audio, network, RF, or actuator seam. All seven projects
+have configured mutation targets for safety-critical modules. A licensed replay capture, a
+fresh SITL run, hardware/bench validation for the UGV, passive RF
+antenna/sensor/network bench validation, GNSS receiver/odometry/bench validation,
+PPS/NTP/receiver/oscillator timing bench validation, and microphone/acoustic-array bench
+validation remain pending. The expected parity check is the sequence of decision events
+and reason strings, not pixel-identical frames. No SITL, bench, flight, launcher, driving,
+RF, GNSS receiver, timing receiver, acoustic microphone/array, navigation, or field
+evidence is claimed by the software wiring or simulation alone.
 
 See [ADR 0001](adr/0001-modular-architecture.md),
 [ADR 0002](adr/0002-ugv-safety-architecture.md),
-[ADR 0003](adr/0003-passive-rf-safety-architecture.md), and
-[ADR 0004](adr/0004-navigation-integrity-safety-architecture.md), and
-[ADR 0005](adr/0005-timing-integrity-safety-architecture.md) for the decision records.
+[ADR 0003](adr/0003-passive-rf-safety-architecture.md),
+[ADR 0004](adr/0004-navigation-integrity-safety-architecture.md),
+[ADR 0005](adr/0005-timing-integrity-safety-architecture.md), and
+[ADR 0006](adr/0006-acoustic-bearing-safety-architecture.md) for the decision records.
