@@ -68,6 +68,18 @@ hardware, software, and test procedures.
 
 ---
 
+## Stage 2 — Industrial product baselines
+
+Stage 2 starts a new numbered product line under [`stage-2/`](stage-2/README.md) while keeping the Stage 1 projects above unchanged.
+
+| Project | Status | Scope |
+| :--- | :--- | :--- |
+| [01 — Autonomous Hybrid VTOL Aircraft](stage-2/01-autonomous-aircraft/) | P0–P2 baseline | Unarmed civil/industrial hybrid fixed-wing/VTOL autonomous aircraft; CONOPS, requirements, architecture, ICD, and SIL/HIL/Iron Bird readiness |
+
+Stage 2 / Project 01 is an unarmed civil/industrial baseline. It excludes weapon/effector integration, SMS target data, LAR/fire envelopes, autonomous targeting, combat MUM-T, and firing/activation outputs. No certification, hardware completion, or flight test is claimed.
+
+---
+
 ## Repository layout
 
 ```text

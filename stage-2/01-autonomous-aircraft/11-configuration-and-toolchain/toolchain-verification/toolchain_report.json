@@ -1,0 +1,243 @@
+{
+  "commands": [
+    {
+      "available": true,
+      "category": "runtime",
+      "name": "python3",
+      "notes": "",
+      "path": "/usr/bin/python3",
+      "purpose": "Reference models, tooling, tests, and evidence scripts",
+      "required": true,
+      "status": "AVAILABLE",
+      "version": "Python 3.12.3"
+    },
+    {
+      "available": true,
+      "category": "vcs",
+      "name": "git",
+      "notes": "",
+      "path": "/usr/bin/git",
+      "purpose": "Configuration management and traceable commits",
+      "required": true,
+      "status": "AVAILABLE",
+      "version": "git version 2.43.0"
+    },
+    {
+      "available": true,
+      "category": "embedded",
+      "name": "gcc",
+      "notes": "",
+      "path": "/usr/bin/gcc",
+      "purpose": "C compiler for embedded/reference builds",
+      "required": true,
+      "status": "AVAILABLE",
+      "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    },
+    {
+      "available": true,
+      "category": "embedded",
+      "name": "g++",
+      "notes": "",
+      "path": "/usr/bin/g++",
+      "purpose": "C++ compiler for embedded/reference builds",
+      "required": true,
+      "status": "AVAILABLE",
+      "version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    },
+    {
+      "available": true,
+      "category": "build",
+      "name": "make",
+      "notes": "",
+      "path": "/usr/bin/make",
+      "purpose": "Build and verification orchestration",
+      "required": true,
+      "status": "AVAILABLE",
+      "version": "GNU Make 4.3"
+    },
+    {
+      "available": false,
+      "category": "build",
+      "name": "cmake",
+      "notes": "Optional at P0; planned for the embedded build baseline.",
+      "path": null,
+      "purpose": "Cross-platform C/C++ builds",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "build",
+      "name": "ninja",
+      "notes": "Optional build backend.",
+      "path": null,
+      "purpose": "Fast C/C++ build backend",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": true,
+      "category": "verification",
+      "name": "pytest",
+      "notes": "Available as a Python package in most environments.",
+      "path": "/usr/local/bin/pytest",
+      "purpose": "Automated tests for reference software and tooling",
+      "required": false,
+      "status": "AVAILABLE",
+      "version": "pytest 9.2.0"
+    },
+    {
+      "available": true,
+      "category": "verification",
+      "name": "mypy",
+      "notes": "",
+      "path": "/usr/local/bin/mypy",
+      "purpose": "Static type checking for Python reference software",
+      "required": false,
+      "status": "AVAILABLE",
+      "version": "mypy 2.4.1 (compiled: yes)"
+    },
+    {
+      "available": true,
+      "category": "verification",
+      "name": "ruff",
+      "notes": "",
+      "path": "/usr/local/bin/ruff",
+      "purpose": "Python linting and formatting checks",
+      "required": false,
+      "status": "AVAILABLE",
+      "version": "ruff 0.17.7"
+    },
+    {
+      "available": false,
+      "category": "model-based",
+      "name": "matlab",
+      "notes": "Commercial licence and installation required; not assumed available.",
+      "path": null,
+      "purpose": "MATLAB MIL/reference modelling and code-generation workflow",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "model-based",
+      "name": "simulink",
+      "notes": "MATLAB product; probe requires an installed and licensed Simulink product.",
+      "path": null,
+      "purpose": "Simulink plant/controller models and MIL/SIL workflow",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "model-based",
+      "name": "octave",
+      "notes": "Not a Simulink equivalent and not a substitute for MATLAB/Simulink evidence.",
+      "path": null,
+      "purpose": "Optional open-source numerical fallback for prototyping",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    }
+  ],
+  "generated_utc": "2026-12-16T18:51:28+00:00",
+  "host": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+  "optional_missing": [
+    "cmake",
+    "ninja",
+    "matlab",
+    "simulink",
+    "octave",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "control"
+  ],
+  "python_executable": "/usr/bin/python3",
+  "python_packages": [
+    {
+      "available": false,
+      "category": "python-package",
+      "name": "numpy",
+      "notes": "Python package is not installed in this interpreter.",
+      "path": null,
+      "purpose": "Numerical arrays and linear algebra for reference models",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "python-package",
+      "name": "scipy",
+      "notes": "Python package is not installed in this interpreter.",
+      "path": null,
+      "purpose": "Optimisation, signal processing, and scientific utilities",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "python-package",
+      "name": "matplotlib",
+      "notes": "Python package is not installed in this interpreter.",
+      "path": null,
+      "purpose": "Plots and evidence figures",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "python-package",
+      "name": "control",
+      "notes": "Python package is not installed in this interpreter.",
+      "path": null,
+      "purpose": "Control-system analysis and design helpers",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": true,
+      "category": "python-package",
+      "name": "pytest",
+      "notes": "",
+      "path": null,
+      "purpose": "Automated Python tests",
+      "required": false,
+      "status": "AVAILABLE",
+      "version": "9.2.0"
+    },
+    {
+      "available": true,
+      "category": "python-package",
+      "name": "hypothesis",
+      "notes": "",
+      "path": null,
+      "purpose": "Property-based tests",
+      "required": false,
+      "status": "AVAILABLE",
+      "version": "6.173.4"
+    },
+    {
+      "available": true,
+      "category": "python-package",
+      "name": "mypy",
+      "notes": "",
+      "path": null,
+      "purpose": "Static type checking",
+      "required": false,
+      "status": "AVAILABLE",
+      "version": "2.4.1"
+    }
+  ],
+  "python_version": "3.12.3",
+  "required_failures": [],
+  "required_probe_passed": true
+}

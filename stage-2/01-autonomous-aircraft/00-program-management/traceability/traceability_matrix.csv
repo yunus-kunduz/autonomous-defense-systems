@@ -1,0 +1,40 @@
+sys_id,domain,requirement_summary,software_requirements,safety_requirements,planned_verification,status
+SYS-PLT-001,Platform,Hybrid fixed-wing/VTOL configuration and hover/transition/wing modes,SWR-PLT-001,SAF-008,I; S,APPROVED_BASELINE
+SYS-PLT-002,Platform,Vertical take-off/landing and approved transition envelope,SWR-PLT-001; SWR-GNC-002,SAF-008,S; T,APPROVED_BASELINE
+SYS-PLT-003,Platform,Mass/CG/payload/energy model and arming/take-off interlock,SWR-ARC-003; SWR-PLT-001,SAF-013,A; S; T,APPROVED_BASELINE
+SYS-PLT-004,Platform,"Civil payload quality and cargo-lock monitoring, no weapon/effector release",SWR-PLT-002,SAF-001,I; S,APPROVED_BASELINE
+SYS-PLT-005,Platform,Configured environmental limits with warning and abort/hold/RTB/divert,SWR-SEN-002,SAF-002; SAF-016,S; T,APPROVED_BASELINE
+SYS-NAV-001,Navigation,Timestamped sensor ingestion and validity flags,SWR-SEN-001,SAF-002,I; S,APPROVED_BASELINE
+SYS-NAV-002,Navigation,Fused state estimate with covariance and confidence index,SWR-EST-001,SAF-002; SAF-016,S; T,APPROVED_BASELINE
+SYS-NAV-003,Navigation,Fault detection/isolation/recovery and GNSS-denied degradation,SWR-SEN-002; SWR-EST-002,SAF-002,S; T,APPROVED_BASELINE
+SYS-NAV-004,Navigation,360-degree situational-awareness picture,SWR-SIT-001,SAF-005,S; I,APPROVED_BASELINE
+SYS-NAV-005,Navigation,"Traffic separation/DAA vector within 500 ms, >=5 Hz",SWR-SIT-001,SAF-005,S; T,APPROVED_BASELINE
+SYS-FMS-001,Flight management,"Active leg, cross-track error, heading error with validity/bounds",SWR-FMS-001,—,S; T,APPROVED_BASELINE
+SYS-FMS-002,Flight management,"4D ETA deviation, waypoint sequencing, replanning triggers",SWR-FMS-001,—,S,APPROVED_BASELINE
+SYS-FMS-003,Flight management,Desired altitude/speed/trim and envelope-protection flags,SWR-FMS-002; SWR-GNC-001,SAF-003,S; T,APPROVED_BASELINE
+SYS-FMS-004,Flight management,"Energy/range with reserve, wind/density compensation, early return",SWR-FMS-003,SAF-007,A; S; T,APPROVED_BASELINE
+SYS-FMS-005,Flight management,Configurable turbulence/noise optimisation and wind-compensation status,SWR-FMS-003,SAF-003,S; I,APPROVED_BASELINE
+SYS-FMS-006,Flight management,Terrain/obstacle avoidance vector and minimum-clearance alert,SWR-FMS-004,SAF-005,S,APPROVED_BASELINE
+SYS-FMS-007,Flight management,Geofence and altitude-corridor compliance with containment/RTB priority,SWR-FMS-004,SAF-004,S; T,APPROVED_BASELINE
+SYS-FMS-008,Flight management,"Mission phase, sub-task priority, sensor allocation, civil multi-platform sharing",SWR-FMS-005,—,S; I,APPROVED_BASELINE
+SYS-GNC-001,Guidance/control,"Guidance/control modes, envelope protection, saturation management",SWR-GNC-001; SWR-FMS-002,SAF-003; SAF-011,S; T,APPROVED_BASELINE
+SYS-GNC-002,Guidance/control,Hybrid transition control and abort to hover/safe wing-borne recovery,SWR-GNC-002; SWR-PLT-001,SAF-008,S; T,APPROVED_BASELINE
+SYS-GNC-003,Guidance/control,"Pad alignment, glide slope, gear/flap/brake commands, touchdown telemetry",SWR-GNC-003,SAF-009,S; T,APPROVED_BASELINE
+SYS-GNC-004,Guidance/control,Go-around/divert decision on approach/pad/wind/confidence failure,SWR-GNC-003,SAF-009; SAF-016,S; T,APPROVED_BASELINE
+SYS-GNC-005,Guidance/control,"Precision lock, pad occupancy/obstacle scan, wind/gust limit, landing score",SWR-GNC-003,SAF-009,S; T,APPROVED_BASELINE
+SYS-GNC-006,Guidance/control,Operator manual takeover/override and test flight termination,SWR-MAN-001; SWR-HMI-002,SAF-010; SAF-012,S; T,APPROVED_BASELINE
+SYS-AUT-001,Autonomy,Mission phase manager and autonomy level/mode reporting,SWR-FMS-005; SWR-AUT-001,SAF-010,S; T,APPROVED_BASELINE
+SYS-AUT-002,Autonomy,"HITL/HOTL approval list, authority transfer/reclaim, intervention countdown",SWR-AUT-001; SWR-HMI-002,SAF-010,S; T,APPROVED_BASELINE
+SYS-AUT-003,Autonomy,Deterministic datalink-loss backup plan (hold/RTB/pre-approved landing),SWR-AUT-002,SAF-006,S; T,APPROVED_BASELINE
+SYS-AUT-004,Autonomy,Priority-ordered emergency RTB/landing triggers,SWR-AUT-002; SWR-SEN-002; SWR-FMS-003,SAF-004; SAF-007; SAF-016,S; T,APPROVED_BASELINE
+SYS-AUT-005,Autonomy,"Confidence/uncertainty index, rule warnings, explicit degraded/safe mode",SWR-GNC-001; SWR-SEN-002,SAF-016; SAF-017,S; T,APPROVED_BASELINE
+SYS-AUT-006,Autonomy,"VLOS/BVLOS modes, DAA autonomous-manoeuvre authority, operator timer",SWR-AUT-001,SAF-005; SAF-010,S; I,APPROVED_BASELINE
+SYS-AUT-007,Autonomy,"GCS link-health score, civil multi-platform sharing, link-loss failsafe",SWR-FMS-005; SWR-AUT-002,SAF-006,S,APPROVED_BASELINE
+SYS-HMI-001,Operator interface,Integrated 360-degree situational-awareness and status display with prioritised alerts,SWR-HMI-001,SAF-017,S; D,APPROVED_BASELINE
+SYS-HMI-002,Operator interface,Override/RTB/termination within two actions and three seconds with confirmation,SWR-HMI-002,SAF-010,D; S,APPROVED_BASELINE
+SYS-HMI-003,Operator interface,UTC telemetry/event logging with config hash and exportable evidence,SWR-OPS-001,SAF-014,S; T,APPROVED_BASELINE
+SYS-OPS-001,Operations,Safe procedures and verified manual-takeover/flight-termination chain,SWR-ARC-002; SWR-MAN-001,SAF-011; SAF-012,S; T; I,APPROVED_BASELINE
+SYS-OPS-002,Verification,"Requirement-traceable, reproducible verification evidence",SWR-ARC-001; SWR-ARC-003; SWR-OPS-001; SWR-OPS-002; SWR-EMB-001,SAF-013; SAF-014,I; S,APPROVED_BASELINE
+SYS-OPS-003,Deliverables,ICD and step-by-step flight-test cards; real flight marked as not executed unless performed,—,—,I,APPROVED_BASELINE
+SYS-OPS-004,Security,Authenticated/integrity-protected command/config/telemetry and secure update hooks,SWR-SEC-001,SAF-018,A; T; I,APPROVED_BASELINE
+SYS-OPS-005,Iron Bird,"Power budget, harness/actuator faults, EMC, failsafe test specification",SWR-OPS-002,SAF-015,A; T; I,APPROVED_BASELINE

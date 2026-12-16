@@ -1,0 +1,45 @@
+# Acceptance Criteria and Phase Gates
+
+- **Baseline:** P1 (2026-12-16)
+- **Purpose:** Define objective evidence required before a phase is marked complete and before later verification claims are made.
+
+## Verification levels
+
+| Code | Level | Meaning |
+| :--- | :--- | :--- |
+| A | Analysis | Mathematical derivation, trade study, mass/energy/coverage analysis, or static review |
+| I | Inspection | Document/architecture/ICD/code review with traceable checklist |
+| S | Simulation | Executed MIL/SIL/Monte Carlo or reference-model simulation with seeded, reproducible outputs |
+| T | Test | Executed bench, HIL, Iron Bird, or flight test under controlled procedures |
+| D | Demonstration | Operator/HMI task demonstration or end-to-end scenario demonstration |
+
+A simulation result is never labelled as a bench or flight result. Missing tools are recorded as limitations or waivers rather than substituted claims.
+
+## Phase-gate criteria
+
+| Phase | Acceptance criteria | Required evidence | Status |
+| :--- | :--- | :--- | :--- |
+| P0 | Skeleton exists for all project areas; toolchain probe runs; missing tools are explicit; CI baseline and toolchain test pass | `toolchain_report.md/json`, `pytest` result, CI workflow | Complete (2026-12-16) |
+| P1 | CONOPS, SYS/SWR/SAF requirements, risk register, ADR scope boundary, acceptance criteria, and traceability CSV exist; traceability validator passes | Requirement documents, `traceability_matrix.csv`, validator test | Complete (2026-12-16) |
+| P2 | System/software architecture, AUTOSAR-like design, ICD, and flight/authority state machines exist; each SYS interface, mode, and failure behaviour is addressed; no excluded interface present | Architecture/ICD/state-machine docs, review checklist, boundary check | Complete (2026-12-16) |
+| P3 | 6-DOF hybrid VTOL model and environment documented; equations/parameters and trim points reported; Python/MATLAB results cross-checked if MATLAB available, otherwise gap recorded | Model source, parameter/config files, plots, simulation report | Planned |
+| P4 | Sensor/fault/health models implemented for required sensors; fault scenarios reproducible; cargo/payload monitoring has no release command path | Scenario catalogue, fault-injection logs, health outputs | Planned |
+| P5 | EKF/UKF/particle filter evidence with covariance/NEES/NIS/RMSE metrics; GNSS-denied and fault cases pass thresholds; Monte Carlo seeds recorded | Filter report, plots, Monte Carlo summary | Planned |
+| P6 | Closed-loop GNC/FMS/transition/landing/DAA/geofence tests pass configured margins; envelope protection and abort behaviours verified | Simulation report, test cases, plots, requirements trace | Planned |
+| P7 | Scenario tests pass for HITL/HOTL authority, approval countdown, datalink loss, energy reserve, RTB, multi-platform civil sharing, HMI workload benchmark | Scenario results, state/event logs, HMI benchmark | Planned |
+| P8 | C/C++ components build with strict warnings; unit tests and static analysis pass; deterministic constraints and interface traceability verified | Build logs, test/coverage/static-analysis reports | Planned |
+| P9 | MIL/SIL campaigns and specified Monte Carlo runs reproducible; HIL/Iron Bird procedures complete; every test has pass/fail criteria | Verification reports, evidence index, procedures/test cards | Planned |
+| P10 | FMEA/FTA/safety/security review complete; ICD/flight-test cards baselined; residual risks accepted/escalated; no unresolved excluded-scope finding | Safety/security case, release checklist, baseline manifest | Planned |
+
+## Quantitative thresholds to confirm before execution
+
+The following thresholds are baseline acceptance targets and may be refined through change control:
+
+- **P5 filter consistency:** normalized estimation error squared (NEES) and normalized innovation squared (NIS) reported per scenario; no unbounded covariance growth or false-lock condition under specified GNSS-loss/fault scenarios.
+- **P6 transition/landing:** transitions remain within configured attitude/airspeed/height-loss limits; landing abort/go-around triggers respond before configured safety boundaries.
+- **P7 HMI:** operator override/RTB/termination command within at most two actions and three seconds in benchmark scenarios.
+- **P9 fault campaign:** all specified fault/weather categories have executed scenarios with pass/fail and seed/configuration provenance.
+
+## Definition of done for a phase report
+
+A phase report is accepted only if it lists: completed artefacts, commands/tests actually run, numeric results or evidence paths, unresolved limitations, safety-boundary check, and the next phase entry task.
