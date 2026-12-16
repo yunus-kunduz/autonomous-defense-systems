@@ -4,6 +4,86 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.14.0] — 2026-12-16
+
+### Added
+
+- Project 09, `09-passive-altitude-integrity-monitor` (`altitude-integrity` package):
+  - pure standard-library core with finite scalar clock math, local scalar altitude
+    difference/vertical-rate helpers, and robust multi-channel altitude solving;
+  - exhaustive two-observation seed selection maximizing residual inlier count then
+    minimizing capped squared normalized altitude residual, hard residual inlier gating,
+    Huber IRLS refinement, weighted altitude standard deviation, inlier residual RMS, and
+    fail-closed `AltitudeError` on invalid observations, non-finite accumulators/weights/
+    covariance, out-of-range consensus altitude, or insufficient inliers;
+  - read-only altitude observation/config validation, deterministic clock/channel/duplicate/
+    future/staleness/uncertainty/quality/altitude-range measurement gate with stable
+    reasons, and per-channel online/stale/unknown health monitoring;
+  - altitude-integrity monitor with initialization residual rejection, steady-state
+    residual rejection, consecutive-reject channel fault declaration, quarantine,
+    consecutive-recovery-hit hysteresis, altitude-uncertainty, altitude-jump, invalid-clock,
+    and residual-gate fail-closed latches, explicit `INITIALIZING`/`MONITORING`/`DEGRADED`/
+    `UNTRUSTED` modes, latched snapshot altitude-metrics omission, non-faulted
+    `active_channels`/`faulted_channels` snapshot semantics, and explicit `reset()`;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, heartbeat
+    supervisor, runtime session) under `ALTITUDE_CODE_REVISION` and `ALTITUDE_EVENT_LOG`;
+  - read-only `AltitudeObservationSource` protocol, `ScriptedAltitudeSource`, and seeded
+    `SimulatedAltitudeEnvironment` with four logical barometric channels, linear true-altitude
+    motion, scalar altitude noise, timestamp offsets, channel outages, and deterministic
+    channel scalar step-bias windows;
+  - finite altitude-integrity scenario reporting accepted/rejected measurements, channel
+    faults, quarantine/recovery, mode transitions, channel ages, supervisor-fault `DEGRADED`
+    precedence, and fail-closed stop on latched `UNTRUSTED`;
+  - dependency-free deterministic simulation (`sim_altitude_integrity.py` /
+    `altitude-integrity-sim`) with default `BAR2` +18 m step-bias injection at steps 25–36,
+    summary JSON, optional JSONL events, non-barometer/non-pressure-sensor `sim` note, and
+    non-zero fail-closed exit codes;
+  - unit, Hypothesis property, scenario, simulation, runtime/session, and read-only
+    no-barometer/no-pressure-sensor/no-flight-controller architecture tests;
+  - project README and passive altitude bring-up/evidence-boundary checklist.
+- `docs/adr/0008-altitude-integrity-safety-architecture.md` and requirements
+  `ALT-01`–`ALT-10`.
+- Root Makefile and CI matrix entries for the ninth package, including lint/strict mypy/
+  coverage, wheel/sdist build, wheel smoke import, and simulation entry-point smoke check.
+- Project 09 mutation-testing target for the safety-critical core, session, and supervisor.
+
+### Changed
+
+- Repository display title is now **Autonomous Systems, Passive Sensor Integrity and Defense
+  Research** in README, Pages, and citation metadata; repository name/URL is unchanged and
+  the GitHub description now covers passive sensor integrity and altitude-channel monitoring.
+- Package versions are now `0.14.0` across all nine packages.
+- README, requirements, architecture, validation plan, risk register (`R-65`–`R-72`), FMEA
+  (`ALT-01`–`ALT-09`), roadmap, citation metadata, contributing/security guides, and project
+  page now cover Project 09 and its passive, no-barometer/no-pressure-sensor/no-flight-
+  controller simulation evidence boundary.
+- Automated suite expanded to 1771 tests (Project 09: 298), with 99.33% statement/branch
+  coverage for Project 09. CI lints, type-checks, tests, builds, and smoke-tests all nine
+  distributions.
+- Project 09 mutation baseline: 1824/2178 killed (83.7%), 353 survivors, 0 timeouts, and 1
+  tool-classified suspicious mutant, no skipped mutants. Survivors are concentrated in
+  `altitude.py` (145), `integrity.py` (149), and `measurement.py` (52), with 8 in clock
+  math/session/supervisor, and remain to be triaged in detail as missing tests versus
+  equivalent mutants. The suspicious mutant changes the `AltitudeSnapshot.__post_init__`
+  `residual_rms_m` field assignment to `RESIDUAL_RMS_M`.
+
+### Safety
+
+- Project 09 is passive and read-only: it contains no barometer or pressure-sensor driver,
+  I2C/SPI bus, radar/lidar altimeter or GNSS interface, raw pressure/temperature acquisition,
+  terrain database, flight controller/autopilot, network client, socket, RF, serial, actuator,
+  or control-command interface. Simulation is deterministic local scalar-altitude evidence
+  only, not barometer, pressure-sensor, calibrated-altimeter, radar/lidar, GNSS,
+  barometric-bench/field, SITL, or certified vertical-navigation validation.
+- The altitude monitor assumes local scalar altitude in metres above a documented vertical
+  reference with positive one-sigma uncertainty and quality in `(0, 1]`; pressure-to-altitude
+  conversion, temperature compensation, sensor calibration, reference-height handling, and
+  real channel characterization remain outside this prototype. It must not be used as the
+  sole altitude source, connected to a flight-control loop or barometer hardware, or used for
+  airspace interference. Any future passive barometric-channel bench integration requires
+  separate safety, privacy, legal, and hardware review. Existing Project 01–08 hardware/
+  bench/field limitations and credential-rotation requirements remain.
+
 ## [0.13.0] — 2026-12-16
 
 ### Added

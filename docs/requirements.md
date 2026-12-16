@@ -1,6 +1,6 @@
 # System Requirements and Acceptance Criteria
 
-This document converts the eight prototypes into explicit, testable requirements. It is
+This document converts the nine prototypes into explicit, testable requirements. It is
 the baseline for the architecture, test plan, and release checklist. Requirements marked
 `SIM` are verifiable in simulation; requirements marked `BENCH`/`FIELD` require hardware.
 
@@ -16,11 +16,12 @@ the baseline for the architecture, test plan, and release checklist. Requirement
 | 06 — Passive Timing-Integrity and Holdover Monitor | Research prototype for passive, read-only local timing-offset monitoring, bounded two-state clock filtering, source exclusion/recovery, holdover reporting, and timing-trust error reporting | PPS/GNSS timing receiver or oscillator integration, NTP/PTP network queries, RF transmission/capture, jamming, spoofing, interception, system-clock writes, clock discipline, actuator/control commands, certified timing or time-transfer guarantees |
 | 07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor | Research prototype for passive, read-only planar TDOA bearing solving, measurement gating, channel fault quarantine/recovery, channel health, and acoustic-bearing trust reporting | Audio capture or raw-waveform persistence, microphone/array hardware integration, waveform/near-field acoustic localization, RF/network transmit or interception, jamming or acoustic interference, actuator/control/effector commands, surveillance/targeting, certified acoustic or localization guarantees |
 | 08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor | Research prototype for passive, read-only planar horizontal magnetic-field heading solving, measurement gating, channel fault quarantine/recovery, channel health, and magnetic-heading trust reporting | Magnetometer hardware access or I2C/SPI drivers, magnetic-field generation/cancellation, coil/demagnetizer control, magnetic-anomaly detection, surveillance/targeting, RF/network transmit or interception, jamming, actuator/control/effector commands, certified compass/navigation guarantees |
+| 09 — Passive Altitude and Barometric-Channel Integrity Monitor | Research prototype for passive, read-only local scalar-altitude solving, measurement gating, channel fault quarantine/recovery, channel health, altitude uncertainty/jump limits, and altitude-integrity trust reporting | Barometer or pressure-sensor hardware access or I2C/SPI drivers, pressure-to-altitude conversion, temperature compensation, radar/lidar or GNSS altitude integration, terrain database, raw pressure/temperature persistence, flight-controller/autopilot commands, airspace/RF interference, actuator/control/effector commands, certified altimeter/vertical-navigation guarantees |
 
-All eight projects are **research/education artifacts**. A successful unit test,
+All nine projects are **research/education artifacts**. A successful unit test,
 simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, timing
 receiver/oscillator bench, acoustic-array/microphone bench, magnetometer/magnetic-bench,
-field, or safety certification.
+barometer/barometric-bench, field, or safety certification.
 
 ## 2. Functional requirements
 
@@ -159,16 +160,31 @@ field, or safety certification.
 | MAG-09 | Runtime bootstrap shall use the `MAGNETIC` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
 | MAG-10 | The project shall document a passive magnetic bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated magnetometer hardware, calibration, magnetic-bench/field, anomaly-detection, RF, and navigation use. | Documentation review |
 
+### 2.10 Project 09 — Passive Altitude and Barometric-Channel Integrity Monitor
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| ALT-01 | The project shall be passive and read-only: core, adapters, scenario, and entry point shall have no barometer-driver, pressure-sensor, I2C/SPI, radar/lidar, GNSS, terrain-database, flight-controller, network, socket, RF, serial, actuator, or control-command interface, and shall not persist raw pressure/temperature samples or interfere with airspace systems. | Unit + architecture test + code review |
+| ALT-02 | Altitude observations shall use validated finite local scalar `altitude_m` in metres above the configured vertical reference, positive one-sigma `uncertainty_m`, and quality in `(0, 1]` for locally configured unique channels (minimum three). The gate shall reject invalid clock, unknown channel, duplicate channel, future timestamp, staleness, excessive uncertainty, low quality, and out-of-range altitude in a deterministic order with reason codes. | Unit + property tests |
+| ALT-03 | The robust multi-channel solver shall exhaustively seed from every two-observation pair, maximize residual inliers then minimize capped squared normalized residual, hard-exclude residuals beyond the gate, and refine with Huber IRLS weighted means. It shall fail closed on invalid observations, non-finite accumulator/weight/covariance, out-of-range consensus altitude, or insufficient inliers, and report consensus altitude, weighted altitude std, inlier residual RMS, and inlier/total counts. | Unit + property tests |
+| ALT-04 | Channel residuals beyond the fault threshold shall reject the observation including during initialization; consecutive steady-state rejects shall declare a per-channel fault and quarantine that channel; only observations actually accepted into the solved altitude shall be reported as accepted; recovery shall require configured consecutive hits within the recovery residual threshold and emit a cleared-fault event. | Unit + scenario simulation |
+| ALT-05 | Trust modes shall distinguish `INITIALIZING`, `MONITORING`, `DEGRADED`, and latched `UNTRUSTED`. Channel exclusion/quarantine, altitude std above the alert limit, or rejected measurements shall report `DEGRADED`; initial or steady-state altitude std above the max, altitude jump beyond the gate, initialization residual-gate failure, solver/inlier failure, or invalid clock shall latch `UNTRUSTED` until explicit reset. | Unit + scenario simulation |
+| ALT-06 | An `UNTRUSTED` snapshot shall omit altitude metrics while preserving available channel ages and fault context; the scenario shall stop on `UNTRUSTED` and report `UNTRUSTED` final-state precedence, `DEGRADED` on supervisor fault or persistent degraded final mode, `INITIALIZING` when uninitialized, and `COMPLETE` only when ending `MONITORING`. | Unit + scenario tests |
+| ALT-07 | The altitude-integrity scenario shall validate supervisor health around every scan, publish trust/fault/recovery/health events through versioned runtime events, expose channel online/stale/unknown health, end `DEGRADED` on supervisor fault even if not initialized, and stop fail-closed on supervisor fault or latched `UNTRUSTED`. | Unit + scenario tests |
+| ALT-08 | The deterministic seeded altitude simulation shall exercise scalar altitude noise, linear altitude motion, timestamp offsets, channel outages, and a channel scalar step bias by default, record summary and optional JSONL events labelled `sim` with a non-barometer/non-pressure-sensor note, exit `0` only for `COMPLETE` plus `MONITORING`, and fail closed on stale/future/outage/fault/error configurations. | Unit + CLI tests |
+| ALT-09 | Runtime bootstrap shall use the `ALTITUDE` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
+| ALT-10 | The project shall document a passive altitude bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated barometer/pressure-sensor hardware, pressure conversion, calibration, radar/lidar/GNSS, barometric-bench/field, and vertical-navigation use. | Documentation review |
+
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 | :--- | :--- |
-| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, audio/microphone, magnetometer/field-generation hardware, socket, network, system-clock write, or actuator dependencies. |
+| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, audio/microphone, magnetometer/field-generation, barometer/pressure-sensor/radar/lidar/GNSS/terrain hardware, socket, network, system-clock write, flight-controller, or actuator dependencies. |
 | N-02 | Public functions and dataclasses shall have type hints and deterministic behavior where practical. |
 | N-03 | Pure logic shall be covered by unit tests that run on a laptop without special hardware. |
 | N-04 | Runtime code shall fail safe on exceptions and lost links. |
 | N-05 | Documentation shall distinguish simulation, bench, and field evidence. |
-| N-06 | The repository shall remain buildable as eight independent Python packages. |
+| N-06 | The repository shall remain buildable as nine independent Python packages. |
 
 ## 4. Constraints and assumptions
 
@@ -207,20 +223,28 @@ field, or safety certification.
   I2C/SPI bus, sensor calibration, hard/soft-iron compensation, tri-axial tilt model,
   magnetic-anomaly model, field generator/coil, bench/field characterization, or real
   magnetometer capture is included or validated.
-- Field use, radio reception, acoustic testing, and magnetic work (including any future
-  GNSS, timing-receiver, microphone-array, audio, magnetometer, or magnetic-bench work) are
-  subject to local law, airspace/spectrum/privacy rules, and the operator's safety and legal
-  review. Do not generate real GNSS/RF/acoustic/magnetic interference, drive coils or field
-  generators, manipulate live timing services, record raw audio or personal/location data,
-  detect magnetic anomalies, or use any prototype for surveillance/targeting/effector
-  control.
+- The altitude-integrity project assumes only configured, calibrated local scalar altitude
+  observations in metres above a documented vertical reference from read-only channels
+  with comparable monotonic timestamps, positive one-sigma altitude uncertainty, and quality
+  values. No barometer/pressure-sensor driver, I2C/SPI bus, pressure-to-altitude
+  conversion, temperature compensation, sensor calibration, radar/lidar/GNSS input,
+  terrain database, flight-controller link, atmospheric model, bench/field
+  characterization, or real barometric capture is included or validated.
+- Field use, radio reception, acoustic testing, magnetic work, and barometric/altitude
+  work (including any future GNSS, timing-receiver, microphone-array, audio, magnetometer,
+  magnetic-bench, barometer, or pressure-sensor integration) are subject to local law,
+  airspace/spectrum/privacy rules, and the operator's safety and legal review. Do not
+  generate real GNSS/RF/acoustic/magnetic interference, drive coils or field generators,
+  manipulate live timing services, record raw audio or personal/location data, detect
+  magnetic anomalies, interfere with airspace systems, connect an altitude monitor to a
+  flight-control loop, or use any prototype for surveillance/targeting/effector control.
 - No trained model weights are guaranteed to be present in the repository.
 
 ## 5. Release acceptance gate
 
 A software release may be tagged only when:
 
-1. CI is green for all eight packages on Python 3.10, 3.11, and 3.12.
+1. CI is green for all nine packages on Python 3.10, 3.11, and 3.12.
 2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
    floor; strict `mypy` passes for all packages.
 3. README and safety docs match the code's actual limits.

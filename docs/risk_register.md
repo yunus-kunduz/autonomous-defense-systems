@@ -70,12 +70,20 @@ changes.
 | R-62 | Magnetic simulation is mistaken for magnetometer, calibrated-compass, magnetic-bench, field, anomaly-detection, RF, or navigation validation | M | M | `sim` evidence label, explicit non-magnetometer/non-field-generation summary note, README/checklist boundary, and non-zero fail-closed exit tests; no magnetometer hardware adapter included | Tests + documentation review; bench required |
 | R-63 | Read-only magnetic monitor is connected to a magnetometer driver/I2C/SPI bus, field generator/coil, network, anomaly targeting, or actuator/control loop | L | H | No driver/field-generation/network/control API; architecture tests forbid hardware/network/field imports and send/GPIO/field calls; checklist prohibits field generation/cancellation, anomaly targeting, and control integration | Architecture test + code review; process control |
 | R-64 | Axis, sign, declination, unit, channel-alignment, or uncertainty-scale mismatch corrupts magnetic heading estimation | M | H | Body-forward/body-right `(bx_ut, by_ut)`, µT units, east-positive declination, and `atan2(-by, bx)` conventions documented; local unique channels; finite/time/sigma/quality/magnitude gates; checklist requires axis/sign/declination calibration review before integration | Unit + simulation; bench calibration required |
+| R-65 | Tight altitude residual/uncertainty gates falsely quarantine a healthy barometric channel or delayed declaration lets a biased channel influence altitude | M | M | Configurable residual/uncertainty/jump limits, consecutive-reject declaration, quarantine, and consecutive recovery streak; initialization residual rejection; accepted measurements reported separately; deterministic scalar-bias simulation | Unit + simulation; real barometric-channel calibration required |
+| R-66 | A single large scalar altitude bias or outlier pulls the consensus altitude away from truth | M | H | Exhaustive two-observation seed selection maximizing inliers and minimizing capped normalized residual; hard residual inlier gate; Huber IRLS refinement; altitude uncertainty/jump latch; deterministic channel step-bias simulation | Unit + simulation; real barometer/channel calibration required |
+| R-67 | Invalid, stale, future, unknown, duplicate, over-uncertain, low-quality, or out-of-range altitude observation corrupts altitude state | M | M | Deterministic measurement gate rejects with stable reasons before solving; local channel registry; altitude-range check; accepted-observation channel health only | Unit + simulation |
+| R-68 | Invalid observations, non-finite numerical state, or insufficient inliers produce a bad altitude | L | H | Finite/uncertainty validation, minimum three unique channels, non-finite accumulator/weight/covariance checks, plausible consensus-altitude range, fail-closed `AltitudeError`/latched `UNTRUSTED` | Unit + property tests; physical channel review required |
+| R-69 | Altitude uncertainty exceedance, altitude jump, invalid clock, or solver failure is presented as trusted monitoring | M | H | `max_altitude_std_m`/`altitude_jump_gate_m`/solver/clock errors latch `UNTRUSTED`; latched snapshot omits altitude metrics; scenario stops and exits non-zero | Unit + scenario simulation |
+| R-70 | Altitude simulation is mistaken for barometer, pressure-sensor, calibrated-altimeter, radar/lidar, GNSS, barometric-bench, flight, or certified vertical-navigation validation | M | M | `sim` evidence label, explicit non-barometer/non-pressure-sensor summary note, README/checklist boundary, and non-zero fail-closed exit tests; no barometer or flight-controller hardware adapter included | Tests + documentation review; bench required |
+| R-71 | Read-only altitude monitor is connected to a barometer/pressure-sensor driver or I2C/SPI bus, radar/lidar/GNSS source, terrain database, flight controller/autopilot, network, airspace interference, or actuator/control loop | L | H | No barometer-driver/pressure-conversion/flight-controller/network/control API; architecture tests forbid hardware/network/RF imports and send/GPIO/barometer-driver calls; checklist prohibits sole-source vertical navigation, airspace interference, raw pressure persistence, and control integration | Architecture test + code review; process control |
+| R-72 | Vertical reference, sign, unit, channel-alignment, timestamp, or uncertainty-scale mismatch corrupts altitude integrity | M | H | Local scalar altitude in metres above the configured reference, positive one-sigma metre uncertainty, and quality in `(0, 1]` documented; local unique channels; finite/time/sigma/quality/altitude-range gates; checklist requires reference/unit/conversion calibration review before integration | Unit + simulation; bench calibration required |
 
 ## Review triggers
 
 - Any change to arming, triggering, failsafe, or actuator endpoints.
-- A new sensor, camera, flight controller, servo, motor controller, RF receiver, or
-  watchdog.
+- A new sensor, camera, flight controller, servo, motor controller, RF receiver, barometer/
+  pressure sensor, or watchdog.
 - Any change to bearing fusion, track association, perimeter radii/hysteresis, UDP parsing,
   or the passive receive-only/evidence boundary.
 - Any change to navigation filter covariance, measurement gates, fault declaration/recovery
@@ -91,6 +99,10 @@ changes.
   gates, channel fault declaration/recovery thresholds, heading uncertainty/jump limits,
   `UNTRUSTED` latch, declination convention, or read-only/no-magnetometer-hardware/
   no-field-generation magnetic boundary.
+- Any change to scalar-altitude vertical kinematics/solver seeding, altitude measurement
+  gates, channel fault declaration/recovery thresholds, altitude uncertainty/jump limits,
+  `UNTRUSTED` latch, vertical-reference/unit conventions, or read-only/no-barometer-hardware/
+  no-flight-controller/no-pressure-conversion altitude boundary.
 - A new project or simulation/evidence level.
 - A field test or new operating environment.
 - A reported false positive/false negative.
