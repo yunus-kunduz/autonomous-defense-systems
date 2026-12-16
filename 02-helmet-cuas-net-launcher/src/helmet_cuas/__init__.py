@@ -6,6 +6,6 @@ Adafruit, or GPIO libraries. This keeps the trigger logic testable without a Ras
 
 from __future__ import annotations
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 __all__ = ["__version__"]

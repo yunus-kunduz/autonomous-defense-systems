@@ -4,6 +4,88 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.13.0] — 2026-12-16
+
+### Added
+
+- Project 08, `08-passive-magnetic-heading-monitor` (`magnetic-heading` package):
+  - pure standard-library core with finite scalar clock math, body-forward/body-right
+    horizontal magnetic-field geometry (`bx = H cos(psi - delta)`, `by = -H sin(psi - delta)`),
+    magnetic/true heading conversion, east-positive declination, and angular wrap helpers;
+  - robust multi-channel heading solver with exhaustive two-observation seeding (maximum
+    residual inlier count, then minimum capped squared normalized vector residual), hard
+    residual inlier gating, Huber IRLS refinement, linearized heading standard deviation,
+    inlier residual RMS, consensus field vector/strength, and fail-closed `HeadingError` on
+    invalid observations, implausible field magnitude, non-finite accumulators/weights/
+    covariance, or insufficient inliers;
+  - read-only field observation/spec validation, deterministic clock/channel/duplicate/
+    future/staleness/uncertainty/quality/field-magnitude measurement gate with stable
+    reasons, and per-channel online/stale/unknown health monitoring;
+  - magnetic-heading integrity monitor with initialization residual rejection, steady-state
+    residual rejection, consecutive-reject channel fault declaration, quarantine,
+    consecutive-recovery-hit hysteresis, heading-uncertainty and heading-jump fail-closed
+    latches, explicit `INITIALIZING`/`MONITORING`/`DEGRADED`/`UNTRUSTED` modes, latched
+    snapshot heading-metrics omission, non-faulted `active_channels`/`faulted_channels`
+    snapshot semantics, and explicit `reset()`;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, heartbeat
+    supervisor, runtime session) under `MAGNETIC_CODE_REVISION` and `MAGNETIC_EVENT_LOG`;
+  - read-only `MagneticObservationSource` protocol, `ScriptedMagneticSource`, and seeded
+    `SimulatedMagneticEnvironment` with four aligned logical channels, heading motion,
+    declination, field-vector noise, timestamp offsets, channel outages, and deterministic
+    channel vector step-bias windows;
+  - finite magnetic-heading scenario reporting accepted/rejected measurements, channel
+    faults, quarantine/recovery, mode transitions, channel ages, supervisor-fault
+    `DEGRADED` precedence, and fail-closed stop on latched `UNTRUSTED`;
+  - dependency-free deterministic simulation (`sim_magnetic_heading.py` /
+    `magnetic-heading-sim`) with default `MAG2` vector step-bias injection at step 25,
+    summary JSON, optional JSONL events, non-magnetometer/non-field-generation `sim` note,
+    and non-zero fail-closed exit codes;
+  - unit, Hypothesis property, scenario, simulation, runtime/session, and read-only
+    no-magnetometer/no-field-generation architecture tests;
+  - project README and passive magnetic bring-up/evidence-boundary checklist.
+- `docs/adr/0007-magnetic-heading-safety-architecture.md` and requirements
+  `MAG-01`–`MAG-10`.
+- Root Makefile and CI matrix entries for the eighth package, including lint/strict mypy/
+  coverage, wheel/sdist build, wheel smoke import, and simulation entry-point smoke check.
+- Project 08 mutation-testing target for the safety-critical core, session, and supervisor.
+
+### Changed
+
+- Package versions are now `0.13.0` across all eight packages.
+- README, requirements, architecture, validation plan, risk register (`R-57`–`R-64`), FMEA
+  (`M-01`–`M-09`), roadmap, citation metadata, contributing/security guides, and project
+  page now cover Project 08 and its passive, no-magnetometer/no-field-generation simulation
+  evidence boundary.
+- Automated suite expanded to 1473 tests (Project 08: 328), with 99.15% statement/branch
+  coverage for Project 08. CI lints, type-checks, tests, builds, and smoke-tests all eight
+  distributions.
+- Project 08 mutation baseline: 2027/2491 killed (81.4%), 422 survivors, 41 timeouts, and 1
+  tool-classified suspicious mutant, no skipped mutants. First-pass survivor triage
+  categorized survivors predominantly as validation/diagnostic text and `require_finite`
+  labels, error-detail/`None` arguments, equivalent optional/default or `strict=None`
+  variants, and dataclass-validation messages, with smaller reset/process/solver
+  internal-state variants not distinguished by current tests. The timeouts are in dataclass
+  validation-label mutants (`HeadingSolverConfig.__post_init__` and
+  `MagneticObservation.__post_init__`); the suspicious mutant removes the `bx_ut` error
+  detail in `solve_heading`.
+
+### Safety
+
+- Project 08 is passive and read-only: it contains no magnetometer driver, I2C/SPI bus,
+  field generation/cancellation, coil/demagnetizer control, raw sensor acquisition,
+  anomaly-targeting or surveillance logic, network client, socket, RF, serial, actuator, or
+  control-command interface. Simulation is deterministic horizontal-field vector evidence
+  only, not magnetometer, calibrated-compass, magnetic-bench/field, anomaly-detection, RF,
+  SITL, or navigation-certification validation.
+- Magnetic-field generation/cancellation, anomaly targeting, surveillance, or
+  effector/control integration is not supported. Any future magnetometer-channel bench
+  integration requires separate safety, privacy, legal, and hardware review and must not
+  generate fields or connect to a control loop.
+- Local body-forward/body-right horizontal-field geometry, east-positive declination, and
+  tuning against simulated noise are research baselines, not a calibrated tri-axial compass
+  or certified heading/navigation integrity implementation. Existing Project 01–07
+  hardware/bench/field limitations and credential-rotation requirements remain.
+
 ## [0.12.0] — 2026-12-16
 
 ### Added

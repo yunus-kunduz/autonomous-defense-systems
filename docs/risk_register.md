@@ -62,6 +62,14 @@ changes.
 | R-54 | Acoustic simulation is mistaken for audio-capture, microphone/array, waveform, RF, bench, field, or localization validation | M | M | `sim` evidence label, explicit non-audio/non-hardware summary note, README/checklist boundary, and non-zero fail-closed exit tests; no audio/microphone adapter included | Tests + documentation review; bench required |
 | R-55 | Read-only acoustic monitor is connected to audio capture, raw-audio storage, network, surveillance/targeting, or an actuator/control loop | L | H | No capture/recording/network/control API; architecture tests forbid audio/network/hardware imports and send/GPIO/capture calls; checklist prohibits raw-audio persistence, surveillance/targeting, acoustic interference, and control integration | Architecture test + code review; process control |
 | R-56 | Coordinate-frame, sign, reference-microphone, uncertainty-scale, or array-geometry mismatch corrupts bearing estimation | M | H | `tdoa_i = -(delta_p_i · u)/c` and east/north/compass conventions documented; local validated array; finite/time/sigma/quality gates; checklist requires coordinate/sign/geometry calibration review before integration | Unit + simulation; bench calibration required |
+| R-57 | Tight magnetic residual/uncertainty gates falsely quarantine a healthy channel or delayed declaration lets a biased channel influence heading | M | M | Configurable residual/uncertainty/jump limits, consecutive-reject declaration, quarantine, and consecutive recovery streak; initialization residual rejection; accepted measurements reported separately; deterministic vector-bias simulation | Unit + simulation; real magnetometer-channel calibration required |
+| R-58 | A single large horizontal-field vector bias or outlier pulls the heading solution away from truth | M | H | Exhaustive two-observation seed selection maximizing inliers and minimizing capped normalized residual; hard residual inlier gate; Huber IRLS refinement; heading uncertainty/jump latch; deterministic vector step-bias simulation | Unit + simulation; real magnetometer/field calibration required |
+| R-59 | Invalid, stale, future, unknown, duplicate, over-uncertain, low-quality, or implausible-magnitude field observation corrupts heading state | M | M | Deterministic measurement gate rejects with stable reasons before solving; local channel registry; field-magnitude range check; accepted-observation channel health only | Unit + simulation |
+| R-60 | Invalid observations, non-finite numerical state, or insufficient inliers produce a bad heading | L | H | Finite/uncertainty/magnitude validation, minimum three unique channels, non-finite accumulator/weight/covariance checks, fail-closed `HeadingError`/latched `UNTRUSTED` | Unit + property tests; physical channel review required |
+| R-61 | Heading uncertainty exceedance, heading jump, or solver failure is presented as trusted monitoring | M | H | `max_heading_std_deg`/`heading_jump_gate_deg`/solver errors latch `UNTRUSTED`; latched snapshot omits heading metrics; scenario stops and exits non-zero | Unit + scenario simulation |
+| R-62 | Magnetic simulation is mistaken for magnetometer, calibrated-compass, magnetic-bench, field, anomaly-detection, RF, or navigation validation | M | M | `sim` evidence label, explicit non-magnetometer/non-field-generation summary note, README/checklist boundary, and non-zero fail-closed exit tests; no magnetometer hardware adapter included | Tests + documentation review; bench required |
+| R-63 | Read-only magnetic monitor is connected to a magnetometer driver/I2C/SPI bus, field generator/coil, network, anomaly targeting, or actuator/control loop | L | H | No driver/field-generation/network/control API; architecture tests forbid hardware/network/field imports and send/GPIO/field calls; checklist prohibits field generation/cancellation, anomaly targeting, and control integration | Architecture test + code review; process control |
+| R-64 | Axis, sign, declination, unit, channel-alignment, or uncertainty-scale mismatch corrupts magnetic heading estimation | M | H | Body-forward/body-right `(bx_ut, by_ut)`, µT units, east-positive declination, and `atan2(-by, bx)` conventions documented; local unique channels; finite/time/sigma/quality/magnitude gates; checklist requires axis/sign/declination calibration review before integration | Unit + simulation; bench calibration required |
 
 ## Review triggers
 
@@ -79,6 +87,10 @@ changes.
 - Any change to acoustic bearing geometry/solver seeding, TDOA measurement gates,
   channel fault declaration/recovery thresholds, bearing uncertainty/jump limits,
   `UNTRUSTED` latch, or read-only/no-audio-capture acoustic boundary.
+- Any change to magnetic heading geometry/solver seeding, horizontal-field measurement
+  gates, channel fault declaration/recovery thresholds, heading uncertainty/jump limits,
+  `UNTRUSTED` latch, declination convention, or read-only/no-magnetometer-hardware/
+  no-field-generation magnetic boundary.
 - A new project or simulation/evidence level.
 - A field test or new operating environment.
 - A reported false positive/false negative.
