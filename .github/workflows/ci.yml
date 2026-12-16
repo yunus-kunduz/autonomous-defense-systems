@@ -30,6 +30,7 @@ jobs:
           - 07-passive-acoustic-bearing-monitor
           - 08-passive-magnetic-heading-monitor
           - 09-passive-altitude-integrity-monitor
+          - 10-passive-attitude-integrity-monitor
         python-version: ["3.10", "3.11", "3.12"]
         include:
           - project: 01-autonomous-ibvs-uav
@@ -50,6 +51,8 @@ jobs:
             package: magnetic_heading
           - project: 09-passive-altitude-integrity-monitor
             package: altitude_integrity
+          - project: 10-passive-attitude-integrity-monitor
+            package: attitude_integrity
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -87,6 +90,8 @@ jobs:
             mypy src/magnetic_heading src/sim_magnetic_heading.py
           elif [ "${{ matrix.project }}" = "09-passive-altitude-integrity-monitor" ]; then
             mypy src/altitude_integrity src/sim_altitude_integrity.py
+          elif [ "${{ matrix.project }}" = "10-passive-attitude-integrity-monitor" ]; then
+            mypy src/attitude_integrity src/sim_attitude_integrity.py
           else
             mypy src/${{ matrix.package }}
           fi
@@ -119,6 +124,8 @@ jobs:
             package: magnetic_heading
           - project: 09-passive-altitude-integrity-monitor
             package: altitude_integrity
+          - project: 10-passive-attitude-integrity-monitor
+            package: attitude_integrity
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -158,4 +165,7 @@ jobs:
           fi
           if [ "${{ matrix.project }}" = "09-passive-altitude-integrity-monitor" ]; then
             python -c "import sim_altitude_integrity"
+          fi
+          if [ "${{ matrix.project }}" = "10-passive-attitude-integrity-monitor" ]; then
+            python -c "import sim_attitude_integrity"
           fi

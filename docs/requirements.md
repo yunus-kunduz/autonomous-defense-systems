@@ -1,6 +1,6 @@
 # System Requirements and Acceptance Criteria
 
-This document converts the nine prototypes into explicit, testable requirements. It is
+This document converts the ten prototypes into explicit, testable requirements. It is
 the baseline for the architecture, test plan, and release checklist. Requirements marked
 `SIM` are verifiable in simulation; requirements marked `BENCH`/`FIELD` require hardware.
 
@@ -17,11 +17,12 @@ the baseline for the architecture, test plan, and release checklist. Requirement
 | 07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor | Research prototype for passive, read-only planar TDOA bearing solving, measurement gating, channel fault quarantine/recovery, channel health, and acoustic-bearing trust reporting | Audio capture or raw-waveform persistence, microphone/array hardware integration, waveform/near-field acoustic localization, RF/network transmit or interception, jamming or acoustic interference, actuator/control/effector commands, surveillance/targeting, certified acoustic or localization guarantees |
 | 08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor | Research prototype for passive, read-only planar horizontal magnetic-field heading solving, measurement gating, channel fault quarantine/recovery, channel health, and magnetic-heading trust reporting | Magnetometer hardware access or I2C/SPI drivers, magnetic-field generation/cancellation, coil/demagnetizer control, magnetic-anomaly detection, surveillance/targeting, RF/network transmit or interception, jamming, actuator/control/effector commands, certified compass/navigation guarantees |
 | 09 — Passive Altitude and Barometric-Channel Integrity Monitor | Research prototype for passive, read-only local scalar-altitude solving, measurement gating, channel fault quarantine/recovery, channel health, altitude uncertainty/jump limits, and altitude-integrity trust reporting | Barometer or pressure-sensor hardware access or I2C/SPI drivers, pressure-to-altitude conversion, temperature compensation, radar/lidar or GNSS altitude integration, terrain database, raw pressure/temperature persistence, flight-controller/autopilot commands, airspace/RF interference, actuator/control/effector commands, certified altimeter/vertical-navigation guarantees |
+| 10 — Passive Attitude and Inertial-Channel Integrity Monitor | Research prototype for passive, read-only local quaternion attitude consensus, measurement gating, channel fault quarantine/recovery, channel health, attitude uncertainty/jump limits, and attitude-integrity trust reporting | IMU, gyroscope, accelerometer, or magnetometer hardware access or I2C/SPI drivers, raw inertial-sample acquisition or gyro integration, bias/calibration or AHRS fusion, magnetometer/GNSS aiding, raw inertial/trajectory persistence, flight-controller/autopilot commands, airspace/RF interference, actuator/control/effector commands, certified attitude/navigation guarantees |
 
-All nine projects are **research/education artifacts**. A successful unit test,
+All ten projects are **research/education artifacts**. A successful unit test,
 simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, timing
 receiver/oscillator bench, acoustic-array/microphone bench, magnetometer/magnetic-bench,
-barometer/barometric-bench, field, or safety certification.
+barometer/barometric-bench, IMU/inertial-sensor bench, field, or safety certification.
 
 ## 2. Functional requirements
 
@@ -175,16 +176,31 @@ barometer/barometric-bench, field, or safety certification.
 | ALT-09 | Runtime bootstrap shall use the `ALTITUDE` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
 | ALT-10 | The project shall document a passive altitude bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated barometer/pressure-sensor hardware, pressure conversion, calibration, radar/lidar/GNSS, barometric-bench/field, and vertical-navigation use. | Documentation review |
 
+### 2.11 Project 10 — Passive Attitude and Inertial-Channel Integrity Monitor
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| ATT-01 | The project shall be passive and read-only: core, adapters, scenario, and entry point shall have no IMU, gyroscope, accelerometer, or magnetometer driver, I2C/SPI, raw inertial acquisition, calibration/bias-estimation routine, GNSS/magnetometer aiding, flight-controller, network, socket, RF, serial, actuator, or control-command interface, and shall not persist raw inertial samples or interfere with airspace systems. | Unit + architecture test + code review |
+| ATT-02 | Attitude observations shall use validated finite local intrinsic yaw-pitch-roll Euler angles in radians, unit quaternions in scalar-last `(x, y, z, w)` order with active `R = Rz(yaw) @ Ry(pitch) @ Rx(roll)`, positive one-sigma `uncertainty_rad`, and quality in `(0, 1]` for locally configured unique channels (minimum three). Canonical roll/pitch bounds and yaw wrap shall be enforced. The gate shall reject invalid clock, unknown channel, duplicate channel, future timestamp, staleness, excessive uncertainty, low quality, and out-of-range roll/pitch in a deterministic order with reason codes. | Unit + property tests |
+| ATT-03 | The robust multi-channel solver shall measure geodesic quaternion residuals in `[0, pi]` with sign folding, exhaustively seed from every two-observation pair, maximize residual inliers then minimize capped squared normalized residual, hard-exclude residuals beyond the gate, and refine with Huber IRLS weighted quaternion means. It shall fail closed on invalid observations, non-finite accumulator/weight/covariance, implausible consensus pitch, or insufficient inliers, and report consensus quaternion/canonical Euler attitude, weighted attitude std, inlier residual RMS, and inlier/total counts. | Unit + property tests |
+| ATT-04 | Geodesic residuals beyond the fault threshold shall reject the observation including during initialization; consecutive steady-state rejects shall declare a per-channel fault and quarantine that channel; only observations actually accepted into the solved attitude shall be reported as accepted; recovery shall require configured consecutive hits within the recovery residual threshold against the prior consensus without motion compensation and emit a cleared-fault event. | Unit + scenario simulation |
+| ATT-05 | Trust modes shall distinguish `INITIALIZING`, `MONITORING`, `DEGRADED`, and latched `UNTRUSTED`. Channel exclusion/quarantine, attitude std above the alert limit, or rejected measurements shall report `DEGRADED`; initial or steady-state attitude std above the max, attitude jump beyond the gate, initialization residual-gate failure, solver/inlier failure, or invalid clock shall latch `UNTRUSTED` until explicit reset. | Unit + scenario simulation |
+| ATT-06 | An `UNTRUSTED` snapshot shall omit attitude metrics while preserving available channel ages and fault context; the scenario shall stop on `UNTRUSTED` and report `UNTRUSTED` final-state precedence, `DEGRADED` on supervisor fault or persistent degraded final mode, `INITIALIZING` when uninitialized, and `COMPLETE` only when ending `MONITORING`. | Unit + scenario tests |
+| ATT-07 | The attitude-integrity scenario shall validate supervisor health around every scan, publish trust/fault/recovery/health events through versioned runtime events, expose channel online/stale/unknown health, end `DEGRADED` on supervisor fault even if not initialized, and stop fail-closed on supervisor fault or latched `UNTRUSTED`. | Unit + scenario tests |
+| ATT-08 | The deterministic seeded attitude simulation shall exercise per-axis attitude noise, linear synthetic Euler motion, timestamp offsets, channel outages, and a channel yaw step bias by default, record summary and optional JSONL events labelled `sim` with a non-IMU/non-inertial-sensor note, exit `0` only for `COMPLETE` plus `MONITORING`, and fail closed on stale/future/outage/fault/error configurations. | Unit + CLI tests |
+| ATT-09 | Runtime bootstrap shall use the `ATTITUDE` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
+| ATT-10 | The project shall document a passive attitude/inertial-channel bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated IMU/gyroscope/accelerometer/magnetometer hardware, raw inertial acquisition, calibration/AHRS fusion, GNSS/magnetometer aiding, inertial-bench/field, and certified attitude/navigation use. | Documentation review |
+
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 | :--- | :--- |
-| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, audio/microphone, magnetometer/field-generation, barometer/pressure-sensor/radar/lidar/GNSS/terrain hardware, socket, network, system-clock write, flight-controller, or actuator dependencies. |
+| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, audio/microphone, magnetometer/field-generation, barometer/pressure-sensor/radar/lidar/GNSS/terrain, IMU/gyroscope/accelerometer/inertial-sensor hardware, socket, network, system-clock write, flight-controller, or actuator dependencies. |
 | N-02 | Public functions and dataclasses shall have type hints and deterministic behavior where practical. |
 | N-03 | Pure logic shall be covered by unit tests that run on a laptop without special hardware. |
 | N-04 | Runtime code shall fail safe on exceptions and lost links. |
 | N-05 | Documentation shall distinguish simulation, bench, and field evidence. |
-| N-06 | The repository shall remain buildable as nine independent Python packages. |
+| N-06 | The repository shall remain buildable as ten independent Python packages. |
 
 ## 4. Constraints and assumptions
 
@@ -230,21 +246,31 @@ barometer/barometric-bench, field, or safety certification.
   conversion, temperature compensation, sensor calibration, radar/lidar/GNSS input,
   terrain database, flight-controller link, atmospheric model, bench/field
   characterization, or real barometric capture is included or validated.
-- Field use, radio reception, acoustic testing, magnetic work, and barometric/altitude
-  work (including any future GNSS, timing-receiver, microphone-array, audio, magnetometer,
-  magnetic-bench, barometer, or pressure-sensor integration) are subject to local law,
+- The attitude-integrity project assumes only configured local intrinsic yaw-pitch-roll
+  attitude observations in radians with documented body/vehicle frame and sign conventions
+  from read-only channels with comparable monotonic timestamps, positive one-sigma attitude
+  uncertainty, and quality values. No IMU, gyroscope, accelerometer, or magnetometer
+  driver, I2C/SPI bus, raw-sample acquisition, gyro integration, bias/scale/misalignment
+  calibration, AHRS fusion, magnetometer/GNSS aiding, frame alignment, vibration/
+  temperature model, flight-controller link, bench/field characterization, or real
+  inertial capture is included or validated.
+- Field use, radio reception, acoustic testing, magnetic work, barometric/altitude work,
+  and inertial/attitude work (including any future GNSS, timing-receiver, microphone-array,
+  audio, magnetometer, magnetic-bench, barometer, pressure-sensor, IMU, gyroscope,
+  accelerometer, or inertial-sensor integration) are subject to local law,
   airspace/spectrum/privacy rules, and the operator's safety and legal review. Do not
   generate real GNSS/RF/acoustic/magnetic interference, drive coils or field generators,
-  manipulate live timing services, record raw audio or personal/location data, detect
-  magnetic anomalies, interfere with airspace systems, connect an altitude monitor to a
-  flight-control loop, or use any prototype for surveillance/targeting/effector control.
+  manipulate live timing services, record raw audio, raw inertial samples, or
+  personal/location data, detect magnetic anomalies, interfere with airspace systems,
+  connect an altitude or attitude monitor to a flight-control loop, or use any prototype
+  for surveillance/targeting/effector control.
 - No trained model weights are guaranteed to be present in the repository.
 
 ## 5. Release acceptance gate
 
 A software release may be tagged only when:
 
-1. CI is green for all nine packages on Python 3.10, 3.11, and 3.12.
+1. CI is green for all ten packages on Python 3.10, 3.11, and 3.12.
 2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
    floor; strict `mypy` passes for all packages.
 3. README and safety docs match the code's actual limits.

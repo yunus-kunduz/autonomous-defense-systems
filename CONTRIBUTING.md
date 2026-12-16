@@ -6,8 +6,9 @@ RF bearing fusion/tracking/perimeter alerts, navigation filter/integrity/fault-e
 protection-level limits, timing clock filter/integrity/fault-exclusion/holdover limits,
 acoustic bearing geometry/solver/integrity/channel-exclusion limits, magnetic heading
 geometry/solver/integrity/channel-exclusion limits, altitude solver/measurement/integrity/
-channel-exclusion/uncertainty/jump limits, or hardware limits require explicit test evidence
-and a safety review.
+channel-exclusion/uncertainty/jump limits, attitude quaternion/Euler convention/solver/
+measurement/integrity/channel-exclusion/uncertainty/jump limits, or hardware limits require
+explicit test evidence and a safety review.
 
 ## Development setup
 
@@ -27,7 +28,8 @@ python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "06-passive-timing-integrity-monitor[dev]" \
                       -e "07-passive-acoustic-bearing-monitor[dev]" \
                       -e "08-passive-magnetic-heading-monitor[dev]" \
-                      -e "09-passive-altitude-integrity-monitor[dev]"
+                      -e "09-passive-altitude-integrity-monitor[dev]" \
+                      -e "10-passive-attitude-integrity-monitor[dev]"
 make check
 ```
 
@@ -57,6 +59,9 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
 
 cd ../09-passive-altitude-integrity-monitor
 python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only altitude monitor
+
+cd ../10-passive-attitude-integrity-monitor
+python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only attitude monitor
 ```
 
 ## Before opening a pull request
@@ -68,8 +73,10 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
    timing integrity/holdover/fault-exclusion, acoustic TDOA geometry/solver, acoustic
    channel fault exclusion/recovery, bearing integrity limits, magnetic horizontal-field
    geometry/solver, magnetic channel fault exclusion/recovery, heading integrity limits,
-   altitude vertical helpers/solver, altitude channel fault exclusion/recovery, and altitude
-   uncertainty/jump integrity limits).
+   altitude vertical helpers/solver, altitude channel fault exclusion/recovery, altitude
+   uncertainty/jump integrity limits, quaternion/Euler attitude conversion, robust
+   quaternion-attitude solver, attitude channel geodesic fault exclusion/recovery, and
+   attitude uncertainty/jump integrity limits).
 3. Run `make check`; this includes Ruff, strict `mypy`, and the 90% coverage gate. Run
    `make format` before committing formatting changes.
 4. Update the relevant README, safety checklist, or risk register when behavior or limits
@@ -77,10 +84,10 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
 5. Describe hardware/RF validation separately from software tests. Do not claim a flight,
    launcher, UGV, RF bench, navigation receiver/odometry bench, timing receiver/oscillator
    bench, microphone/acoustic-array/audio bench, magnetometer/magnetic-bench, barometer/
-   pressure-sensor/barometric bench, or field test that was not performed. Fake-socket,
-   navigation simulation, timing simulation, acoustic TDOA simulation, magnetic
-   horizontal-field simulation, and scalar-altitude simulation tests are not hardware bench
-   evidence.
+   pressure-sensor/barometric bench, IMU/gyroscope/accelerometer/inertial-sensor bench, or
+   field test that was not performed. Fake-socket, navigation simulation, timing simulation,
+   acoustic TDOA simulation, magnetic horizontal-field simulation, scalar-altitude
+   simulation, and quaternion-attitude simulation tests are not hardware bench evidence.
 
 ## Safety rules for hardware changes
 
@@ -117,9 +124,16 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
   use it as the sole altitude source, interfere with airspace systems, connect it to a
   flight-control loop, or present scalar-altitude simulation as barometer, calibrated-
   altimeter, radar/lidar/GNSS, barometric-bench, or field validation.
+- Keep the attitude-integrity monitor passive/read-only: do not add IMU, gyroscope,
+  accelerometer, or magnetometer drivers, I2C/SPI buses, raw inertial-sample acquisition,
+  gyro integration, bias/scale/misalignment calibration, AHRS fusion, magnetometer/GNSS
+  aiding, flight-controller/autopilot, network, RF, actuator, or control-command interfaces.
+  Do not use it as the sole attitude source, interfere with airspace systems, connect it to
+  an inertial driver or flight-control loop, or present quaternion-attitude simulation as
+  IMU, calibrated-AHRS, attitude/navigation, inertial-bench, or field validation.
 - Do not include live credentials, private keys, RF/navigation/timing/acoustic/magnetic/
-  barometric-altitude captures, raw audio/pressure/sensor dumps, location data, or personal
-  data in commits.
+  barometric-altitude/inertial captures, raw audio/pressure/inertial/sensor dumps, location
+  data, or personal data in commits.
 
 ## Commit style
 

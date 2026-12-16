@@ -3,9 +3,10 @@
 Research and engineering prototypes for autonomous perception, terminal guidance,
 counter-UAS (C-UAS), ground patrol, passive RF perimeter awareness, passive navigation integrity monitoring,
 passive timing-integrity/holdover monitoring, passive acoustic-bearing/microphone-channel integrity monitoring,
-passive magnetic-heading/magnetometer-channel integrity monitoring, and passive
-altitude/barometric-channel integrity monitoring. The repository contains nine independent
-projects with separate hardware, software, and test procedures.
+passive magnetic-heading/magnetometer-channel integrity monitoring, passive
+altitude/barometric-channel integrity monitoring, and passive attitude/inertial-channel
+integrity monitoring. The repository contains ten independent projects with separate
+hardware, software, and test procedures.
 
 **Project page:** [yunus-kunduz.github.io/autonomous-defense-systems](https://yunus-kunduz.github.io/autonomous-defense-systems/)
 
@@ -37,7 +38,13 @@ projects with separate hardware, software, and test procedures.
 > terrain database, raw pressure/temperature acquisition, flight-controller, network, RF,
 > actuator, or control interface; it is not a certified altimeter, vertical-navigation,
 > terrain-awareness, or flight-control system and must never be used as the sole altitude
-> source or connected to an autopilot, flight controller, or control loop. Follow all
+> source or connected to an autopilot, flight controller, or control loop. The
+> attitude-integrity monitor is read-only, simulation-only, and has no IMU, gyroscope,
+> accelerometer, or magnetometer driver, I2C/SPI bus, raw inertial-sample acquisition,
+> calibration/AHRS fusion, magnetometer/GNSS aiding, flight-controller, network, RF,
+> actuator, or control interface; it is not a certified AHRS, attitude-integrity,
+> navigation, or flight-control system and must never be used as the sole attitude source
+> or connected to inertial hardware, an autopilot, a network, or a control loop. Follow all
 > local laws and airspace/radio/privacy rules, use the documented Safe/Arm procedures, and
 > never test near people, animals, or property. Hardware results must be validated on a
 > bench with propellers/payloads removed and wheels raised before any field test.
@@ -57,6 +64,7 @@ projects with separate hardware, software, and test procedures.
 | [07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor](07-passive-acoustic-bearing-monitor/) | Read-only planar-wavefront TDOA bearing solving with a robust pair-seeded far-field solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic TDOA scalar simulation; no audio-capture, raw-audio storage, microphone/array hardware, network, RF, actuator, or control output |
 | [08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor](08-passive-magnetic-heading-monitor/) | Read-only planar horizontal-field heading solving with a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic horizontal magnetic-field vector simulation; no magnetometer driver, I2C/SPI, field generation/cancellation, anomaly targeting, network, RF, actuator, or control output |
 | [09 — Passive Altitude and Barometric-Channel Integrity Monitor](09-passive-altitude-integrity-monitor/) | Read-only local scalar-altitude solving with a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, altitude uncertainty/jump limits, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic scalar-altitude simulation; no barometer/pressure-sensor driver, I2C/SPI, radar/lidar, GNSS, terrain database, flight-controller, network, RF, actuator, or control output |
+| [10 — Passive Attitude and Inertial-Channel Integrity Monitor](10-passive-attitude-integrity-monitor/) | Read-only local quaternion-attitude solving with intrinsic Z-Y-X yaw-pitch-roll observations, geodesic residuals, a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, attitude uncertainty/jump limits, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic quaternion-attitude simulation; no IMU/gyroscope/accelerometer/magnetometer driver, I2C/SPI, raw inertial acquisition, calibration/AHRS fusion, magnetometer/GNSS aiding, flight-controller, network, RF, actuator, or control output |
 
 ---
 
@@ -175,6 +183,17 @@ autonomous-defense-systems/
 │   │   ├── altitude_integrity/adapters.py # Read-only altitude protocol and deterministic scalar-altitude simulation
 │   │   ├── altitude_integrity/scenario.py # Finite altitude-integrity watch loop and event logging
 │   │   └── sim_altitude_integrity.py      # Dependency-free altitude simulation entry point
+│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   ├── pyproject.toml
+│   └── README.md
+├── 10-passive-attitude-integrity-monitor/
+│   ├── docs/                    # Passive attitude bring-up and evidence-boundary checklist
+│   ├── src/
+│   │   ├── attitude_integrity/core/       # Clock math, quaternion attitude solver, measurement gate, integrity monitor
+│   │   ├── attitude_integrity/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   ├── attitude_integrity/adapters.py # Read-only attitude protocol and deterministic Euler-attitude simulation
+│   │   ├── attitude_integrity/scenario.py # Finite attitude-integrity watch loop and event logging
+│   │   └── sim_attitude_integrity.py      # Dependency-free attitude simulation entry point
 │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
 │   ├── pyproject.toml
 │   └── README.md
@@ -391,6 +410,31 @@ flight-controller, network, or actuator/control interface; read the
 [bring-up and evidence-boundary checklist](09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real altitude-channel or barometric source integration.
 
+### 10. Passive Attitude and Inertial-Channel Integrity Monitor (simulation)
+
+The attitude-integrity package and simulation use only the Python standard library:
+
+```bash
+cd 10-passive-attitude-integrity-monitor
+python3 -m pip install -e ".[dev]"
+python3 src/sim_attitude_integrity.py --steps 100
+```
+
+The default deterministic attitude simulation injects an `IMU2` +0.45 rad yaw step bias at
+step 25, reports channel fault declaration and quarantine, recovers after consistent
+observations, and finishes `COMPLETE`/`MONITORING` (387 accepted, 13 rejected out of 400,
+with final orientation error about 0.0036 rad against simulated truth). Use
+`--output summary.json` and `ATTITUDE_EVENT_LOG=events.jsonl` to record a summary and JSONL
+events. Stale/future flags, persistent channel faults, tight attitude-jump limits, and tight
+attitude-uncertainty limits fail closed with a non-zero exit; uncertainty/jump/solver
+violations latch `UNTRUSTED`. This is simulated quaternion-attitude evidence (`sim`) only:
+no IMU, gyroscope, accelerometer, or magnetometer hardware, raw inertial acquisition, gyro
+integration, calibration/AHRS fusion, magnetometer/GNSS aiding, inertial bench, field, or
+certified attitude/navigation validation exists. The monitor is read-only with no
+IMU-driver, flight-controller, network, or actuator/control interface; read the
+[bring-up and evidence-boundary checklist](10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+before considering any real attitude-channel or inertial source integration.
+
 ---
 
 ## Documentation
@@ -406,8 +450,9 @@ before considering any real altitude-channel or barometric source integration.
   [navigation integrity decision record](docs/adr/0004-navigation-integrity-safety-architecture.md),
   [timing integrity decision record](docs/adr/0005-timing-integrity-safety-architecture.md),
   [acoustic-bearing decision record](docs/adr/0006-acoustic-bearing-safety-architecture.md),
-  [magnetic-heading decision record](docs/adr/0007-magnetic-heading-safety-architecture.md), and
-  [altitude-integrity decision record](docs/adr/0008-altitude-integrity-safety-architecture.md)
+  [magnetic-heading decision record](docs/adr/0007-magnetic-heading-safety-architecture.md),
+  [altitude-integrity decision record](docs/adr/0008-altitude-integrity-safety-architecture.md), and
+  [attitude-integrity decision record](docs/adr/0009-attitude-integrity-safety-architecture.md)
 - [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
 - [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
 - [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
@@ -429,6 +474,8 @@ before considering any real altitude-channel or barometric source integration.
   [passive magnetic bring-up and evidence-boundary checklist](08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md)
 - [Altitude-integrity monitor README](09-passive-altitude-integrity-monitor/README.md) and
   [passive altitude bring-up and evidence-boundary checklist](09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+- [Attitude-integrity monitor README](10-passive-attitude-integrity-monitor/README.md) and
+  [passive attitude bring-up and evidence-boundary checklist](10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 - [ArduCopter parameter set](01-autonomous-ibvs-uav/config/cube_orange_plus_kamikaze.param)
 
 ---
@@ -450,20 +497,22 @@ python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "06-passive-timing-integrity-monitor[dev]" \
                       -e "07-passive-acoustic-bearing-monitor[dev]" \
                       -e "08-passive-magnetic-heading-monitor[dev]" \
-                      -e "09-passive-altitude-integrity-monitor[dev]"
+                      -e "09-passive-altitude-integrity-monitor[dev]" \
+                      -e "10-passive-attitude-integrity-monitor[dev]"
 make check          # Ruff + strict mypy + coverage-gated tests
 make mutation       # optional manual mutation run (install [dev,mutation] extras)
 ```
 
-CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all nine distributions,
+CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all ten distributions,
 smoke-installs each wheel, and checks package metadata with `twine check`. Application
 dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed for the core
 unit tests. Property-based tests use Hypothesis; coverage is enforced at 90% for each
-package. The current suite has 1771 tests (Project 01: 98, Project 02: 90, Project 03: 92,
+package. The current suite has 2091 tests (Project 01: 98, Project 02: 90, Project 03: 92,
 Project 04: 110, Project 05: 188, Project 06: 265, Project 07: 302, Project 08: 328,
-Project 09: 298), with 100.00% statement coverage for Project 01, 99.90% for Project 02,
-99.76% for Project 03, 97.92% for Project 04, 99.11% for Project 05, 99.87% for Project 06,
-98.84% for Project 07, 99.15% for Project 08, and 99.33% for Project 09.
+Project 09: 298, Project 10: 320), with 100.00% statement coverage for Project 01, 99.90%
+for Project 02, 99.76% for Project 03, 97.92% for Project 04, 99.11% for Project 05, 99.87%
+for Project 06, 98.84% for Project 07, 99.15% for Project 08, 99.33% for Project 09, and
+99.95% for Project 10.
 Mutation testing is configured for the
 safety-critical modules but is a manual review aid, not a CI gate; see the
 [validation plan](docs/validation_plan.md#21-mutation-testing).
@@ -492,24 +541,29 @@ it has no magnetometer-driver, I2C/SPI, field-generation/cancellation, anomaly-t
 hardware, network, or actuator adapter. Project 09's adapters define a read-only altitude
 observation source plus a deterministic simulated scalar-altitude environment; it has no
 barometer/pressure-sensor driver, I2C/SPI, radar/lidar, GNSS, terrain, flight-controller,
-hardware, network, or actuator adapter. The scenario modules
+hardware, network, or actuator adapter. Project 10's adapters define a read-only attitude
+observation source plus a deterministic simulated Euler-attitude environment; it has no
+IMU/gyroscope/accelerometer/magnetometer driver, I2C/SPI, raw inertial acquisition,
+calibration/AHRS fusion, magnetometer/GNSS aiding, flight-controller, hardware, network, or
+actuator adapter. The scenario modules
 (`scenario.py`) drive the existing core through the supervisor and JSONL event log for
 finite test sequences.
 
 The SITL, hardware, detector, UGV, passive RF, navigation-sim, timing-sim, acoustic-sim,
-magnetic-sim, and altitude-sim entry points create a `RuntimeSession`, verify the code
-revision before opening hardware, a socket, a microphone/magnetometer/barometer, or
-starting the monitor, heartbeat/check the supervisor around processing, emit
+magnetic-sim, altitude-sim, and attitude-sim entry points create a `RuntimeSession`, verify
+the code revision before opening hardware, a socket, a microphone/magnetometer/barometer/IMU,
+or starting the monitor, heartbeat/check the supervisor around processing, emit
 derived-metric events, and retain their `try/finally` shutdown paths. Set
 `IBVS_CODE_REVISION`, `HELMET_CODE_REVISION`, `PATROL_CODE_REVISION`,
 `RFPERIM_CODE_REVISION`, `NAVINT_CODE_REVISION`, `TIMINGINT_CODE_REVISION`,
-`ACOUSTIC_CODE_REVISION`, `MAGNETIC_CODE_REVISION`, or `ALTITUDE_CODE_REVISION` when
-running outside a git checkout. Set `IBVS_EVENT_LOG`, `HELMET_EVENT_LOG`,
-`PATROL_EVENT_LOG`, `RFPERIM_EVENT_LOG`, `NAVINT_EVENT_LOG`, `TIMINGINT_EVENT_LOG`,
-`ACOUSTIC_EVENT_LOG`, `MAGNETIC_EVENT_LOG`, or `ALTITUDE_EVENT_LOG` to append one JSON
-object per line to a file; otherwise events remain in-memory. This wiring is software
-integration only and has not been revalidated on SITL, bench, microphone/acoustic hardware,
-magnetometer/magnetic-bench, barometer/barometric-bench, or hardware.
+`ACOUSTIC_CODE_REVISION`, `MAGNETIC_CODE_REVISION`, `ALTITUDE_CODE_REVISION`, or
+`ATTITUDE_CODE_REVISION` when running outside a git checkout. Set `IBVS_EVENT_LOG`,
+`HELMET_EVENT_LOG`, `PATROL_EVENT_LOG`, `RFPERIM_EVENT_LOG`, `NAVINT_EVENT_LOG`,
+`TIMINGINT_EVENT_LOG`, `ACOUSTIC_EVENT_LOG`, `MAGNETIC_EVENT_LOG`,
+`ALTITUDE_EVENT_LOG`, or `ATTITUDE_EVENT_LOG` to append one JSON object per line to a file;
+otherwise events remain in-memory. This wiring is software integration only and has not been
+revalidated on SITL, bench, microphone/acoustic hardware, magnetometer/magnetic-bench,
+barometer/barometric-bench, IMU/inertial-sensor hardware, or hardware.
 
 The synthetic CSV files under the Project 01/02 `scenarios/` directories are regression fixtures,
 not recorded flight, camera, ToF, or field data. Offline replay commands are available after
@@ -545,9 +599,16 @@ deterministic scalar-altitude integrity simulation (`altitude-integrity-sim` /
 measurement gating, channel fault declaration/quarantine/recovery, altitude
 uncertainty/jump latches, and fail-closed `UNTRUSTED` behavior, without barometer hardware
 access, pressure conversion, flight-controller integration, or raw pressure persistence.
-No fixture or simulation output in this repository is presented as recorded sensor, GNSS,
-timing, acoustic/audio, magnetometer/magnetic-field, barometric-altitude, RF, flight, bench,
-or field evidence.
+Project 10 ships a deterministic quaternion-attitude integrity simulation
+(`attitude-integrity-sim` / `src/sim_attitude_integrity.py`) with intrinsic Z-Y-X
+yaw-pitch-roll observations, geodesic quaternion residuals, robust pair-seeded attitude
+solving, attitude measurement gating, channel fault declaration/quarantine/recovery,
+attitude uncertainty/jump latches, and fail-closed `UNTRUSTED` behavior, without IMU,
+gyroscope, accelerometer, or magnetometer hardware access, raw inertial acquisition, gyro
+integration, calibration/AHRS fusion, flight-controller integration, or raw inertial
+persistence. No fixture or simulation output in this repository is presented as recorded
+sensor, GNSS, timing, acoustic/audio, magnetometer/magnetic-field, barometric-altitude,
+IMU/inertial/attitude, RF, flight, bench, or field evidence.
 
 ### Safety evidence levels
 
@@ -562,11 +623,15 @@ or field evidence.
   acoustic channel health, horizontal-field geometry, robust multi-channel heading solving,
   magnetic measurement gating, magnetic channel fault quarantine/recovery, heading
   uncertainty/jump limits, altitude scalar kinematics, robust multi-channel altitude
-  solving, altitude measurement gating, altitude channel fault quarantine/recovery, and
-  altitude uncertainty/jump limits.
+  solving, altitude measurement gating, altitude channel fault quarantine/recovery,
+  altitude uncertainty/jump limits, quaternion/Euler attitude conversions, geodesic
+  quaternion residuals, robust pair-seeded multi-channel attitude solving, attitude
+  measurement gating, attitude channel fault quarantine/recovery, and attitude
+  uncertainty/jump limits.
 - **Simulation / SITL / desktop replay:** integration behavior only; not flight, driving,
   RF, GNSS/PPS/NTP timing receiver, microphone/acoustic-array/audio,
-  magnetometer/magnetic-bench, barometer/barometric-bench, or field validation.
+  magnetometer/magnetic-bench, barometer/barometric-bench, IMU/gyroscope/accelerometer/
+  inertial-sensor, or field validation.
 - **Bench required:** camera/ToF calibration, servo endpoints, Safe/Arm switch, payload
   output, power, motor direction, wheel speed, range sensor, battery/tilt scaling,
   independent stop/watchdog behavior, RF antenna/bearing calibration, receiver timing,
@@ -577,8 +642,11 @@ or field evidence.
   magnetometer channel alignment/axis/sign/unit/declination calibration, hard/soft-iron and
   tilt characterization, safety/privacy/legal/hardware review for any magnetic setup,
   barometer/pressure-sensor integration and pressure-to-altitude calibration, reference
-  height/unit/temperature/lag characterization, and safety/privacy/legal/hardware review
-  for any barometric setup.
+  height/unit/temperature/lag characterization, safety/privacy/legal/hardware review for
+  any barometric setup, attitude frame/Euler/quaternion convention and axis/sign/unit
+  alignment, inertial-channel calibration/noise/bias/latency characterization, recovery
+  cadence versus per-scan motion verification, and safety/privacy/legal/hardware review for
+  any inertial setup.
 - **Not claimed:** flight-qualified, injury-safe, or operational performance.
 
 See [the validation plan](docs/validation_plan.md) for the full matrix.
@@ -588,7 +656,7 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 ## Verification status and limitations
 
 - Core safety logic has unit, property-based, and fault-injection tests plus CI coverage
-  gates in all nine projects; this is not a substitute for hardware validation. Mutation
+  gates in all ten projects; this is not a substitute for hardware validation. Mutation
   testing is configured for the safety-critical modules; local baselines are recorded for
   the newer projects (Project 03: 645/854 killed, 75.5%; Project 04: 1632/2200 killed,
   74.2%; Project 05: 1777/2061 killed, 86.2%; Project 06: 1732/1872 killed, 92.5%, with
@@ -596,7 +664,9 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
   82.8%, with 413 survivors, 6 timeouts, and 1 tool-classified suspicious mutant;
   Project 08: 2027/2491 killed, 81.4%, with 422 survivors, 41 timeouts, and 1
   tool-classified suspicious mutant; Project 09: 1824/2178 killed, 83.7%, with 353
-  survivors, 0 timeouts, and 1 tool-classified suspicious mutant).
+  survivors, 0 timeouts, and 1 tool-classified suspicious mutant; Project 10: 2368/2798
+  killed, 84.6%, with 425 survivors, 5 timeouts, and 0 tool-classified suspicious or skipped
+  mutants).
   Project 06 survivor triage added boundary, configuration-honoring, event-snapshot,
   sample-preservation, normalization, ordering, and reset/recovery tests; the remaining
   survivors are predominantly validation/diagnostic text, `require_finite` field labels,
@@ -616,8 +686,12 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
   `measurement.py`, with 8 in clock math/session/supervisor; these remain to be triaged in
   detail as missing tests versus equivalent mutants, and its suspicious mutant changes the
   `AltitudeSnapshot.__post_init__` `residual_rms_m` field assignment to `RESIDUAL_RMS_M`.
-  Remaining Project 01–09 survivors are not yet all fully triaged as missing tests versus
-  equivalent mutants.
+  Project 10's first-pass mutation baseline leaves 425 survivors concentrated in
+  `attitude.py` (185), `integrity.py` (161), and `measurement.py` (67), with 6 in clock math
+  and 6 in session/supervisor; these remain to be triaged in detail as missing tests versus
+  equivalent mutants, and its 5 timeouts are in `AttitudeSolution.__post_init__`
+  validation-label mutants. Remaining Project 01–10 survivors are not yet all fully triaged
+  as missing tests versus equivalent mutants.
 - Real adapters are tested with fake MAVLink/camera/GPIO/serial objects only. They have not
   been validated with a flight controller, camera, ToF sensor, servo, launcher, motor
   controller, or physical UGV.
@@ -679,6 +753,19 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
   source or connected to barometer hardware, a network, an autopilot, or an
   effector/control loop. Any real barometric-channel integration requires separate safety,
   privacy, legal, and hardware review.
+- Project 10's simulated quaternion-attitude and inertial-channel integrity monitor passes
+  automated tests, but no IMU, gyroscope, accelerometer, or magnetometer driver, I2C/SPI
+  bus, raw inertial-sample acquisition, gyro integration, bias/scale/misalignment
+  calibration, AHRS sensor fusion, magnetometer/GNSS aiding, frame alignment,
+  vibration/temperature model, inertial bench, or real attitude data has been validated.
+  It uses local intrinsic yaw-pitch-roll observations in radians and a synthetic linear
+  Euler-attitude truth model, not a calibrated AHRS or certified attitude/navigation
+  implementation. Quarantine recovery compares observations with the previous consensus
+  without motion compensation, so recovery cadence must be checked against expected
+  per-scan attitude change. It must not be used as the sole attitude source or connected to
+  inertial hardware, a network, an autopilot, or an effector/control loop. Any real
+  inertial-channel integration requires separate safety, privacy, legal, and hardware
+  review.
 - Hardware assembly drawings and CAD are prototypes. Verify fastener fit, center of
   gravity, cable strain relief, and fail-safe behavior before use.
 - No field-qualified or independently safety-certified configuration is included in this

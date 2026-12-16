@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this repository in academic or engineering work, please cite it using the metadata below."
 title: "Autonomous Systems, Passive Sensor Integrity and Defense Research"
-abstract: "Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a differential-drive ground patrol UGV, a receive-only passive RF bearing-only perimeter fusion network, a read-only planar GNSS/odometry navigation integrity monitor, a read-only passive timing-integrity/holdover monitor, a read-only passive planar-wavefront TDOA acoustic-bearing/microphone-channel integrity monitor, a read-only passive horizontal-field magnetic-heading/magnetometer-channel integrity monitor, and a read-only passive altitude/barometric-channel integrity monitor, including ArduPilot/MAVLink, YOLOv8, Raspberry Pi, kinematic/bearing/navigation/timing/TDOA/magnetic-heading/scalar-altitude simulation, and hardware safety documentation."
+abstract: "Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a differential-drive ground patrol UGV, a receive-only passive RF bearing-only perimeter fusion network, a read-only planar GNSS/odometry navigation integrity monitor, a read-only passive timing-integrity/holdover monitor, a read-only passive planar-wavefront TDOA acoustic-bearing/microphone-channel integrity monitor, a read-only passive horizontal-field magnetic-heading/magnetometer-channel integrity monitor, a read-only passive altitude/barometric-channel integrity monitor, and a read-only passive quaternion-attitude/inertial-channel integrity monitor, including ArduPilot/MAVLink, YOLOv8, Raspberry Pi, kinematic/bearing/navigation/timing/TDOA/magnetic-heading/scalar-altitude/quaternion-attitude simulation, and hardware safety documentation."
 authors:
   - family-names: "Kunduz"
     given-names: "Yunus"
 date-released: "2026-12-16"
-version: "0.14.0"
+version: "0.15.0"
 license: "MIT"
 repository-code: "https://github.com/yunus-kunduz/autonomous-defense-systems"
 keywords:
@@ -42,6 +42,9 @@ keywords:
   - "altitude integrity"
   - "vertical navigation"
   - "barometer integrity"
+  - "quaternion attitude"
+  - "attitude integrity"
+  - "inertial-channel integrity"
   - "passive monitoring"
   - "GNSS"
   - "Kalman filter"

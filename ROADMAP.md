@@ -2,7 +2,7 @@
 
 The goal is a professional, testable research baseline before adding features. Each phase
 ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
-Projects 03, 04, 05, 06, 07, 08, and 09 have their own sections below.
+Projects 03, 04, 05, 06, 07, 08, 09, and 10 have their own sections below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -50,10 +50,10 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for all nine projects and run manually with
+  - Mutation targets are configured for all ten projects and run manually with
     `make mutation`; their local baselines are documented in the validation plan. Survival
-    triage is ongoing. Projects 04, 05, 06, 07, 08, and 09 add their own mutation targets in
-    v0.9.0, v0.10.0, v0.11.0, v0.12.0, v0.13.0, and v0.14.0.
+    triage is ongoing. Projects 04, 05, 06, 07, 08, 09, and 10 add their own mutation targets
+    in v0.9.0, v0.10.0, v0.11.0, v0.12.0, v0.13.0, v0.14.0, and v0.15.0.
 
 ## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
 
@@ -302,6 +302,54 @@ bench, flight-controller, and independent review are pending.
       vertical navigation, flight-controller/autopilot connection, terrain awareness,
       airspace interference, or effector/vehicle control claim.
 
+## Project 10 — Passive Attitude and Inertial-Channel Integrity Monitor (v0.15.0)
+
+Read-only software/simulation baseline is complete; IMU/inertial-sensor, inertial bench,
+flight-controller, and independent review are pending.
+
+- [x] Independent `attitude-integrity` Python package with pure finite clock math, intrinsic
+      Z-Y-X Euler/quaternion attitude conversions, geodesic residual math, robust
+      multi-channel quaternion attitude solver, read-only attitude measurement gate, channel
+      health, and no IMU/gyroscope/accelerometer/magnetometer driver/I2C/SPI/raw-inertial-
+      acquisition/calibration-AHRS-fusion/magnetometer-GNSS-aiding/flight-controller/network/
+      actuator interface.
+- [x] Validated local intrinsic `roll_rad`/`pitch_rad`/`yaw_rad` convention with canonical
+      roll/pitch bounds, yaw wrap, unit quaternions in scalar-last `(x, y, z, w)` order,
+      active `R = Rz(yaw) @ Ry(pitch) @ Rx(roll)`, positive one-sigma `uncertainty_rad`,
+      quality `(0, 1]`, and fail-closed `AttitudeError` on invalid observations, non-finite
+      accumulators/weights/covariance, implausible consensus pitch, or insufficient inliers.
+- [x] Exhaustive two-observation quaternion seed selection maximizing geodesic residual
+      inliers and minimizing capped squared normalized residual, hard residual inlier gating,
+      Huber IRLS refinement, weighted attitude standard deviation, inlier residual RMS, and
+      exact gimbal-lock Euler extraction convention.
+- [x] Per-channel geodesic residual gating including initialization residual rejection,
+      consecutive-reject fault declaration, quarantine, consecutive-hit recovery hysteresis,
+      and stable accepted/rejected/fault events.
+- [x] Explicit `INITIALIZING`/`MONITORING`/`DEGRADED`/`UNTRUSTED` modes, attitude-uncertainty
+      and attitude-jump fail-closed latches, invalid-clock/residual-gate latches, latched
+      snapshot attitude-metrics omission, and explicit reset.
+- [x] Stdlib-only runtime, versioned JSONL events, heartbeat supervisor, finite scenario loop,
+      fail-closed supervisor/untrusted exits, and `ATTITUDE_*` session bootstrap.
+- [x] Deterministic quaternion-attitude simulation (`attitude-integrity-sim` /
+      `src/sim_attitude_integrity.py`) with seeded per-axis attitude noise, linear Euler
+      motion, channel outages, timestamp offsets, default `IMU2` +0.45 rad yaw step bias,
+      summary/JSONL output, and fail-closed exit behavior.
+- [x] Unit, property, scenario, simulation, runtime/session, and read-only/no-IMU architecture
+      tests.
+- [x] Project README, passive attitude bring-up/evidence-boundary checklist, requirements
+      `ATT-01`–`ATT-10`, risk/FMEA updates, and ADR 0009.
+- [ ] Passive inertial-channel bench integration with frame/axis/sign/unit/convention
+      review, channel alignment/calibration review, no IMU-driver/I2C/SPI integration, no
+      raw inertial acquisition or gyro integration, authorized non-interfering inputs, no raw
+      inertial/location retention, and independent safety/privacy/legal/hardware review.
+- [ ] Documented attitude replay fixtures and characterization of real channel noise, bias
+      drift, misalignment, vibration, temperature effects, timestamp skew, latency, outages,
+      and motion-compensated recovery cadence without connecting to a flight controller or
+      interfered airspace system.
+- [ ] Certified AHRS/attitude/navigation-integrity analysis and tuning; no sole-source
+      attitude navigation, flight-controller/autopilot connection, raw inertial acquisition,
+      airspace interference, or effector/vehicle control claim.
+
 ## Phase 3 — Hardware-in-the-loop and safety review
 
 - [ ] Bench fixture for servo pulse measurement and ToF calibration.
@@ -339,4 +387,10 @@ bench, flight-controller, and independent review are pending.
   persistence, flight-controller/autopilot or actuator/control integration, sole-source
   vertical navigation, airspace interference, or any effector/control interface for the
   altitude-integrity monitor.
+- IMU, gyroscope, accelerometer, or magnetometer hardware access, I2C/SPI drivers, raw
+  inertial-sample acquisition, gyro integration, bias/scale/misalignment calibration, AHRS
+  fusion, magnetometer/GNSS aiding, frame alignment, raw inertial/trajectory persistence,
+  flight-controller/autopilot or actuator/control integration, sole-source attitude
+  navigation, airspace interference, or any effector/control interface for the
+  attitude-integrity monitor.
 - Claims of certified or operational capability.

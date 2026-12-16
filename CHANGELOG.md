@@ -4,6 +4,91 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.15.0] — 2026-12-16
+
+### Added
+
+- Project 10, `10-passive-attitude-integrity-monitor` (`attitude-integrity` package):
+  - pure standard-library core with finite scalar clock math, intrinsic Z-Y-X Euler/quaternion
+    attitude conversions, geodesic residual math, and robust multi-channel quaternion attitude
+    solving;
+  - exhaustive two-observation sign-aligned quaternion seed selection maximizing geodesic
+    residual inlier count then minimizing capped squared normalized attitude residual, hard
+    residual inlier gating, Huber IRLS refinement, weighted attitude standard deviation,
+    inlier residual RMS, roll-zero gimbal-lock Euler extraction convention, and fail-closed
+    `AttitudeError` on invalid observations, non-finite accumulators/weights/covariance,
+    implausible consensus pitch, or insufficient inliers;
+  - read-only attitude observation/config validation, deterministic clock/channel/duplicate/
+    future/staleness/uncertainty/quality/roll-pitch-range measurement gate with stable
+    reasons, yaw wrap, intrinsic yaw-pitch-roll radians, scalar-last `(x, y, z, w)`
+    quaternions with active `R = Rz(yaw) @ Ry(pitch) @ Rx(roll)`, and per-channel
+    online/stale/unknown health monitoring;
+  - attitude-integrity monitor with initialization geodesic residual rejection, steady-state
+    residual rejection, consecutive-reject channel fault declaration, quarantine,
+    consecutive-recovery-hit hysteresis, attitude-uncertainty, attitude-jump, invalid-clock,
+    and residual-gate fail-closed latches, explicit `INITIALIZING`/`MONITORING`/`DEGRADED`/
+    `UNTRUSTED` modes, latched snapshot attitude-metrics omission, non-faulted
+    `active_channels`/`faulted_channels` snapshot semantics, and explicit `reset()`;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, heartbeat
+    supervisor, runtime session) under `ATTITUDE_CODE_REVISION` and `ATTITUDE_EVENT_LOG`;
+  - read-only `AttitudeObservationSource` protocol, `ScriptedAttitudeSource`, and seeded
+    `SimulatedAttitudeEnvironment` with four logical inertial channels, linear synthetic
+    Euler motion, per-axis Gaussian attitude noise, timestamp offsets, channel outages, and
+    deterministic yaw step-bias windows;
+  - finite attitude-integrity scenario reporting accepted/rejected measurements, channel
+    faults, quarantine/recovery, mode transitions, channel ages, supervisor-fault `DEGRADED`
+    precedence, and fail-closed stop on latched `UNTRUSTED`;
+  - dependency-free deterministic simulation (`sim_attitude_integrity.py` /
+    `attitude-integrity-sim`) with default `IMU2` +0.45 rad yaw step-bias injection at steps
+    25–36, summary JSON, optional JSONL events, non-IMU/non-inertial-sensor `sim` note, and
+    non-zero fail-closed exit codes;
+  - unit, Hypothesis property, scenario, simulation, runtime/session, and read-only
+    no-IMU/no-raw-inertial-acquisition/no-flight-controller architecture tests;
+  - project README and passive attitude bring-up/evidence-boundary checklist.
+- `docs/adr/0009-attitude-integrity-safety-architecture.md` and requirements
+  `ATT-01`–`ATT-10`.
+- Root Makefile and CI matrix entries for the tenth package, including lint/strict mypy/
+  coverage, wheel/sdist build, wheel smoke import, and simulation entry-point smoke check.
+- Project 10 mutation-testing target for the safety-critical core, session, and supervisor.
+
+### Changed
+
+- Package versions are now `0.15.0` across all ten packages.
+- README, requirements, architecture, validation plan, risk register (`R-73`–`R-80`), FMEA
+  (`ATT-01`–`ATT-09`), roadmap, citation metadata, contributing/security guides, and project
+  page now cover Project 10 and its passive, no-IMU/no-raw-inertial-acquisition/
+  no-flight-controller simulation evidence boundary.
+- Automated suite expanded to 2091 tests (Project 10: 320), with 99.95% statement/branch
+  coverage for Project 10. CI lints, type-checks, tests, builds, and smoke-tests all ten
+  distributions.
+- Project 10 mutation baseline: 2368/2798 killed (84.6%), 425 survivors, 5 timeouts, and 0
+  suspicious or skipped mutants. Survivors are concentrated in `attitude.py` (185),
+  `integrity.py` (161), and `measurement.py` (67), with 6 in clock math and 6 in
+  session/supervisor, and remain to be triaged in detail as missing tests versus equivalent
+  mutants. The 5 timeouts are in `AttitudeSolution.__post_init__` validation-label mutants.
+
+### Safety
+
+- Project 10 is passive and read-only: it contains no IMU, gyroscope, accelerometer, or
+  magnetometer driver, I2C/SPI bus, raw inertial-sample acquisition, gyro integration,
+  bias/scale/misalignment calibration, AHRS sensor fusion, magnetometer/GNSS aiding, frame
+  alignment, flight controller/autopilot, network client, socket, RF, serial, actuator, or
+  control-command interface. Simulation is deterministic local quaternion-attitude evidence
+  only, not IMU, gyroscope, accelerometer, magnetometer, calibrated-AHRS, inertial-bench/
+  field, SITL, or certified attitude/navigation validation.
+- The attitude monitor assumes local intrinsic yaw-pitch-roll observations in radians with
+  documented frame/sign conventions, active `R = Rz(yaw) @ Ry(pitch) @ Rx(roll)`,
+  scalar-last quaternions, positive one-sigma uncertainty, and quality in `(0, 1]`.
+  Gyroscope/accelerometer physics, bias drift, scale/misalignment, vibration, temperature,
+  latency, frame/alignment transforms, gyro integration, calibration, and real channel
+  characterization remain outside this prototype. Quarantine recovery compares observations
+  with the previous consensus without motion compensation, so `recovery_residual_rad` must
+  exceed expected per-scan attitude change. It must not be used as the sole attitude source,
+  connected to an IMU driver or flight-control loop, or used for airspace interference. Any
+  future passive inertial-channel bench integration requires separate safety, privacy,
+  legal, and hardware review. Existing Project 01–09 hardware/bench/field limitations and
+  credential-rotation requirements remain.
+
 ## [0.14.0] — 2026-12-16
 
 ### Added

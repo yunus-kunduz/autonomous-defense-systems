@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the nine research prototypes. It complements
+This is a lightweight design-review FMEA for the ten research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -127,14 +127,28 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | ALT-08 | Read-only monitor is connected to barometer/pressure-sensor driver, I2C/SPI bus, radar/lidar/GNSS source, terrain database, flight controller/autopilot, network, or effector/control loop | Unsafe action, airspace interference, or control-loop coupling | 5 | 1 | 1 | 5 | No driver/pressure-conversion/network/control API; architecture tests forbid barometer/I2C/hardware/network imports and send/GPIO/barometer-driver calls; checklist forbids sole-source vertical navigation, airspace interference, and control integration | Architecture test + code review; process control |
 | ALT-09 | Vertical reference, sign, unit, channel-alignment, timestamp, or uncertainty-scale mismatch enters a real barometric setup | Biased/misassociated altitude estimates | 4 | 3 | 2 | 24 | Documented local scalar altitude in metres above configured reference, positive one-sigma metre uncertainty, and quality `(0, 1]`; local unique channels; finite/timestamp/sigma/quality/altitude-range gates; bring-up checklist requires reference/unit/conversion calibration review | Unit + simulation; bench calibration required |
 
-## 10. Review checklist
+## 10. Project 10 — Passive Attitude and Inertial-Channel Integrity Monitor
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ATT-01 | Stale, future, unknown, duplicate, over-uncertain, low-quality, or out-of-range roll/pitch attitude sample enters the solver | Corrupted attitude state or overconfident trust | 4 | 3 | 1 | 12 | Deterministic pre-solver measurement gate with stable reasons; finite/local-channel validation; yaw wrap; canonical roll/pitch bounds; staleness/future/uncertainty/quality gates; accepted-sample health only | Unit + property tests |
+| ATT-02 | Large single-channel attitude/yaw bias or outlier pulls the quaternion consensus orientation | Wrong attitude reported as monitoring | 4 | 3 | 2 | 24 | Exhaustive two-observation sign-aligned quaternion seed selection maximizing geodesic inliers and minimizing capped normalized residual; hard residual inlier gate; Huber IRLS; uncertainty/jump latch; channel yaw step-bias simulation | Unit + simulation; inertial-channel calibration required |
+| ATT-03 | Healthy channel falsely quarantined or oscillates across fault/recovery thresholds, or motion outpaces recovery residual | Unnecessary degraded mode or quarantine persistence | 3 | 3 | 2 | 18 | Configurable geodesic residual thresholds, declaration streak, recovery hits; quarantine hysteresis including initialization residual rejection; cleared-fault events; recovery simulation; no-motion-compensation assumption documented | Unit + simulation; tuning against real inertial noise and motion pending |
+| ATT-04 | Quaternion sign ambiguity, yaw wrap, gimbal lock, non-finite numerical state, implausible consensus pitch, invalid observations, or insufficient inliers produces an invalid attitude | Unsafe trust in invalid attitude data | 5 | 1 | 1 | 5 | Intrinsic Z-Y-X scalar-last quaternion convention, geodesic residuals with sign folding, roll-zero gimbal extraction convention, minimum three unique channels, finite/uncertainty validation, non-finite accumulator/weight/covariance/pitch checks, fail-closed `AttitudeError`/latched `UNTRUSTED` | Unit + property tests |
+| ATT-05 | Attitude uncertainty exceedance, attitude jump, invalid clock, initialization residual failure, or solver failure is not latched or latched snapshot still exposes attitude metrics | False trusted attitude / unsafe confidence | 5 | 2 | 2 | 20 | `max_attitude_std_rad`/`attitude_jump_gate_rad`/solver/clock errors latch `UNTRUSTED`; latched snapshot omits attitude metrics; scenario stops and exits non-zero | Unit + scenario tests |
+| ATT-06 | Stale/faulted supervisor is not honored before a scan or final mode misreports it | Monitoring continues with untrusted input | 4 | 2 | 1 | 8 | Scenario checks supervisor each step; supervisor fault produces final `DEGRADED` precedence; `UNTRUSTED` stops loop; no IMU/flight-controller/actuator output interface | Unit + scenario tests |
+| ATT-07 | Attitude simulation is mistaken for IMU, gyroscope, accelerometer, magnetometer, calibrated-AHRS, inertial-bench, flight, field, or certified attitude/navigation evidence | Unsafe confidence / operational use | 5 | 2 | 2 | 20 | `sim` evidence label, explicit non-IMU/non-inertial-sensor summary note, README/checklist boundary, no IMU hardware or driver included | Tests + documentation review; bench required |
+| ATT-08 | Read-only monitor is connected to an IMU/gyroscope/accelerometer/magnetometer driver, I2C/SPI bus, raw inertial acquisition, magnetometer/GNSS aiding, flight controller/autopilot, network, or effector/control loop | Unsafe action, airspace interference, or control-loop coupling | 5 | 1 | 1 | 5 | No driver/raw-acquisition/calibration-fusion/network/control API; architecture tests forbid IMU/I2C/hardware/network imports and send/GPIO/IMU-driver calls; checklist forbids sole-source attitude navigation, airspace interference, raw inertial persistence, and control integration | Architecture test + code review; process control |
+| ATT-09 | Euler/quaternion convention, rotation order, sign, unit, channel-alignment, timestamp, or uncertainty-scale mismatch enters a real inertial setup | Biased/misassociated attitude estimates | 4 | 3 | 2 | 24 | Documented active `R = Rz(yaw) @ Ry(pitch) @ Rx(roll)`, scalar-last `(x, y, z, w)` quaternion, geodesic residual, radians, canonical bounds, and positive one-sigma uncertainty; local unique channels; finite/time/sigma/quality/attitude-range gates; bring-up checklist requires convention/frame/alignment calibration review | Unit + simulation; bench calibration required |
+
+## 11. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
 - [ ] Fire/arm commands are single-shot unless a documented reset occurs.
 - [ ] Physical safety barriers (switch, cartridge, propeller removal) are verified.
 - [ ] Residual risk is recorded in the risk register.
-- [ ] Any new sensor, RF receiver, barometer/pressure sensor, or actuator adds a failure mode and a test.
+- [ ] Any new sensor, RF receiver, barometer/pressure sensor, IMU/gyroscope/accelerometer/magnetometer, or actuator adds a failure mode and a test.
 - [ ] Passive RF changes preserve receive-only scope and do not claim unperformed bench or
       field validation.
 - [ ] Navigation-monitor changes preserve the read-only/no-actuator boundary, fail-closed
@@ -150,8 +164,11 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 - [ ] Altitude-monitor changes preserve the read-only/no-barometer-hardware/no-pressure-
       conversion/no-flight-controller/no-network boundary, fail-closed altitude-integrity/
       `UNTRUSTED` latch, and simulation-versus-hardware distinction.
+- [ ] Attitude-monitor changes preserve the read-only/no-IMU-hardware/no-raw-inertial-
+      acquisition/no-flight-controller/no-network boundary, fail-closed attitude-integrity/
+      `UNTRUSTED` latch, and simulation-versus-hardware distinction.
 
-## 11. Limitations
+## 12. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
 reliability, aviation, motor-vehicle, medical-device, RF/spectrum, or navigation-safety
@@ -187,4 +204,12 @@ barometric bench characterization, or certified altimeter/vertical-navigation gu
 passive barometric-channel bench integration requires separate safety, privacy, legal, and
 hardware review, must not be used as the sole altitude source, interfere with airspace
 systems, connect to a flight controller/autopilot, or retain raw pressure/location data, and
-must never drive an effector or control loop.
+must never drive an effector or control loop. The attitude-integrity project has no IMU,
+gyroscope, accelerometer, or magnetometer driver, I2C/SPI access, raw inertial acquisition,
+gyro integration, bias/calibration or AHRS sensor fusion, magnetometer/GNSS aiding, frame
+alignment, vibration/temperature model, raw inertial/trajectory persistence, inertial bench
+characterization, or certified AHRS/attitude/navigation guarantee; any passive inertial-channel
+bench integration requires separate safety, privacy, legal, and hardware review, must not be
+used as the sole attitude source, interfere with airspace systems, connect to a flight
+controller/autopilot, or retain raw inertial/location data, and must never drive an effector
+or control loop.
