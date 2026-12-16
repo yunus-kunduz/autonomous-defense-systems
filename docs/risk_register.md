@@ -46,6 +46,14 @@ changes.
 | R-38 | Planar navigation simulation is mistaken for receiver, odometry hardware, RF, bench, or field validation | M | M | `sim` evidence label, explicit summary non-hardware note, README/checklist evidence boundary, and non-zero fail-closed exit tests; no hardware adapter included | Tests + documentation review; bench required |
 | R-39 | Read-only navigation monitor is connected to an actuator/control loop or real GNSS interference is generated | L | H | No actuator/guidance/network/RF/control API; architecture tests forbid hardware/socket/actuator imports and send/GPIO calls; checklist prohibits real GNSS interference and control integration | Architecture test + code review; process control |
 | R-40 | Coordinate-frame, sign, time-base, or odometry-scale mismatch corrupts navigation fusion | M | H | Local north/east metre and m/s convention documented; finite validation, timestamp gating, and checklist require calibration/conversion review before hardware integration | Unit + simulation; bench calibration required |
+| R-41 | Tight timing gates falsely exclude a healthy timing source or delayed declaration lets a step bias through | M | M | Configurable Mahalanobis gate, consecutive-reject declaration, quarantine, and recovery streak; accepted measurements reported separately; deterministic fault-injection simulation | Unit + simulation; real timing noise calibration required |
+| R-42 | Offset step bias, drift, or oscillator anomaly is not reliably detected by innovation gating | M | H | Innovation/Mahalanobis rejection, per-source fault exclusion, fail-closed stale/PL/covariance states; simulation injects a documented offset step; no certified timing-integrity or clock-discipline claim | Unit + simulation only; authorized receiver/oscillator bench validation required |
+| R-43 | Invalid, stale, future, unknown, or wrong-kind timing-offset sample corrupts the fused timing state | M | M | Deterministic measurement gate rejects with stable reasons before fusion; local source registry and accepted-sample health tracking | Unit + simulation |
+| R-44 | Singular, non-finite, or excessive clock-filter covariance yields an overconfident timing solution | L | H | Bounded prediction, Joseph-form update, finite/singularity checks, covariance and untrusted limits; violation latches `UNTRUSTED` until reset | Unit + property tests; real timing/sigma tuning required |
+| R-45 | Long primary-reference outage with backup updates masks drift and holdover is mistaken for locked timing | M | H | Primary staleness/holdover reporting, protection-level degradation, covariance/limit checks, fail-closed `UNTRUSTED` latch and scenario stop; simulation demonstrates primary and combined outages; monitor never writes a clock | Unit + simulation; bench review required |
+| R-46 | Timing simulation is mistaken for PPS/NTP/receiver/oscillator/bench/field validation | M | M | `sim` evidence label, explicit summary non-hardware note, README/checklist boundary, and non-zero fail-closed exit tests; no timing hardware adapter included | Tests + documentation review; bench required |
+| R-47 | Read-only timing monitor is connected to a system clock, oscillator control loop, actuator, or live timing service | L | H | No clock-write/control/network/RF API; architecture tests forbid hardware/socket/os/subprocess/clock-setting imports and send/GPIO calls; checklist prohibits live-service manipulation and control integration | Architecture test + code review; process control |
+| R-48 | Sign, epoch, timestamp, or uncertainty-scale mismatch corrupts timing-offset fusion | M | H | Source-minus-local offset seconds and seconds-per-second convention documented; finite validation, timestamp/quality/uncertainty gates, and checklist require sign/epoch calibration review before hardware integration | Unit + simulation; bench calibration required |
 
 ## Review triggers
 
@@ -57,6 +65,9 @@ changes.
 - Any change to navigation filter covariance, measurement gates, fault declaration/recovery
   hysteresis, protection-level/dead-reckoning limits, `UNTRUSTED` latch, or read-only source
   boundary.
+- Any change to the clock-offset filter covariance, timing measurement gates,
+  fault declaration/recovery thresholds, protection-level/holdover limits, `UNTRUSTED`
+  latch, or read-only timing-source boundary.
 - A new project or simulation/evidence level.
 - A field test or new operating environment.
 - A reported false positive/false negative.

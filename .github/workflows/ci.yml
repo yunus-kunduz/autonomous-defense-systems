@@ -26,6 +26,7 @@ jobs:
           - 03-autonomous-ground-patrol-ugv
           - 04-passive-rf-perimeter
           - 05-navigation-integrity-monitor
+          - 06-passive-timing-integrity-monitor
         python-version: ["3.10", "3.11", "3.12"]
         include:
           - project: 01-autonomous-ibvs-uav
@@ -38,6 +39,8 @@ jobs:
             package: rf_perimeter
           - project: 05-navigation-integrity-monitor
             package: nav_integrity
+          - project: 06-passive-timing-integrity-monitor
+            package: timing_integrity
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -67,6 +70,8 @@ jobs:
             mypy src/rf_perimeter src/sim_perimeter.py src/gateway_perimeter.py
           elif [ "${{ matrix.project }}" = "05-navigation-integrity-monitor" ]; then
             mypy src/nav_integrity src/sim_nav_integrity.py
+          elif [ "${{ matrix.project }}" = "06-passive-timing-integrity-monitor" ]; then
+            mypy src/timing_integrity src/sim_timing_integrity.py
           else
             mypy src/${{ matrix.package }}
           fi
@@ -91,6 +96,8 @@ jobs:
             package: rf_perimeter
           - project: 05-navigation-integrity-monitor
             package: nav_integrity
+          - project: 06-passive-timing-integrity-monitor
+            package: timing_integrity
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -118,4 +125,7 @@ jobs:
           fi
           if [ "${{ matrix.project }}" = "05-navigation-integrity-monitor" ]; then
             python -c "import sim_nav_integrity"
+          fi
+          if [ "${{ matrix.project }}" = "06-passive-timing-integrity-monitor" ]; then
+            python -c "import sim_timing_integrity"
           fi

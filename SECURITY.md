@@ -9,8 +9,9 @@ no long-term support branch is currently maintained.
 
 Please do not open a public issue for a vulnerability that could enable unsafe actuation,
 credential exposure, remote control of hardware, unintended RF transmission/interference,
-alert suppression/spoofing in the passive RF prototype, or navigation integrity state
-corruption/false-trust/misleading untrusted navigation estimates.
+alert suppression/spoofing in the passive RF prototype, navigation integrity state
+corruption/false-trust/misleading untrusted navigation estimates, or timing integrity
+state corruption/false-lock/misleading holdover or untrusted timing estimates.
 
 Report privately to the repository owner through GitHub's private vulnerability reporting
 or the contact listed in `CITATION.cff`. Include:
@@ -36,10 +37,13 @@ fix and coordinated disclosure.
 
 A bug that can cause unintended payload arming, launcher discharge, motor spin-up, RF
 transmission/interference, missed or spoofed perimeter alerts, corrupted navigation
-integrity/fault-exclusion/protection-level reporting, or loss of failsafe behavior is
-treated as safety-critical. Stop hardware/RF testing and use the Safe/Arm, receive-only, or
-passive navigation bring-up procedures in the relevant project README until the issue is
-resolved. The passive RF UDP gateway does not yet provide datagram authentication/replay
-protection and must only be used on an isolated, authorized network. The navigation
-integrity monitor has no hardware/network interface and must never be used as the sole
-navigation source or connected to a control loop.
+integrity/fault-exclusion/protection-level reporting, corrupted timing
+integrity/fault-exclusion/holdover reporting, or loss of failsafe behavior is treated as
+safety-critical. Stop hardware/RF/timing testing and use the Safe/Arm, receive-only,
+passive navigation, or passive timing bring-up procedures in the relevant project README
+until the issue is resolved. The passive RF UDP gateway does not yet provide datagram
+authentication/replay protection and must only be used on an isolated, authorized network.
+The navigation integrity monitor has no hardware/network interface and must never be used
+as the sole navigation source or connected to a control loop. The timing integrity monitor
+has no hardware/network/system-clock-write interface and must never be used to steer an
+oscillator or system clock; do not query or manipulate live timing services.

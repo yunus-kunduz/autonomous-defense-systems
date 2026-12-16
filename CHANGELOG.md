@@ -4,6 +4,72 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.11.0] — 2026-12-16
+
+### Added
+
+- Project 06, `06-passive-timing-integrity-monitor` (`timing-integrity` package):
+  - pure standard-library core with finite local clock-offset/drift validation,
+    source-configured primary `REFERENCE` (`PPS`) and optional `BACKUP` (`TOD`) offset
+    validation, deterministic measurement gating with stable rejection reasons, and
+    per-source online/stale/unknown health monitoring;
+  - bounded two-state clock-offset filter with maximum time-step checking, constant-drift
+    prediction, drift-process covariance, Joseph-form offset updates, scalar innovation
+    variance, Mahalanobis distance, and fail-closed singular/non-finite filter errors;
+  - timing-integrity monitor with scalar chi-square innovation gating, consecutive-reject
+    source fault declaration, quarantine, consecutive-hit recovery hysteresis,
+    protection-level and primary-staleness holdover reporting, explicit
+    `INITIALIZING`/`LOCKED`/`HOLDOVER`/`UNTRUSTED` modes, and latched `UNTRUSTED` for
+    covariance/holdover-horizon/clock/filter failures requiring explicit reset;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, heartbeat
+    supervisor, runtime session) under `TIMINGINT_CODE_REVISION` and `TIMINGINT_EVENT_LOG`;
+  - read-only `TimingSensorSource` protocol, `ScriptedTimingSource`, and seeded
+    `SimulatedTimingEnvironment` with PPS/TOD offset noise, timestamp offsets, step-fault
+    windows, and primary/backup outages;
+  - finite timing scenario reporting accepted/rejected measurements, source faults,
+    quarantine/recovery, holdover/mode transitions, supervisor-fault `DEGRADED` precedence,
+    and fail-closed stop on latched `UNTRUSTED`;
+  - dependency-free deterministic simulation (`sim_timing_integrity.py` /
+    `timing-integrity-sim`) with default primary-reference offset step fault at step 25,
+    summary JSON, optional JSONL events, non-hardware `sim` note, and non-zero fail-closed
+    exit codes;
+  - unit, Hypothesis property, scenario, simulation, runtime/session, and read-only
+    architecture tests;
+  - project README and passive timing bring-up/evidence-boundary checklist.
+- `docs/adr/0005-timing-integrity-safety-architecture.md` and requirements
+  `TIM-01`–`TIM-10`.
+- Root Makefile and CI matrix entries for the sixth package, including wheel/sdist build,
+  wheel smoke import, and simulation entry-point smoke check.
+- Project 06 mutation-testing target for the safety-critical core, session, and supervisor.
+
+### Changed
+
+- Package versions are now `0.11.0` across all six packages.
+- README, requirements, architecture, validation plan, risk register (`R-41`–`R-48`), FMEA
+  (`T-01`–`T-09`), roadmap, citation metadata, contributing/security guides, and project
+  page now cover Project 06 and its read-only simulation evidence boundary.
+- Automated suite expanded to 843 tests (Project 06: 265), with 99.87% statement/branch
+  coverage for Project 06. CI builds and smoke-tests all six distributions.
+- Project 06 mutation baseline: 1732/1872 killed (92.5%), 139 survivors, 1
+  tool-classified suspicious mutant, and no timeouts. Survivor triage added threshold,
+  configuration, event, ordering, normalization, and reset/recovery tests; remaining
+  survivors are predominantly diagnostic text, `require_finite` labels, equivalent
+  internal-state variants, and unreachable partial-initialization guards.
+
+### Safety
+
+- Project 06 is passive and read-only: it contains no PPS/NTP network client, RF front end,
+  timing receiver, oscillator, antenna, serial adapter, system-clock write, actuator, or
+  control-command interface. Simulation is not PPS, NTP, receiver, oscillator, bench, field,
+  or certified timing-integrity/time-transfer validation.
+- Live timing-service manipulation and RF interference are not generated or supported. Real
+  hardware integration requires separate safety and legal review; the monitor must never
+  steer an oscillator/system clock or be connected to a control loop.
+- Local offset seconds, approximate two-state filtering, and tuning against simulated noise
+  are research baselines, not certified RAIM/timing-integrity or traceable time. Existing
+  Project 01–05 hardware/bench/field limitations and credential-rotation requirements
+  remain.
+
 ## [0.10.0] — 2026-12-16
 
 ### Added

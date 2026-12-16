@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the five research prototypes. It complements
+This is a lightweight design-review FMEA for the six research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -71,7 +71,21 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | N-08 | Read-only monitor is connected to controls or used for real GNSS interference | Unsafe command loop or illegal RF interference | 5 | 1 | 1 | 5 | No actuator/guidance/network/RF interface; architecture tests forbid socket/hardware/actuator imports and send/GPIO calls; checklist forbids interference/control integration | Architecture test + code review |
 | N-09 | Coordinate-frame, sign, time-base, or odometry-scale mismatch enters real hardware | Biased/misassociated navigation estimates | 4 | 3 | 2 | 24 | Documented local north/east metres and m/s; timestamp/sigma gates; bring-up checklist requires conversion/calibration review | Unit + simulation; bench calibration required |
 
-## 6. Review checklist
+## 6. Project 06 — Passive Timing-Integrity and Holdover Monitor
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| T-01 | Stale, future, unknown, wrong-kind, or badly scaled timing-offset sample enters fusion | Corrupted timing state or overconfident lock | 4 | 3 | 1 | 12 | Deterministic pre-filter measurement gate with stable reasons; finite validation; genuine registry/kind checks; accepted-sample health only | Unit + property tests |
+| T-02 | Primary-reference offset step bias or drift anomaly is not excluded quickly enough | Estimate pulled off truth before fault declaration | 4 | 3 | 2 | 24 | Scalar Mahalanobis gate; consecutive-reject declaration; quarantine until recovery streak; step-fault simulation | Unit + simulation; timing-source bench calibration required |
+| T-03 | Healthy timing source falsely excluded or oscillates across fault/recovery thresholds | Unnecessary holdover or chatter | 3 | 3 | 2 | 18 | Configurable gate, declaration threshold, recovery hits; quarantine hysteresis; clear-mode events; recovery simulation | Unit + simulation; tuning against real noise pending |
+| T-04 | Singular/non-finite innovation covariance or excessive filter growth produces overconfident timing state | Unsafe trust in invalid timing estimate | 5 | 1 | 1 | 5 | Bounded dt, Joseph-form updates, finite/singularity checks, offset-std/protection limits, latched `UNTRUSTED`, explicit reset | Unit + property tests |
+| T-05 | Prolonged primary-reference outage with backup updates masks drift and holdover is mistaken for locked timing | Unrecognized divergence / unsafe timing confidence | 5 | 3 | 2 | 30 | Primary-staleness and protection-level reporting; holdover flag; fail-closed `UNTRUSTED` latch and scenario stop; simulation demonstrates primary and combined outages | Unit + simulation; bench review required |
+| T-06 | Stale/faulted supervisor is not honored before a scan or final mode misreports it | Monitoring continues with untrusted input | 4 | 2 | 1 | 8 | Scenario checks supervisor each step; supervisor fault produces final `DEGRADED` precedence; `UNTRUSTED` stops loop; no clock/actuator output interface | Unit + scenario tests |
+| T-07 | Timing simulation is mistaken for PPS/NTP/receiver/oscillator/bench/field or certified timing evidence | Unsafe confidence / operational use | 5 | 2 | 2 | 20 | `sim` evidence label, explicit summary non-hardware note, README/checklist boundary, no timing hardware/capture included | Tests + documentation review; bench required |
+| T-08 | Read-only timing monitor is connected to a system clock/oscillator control loop or used against live timing services | Clock corruption or illegal interference | 5 | 1 | 1 | 5 | No clock-write/network/RF/actuator interface; architecture tests forbid socket/hardware/os/subprocess/clock-setting imports and send/GPIO calls; checklist forbids live-service manipulation and control integration | Architecture test + code review |
+| T-09 | Sign, epoch, timestamp, or uncertainty-scale mismatch enters real timing hardware | Biased/misassociated timing estimates | 4 | 3 | 2 | 24 | Documented source-minus-local offset seconds and s/s; timestamp/sigma/quality gates; bring-up checklist requires sign/epoch calibration review | Unit + simulation; bench calibration required |
+
+## 7. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
@@ -83,8 +97,10 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
       field validation.
 - [ ] Navigation-monitor changes preserve the read-only/no-actuator boundary, fail-closed
       `UNTRUSTED` latch, and simulation-versus-hardware evidence distinction.
+- [ ] Timing-monitor changes preserve the read-only/no-clock-write/no-network boundary,
+      fail-closed holdover/`UNTRUSTED` latch, and simulation-versus-hardware distinction.
 
-## 7. Limitations
+## 8. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
 reliability, aviation, motor-vehicle, medical-device, RF/spectrum, or navigation-safety
@@ -98,4 +114,8 @@ effector interface. The navigation integrity project has no GNSS receiver, anten
 adapter, odometry calibration, global coordinate conversion, real navigation capture, or
 certified RAIM/integrity guarantee; any passive bench integration requires separate safety,
 legal, and RF review, must not generate GNSS interference, and must never drive an actuator
-or vehicle control loop.
+or vehicle control loop. The timing integrity project has no PPS/GNSS timing receiver,
+NTP/PTP network client, oscillator, antenna, system-clock write, RF capture, timing-source
+calibration, or certified timing/time-transfer guarantee; any passive timing bench
+integration requires separate safety and legal review, must not query or manipulate live
+timing services, and must never steer a clock, oscillator, or actuator.

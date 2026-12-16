@@ -7,6 +7,6 @@ solution may be trusted after gating and fault exclusion, and never commands a v
 
 from __future__ import annotations
 
-__version__ = "0.10.0"
+__version__ = "0.11.0"
 
 __all__ = ["__version__"]
