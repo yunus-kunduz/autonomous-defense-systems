@@ -2,7 +2,7 @@
 
 The goal is a professional, testable research baseline before adding features. Each phase
 ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
-Projects 03, 04, 05, and 06 have their own sections below.
+Projects 03, 04, 05, 06, and 07 have their own sections below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -50,10 +50,10 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for all six projects and run manually with
+  - Mutation targets are configured for all seven projects and run manually with
     `make mutation`; their local baselines are documented in the validation plan. Survival
-    triage is ongoing. Projects 04, 05, and 06 add their own mutation targets in v0.9.0,
-    v0.10.0, and v0.11.0.
+    triage is ongoing. Projects 04, 05, 06, and 07 add their own mutation targets in
+    v0.9.0, v0.10.0, v0.11.0, and v0.12.0.
 
 ## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
 
@@ -176,6 +176,46 @@ and system-clock hardware integration are pending.
 - [ ] Certified timing-integrity/time-transfer analysis and tuning; no system-clock
       discipline, oscillator steering, or safety-critical timing claim.
 
+## Project 07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor (v0.12.0)
+
+Read-only software/simulation baseline is complete; audio/microphone/acoustic-array hardware
+integration and privacy/legal review are pending.
+
+- [x] Independent `acoustic-bearing` Python package with pure finite clock math, planar
+      microphone-array geometry and robust far-field bearing solver, read-only TDOA
+      measurement gate, channel health, and no audio-capture/raw-audio/network/RF/actuator
+      interface.
+- [x] Validated non-collinear planar array and TDOA convention `tdoa_i = -(delta_p_i · u)/c`
+      with compass bearing clockwise from north; fail-closed solver on degenerate
+      geometry/eigenvalue, inconsistent direction norm, non-finite normal equations/
+      covariance, or insufficient inliers.
+- [x] Exhaustive two-observation seed selection maximizing residual inliers and minimizing
+      capped squared normalized residual, hard residual inlier gating, Huber IRLS
+      refinement, covariance-derived bearing std, and inlier residual RMS.
+- [x] Per-channel residual gating, consecutive-reject fault declaration, quarantine,
+      consecutive-hit recovery hysteresis, and stable accepted/rejected/fault events.
+- [x] Explicit `INITIALIZING`/`MONITORING`/`DEGRADED`/`UNTRUSTED` modes, bearing-uncertainty
+      and bearing-jump fail-closed latches, latched snapshot metrics omission, and explicit
+      reset.
+- [x] Stdlib-only runtime, versioned JSONL events, heartbeat supervisor, finite scenario
+      loop, fail-closed supervisor/untrusted exits, and `ACOUSTIC_*` session bootstrap.
+- [x] Deterministic planar-wavefront TDOA simulation (`acoustic-bearing-sim` /
+      `src/sim_acoustic_bearing.py`) with seeded noise, bearing motion, channel outages,
+      timestamp offsets, default `MIC2` step bias, summary/JSONL output, and fail-closed
+      exit behavior.
+- [x] Unit, property, scenario, simulation, runtime/session, and read-only/no-audio
+      architecture tests.
+- [x] Project README, passive acoustic bring-up/evidence-boundary checklist, requirements
+      `ACO-01`–`ACO-10`, risk/FMEA updates, and ADR 0006.
+- [ ] Passive microphone/acoustic-array bench integration with coordinate/sign/TDOA
+      calibration, no raw-audio persistence, authorized non-interfering inputs, and
+      independent safety/privacy/legal review.
+- [ ] Documented scalar-TDOA replay fixtures and characterization of real microphone
+      timing, uncertainty, acoustic multipath/reflections, near-field effects, and outages
+      without recording raw audio or personal data.
+- [ ] Certified acoustic-localization/integrity analysis and tuning; no waveform/near-field,
+      surveillance/targeting, or effector/vehicle control claim.
+
 ## Phase 3 — Hardware-in-the-loop and safety review
 
 - [ ] Bench fixture for servo pulse measurement and ToF calibration.
@@ -201,4 +241,7 @@ and system-clock hardware integration are pending.
 - Timing transmission, live timing-service manipulation, PPS/NTP/oscillator/system-clock
   write hardware claims, or any clock-discipline/actuator/control interface for the timing
   integrity monitor.
+- Audio capture, raw-audio persistence, waveform synthesis, microphone/array hardware
+  claims, surveillance/targeting, acoustic interference, or any effector/control interface
+  for the acoustic-bearing monitor.
 - Claims of certified or operational capability.

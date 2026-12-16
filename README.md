@@ -2,8 +2,9 @@
 
 Research and engineering prototypes for autonomous perception, terminal guidance,
 counter-UAS (C-UAS), ground patrol, passive RF perimeter awareness, passive navigation integrity monitoring,
-and passive timing-integrity/holdover monitoring. The repository contains six independent
-projects with separate hardware, software, and test procedures.
+passive timing-integrity/holdover monitoring, and passive acoustic-bearing/microphone-channel integrity monitoring.
+The repository contains seven independent projects with separate hardware, software, and
+test procedures.
 
 **Project page:** [yunus-kunduz.github.io/autonomous-defense-systems](https://yunus-kunduz.github.io/autonomous-defense-systems/)
 
@@ -22,8 +23,12 @@ projects with separate hardware, software, and test procedures.
 > navigation or integrity system and must not be used as the sole navigation source. The
 > timing-integrity monitor is read-only, simulation-only, and has no PPS/NTP, RF,
 > system-clock write, actuator, or control output; it is not a certified timing or
-> clock-discipline system. Follow all local laws and airspace/radio rules, use the documented Safe/Arm procedures,
-> and never test near people, animals, or property. Hardware results must be validated on a
+> clock-discipline system. The acoustic-bearing monitor is read-only, simulation-only, and
+> has no audio-capture, raw-audio persistence, microphone/array, network, RF, actuator, or
+> control interface; it is not a certified acoustic localization, surveillance, or
+> targeting system and must never be connected to an effector or control loop. Follow all
+> local laws and airspace/radio/privacy rules, use the documented Safe/Arm procedures, and
+> never test near people, animals, or property. Hardware results must be validated on a
 > bench with propellers/payloads removed and wheels raised before any field test.
 
 ---
@@ -38,6 +43,7 @@ projects with separate hardware, software, and test procedures.
 | [04 — Passive RF Perimeter Fusion Network](04-passive-rf-perimeter/) | Receive-only bearing-only sensor fusion, robust multi-sensor triangulation, multi-target tracking, and uncertainty-aware perimeter alerts with no RF transmitter or effector. | Pure Python standard library, deterministic bearing simulation, receive-only UDP gateway seam; RF hardware/field not validated |
 | [05 — Navigation Integrity and GNSS Fault-Exclusion Monitor](05-navigation-integrity-monitor/) | Read-only planar GNSS/odometry fusion with a bounded Kalman filter, innovation gating, fault exclusion, quarantine/recovery, protection-level monitoring, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic GNSS/odometry simulation; no receiver, RF hardware, actuator, or control interface |
 | [06 — Passive Timing-Integrity and Holdover Monitor](06-passive-timing-integrity-monitor/) | Read-only local timing-offset monitoring with a bounded two-state clock filter, innovation gating, source exclusion, quarantine/recovery, bounded `HOLDOVER` reporting, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic PPS/TOD offset simulation; no PPS/NTP, RF hardware, system-clock write, actuator, or control output |
+| [07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor](07-passive-acoustic-bearing-monitor/) | Read-only planar-wavefront TDOA bearing solving with a robust pair-seeded far-field solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic TDOA scalar simulation; no audio-capture, raw-audio storage, microphone/array hardware, network, RF, actuator, or control output |
 
 ---
 
@@ -123,6 +129,17 @@ autonomous-defense-systems/
 │   │   ├── timing_integrity/adapters.py # Read-only timing protocol and PPS/TOD offset simulation
 │   │   ├── timing_integrity/scenario.py # Finite holdover/trust loop and event logging
 │   │   └── sim_timing_integrity.py      # Dependency-free timing simulation entry point
+│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   ├── pyproject.toml
+│   └── README.md
+├── 07-passive-acoustic-bearing-monitor/
+│   ├── docs/                    # Passive acoustic bring-up and evidence-boundary checklist
+│   ├── src/
+│   │   ├── acoustic_bearing/core/       # Clock math, planar array geometry/solver, measurement gate, integrity monitor
+│   │   ├── acoustic_bearing/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   ├── acoustic_bearing/adapters.py # Read-only TDOA protocol and deterministic planar-wavefront simulation
+│   │   ├── acoustic_bearing/scenario.py # Finite acoustic-bearing watch loop and event logging
+│   │   └── sim_acoustic_bearing.py      # Dependency-free acoustic simulation entry point
 │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
 │   ├── pyproject.toml
 │   └── README.md
@@ -269,6 +286,28 @@ system-clock, network, or actuator/control interface; read the
 [bring-up and evidence-boundary checklist](06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real timing-source integration.
 
+### 7. Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor (simulation)
+
+The acoustic-bearing package and simulation use only the Python standard library:
+
+```bash
+cd 07-passive-acoustic-bearing-monitor
+python3 -m pip install -e ".[dev]"
+python3 src/sim_acoustic_bearing.py --steps 100
+```
+
+The default deterministic planar-wavefront simulation injects a `MIC2` TDOA step bias at
+step 25, reports channel fault declaration and quarantine, recovers after consistent
+observations, and finishes `COMPLETE`/`MONITORING`. Use `--output summary.json` and
+`ACOUSTIC_EVENT_LOG=events.jsonl` to record a summary and JSONL events. Stale/future flags,
+persistent channel faults, tight bearing-jump limits, and tight uncertainty limits fail
+closed with a non-zero exit; uncertainty/jump/solver violations latch `UNTRUSTED`. This is
+simulated TDOA scalar evidence (`sim`) only: no audio capture, waveform processing,
+microphone/acoustic-array hardware, RF, bench, field, or localization validation exists. The
+monitor is read-only with no raw-audio, network, or actuator/control interface; read the
+[bring-up and evidence-boundary checklist](07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md)
+before considering any real acoustic-array or TDOA-source integration.
+
 ---
 
 ## Documentation
@@ -282,7 +321,8 @@ before considering any real timing-source integration.
   [UGV decision record](docs/adr/0002-ugv-safety-architecture.md),
   [passive RF decision record](docs/adr/0003-passive-rf-safety-architecture.md), and
   [navigation integrity decision record](docs/adr/0004-navigation-integrity-safety-architecture.md),
-  and [timing integrity decision record](docs/adr/0005-timing-integrity-safety-architecture.md)
+  [timing integrity decision record](docs/adr/0005-timing-integrity-safety-architecture.md), and
+  [acoustic-bearing decision record](docs/adr/0006-acoustic-bearing-safety-architecture.md)
 - [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
 - [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
 - [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
@@ -298,6 +338,8 @@ before considering any real timing-source integration.
   [passive bring-up and evidence-boundary checklist](05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 - [Timing integrity monitor README](06-passive-timing-integrity-monitor/README.md) and
   [passive timing bring-up and evidence-boundary checklist](06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+- [Acoustic-bearing monitor README](07-passive-acoustic-bearing-monitor/README.md) and
+  [passive acoustic bring-up and evidence-boundary checklist](07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md)
 - [ArduCopter parameter set](01-autonomous-ibvs-uav/config/cube_orange_plus_kamikaze.param)
 
 ---
@@ -316,19 +358,20 @@ python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "03-autonomous-ground-patrol-ugv[dev]" \
                       -e "04-passive-rf-perimeter[dev]" \
                       -e "05-navigation-integrity-monitor[dev]" \
-                      -e "06-passive-timing-integrity-monitor[dev]"
+                      -e "06-passive-timing-integrity-monitor[dev]" \
+                      -e "07-passive-acoustic-bearing-monitor[dev]"
 make check          # Ruff + strict mypy + coverage-gated tests
 make mutation       # optional manual mutation run (install [dev,mutation] extras)
 ```
 
-CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all six distributions,
+CI runs the same checks on Python 3.10, 3.11, and 3.12, builds all seven distributions,
 smoke-installs each wheel, and checks package metadata with `twine check`. Application
 dependencies are optional extras (`.[sim]`, `.[hardware]`) and are not needed for the core
 unit tests. Property-based tests use Hypothesis; coverage is enforced at 90% for each
-package. The current suite has 843 tests (Project 01: 98, Project 02: 90, Project 03: 92,
-Project 04: 110, Project 05: 188, Project 06: 265), with 100.00% statement coverage for
-Project 01, 99.90% for Project 02, 99.76% for Project 03, 97.92% for Project 04, 99.11%
-for Project 05, and 99.87% for Project 06.
+package. The current suite has 1145 tests (Project 01: 98, Project 02: 90, Project 03: 92,
+Project 04: 110, Project 05: 188, Project 06: 265, Project 07: 302), with 100.00%
+statement coverage for Project 01, 99.90% for Project 02, 99.76% for Project 03, 97.92%
+for Project 04, 99.11% for Project 05, 99.87% for Project 06, and 98.84% for Project 07.
 Mutation testing is configured for the
 safety-critical modules but is a manual review aid, not a CI gate; see the
 [validation plan](docs/validation_plan.md#21-mutation-testing).
@@ -349,19 +392,23 @@ adapters define a read-only navigation sensor source plus a deterministic simula
 GNSS/odometry environment; it has no hardware, network, or actuator adapter. Project 06's
 adapters define a read-only timing-offset source plus a deterministic simulated PPS/TOD
 environment; it has no PPS/NTP, system-clock write, hardware, network, or actuator adapter.
-The scenario modules (`scenario.py`) drive the existing core through the supervisor and
-JSONL event log for finite test sequences.
+Project 07's adapters define a read-only TDOA observation source plus a deterministic
+simulated planar-wavefront environment; it has no audio-capture, raw-audio persistence,
+microphone/array, hardware, network, or actuator adapter. The scenario modules
+(`scenario.py`) drive the existing core through the supervisor and JSONL event log for
+finite test sequences.
 
-The SITL, hardware, detector, UGV, passive RF, navigation-sim, and timing-sim entry points
-create a `RuntimeSession`, verify the code revision before opening hardware, a socket, or
-starting the monitor, heartbeat/check the supervisor around processing, emit derived-metric
-events, and retain their `try/finally` shutdown paths. Set `IBVS_CODE_REVISION`,
-`HELMET_CODE_REVISION`, `PATROL_CODE_REVISION`, `RFPERIM_CODE_REVISION`,
-`NAVINT_CODE_REVISION`, or `TIMINGINT_CODE_REVISION` when running outside a git checkout.
-Set `IBVS_EVENT_LOG`, `HELMET_EVENT_LOG`, `PATROL_EVENT_LOG`, `RFPERIM_EVENT_LOG`,
-`NAVINT_EVENT_LOG`, or `TIMINGINT_EVENT_LOG` to append
-one JSON object per line to a file; otherwise events remain in-memory. This wiring is
-software integration only and has not been revalidated on SITL, bench, or hardware.
+The SITL, hardware, detector, UGV, passive RF, navigation-sim, timing-sim, and acoustic-sim
+entry points create a `RuntimeSession`, verify the code revision before opening hardware, a
+socket, or starting the monitor, heartbeat/check the supervisor around processing, emit
+derived-metric events, and retain their `try/finally` shutdown paths. Set
+`IBVS_CODE_REVISION`, `HELMET_CODE_REVISION`, `PATROL_CODE_REVISION`,
+`RFPERIM_CODE_REVISION`, `NAVINT_CODE_REVISION`, `TIMINGINT_CODE_REVISION`, or
+`ACOUSTIC_CODE_REVISION` when running outside a git checkout. Set `IBVS_EVENT_LOG`,
+`HELMET_EVENT_LOG`, `PATROL_EVENT_LOG`, `RFPERIM_EVENT_LOG`, `NAVINT_EVENT_LOG`,
+`TIMINGINT_EVENT_LOG`, or `ACOUSTIC_EVENT_LOG` to append one JSON object per line to a file;
+otherwise events remain in-memory. This wiring is software integration only and has not
+been revalidated on SITL, bench, microphone/acoustic hardware, or hardware.
 
 The synthetic CSV files under the Project 01/02 `scenarios/` directories are regression fixtures,
 not recorded flight, camera, ToF, or field data. Offline replay commands are available after
@@ -383,9 +430,13 @@ only). Project 05 ships a deterministic planar GNSS/odometry integrity simulatio
 declaration, quarantine/recovery, and fail-closed latched `UNTRUSTED` behavior. Project 06
 ships a deterministic timing-offset/holdover simulation (`timing-integrity-sim` /
 `src/sim_timing_integrity.py`) with scalar chi-square gating, fault declaration,
-quarantine/recovery, bounded holdover reporting, and latched `UNTRUSTED` behavior. No
-fixture or simulation output in this repository is presented as recorded sensor, GNSS,
-timing, RF, flight, bench, or field evidence.
+quarantine/recovery, bounded holdover reporting, and latched `UNTRUSTED` behavior. Project
+07 ships a deterministic planar-wavefront TDOA acoustic-bearing simulation
+(`acoustic-bearing-sim` / `src/sim_acoustic_bearing.py`) with robust pair-seeded far-field
+solving, TDOA measurement gating, channel fault declaration/quarantine/recovery, and
+latched `UNTRUSTED` behavior, without audio capture. No fixture or simulation output in
+this repository is presented as recorded sensor, GNSS, timing, acoustic/audio, RF, flight,
+bench, or field evidence.
 
 ### Safety evidence levels
 
@@ -395,15 +446,18 @@ timing, RF, flight, bench, or field evidence.
   outlier rejection, track lifecycle, ghost-support scoring, uncertainty-aware perimeter
   alerting, planar filtering, innovation/Mahalanobis gating, fault quarantine/recovery,
   protection-level limits, latched `UNTRUSTED` behavior, clock-offset filtering, holdover
-  reporting, and timing-source exclusion.
+  reporting, timing-source exclusion, planar TDOA array geometry, robust pair-seeded
+  bearing solving, channel fault quarantine/recovery, bearing uncertainty/jump limits, and
+  acoustic channel health.
 - **Simulation / SITL / desktop replay:** integration behavior only; not flight, driving,
-  RF, GNSS/PPS/NTP timing receiver, or field validation.
+  RF, GNSS/PPS/NTP timing receiver, microphone/acoustic-array/audio, or field validation.
 - **Bench required:** camera/ToF calibration, servo endpoints, Safe/Arm switch, payload
   output, power, motor direction, wheel speed, range sensor, battery/tilt scaling,
   independent stop/watchdog behavior, RF antenna/bearing calibration, receiver timing,
   sensor-network security, GNSS/odometry coordinate and timing calibration, passive
-  navigation-source timing, timing-source sign/epoch and uncertainty calibration, and
-  oscillator holdover behavior.
+  navigation-source timing, timing-source sign/epoch and uncertainty calibration, oscillator
+  holdover behavior, acoustic-array coordinate/sign/TDOA calibration, microphone-channel
+  timing/uncertainty characterization, and privacy/legal review for any acoustic setup.
 - **Not claimed:** flight-qualified, injury-safe, or operational performance.
 
 See [the validation plan](docs/validation_plan.md) for the full matrix.
@@ -413,17 +467,22 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
 ## Verification status and limitations
 
 - Core safety logic has unit, property-based, and fault-injection tests plus CI coverage
-  gates in all six projects; this is not a substitute for hardware validation. Mutation
+  gates in all seven projects; this is not a substitute for hardware validation. Mutation
   testing is configured for the safety-critical modules; local baselines are recorded for
-  all six projects (Project 03: 645/854 killed, 75.5%; Project 04: 1632/2200 killed,
+  the newer projects (Project 03: 645/854 killed, 75.5%; Project 04: 1632/2200 killed,
   74.2%; Project 05: 1777/2061 killed, 86.2%; Project 06: 1732/1872 killed, 92.5%, with
-  139 survivors and 1 tool-classified suspicious mutant). Project 06 survivor triage added
-  boundary, configuration-honoring, event-snapshot, sample-preservation, normalization,
-  ordering, and reset/recovery tests; the remaining survivors are predominantly
-  validation/diagnostic text, `require_finite` field labels, unreachable partial-filter
-  guards, and equivalent falsy/internal-state variants. A first-pass Project 05 survivor
-  review found mostly validation/error-detail and internal-state variants not
-  distinguished by current tests; remaining Project 01–05 survivors are not yet all fully
+  139 survivors and 1 tool-classified suspicious mutant; Project 07: 2022/2442 killed,
+  82.8%, with 413 survivors, 6 timeouts, and 1 tool-classified suspicious mutant).
+  Project 06 survivor triage added boundary, configuration-honoring, event-snapshot,
+  sample-preservation, normalization, ordering, and reset/recovery tests; the remaining
+  survivors are predominantly validation/diagnostic text, `require_finite` field labels,
+  unreachable partial-filter guards, and equivalent falsy/internal-state variants. A
+  first-pass Project 05 survivor review found mostly validation/error-detail and
+  internal-state variants not distinguished by current tests. Project 07's first-pass
+  survivor triage categorized mostly validation/diagnostic text, `require_finite` labels,
+  equivalent optional/default arguments, and dataclass-validation messages, with smaller
+  reset/process/solver internal-state variants not distinguished by current tests; its 6
+  timeouts are in `predict_tdoa_s`. Remaining Project 01–07 survivors are not yet all fully
   triaged as missing tests versus equivalent mutants.
 - Real adapters are tested with fake MAVLink/camera/GPIO/serial objects only. They have not
   been validated with a flight controller, camera, ToF sensor, servo, launcher, motor
@@ -459,6 +518,14 @@ See [the validation plan](docs/validation_plan.md) for the full matrix.
   clock-discipline implementation, and must not be used to steer an oscillator or system
   clock. It has no network, RF, actuator, or control output; real timing-source integration
   requires separate safety and hardware review.
+- Project 07's simulated planar-wavefront TDOA acoustic-bearing monitor passes automated
+  tests, but no audio-capture pipeline, raw-audio persistence, microphone/array hardware,
+  microphone timing/uncertainty calibration, acoustic environment, or real bearing data has
+  been validated. It uses local scalar TDOA observations and a linear far-field model, not
+  a waveform/near-field localization or certified acoustic-integrity implementation, and
+  must not be connected to a capture pipeline, network, surveillance/targeting system, or
+  effector/control loop. Any real acoustic-array integration requires separate privacy,
+  legal, safety, and hardware review.
 - Hardware assembly drawings and CAD are prototypes. Verify fastener fit, center of
   gravity, cable strain relief, and fail-safe behavior before use.
 - No field-qualified or independently safety-certified configuration is included in this

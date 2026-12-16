@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a ground patrol UGV, a passive RF perimeter fusion network, a read-only navigation integrity monitor, and a read-only passive timing-integrity and holdover monitor.">
+  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a ground patrol UGV, a passive RF perimeter fusion network, a read-only navigation integrity monitor, a read-only passive timing-integrity and holdover monitor, and a read-only passive acoustic-bearing and microphone-channel integrity monitor.">
   <title>Autonomous Defense Systems</title>
   <style>
     :root {
@@ -112,13 +112,13 @@
       <h1>Autonomous Defense Systems</h1>
       <p class="lead">
         Autonomous perception, terminal guidance, counter-UAS, ground patrol, passive RF
-        perimeter awareness, passive navigation integrity, and passive timing-integrity
-        research. The repository contains six independent hardware/software prototypes with
-        documented test and safety procedures.
+        perimeter awareness, passive navigation integrity, passive timing-integrity, and
+        passive acoustic-bearing research. The repository contains seven independent
+        hardware/software prototypes with documented test and safety procedures.
       </p>
       <div class="actions">
         <a class="button primary" href="https://github.com/yunus-kunduz/autonomous-defense-systems">View source on GitHub</a>
-        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.11.0">v0.11.0 release</a>
+        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.12.0">v0.12.0 release</a>
         <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/LICENSE">MIT License</a>
       </div>
     </header>
@@ -139,10 +139,15 @@
       source. The timing-integrity monitor is a read-only, simulation-only monitor with no
       PPS/NTP network, timing receiver, oscillator, RF, system-clock-write, actuator, or
       control interface; it is not a certified timing/time-transfer system and must not
-      steer a system clock or be connected to a control loop. Validate hardware with
+      steer a system clock or be connected to a control loop. The acoustic-bearing monitor
+      is a read-only, simulation-only monitor with no audio-capture, raw-audio persistence,
+      microphone/array, network, RF, actuator, or control interface; it is not a certified
+      localization, surveillance, or targeting system and must never be connected to an
+      effector, control loop, or audio-capture pipeline. Validate hardware with
       propellers/payloads removed and wheels raised before any field test, follow all local
-      laws and airspace/radio rules, and never generate real GNSS/RF interference or
-      manipulate live timing services.
+      laws and airspace/radio/privacy rules, and never generate real GNSS/RF/acoustic
+      interference, record raw audio or personal data, manipulate live timing services, or
+      target/surveil people.
     </div>
 
     <section>
@@ -247,6 +252,24 @@
           </div>
           <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/06-passive-timing-integrity-monitor">Open project →</a>
         </article>
+
+        <article class="card">
+          <div class="number">07</div>
+          <h2>Passive Acoustic-Bearing Monitor</h2>
+          <p>
+            Passive read-only planar-wavefront TDOA bearing simulation with robust
+            pair-seeded far-field solving, measurement gating, microphone-channel fault
+            declaration/quarantine/recovery, channel health, and latched fail-closed
+            <code>UNTRUSTED</code> behavior—with no audio capture.
+          </p>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">TDOA</span>
+            <span class="tag">Robust Bearing</span>
+            <span class="tag">Read-Only</span>
+          </div>
+          <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/07-passive-acoustic-bearing-monitor">Open project →</a>
+        </article>
       </div>
     </section>
 
@@ -263,6 +286,7 @@
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0003-passive-rf-safety-architecture.md">Passive RF safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0004-navigation-integrity-safety-architecture.md">Navigation integrity safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0005-timing-integrity-safety-architecture.md">Timing integrity safety architecture decision record</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0006-acoustic-bearing-safety-architecture.md">Acoustic-bearing safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md">UGV bring-up and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md">Passive RF receive-only bring-up and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/README.md">Passive RF perimeter README</a></li>
@@ -270,6 +294,8 @@
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md">Navigation passive bring-up and evidence-boundary checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/06-passive-timing-integrity-monitor/README.md">Timing integrity monitor README</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md">Passive timing bring-up and evidence-boundary checklist</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/07-passive-acoustic-bearing-monitor/README.md">Acoustic-bearing monitor README</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md">Passive acoustic bring-up and evidence-boundary checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md">UAV preflight and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/architecture_and_math.md">IBVS architecture and control math</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/CITATION.cff">Citation metadata</a></li>

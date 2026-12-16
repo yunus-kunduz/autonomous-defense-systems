@@ -4,6 +4,80 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.12.0] — 2026-12-16
+
+### Added
+
+- Project 07, `07-passive-acoustic-bearing-monitor` (`acoustic-bearing` package):
+  - pure standard-library core with finite scalar clock math, validated planar microphone
+    positions/reference/non-collinear aperture, compass angular wrap, and far-field TDOA
+    prediction `tdoa_i = -(delta_p_i · u)/c`;
+  - robust far-field bearing solver with exhaustive two-observation seeding (maximum inlier
+    count, then minimum capped squared normalized residual), hard residual inlier gating,
+    Huber IRLS refinement, covariance-derived bearing standard deviation, inlier residual
+    RMS, and fail-closed `BearingError` on degenerate geometry/eigenvalue, inconsistent
+    direction norm, non-finite arrays/covariance, or insufficient inliers;
+  - read-only TDOA observation/spec validation, deterministic clock/reference/node/
+    duplicate/staleness/uncertainty/quality measurement gate with stable reasons, and
+    per-channel online/stale/unknown health monitoring;
+  - acoustic-bearing integrity monitor with steady-state residual rejection, consecutive-
+    reject channel fault declaration, quarantine, consecutive-recovery-hit hysteresis,
+    bearing-uncertainty and bearing-jump fail-closed latches, explicit `INITIALIZING`/
+    `MONITORING`/`DEGRADED`/`UNTRUSTED` modes, latched snapshot bearing-metrics omission,
+    and explicit `reset()`;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, heartbeat
+    supervisor, runtime session) under `ACOUSTIC_CODE_REVISION` and `ACOUSTIC_EVENT_LOG`;
+  - read-only `AcousticObservationSource` protocol, `ScriptedAcousticSource`, and seeded
+    `SimulatedAcousticEnvironment` with four-microphone square planar array, bearing
+    motion, TDOA noise, timestamp offsets, channel outages, and deterministic channel
+    step-bias windows;
+  - finite acoustic scenario reporting accepted/rejected measurements, channel faults,
+    quarantine/recovery, mode transitions, channel ages, supervisor-fault `DEGRADED`
+    precedence, and fail-closed stop on latched `UNTRUSTED`;
+  - dependency-free deterministic simulation (`sim_acoustic_bearing.py` /
+    `acoustic-bearing-sim`) with default `MIC2` step-bias injection at step 25, summary
+    JSON, optional JSONL events, non-audio/non-hardware `sim` note, and non-zero
+    fail-closed exit codes;
+  - unit, Hypothesis property, scenario, simulation, runtime/session, and read-only
+    no-audio/no-hardware architecture tests;
+  - project README and passive acoustic bring-up/evidence-boundary checklist.
+- `docs/adr/0006-acoustic-bearing-safety-architecture.md` and requirements
+  `ACO-01`–`ACO-10`.
+- Root Makefile and CI matrix entries for the seventh package, including lint/strict mypy/
+  coverage, wheel/sdist build, wheel smoke import, and simulation entry-point smoke check.
+- Project 07 mutation-testing target for the safety-critical core, session, and supervisor.
+
+### Changed
+
+- Package versions are now `0.12.0` across all seven packages.
+- README, requirements, architecture, validation plan, risk register (`R-49`–`R-56`), FMEA
+  (`A-01`–`A-09`), roadmap, citation metadata, contributing/security guides, and project
+  page now cover Project 07 and its passive, no-audio-capture simulation evidence boundary.
+- Automated suite expanded to 1145 tests (Project 07: 302), with 98.84% statement/branch
+  coverage for Project 07. CI lints, type-checks, tests, builds, and smoke-tests all seven
+  distributions.
+- Project 07 mutation baseline: 2022/2442 killed (82.8%), 413 survivors, 6 timeouts, and 1
+  tool-classified suspicious mutant. First-pass survivor triage categorized survivors
+  predominantly as validation/diagnostic text and casing, `require_finite` labels,
+  equivalent optional/default argument variants, and dataclass-validation messages, with
+  smaller reset/process/solver internal-state variants not distinguished by current tests.
+
+### Safety
+
+- Project 07 is passive and read-only: it contains no audio capture, raw-audio persistence,
+  waveform synthesis, microphone/array hardware driver, network client, socket, RF, serial,
+  actuator, or control-command interface. Simulation is deterministic TDOA scalar evidence
+  only, not audio, microphone, acoustic-array, waveform, RF, bench, field, SITL, or
+  certified acoustic-localization validation.
+- Acoustic interference, surveillance/targeting, raw-audio recording, or effector/control
+  integration is not supported. Any future acoustic-array bench integration requires
+  separate privacy, legal, safety, and hardware review and must not retain raw audio or
+  connect to a control loop.
+- Local planar TDOA geometry, linear far-field propagation, and tuning against simulated
+  noise are research baselines, not certified acoustic integrity or localization. Existing
+  Project 01–06 hardware/bench/field limitations and credential-rotation requirements
+  remain.
+
 ## [0.11.0] — 2026-12-16
 
 ### Added

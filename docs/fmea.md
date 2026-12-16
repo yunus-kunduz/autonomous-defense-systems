@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the six research prototypes. It complements
+This is a lightweight design-review FMEA for the seven research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -85,7 +85,21 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | T-08 | Read-only timing monitor is connected to a system clock/oscillator control loop or used against live timing services | Clock corruption or illegal interference | 5 | 1 | 1 | 5 | No clock-write/network/RF/actuator interface; architecture tests forbid socket/hardware/os/subprocess/clock-setting imports and send/GPIO calls; checklist forbids live-service manipulation and control integration | Architecture test + code review |
 | T-09 | Sign, epoch, timestamp, or uncertainty-scale mismatch enters real timing hardware | Biased/misassociated timing estimates | 4 | 3 | 2 | 24 | Documented source-minus-local offset seconds and s/s; timestamp/sigma/quality gates; bring-up checklist requires sign/epoch calibration review | Unit + simulation; bench calibration required |
 
-## 7. Review checklist
+## 7. Project 07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| A-01 | Stale, future, unknown, duplicate, reference-mismatched, over-uncertain, or low-quality TDOA sample enters the solver | Corrupted bearing state or overconfident trust | 4 | 3 | 1 | 12 | Deterministic pre-solver measurement gate with stable reasons; finite validation; genuine array membership/reference/uniqueness checks; accepted-sample health only | Unit + property tests |
+| A-02 | Large single-channel TDOA bias or outlier pulls the bearing solution | Wrong bearing reported as monitoring | 4 | 3 | 2 | 24 | Exhaustive two-observation seed selection maximizing inliers and minimizing capped normalized residual; hard residual inlier gate; Huber IRLS; uncertainty/jump latch; step-bias simulation | Unit + simulation; acoustic-array calibration required |
+| A-03 | Healthy channel falsely quarantined or oscillates across fault/recovery thresholds | Unnecessary degraded mode or chatter | 3 | 3 | 2 | 18 | Configurable residual thresholds, declaration streak, recovery hits; quarantine hysteresis; cleared-fault events; recovery simulation | Unit + simulation; tuning against real TDOA noise pending |
+| A-04 | Degenerate geometry, singular information, inconsistent direction norm, or non-finite numerical state produces an invalid bearing | Unsafe trust in invalid geometry | 5 | 1 | 1 | 5 | Non-collinear aperture validation, minimum eigenvalue/determinant check, direction-norm consistency, finite normal-equation/covariance checks, fail-closed `BearingError`/latched `UNTRUSTED` | Unit + property tests |
+| A-05 | Bearing uncertainty exceedance, bearing jump, or solver failure is not latched or latched snapshot still exposes bearing metrics | False trusted bearing / unsafe confidence | 5 | 2 | 2 | 20 | `max_bearing_std_deg`/`bearing_jump_gate_deg`/solver errors latch `UNTRUSTED`; latched snapshot omits bearing metrics; scenario stops and exits non-zero | Unit + scenario tests |
+| A-06 | Stale/faulted supervisor is not honored before a scan or final mode misreports it | Monitoring continues with untrusted input | 4 | 2 | 1 | 8 | Scenario checks supervisor each step; supervisor fault produces final `DEGRADED` precedence; `UNTRUSTED` stops loop; no audio/actuator/control output interface | Unit + scenario tests |
+| A-07 | Acoustic simulation is mistaken for audio-capture, microphone/array, waveform, RF, bench, field, or localization evidence | Unsafe confidence / operational use | 5 | 2 | 2 | 20 | `sim` evidence label, explicit non-audio/non-hardware summary note, README/checklist boundary, no audio or microphone hardware included | Tests + documentation review; bench required |
+| A-08 | Read-only monitor is connected to audio capture/raw-audio storage, network, surveillance/targeting, or effector/control loop | Privacy/legal violation, unsafe action, or data leak | 5 | 1 | 1 | 5 | No capture/recording/network/control API; architecture tests forbid audio/network/hardware imports and send/GPIO/capture calls; checklist forbids raw-audio persistence, surveillance/targeting, acoustic interference, and control integration | Architecture test + code review; process control |
+| A-09 | Coordinate-frame, sign, reference-microphone, array-geometry, or uncertainty-scale mismatch enters a real array | Biased/misassociated bearing estimates | 4 | 3 | 2 | 24 | Documented `tdoa_i = -(delta_p_i · u)/c`, east/north metres, compass bearing and reference mic; finite/timestamp/sigma/quality gates; bring-up checklist requires calibration review | Unit + simulation; bench calibration required |
+
+## 8. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
@@ -99,8 +113,11 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
       `UNTRUSTED` latch, and simulation-versus-hardware evidence distinction.
 - [ ] Timing-monitor changes preserve the read-only/no-clock-write/no-network boundary,
       fail-closed holdover/`UNTRUSTED` latch, and simulation-versus-hardware distinction.
+- [ ] Acoustic-monitor changes preserve the read-only/no-audio-capture/no-network boundary,
+      fail-closed bearing-integrity/`UNTRUSTED` latch, and simulation-versus-hardware
+      distinction.
 
-## 8. Limitations
+## 9. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
 reliability, aviation, motor-vehicle, medical-device, RF/spectrum, or navigation-safety
@@ -118,4 +135,9 @@ or vehicle control loop. The timing integrity project has no PPS/GNSS timing rec
 NTP/PTP network client, oscillator, antenna, system-clock write, RF capture, timing-source
 calibration, or certified timing/time-transfer guarantee; any passive timing bench
 integration requires separate safety and legal review, must not query or manipulate live
-timing services, and must never steer a clock, oscillator, or actuator.
+timing services, and must never steer a clock, oscillator, or actuator. The acoustic
+bearing project has no audio-capture front end, raw-audio persistence, microphone/array
+hardware, waveform/near-field model, privacy/legal collection review, or certified
+localization guarantee; any passive acoustic bench integration requires separate safety,
+privacy, legal, and hardware review, must not record raw audio or target/surveil people or
+generate acoustic interference, and must never drive an effector or control loop.

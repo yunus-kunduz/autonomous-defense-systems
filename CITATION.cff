@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this repository in academic or engineering work, please cite it using the metadata below."
 title: "Autonomous Defense Systems"
-abstract: "Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a differential-drive ground patrol UGV, a receive-only passive RF bearing-only perimeter fusion network, a read-only planar GNSS/odometry navigation integrity monitor, and a read-only passive timing-integrity/holdover monitor, including ArduPilot/MAVLink, YOLOv8, Raspberry Pi, kinematic/bearing/navigation/timing simulation, and hardware safety documentation."
+abstract: "Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a differential-drive ground patrol UGV, a receive-only passive RF bearing-only perimeter fusion network, a read-only planar GNSS/odometry navigation integrity monitor, a read-only passive timing-integrity/holdover monitor, and a read-only passive planar-wavefront TDOA acoustic-bearing/microphone-channel integrity monitor, including ArduPilot/MAVLink, YOLOv8, Raspberry Pi, kinematic/bearing/navigation/timing/TDOA simulation, and hardware safety documentation."
 authors:
   - family-names: "Kunduz"
     given-names: "Yunus"
 date-released: "2026-12-16"
-version: "0.11.0"
+version: "0.12.0"
 license: "MIT"
 repository-code: "https://github.com/yunus-kunduz/autonomous-defense-systems"
 keywords:
@@ -32,6 +32,10 @@ keywords:
   - "timing integrity"
   - "holdover monitoring"
   - "clock offset filter"
+  - "passive acoustic"
+  - "TDOA"
+  - "bearing estimation"
+  - "microphone array integrity"
   - "passive monitoring"
   - "GNSS"
   - "Kalman filter"
