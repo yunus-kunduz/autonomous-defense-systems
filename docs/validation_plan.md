@@ -6,9 +6,9 @@
 | :--- | :--- | :--- |
 | Unit | Pure decision logic and limits | Laptop / CI |
 | Replay | Detector behavior on recorded or synthetic frames | Laptop |
-| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, and safety-gate integration | Laptop / pure Python |
+| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, passive timing-offset/holdover integrity, and safety-gate integration | Laptop / pure Python |
 | SITL | MAVLink + guidance + synthetic camera integration | ArduPilot SITL / Gazebo |
-| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, and passive navigation-source behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF and authorized, non-interfering navigation setup with legal/safety review |
+| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, passive navigation-source, and passive timing-source behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF, authorized non-interfering navigation setup, and read-only timing-source setup with no system-clock write and legal/safety review |
 | Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety/spectrum review |
 
 A lower level never substitutes for a higher level when hardware behavior is claimed.
@@ -56,7 +56,12 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Navigation filter | Bounded prediction, Joseph updates, 2D innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | NAV-03 |
 | Navigation integrity | Nominal fusion, fault declaration, quarantine/recovery hysteresis, stale/PL degradation, latched `UNTRUSTED`, reset | NAV-04…NAV-06 |
 | Navigation scenario/simulation | Default fault/recovery, supervisor degradation/initializing precedence, untrusted loop stop, stale/empty/outage faults, summary/JSONL, CLI fail-closed | NAV-07…NAV-09 |
-| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket imports; gateway imports socket lazily and has no transmit calls; navigation code has no actuator/network/RF seam | N-01, RF-01, NAV-01 |
+| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket imports; gateway imports socket lazily and has no transmit calls; navigation and timing code have no actuator/network/RF/clock-write seam | N-01, RF-01, NAV-01, TIM-01 |
+| Timing clock math/gate | Finite offset/age validation, sample/spec validation, deterministic rejection reasons/order, source health online/stale/unknown | TIM-02 |
+| Timing clock filter | Bounded prediction, Joseph offset updates, scalar innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | TIM-03 |
+| Timing integrity | Locked initialization, fault declaration, quarantine/recovery hysteresis, primary staleness/holdover, protection-level degradation, covariance/holdover latches, reset | TIM-04…TIM-06 |
+| Timing scenario/simulation | Default fault/recovery/holdover, supervisor degradation precedence, untrusted loop stop, stale/empty/primary/combined outage faults, summary/JSONL, CLI fail-closed | TIM-07…TIM-09 |
+| Timing architecture | No hardware/network/socket/os/subprocess/system-clock-write or actuator seam; timing simulation read-only and labels non-hardware `sim` evidence | TIM-01, TIM-10 |
 
 Run locally:
 
@@ -73,13 +78,15 @@ core, replay, runtime, session, hardware-adapter seams, scenario, property, arch
 metrics, SITL dry-run checks, UGV kinematic simulation, serial rover framing, passive RF
 bearing geometry, measurement gating, robust triangulation, tracking, perimeter alerting,
 receive-only UDP parsing/error seams, deterministic GNSS/odometry simulation, planar
-filter/integrity gating, and navigation fault exclusion/recovery; hardware, navigation
-receiver, and RF entry points are validated by bench procedures instead of unit coverage.
-Concrete MAVLink/camera/ToF/servo/serial adapters are tested with fake underlying objects
-only, and the RF UDP gateway is tested only with fake sockets. Scenario tests, UGV
-simulation, RF simulation, and navigation simulation use only in-memory adapters,
-synthetic/simulated inputs, and kinematic/bearing/GNSS-odometry models; they are not SITL,
-bench, driving, RF hardware, navigation receiver, or field evidence.
+filter/integrity gating, navigation fault exclusion/recovery, deterministic timing-offset
+simulation, two-state clock-offset filter/integrity gating, and timing fault exclusion/
+holdover recovery; hardware, navigation receiver, timing receiver, and RF entry points are
+validated by bench procedures instead of unit coverage. Concrete MAVLink/camera/ToF/servo/
+serial adapters are tested with fake underlying objects only, and the RF UDP gateway is
+tested only with fake sockets. Scenario tests, UGV simulation, RF simulation, navigation
+simulation, and timing simulation use only in-memory adapters, synthetic/simulated inputs,
+and kinematic/bearing/GNSS-odometry/clock-offset models; they are not SITL, bench, driving,
+RF hardware, navigation receiver, timing receiver, or field evidence.
 
 ## 2.1 Mutation testing
 
@@ -92,19 +99,22 @@ python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
                       -e "02-helmet-cuas-net-launcher[dev,mutation]" \
                       -e "03-autonomous-ground-patrol-ugv[dev,mutation]" \
                       -e "04-passive-rf-perimeter[dev,mutation]" \
-                      -e "05-navigation-integrity-monitor[dev,mutation]"
+                      -e "05-navigation-integrity-monitor[dev,mutation]" \\
+                      -e "06-passive-timing-integrity-monitor[dev,mutation]"
 make mutation
 ```
 
 The configured targets cover geometry/guidance, payload/trigger gates, UGV drive/route/
 obstacle/safety/mission gates, passive RF geometry/measurement/triangulation/tracker/
-perimeter logic, navigation geometry/measurement gate/Kalman filter/integrity monitor, and
-runtime session/supervisor code. The architecture test is excluded from the mutant run
+perimeter logic, navigation geometry/measurement gate/Kalman filter/integrity monitor,
+timing clock math/measurement gate/clock filter/integrity monitor, and runtime
+session/supervisor code. The architecture test is excluded from the mutant run
 because mutmut injects its own import trampoline; architecture is still checked by the
 normal suite.
 
 Local baseline (mutmut 3.10.0, Python 3.12; Projects 01–02 at v0.7.0, Project 03 added in
-v0.8.0, Project 04 added in v0.9.0, Project 05 added in v0.10.0):
+v0.8.0, Project 04 added in v0.9.0, Project 05 added in v0.10.0, Project 06 added in
+v0.11.0):
 
 | Project | Killed | Total | Killed share |
 | :--- | ---: | ---: | ---: |
@@ -113,6 +123,7 @@ v0.8.0, Project 04 added in v0.9.0, Project 05 added in v0.10.0):
 | 03 | 645 | 854 | 75.5% |
 | 04 | 1632 | 2200 | 74.2% |
 | 05 | 1777 | 2061 | 86.2% |
+| 06 | 1732 | 1872 | 92.5% |
 
 Project 03 was added in v0.8.0 with mutation targets covering its kinematics, guidance,
 route, geofence, obstacle guard, safety gate, mission state machine, session, and
@@ -121,13 +132,20 @@ measurement gating/health, robust triangulation, multi-target tracking, perimete
 assessment, session, and supervisor. Project 05 targets geometry, measurement gating/health,
 planar Kalman filter, integrity/fault exclusion, session, and supervisor; its final local
 baseline recorded 1777 killed and 284 surviving mutants out of 2061 with no timeouts.
-A first-pass survivor review found many survivors are validation-message/case or
-`require_finite` field-label variants, internal reset/counter values whose falsy
-replacements are not distinguished by the current tests, and a few threshold or overflow
-variants. The survivors are not yet fully triaged as missing tests versus equivalent
-mutants; the baseline is not used as a release gate. Baselines were recorded locally with
-the same mutmut/Python versions. Mutation testing is a baseline/review aid, not evidence of
-hardware, flight, launcher, driving, RF, navigation, or field safety.
+Project 06 targets clock math, measurement gating/health, clock filter, integrity/fault
+exclusion/holdover, session, and supervisor. Its final local baseline recorded 1732
+killed and 139 surviving mutants out of 1872, with 1 tool-classified suspicious mutant and
+no timeouts. Survivor triage added tests for inclusive/strict threshold boundaries,
+configuration propagation, event snapshot identity, rejected-sample preservation,
+dataclass numeric coercion, reference-before-backup ordering, reset/recovery counter
+transitions, and supervisor/session clock and file-handle contracts. The remaining
+survivors are predominantly validation/diagnostic text and case changes,
+`require_finite` field-label changes, equivalent falsy or internal-state variants, and
+partial-initialization guards that cannot occur through the public API. The one suspicious
+mutant changes the JSONL append mode open flag; it is not counted as killed. The baseline
+is not used as a release gate. Baselines were recorded locally with the same
+mutmut/Python versions. Mutation testing is a baseline/review aid, not evidence of
+hardware, flight, launcher, driving, RF, navigation, timing, or field safety.
 
 ## 2.2 Fault-injection matrix
 
@@ -159,6 +177,11 @@ hardware, flight, launcher, driving, RF, navigation, or field safety.
 | GNSS/odometry outage or excessive covariance | Stale absolute position degrades and dead reckoning is not trusted `NOMINAL`; covariance above limit latches `UNTRUSTED` and the scenario stops |
 | Supervisor fault before first fix or during run | Final state is `DEGRADED` with supervisor reason; loop stops; no scan after fault |
 | Invalid navigation CLI/filter configuration | Entry point exits `2`; invalid snapshot/filter state raises and fails closed with no hardware/output path available |
+| Stale/future/unknown timing-offset measurements | Timing gate rejects all reports with stable reason; no filter update or accepted count; monitor remains initializing when no reference initializes |
+| Timing offset step fault or drift anomaly | Repeated out-of-gate innovations declare the source fault; quarantined while faulted; recover only after consecutive recovery hits |
+| Primary timing-reference outage or excessive covariance | Bounded `HOLDOVER` is reported while age is below the horizon; covariance limit or holdover horizon latches `UNTRUSTED` and the scenario stops |
+| Combined primary/backup timing outage | Covariance/holdover limit latches `UNTRUSTED` and stops; no locked timing solution is reported |
+| Invalid timing CLI/filter configuration | Entry point exits `2`; invalid snapshot/filter state raises and fails closed with no system-clock or output path available |
 
 ## 3. UGV kinematic simulation (Project 03)
 
@@ -266,6 +289,42 @@ insufficient-sensor runs fail closed; no actuator/network/RF output exists; geom
 local planar north/east metres, and no receiver or geodesic navigation claim is made.
 GNSS/odometry bench work must follow the
 [bring-up and evidence-boundary checklist](../05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+
+## 3.4 Timing integrity simulation (Project 06)
+
+This is deterministic local timing-offset/holdover simulation only, not PPS/NTP network,
+GNSS/timing receiver, oscillator, antenna, RF, system-clock write, bench, field, or
+certification evidence. The package and simulation use only the Python standard library
+and have no receiver, network, RF, system-clock or control/actuator interface.
+
+1. From `06-passive-timing-integrity-monitor/`, install the dev extra and run:
+   ```bash
+   python3 src/sim_timing_integrity.py --steps 80 --dt 0.5 --output logs/sim/summary.json
+   ```
+2. Set `TIMINGINT_EVENT_LOG=logs/sim/events.jsonl` to record the event stream; set
+   `TIMINGINT_CODE_REVISION` when running outside a git checkout.
+3. Confirm the default run emits one primary-source fault declaration, one recovery, and one
+   holdover entry after the offset step fault, records `highest_mode: "HOLDOVER"`, finishes
+   `final_mode: "LOCKED"`, and exits `0`. Record seed, noise, step fault window/threshold,
+   recovery streak, holdover horizon, accepted/rejected counts, and final error.
+4. Repeat with `--stale-measurements`, `--future-measurements`, and
+   `--reference-outage-start 0 --reference-outage-duration 30`. Each must exit non-zero and
+   must not claim a locked timing solution; stale/future runs remain `INITIALIZING`.
+5. Run a longer primary-reference outage (for example `--steps 40
+   --reference-outage-start 5 --reference-outage-duration 35`) and confirm bounded
+   `HOLDOVER` followed by latched `UNTRUSTED` with a holdover/covariance reason and loop
+   stop. Repeat with matching `--backup-outage-start 5 --backup-outage-duration 35` to
+   confirm the combined outage latches `UNTRUSTED` instead of reporting locked timing.
+6. Run with `--reference-step-duration 0` and confirm a no-fault `LOCKED` run.
+7. Record the summary, event-log path, code revision, mode/fault/recovery/holdover
+   transitions, and the explicit non-hardware note. Confirm events are one JSON object per
+   line with `evidence_level: "sim"`.
+
+Acceptance: the default run returns to `LOCKED` after exclusion/recovery; stale/future and
+outage runs fail closed; no system-clock write, network, RF, or actuator output exists;
+offsets are local offset seconds and no PPS/NTP/traceable-time/clock-discipline claim is
+made. Timing bench work must follow the
+[bring-up and evidence-boundary checklist](../06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 4. SITL validation (Project 01)
 
@@ -405,11 +464,34 @@ targets/stale ToF never trigger.
 - [ ] Follow the full
       [passive bring-up and evidence-boundary checklist](../05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
+### Project 06 (passive, read-only; no timing receiver/oscillator/system clock validated)
+
+- [ ] Obtain safety/legal review; connect no system-clock setter, oscillator discipline
+      input, network/NTP/PTP client, antenna, RF hardware, actuator, motor, flight-control,
+      or effector interface. Never manipulate live timing services or generate RF
+      interference.
+- [ ] Use only an authorized passive timing source or captured offset feed and verify
+      source-minus-local clock offset seconds and seconds-per-second sign/epoch conventions,
+      local-clock monotonicity, and offset uncertainty/quality scales in test notes.
+- [ ] Confirm unknown sources and kind mismatches cannot enter fusion and local source specs
+      stay authoritative; verify stale/future/uncertainty/quality rejection limits.
+- [ ] Exercise authorized synthetic or locally injected offset bias (not over-the-air RF or
+      network interference) and confirm fault declaration, quarantine, and recovery
+      hysteresis.
+- [ ] Verify primary-source outage behavior, backup behavior, holdover reporting and
+      horizon, protection-level limits, covariance exceedance latch, explicit reset, and
+      supervisor fail-closed exit.
+- [ ] Confirm finite JSON summary and JSONL event evidence are labelled `bench` only when a
+      real passive bench run occurs; do not mislabel simulation or replay. Never connect the
+      monitor to an oscillator or system-clock control API.
+- [ ] Follow the full
+      [passive timing bring-up and evidence-boundary checklist](../06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+
 ## 7. Release checklist
 
-- [ ] CI green on Python 3.10/3.11/3.12 for all five packages.
-- [ ] Strict `mypy` and 90% coverage gate pass for all five packages.
-- [ ] Unit tests cover every safety gate across all five projects.
+- [ ] CI green on Python 3.10/3.11/3.12 for all six packages.
+- [ ] Strict `mypy` and 90% coverage gate pass for all six packages.
+- [ ] Unit tests cover every safety gate across all six projects.
 - [ ] No known credentials in tree/history.
 - [ ] README limits match code constants.
 - [ ] Hardware claims labeled with evidence level.

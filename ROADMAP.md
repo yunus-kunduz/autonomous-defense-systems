@@ -2,7 +2,7 @@
 
 The goal is a professional, testable research baseline before adding features. Each phase
 ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
-Projects 03, 04, and 05 have their own sections below.
+Projects 03, 04, 05, and 06 have their own sections below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -50,10 +50,10 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for all five projects and run manually with
+  - Mutation targets are configured for all six projects and run manually with
     `make mutation`; their local baselines are documented in the validation plan. Survival
-    triage is ongoing. Projects 04 and 05 add their own mutation targets in v0.9.0 and
-    v0.10.0.
+    triage is ongoing. Projects 04, 05, and 06 add their own mutation targets in v0.9.0,
+    v0.10.0, and v0.11.0.
 
 ## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
 
@@ -143,6 +143,39 @@ bench integration are pending.
 - [ ] Certified integrity/RAIM-style analysis and tuning; no sole-source or flight/vehicle
       navigation claim.
 
+## Project 06 — Passive Timing-Integrity and Holdover Monitor (v0.11.0)
+
+Read-only software/simulation baseline is complete; timing receiver, oscillator, network,
+and system-clock hardware integration are pending.
+
+- [x] Independent `timing-integrity` Python package with pure finite clock-offset/drift
+      validation, read-only PPS/TOD measurement gate, source health, and no hardware/network/
+      system-clock-write/actuator interface.
+- [x] Bounded two-state clock-offset filter with constant-drift prediction, drift-process
+      noise, Joseph-form offset updates, scalar innovation variance, Mahalanobis distance,
+      and fail-closed time/covariance errors.
+- [x] Per-source innovation gating, consecutive-reject fault declaration, quarantine,
+      consecutive-hit recovery, and stable accepted/rejected/fault reason events.
+- [x] Explicit `INITIALIZING`/`LOCKED`/`HOLDOVER`/`UNTRUSTED` modes, primary-staleness
+      holdover, protection-level degradation, covariance/holdover-horizon latching, and
+      explicit reset.
+- [x] Stdlib-only runtime, versioned JSONL events, heartbeat supervisor, finite scenario
+      loop, fail-closed supervisor/untrusted exits, and `TIMINGINT_*` session bootstrap.
+- [x] Deterministic PPS/TOD timing-offset simulation (`timing-integrity-sim` /
+      `src/sim_timing_integrity.py`) with seeded noise, outages, timestamp offsets, default
+      primary-reference step fault, summary/JSONL output, and fail-closed exit behavior.
+- [x] Unit, property, scenario, simulation, runtime/session, and read-only architecture
+      tests.
+- [x] Project README, passive timing bring-up/evidence-boundary checklist, requirements
+      `TIM-01`–`TIM-10`, risk/FMEA updates, and ADR 0005.
+- [ ] Passive PPS/timing-receiver/oscillator bench integration with sign/epoch/uncertainty
+      calibration, authorized non-interfering inputs, no system-clock writes, and
+      independent safety/legal review.
+- [ ] Licensed recorded timing-offset replay fixtures and characterization of real
+      uncertainty, quantization, drift, temperature, and outage behavior.
+- [ ] Certified timing-integrity/time-transfer analysis and tuning; no system-clock
+      discipline, oscillator steering, or safety-critical timing claim.
+
 ## Phase 3 — Hardware-in-the-loop and safety review
 
 - [ ] Bench fixture for servo pulse measurement and ToF calibration.
@@ -165,4 +198,7 @@ bench integration are pending.
   passive RF perimeter project.
 - GNSS transmission, jamming, spoofing, interception, receiver/odometry hardware claims, or
   any guidance/actuator/control interface for the navigation integrity monitor.
+- Timing transmission, live timing-service manipulation, PPS/NTP/oscillator/system-clock
+  write hardware claims, or any clock-discipline/actuator/control interface for the timing
+  integrity monitor.
 - Claims of certified or operational capability.

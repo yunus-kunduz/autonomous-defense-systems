@@ -1,6 +1,6 @@
 # System Requirements and Acceptance Criteria
 
-This document converts the five prototypes into explicit, testable requirements. It is
+This document converts the six prototypes into explicit, testable requirements. It is
 the baseline for the architecture, test plan, and release checklist. Requirements marked
 `SIM` are verifiable in simulation; requirements marked `BENCH`/`FIELD` require hardware.
 
@@ -13,10 +13,11 @@ the baseline for the architecture, test plan, and release checklist. Requirement
 | 03 — Autonomous Ground Patrol UGV | Research prototype for supervised differential-drive waypoint patrol with obstacle, geofence, and telemetry safety gates | Unsupervised operation near people, weaponized payloads, operation without an independent motor cut-off/watchdog, certified autonomous navigation |
 | 04 — Passive RF Perimeter Fusion Network | Research prototype for receive-only bearing-only sensor fusion, multi-target tracking, and uncertainty-aware perimeter alerting | RF transmission, jamming, communications interception, kinetic/non-kinetic effectors, operation near people, certified surveillance or operational C-UAS use |
 | 05 — Navigation Integrity Monitor | Research prototype for passive, read-only planar GNSS/odometry fusion, innovation gating, fault exclusion/recovery, and navigation-trust reporting | GNSS/RF transmission, jamming, spoofing, interception, receiver/antenna/odometry hardware integration, guidance or actuator commands, certified or sole-source navigation |
+| 06 — Passive Timing-Integrity and Holdover Monitor | Research prototype for passive, read-only local timing-offset monitoring, bounded two-state clock filtering, source exclusion/recovery, holdover reporting, and timing-trust error reporting | PPS/GNSS timing receiver or oscillator integration, NTP/PTP network queries, RF transmission/capture, jamming, spoofing, interception, system-clock writes, clock discipline, actuator/control commands, certified timing or time-transfer guarantees |
 
-All five projects are **research/education artifacts**. A successful unit test,
-simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, navigation
-receiver bench, field, or safety certification.
+All six projects are **research/education artifacts**. A successful unit test,
+simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, timing
+receiver/oscillator bench, field, or safety certification.
 
 ## 2. Functional requirements
 
@@ -110,17 +111,31 @@ receiver bench, field, or safety certification.
 | NAV-08 | The deterministic seeded GNSS/odometry simulation shall exercise noise, outages, timestamp offsets, and a GNSS step fault by default, record summary and optional JSONL events labelled `sim` with a non-hardware note, exit `0` only for a final `NOMINAL` mode, and fail closed on stale/future/outage/error configurations. | Unit + CLI tests |
 | NAV-09 | Runtime bootstrap shall use the `NAVINT` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
 | NAV-10 | The project shall document a passive bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated receiver, antenna, odometry, RF, bench, field, and flight use. | Documentation review |
+### 2.7 Project 06 — Passive Timing-Integrity and Holdover Monitor
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| TIM-01 | The project shall be passive and read-only: core, adapters, scenario, and entry point shall have no PPS/NTP network, RF, serial, hardware, oscillator, system-clock write, actuator, or control-command interface, and shall not query live timing services or generate interference. | Unit + architecture test + code review |
+| TIM-02 | Timing offsets, uncertainties, and drift rates shall use validated finite local clock-offset seconds and seconds-per-second units. Samples shall be source-configured and valid in ID, kind, timestamp, uncertainty, and quality; the measurement gate shall reject invalid clock, unknown source, kind mismatch, future timestamp, staleness, excessive uncertainty, and low quality in a deterministic documented order with reason codes. | Unit + property tests |
+| TIM-03 | The two-state clock-offset filter shall predict within bounded finite time steps using a drift-process covariance, update offset observations with Joseph-form covariance, compute scalar innovation variance and Mahalanobis distance, and fail closed on singular/non-finite covariance or invalid time steps. | Unit + property tests |
+| TIM-04 | Out-of-gate innovations shall be rejected; consecutive rejections shall declare a per-source fault and quarantine its samples; only consistent samples actually fused shall be reported as accepted; recovery shall require the configured consecutive-hit hysteresis and emit a cleared fault event. | Unit + scenario simulation |
+| TIM-05 | Trust modes shall distinguish `INITIALIZING`, `LOCKED`, `HOLDOVER`, and latched `UNTRUSTED`. Source exclusion/quarantine, primary-reference staleness, rejected measurements, and protection-level exceedance shall report bounded holdover/degradation; covariance, holdover-horizon, clock, or filter/time limit violations shall latch `UNTRUSTED` until an explicit reset. | Unit + scenario simulation |
+| TIM-06 | Protection level shall equal the configured factor times offset standard deviation; holdover state shall be true when initialized and no primary reference has been accepted within the configured holdover threshold, and shall not be presented as a trusted timing solution in `UNTRUSTED`. | Unit |
+| TIM-07 | The timing scenario shall validate supervisor health around processing, publish trust/fault/recovery/health events through versioned runtime events, expose source online/stale/unknown health, end `DEGRADED` on supervisor fault even if not initialized, and stop fail-closed on supervisor fault or latched `UNTRUSTED`. | Unit + scenario tests |
+| TIM-08 | The deterministic seeded timing-offset simulation shall exercise offset noise, outages, timestamp offsets, and a primary-reference step fault by default, record summary and optional JSONL events labelled `sim` with a non-hardware note, exit `0` only for a final `LOCKED` mode, and fail closed on stale/future/outage/error configurations. | Unit + CLI tests |
+| TIM-09 | Runtime bootstrap shall use the `TIMINGINT` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
+| TIM-10 | The project shall document a passive timing bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated PPS/NTP/receiver/oscillator/system-clock/RF/bench/field use. | Documentation review |
 
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 | :--- | :--- |
-| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, receiver, socket, or network dependencies. |
+| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, socket, network, system-clock write, or actuator dependencies. |
 | N-02 | Public functions and dataclasses shall have type hints and deterministic behavior where practical. |
 | N-03 | Pure logic shall be covered by unit tests that run on a laptop without special hardware. |
 | N-04 | Runtime code shall fail safe on exceptions and lost links. |
 | N-05 | Documentation shall distinguish simulation, bench, and field evidence. |
-| N-06 | The repository shall remain buildable as five independent Python packages. |
+| N-06 | The repository shall remain buildable as six independent Python packages. |
 
 ## 4. Constraints and assumptions
 
@@ -141,16 +156,21 @@ receiver bench, field, or safety certification.
   comparable monotonic timestamps and defensible sigma/quality values. No GNSS receiver,
   antenna, serial adapter, coordinate conversion, time synchronization, odometry
   calibration, or real navigation capture is included or validated.
-- Field use and radio reception (including any future GNSS receiver work) are subject to
-  local law, airspace/spectrum rules, and the operator's safety and legal review. Do not
-  generate real GNSS interference.
+- The timing-integrity project assumes only configured primary/backup source-minus-local
+  clock offset reports in local offset seconds with comparable monotonic timestamps and
+  defensible uncertainty/quality values. No PPS/GNSS timing receiver, oscillator, serial
+  adapter, NTP/PTP network client, system-clock write, RF capture, traceable time
+  calibration, or real timing capture is included or validated.
+- Field use and radio reception (including any future GNSS or timing-receiver work) are
+  subject to local law, airspace/spectrum rules, and the operator's safety and legal
+  review. Do not generate real GNSS/RF interference or manipulate live timing services.
 - No trained model weights are guaranteed to be present in the repository.
 
 ## 5. Release acceptance gate
 
 A software release may be tagged only when:
 
-1. CI is green for all five packages on Python 3.10, 3.11, and 3.12.
+1. CI is green for all six packages on Python 3.10, 3.11, and 3.12.
 2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
    floor; strict `mypy` passes for all packages.
 3. README and safety docs match the code's actual limits.
