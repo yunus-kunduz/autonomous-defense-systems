@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "altitude-integrity"
-version = "0.14.0"
+version = "0.15.0"
 description = "Passive altitude and barometric-channel integrity monitor with deterministic simulation"
 readme = "README.md"
 requires-python = ">=3.10"

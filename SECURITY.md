@@ -14,9 +14,11 @@ corruption/false-trust/misleading untrusted navigation estimates, timing integri
 state corruption/false-lock/misleading holdover or untrusted timing estimates, acoustic
 bearing integrity state corruption/false-trust/misleading bearing estimates or raw-audio
 exposure, magnetic-heading integrity state corruption/false-trust/misleading heading
-estimates or unintended magnetometer/field-generation interface exposure, or altitude-
+estimates or unintended magnetometer/field-generation interface exposure, altitude-
 integrity state corruption/false-trust/misleading altitude estimates or unintended
-barometer/pressure-sensor/flight-controller interface exposure.
+barometer/pressure-sensor/flight-controller interface exposure, or attitude-integrity
+state corruption/false-trust/misleading attitude estimates or unintended IMU/gyroscope/
+accelerometer/magnetometer/flight-controller interface exposure.
 
 Report privately to the repository owner through GitHub's private vulnerability reporting
 or the contact listed in `CITATION.cff`. Include:
@@ -32,8 +34,9 @@ fix and coordinated disclosure.
 ## Credential handling
 
 - Use placeholder values in committed configuration.
-- Keep real Wi-Fi, Thinger.io, SinricPro, OTA, MAVLink, barometric/altitude, and
-  sensor-network credentials in local environment files that are excluded by `.gitignore`.
+- Keep real Wi-Fi, Thinger.io, SinricPro, OTA, MAVLink, barometric/altitude,
+  inertial/attitude, and sensor-network credentials in local environment files that are
+  excluded by `.gitignore`.
 - Rotate any credential that has ever been committed, even if the commit was later
   rewritten.
 - Do not paste secrets into issues, pull requests, screenshots, or logs.
@@ -44,11 +47,12 @@ A bug that can cause unintended payload arming, launcher discharge, motor spin-u
 transmission/interference, missed or spoofed perimeter alerts, corrupted navigation
 integrity/fault-exclusion/protection-level reporting, corrupted timing
 integrity/fault-exclusion/holdover reporting, magnetic-heading integrity/fault-exclusion
-reporting, altitude-integrity/fault-exclusion reporting, or loss of failsafe behavior is
-treated as safety-critical. Stop hardware/RF/timing/acoustic/magnetic/barometric testing and
-use the Safe/Arm, receive-only, passive navigation, passive timing, passive acoustic,
-passive magnetic, or passive altitude bring-up procedures in the relevant project README
-until the issue is resolved. The passive RF UDP gateway does
+reporting, altitude-integrity/fault-exclusion reporting, attitude-integrity/fault-exclusion
+reporting, or loss of failsafe behavior is
+treated as safety-critical. Stop hardware/RF/timing/acoustic/magnetic/barometric/inertial
+testing and use the Safe/Arm, receive-only, passive navigation, passive timing, passive
+acoustic, passive magnetic, passive altitude, or passive attitude bring-up procedures in the
+relevant project README until the issue is resolved. The passive RF UDP gateway does
 not yet provide datagram authentication/replay protection and must only be used on an
 isolated, authorized network. The navigation integrity monitor has no hardware/network
 interface and must never be used as the sole navigation source or connected to a control
@@ -65,4 +69,9 @@ monitor has no barometer/pressure-sensor driver, I2C/SPI, radar/lidar/GNSS/terra
 pressure-conversion, flight-controller, network, or control interface and must never be used
 as the sole altitude source or connected to barometer hardware, a flight controller/
 autopilot, an effector, or a control loop; do not interfere with airspace systems or retain
-raw pressure/temperature data or location/trajectory labels.
+raw pressure/temperature data or location/trajectory labels. The attitude-integrity monitor
+has no IMU/gyroscope/accelerometer/magnetometer driver, I2C/SPI, raw inertial acquisition,
+calibration/AHRS fusion, flight-controller, network, or control interface and must never be
+used as the sole attitude source or connected to inertial hardware, a flight controller/
+autopilot, an effector, or a control loop; do not interfere with airspace systems or retain
+raw inertial data or location/trajectory labels.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a ground patrol UGV, a passive RF perimeter fusion network, a read-only navigation integrity monitor, a read-only passive timing-integrity and holdover monitor, a read-only passive acoustic-bearing and microphone-channel integrity monitor, a read-only passive magnetic-heading and magnetometer-channel integrity monitor, and a read-only passive altitude and barometric-channel integrity monitor.">
+  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a ground patrol UGV, a passive RF perimeter fusion network, a read-only navigation integrity monitor, a read-only passive timing-integrity and holdover monitor, a read-only passive acoustic-bearing and microphone-channel integrity monitor, a read-only passive magnetic-heading and magnetometer-channel integrity monitor, a read-only passive altitude and barometric-channel integrity monitor, and a read-only passive attitude and inertial-channel integrity monitor.">
   <title>Autonomous Systems, Passive Sensor Integrity and Defense Research</title>
   <style>
     :root {
@@ -113,13 +113,14 @@
       <p class="lead">
         Autonomous perception, terminal guidance, counter-UAS, ground patrol, passive RF
         perimeter awareness, passive navigation integrity, passive timing-integrity,
-        passive acoustic-bearing, passive magnetic-heading, and passive altitude/barometric
-        integrity research. The repository contains nine independent hardware/software
-        prototypes with documented test and safety procedures.
+        passive acoustic-bearing, passive magnetic-heading, passive altitude/barometric,
+        and passive attitude/inertial-channel integrity research. The repository contains
+        ten independent hardware/software prototypes with documented test and safety
+        procedures.
       </p>
       <div class="actions">
         <a class="button primary" href="https://github.com/yunus-kunduz/autonomous-defense-systems">View source on GitHub</a>
-        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.14.0">v0.14.0 release</a>
+        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.15.0">v0.15.0 release</a>
         <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/LICENSE">MIT License</a>
       </div>
     </header>
@@ -155,13 +156,20 @@
       persistence, flight-controller, network, RF, actuator, or control interface; it is not
       a certified altimeter, vertical-navigation, terrain-awareness, or flight-control system
       and must never be used as the sole altitude source or connected to barometer hardware,
-      an autopilot, an effector, or a control loop. Validate hardware with
+      an autopilot, an effector, or a control loop. The attitude-integrity monitor is a
+      read-only, simulation-only monitor with no IMU, gyroscope, accelerometer, or magnetometer
+      driver, I2C/SPI bus, raw inertial-sample acquisition, gyro integration,
+      calibration/AHRS fusion, magnetometer/GNSS aiding, flight-controller, network, RF,
+      actuator, or control interface; it is not a certified AHRS, attitude-integrity,
+      navigation, or flight-control system and must never be used as the sole attitude source
+      or connected to inertial hardware, an autopilot, an effector, or a control loop. Validate
+      hardware with
       propellers/payloads removed and wheels raised before any field test, follow all local
       laws and airspace/radio/privacy rules, and never generate real GNSS/RF/acoustic/magnetic
-      interference, record raw audio/pressure or personal/location data, manipulate live
-      timing services, target/surveil people, generate/cancel magnetic fields, target
-      magnetic anomalies, interfere with airspace systems, or connect an altitude monitor to
-      a flight-control loop.
+      interference, record raw audio/pressure/inertial or personal/location data, manipulate
+      live timing services, target/surveil people, generate/cancel magnetic fields, target
+      magnetic anomalies, interfere with airspace systems, or connect an altitude or attitude
+      monitor to a flight-control loop.
     </div>
 
     <section>
@@ -322,6 +330,26 @@
           </div>
           <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/09-passive-altitude-integrity-monitor">Open project →</a>
         </article>
+
+        <article class="card">
+          <div class="number">10</div>
+          <h2>Passive Attitude Integrity Monitor</h2>
+          <p>
+            Passive read-only local quaternion-attitude integrity simulation with intrinsic
+            Z-Y-X yaw-pitch-roll observations, geodesic residuals, robust pair-seeded
+            multi-channel solving, measurement gating, inertial-channel fault
+            declaration/quarantine/recovery, channel health, attitude uncertainty/jump
+            limits, and latched fail-closed <code>UNTRUSTED</code> behavior—with no IMU
+            driver, raw inertial acquisition, flight controller, or airspace interference.
+          </p>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">Quaternion Attitude</span>
+            <span class="tag">Robust Solver</span>
+            <span class="tag">Read-Only</span>
+          </div>
+          <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/10-passive-attitude-integrity-monitor">Open project →</a>
+        </article>
       </div>
     </section>
 
@@ -341,6 +369,7 @@
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0006-acoustic-bearing-safety-architecture.md">Acoustic-bearing safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0007-magnetic-heading-safety-architecture.md">Magnetic-heading safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0008-altitude-integrity-safety-architecture.md">Altitude-integrity safety architecture decision record</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0009-attitude-integrity-safety-architecture.md">Attitude-integrity safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md">UGV bring-up and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md">Passive RF receive-only bring-up and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/README.md">Passive RF perimeter README</a></li>
@@ -354,6 +383,8 @@
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md">Passive magnetic bring-up and evidence-boundary checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/09-passive-altitude-integrity-monitor/README.md">Altitude-integrity monitor README</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md">Passive altitude bring-up and evidence-boundary checklist</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/10-passive-attitude-integrity-monitor/README.md">Attitude-integrity monitor README</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md">Passive attitude bring-up and evidence-boundary checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md">UAV preflight and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/architecture_and_math.md">IBVS architecture and control math</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/CITATION.cff">Citation metadata</a></li>
