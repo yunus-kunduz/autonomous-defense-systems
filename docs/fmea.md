@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the seven research prototypes. It complements
+This is a lightweight design-review FMEA for the eight research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -99,7 +99,21 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | A-08 | Read-only monitor is connected to audio capture/raw-audio storage, network, surveillance/targeting, or effector/control loop | Privacy/legal violation, unsafe action, or data leak | 5 | 1 | 1 | 5 | No capture/recording/network/control API; architecture tests forbid audio/network/hardware imports and send/GPIO/capture calls; checklist forbids raw-audio persistence, surveillance/targeting, acoustic interference, and control integration | Architecture test + code review; process control |
 | A-09 | Coordinate-frame, sign, reference-microphone, array-geometry, or uncertainty-scale mismatch enters a real array | Biased/misassociated bearing estimates | 4 | 3 | 2 | 24 | Documented `tdoa_i = -(delta_p_i · u)/c`, east/north metres, compass bearing and reference mic; finite/timestamp/sigma/quality gates; bring-up checklist requires calibration review | Unit + simulation; bench calibration required |
 
-## 8. Review checklist
+## 8. Project 08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| M-01 | Stale, future, unknown, duplicate, over-uncertain, low-quality, or implausible-magnitude field sample enters the solver | Corrupted heading state or overconfident trust | 4 | 3 | 1 | 12 | Deterministic pre-solver measurement gate with stable reasons; finite validation; local channel membership/uniqueness checks; field-magnitude gate; accepted-sample health only | Unit + property tests |
+| M-02 | Large single-channel field-vector bias or outlier pulls the heading solution | Wrong heading reported as monitoring | 4 | 3 | 2 | 24 | Exhaustive two-observation seed selection maximizing inliers and minimizing capped normalized residual; hard residual inlier gate; Huber IRLS; uncertainty/jump latch; vector step-bias simulation | Unit + simulation; magnetometer calibration required |
+| M-03 | Healthy channel falsely quarantined or oscillates across fault/recovery thresholds | Unnecessary degraded mode or chatter | 3 | 3 | 2 | 18 | Configurable residual thresholds, declaration streak, recovery hits; quarantine hysteresis including initialization residual rejection; cleared-fault events; recovery simulation | Unit + simulation; tuning against real magnetometer noise pending |
+| M-04 | Implausible field, non-finite numerical state, duplicate channels, or insufficient inliers produces an invalid heading | Unsafe trust in invalid field data | 5 | 1 | 1 | 5 | Minimum three unique channels, finite/uncertainty/magnitude validation, non-finite accumulator/weight/covariance checks, fail-closed `HeadingError`/latched `UNTRUSTED` | Unit + property tests |
+| M-05 | Heading uncertainty exceedance, heading jump, or solver failure is not latched or latched snapshot still exposes heading metrics | False trusted heading / unsafe confidence | 5 | 2 | 2 | 20 | `max_heading_std_deg`/`heading_jump_gate_deg`/solver errors latch `UNTRUSTED`; latched snapshot omits heading metrics; scenario stops and exits non-zero | Unit + scenario tests |
+| M-06 | Stale/faulted supervisor is not honored before a scan or final mode misreports it | Monitoring continues with untrusted input | 4 | 2 | 1 | 8 | Scenario checks supervisor each step; supervisor fault produces final `DEGRADED` precedence; `UNTRUSTED` stops loop; no magnetometer/actuator/control output interface | Unit + scenario tests |
+| M-07 | Magnetic simulation is mistaken for magnetometer, calibrated-compass, magnetic-bench, field, anomaly-detection, RF, or navigation evidence | Unsafe confidence / operational use | 5 | 2 | 2 | 20 | `sim` evidence label, explicit non-magnetometer/non-field-generation summary note, README/checklist boundary, no magnetometer hardware or driver included | Tests + documentation review; bench required |
+| M-08 | Read-only monitor is connected to a magnetometer driver/I2C/SPI bus, field generator/coil, network, anomaly targeting, or effector/control loop | Unsafe action, interference, or surveillance/privacy violation | 5 | 1 | 1 | 5 | No driver/field-generation/network/control API; architecture tests forbid magnetometer/I2C/hardware/network imports and send/GPIO/field calls; checklist forbids field generation/cancellation, anomaly targeting, and control integration | Architecture test + code review; process control |
+| M-09 | Axis, sign, declination, unit, channel-alignment, or uncertainty-scale mismatch enters a real magnetometer setup | Biased/misassociated heading estimates | 4 | 3 | 2 | 24 | Documented `bx = H cos(psi - delta)`, `by = -H sin(psi - delta)`, µT units, body-forward/right axes, east-positive declination, and isotropic uncertainty; finite/timestamp/sigma/quality/magnitude gates; bring-up checklist requires calibration review | Unit + simulation; bench calibration required |
+
+## 9. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
@@ -116,8 +130,11 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 - [ ] Acoustic-monitor changes preserve the read-only/no-audio-capture/no-network boundary,
       fail-closed bearing-integrity/`UNTRUSTED` latch, and simulation-versus-hardware
       distinction.
+- [ ] Magnetic-monitor changes preserve the read-only/no-magnetometer-hardware/no-field-
+      generation/no-network boundary, fail-closed heading-integrity/`UNTRUSTED` latch, and
+      simulation-versus-hardware distinction.
 
-## 9. Limitations
+## 10. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
 reliability, aviation, motor-vehicle, medical-device, RF/spectrum, or navigation-safety
@@ -140,4 +157,9 @@ bearing project has no audio-capture front end, raw-audio persistence, microphon
 hardware, waveform/near-field model, privacy/legal collection review, or certified
 localization guarantee; any passive acoustic bench integration requires separate safety,
 privacy, legal, and hardware review, must not record raw audio or target/surveil people or
-generate acoustic interference, and must never drive an effector or control loop.
+generate acoustic interference, and must never drive an effector or control loop. The
+magnetic heading project has no magnetometer driver, I2C/SPI access, sensor calibration,
+hard/soft-iron or tri-axial tilt model, field generator/coil, magnetic-anomaly detection, or
+certified compass/navigation guarantee; any passive magnetic bench integration requires
+separate safety, privacy, legal, and hardware review, must not generate/cancel magnetic
+fields or target anomalies/surveil people, and must never drive an effector or control loop.

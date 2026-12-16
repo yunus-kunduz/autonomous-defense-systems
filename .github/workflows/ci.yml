@@ -28,6 +28,7 @@ jobs:
           - 05-navigation-integrity-monitor
           - 06-passive-timing-integrity-monitor
           - 07-passive-acoustic-bearing-monitor
+          - 08-passive-magnetic-heading-monitor
         python-version: ["3.10", "3.11", "3.12"]
         include:
           - project: 01-autonomous-ibvs-uav
@@ -44,6 +45,8 @@ jobs:
             package: timing_integrity
           - project: 07-passive-acoustic-bearing-monitor
             package: acoustic_bearing
+          - project: 08-passive-magnetic-heading-monitor
+            package: magnetic_heading
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -77,6 +80,8 @@ jobs:
             mypy src/timing_integrity src/sim_timing_integrity.py
           elif [ "${{ matrix.project }}" = "07-passive-acoustic-bearing-monitor" ]; then
             mypy src/acoustic_bearing src/sim_acoustic_bearing.py
+          elif [ "${{ matrix.project }}" = "08-passive-magnetic-heading-monitor" ]; then
+            mypy src/magnetic_heading src/sim_magnetic_heading.py
           else
             mypy src/${{ matrix.package }}
           fi
@@ -105,6 +110,8 @@ jobs:
             package: timing_integrity
           - project: 07-passive-acoustic-bearing-monitor
             package: acoustic_bearing
+          - project: 08-passive-magnetic-heading-monitor
+            package: magnetic_heading
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -138,4 +145,7 @@ jobs:
           fi
           if [ "${{ matrix.project }}" = "07-passive-acoustic-bearing-monitor" ]; then
             python -c "import sim_acoustic_bearing"
+          fi
+          if [ "${{ matrix.project }}" = "08-passive-magnetic-heading-monitor" ]; then
+            python -c "import sim_magnetic_heading"
           fi

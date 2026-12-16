@@ -1,6 +1,6 @@
 # System Requirements and Acceptance Criteria
 
-This document converts the seven prototypes into explicit, testable requirements. It is
+This document converts the eight prototypes into explicit, testable requirements. It is
 the baseline for the architecture, test plan, and release checklist. Requirements marked
 `SIM` are verifiable in simulation; requirements marked `BENCH`/`FIELD` require hardware.
 
@@ -15,10 +15,12 @@ the baseline for the architecture, test plan, and release checklist. Requirement
 | 05 — Navigation Integrity Monitor | Research prototype for passive, read-only planar GNSS/odometry fusion, innovation gating, fault exclusion/recovery, and navigation-trust reporting | GNSS/RF transmission, jamming, spoofing, interception, receiver/antenna/odometry hardware integration, guidance or actuator commands, certified or sole-source navigation |
 | 06 — Passive Timing-Integrity and Holdover Monitor | Research prototype for passive, read-only local timing-offset monitoring, bounded two-state clock filtering, source exclusion/recovery, holdover reporting, and timing-trust error reporting | PPS/GNSS timing receiver or oscillator integration, NTP/PTP network queries, RF transmission/capture, jamming, spoofing, interception, system-clock writes, clock discipline, actuator/control commands, certified timing or time-transfer guarantees |
 | 07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor | Research prototype for passive, read-only planar TDOA bearing solving, measurement gating, channel fault quarantine/recovery, channel health, and acoustic-bearing trust reporting | Audio capture or raw-waveform persistence, microphone/array hardware integration, waveform/near-field acoustic localization, RF/network transmit or interception, jamming or acoustic interference, actuator/control/effector commands, surveillance/targeting, certified acoustic or localization guarantees |
+| 08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor | Research prototype for passive, read-only planar horizontal magnetic-field heading solving, measurement gating, channel fault quarantine/recovery, channel health, and magnetic-heading trust reporting | Magnetometer hardware access or I2C/SPI drivers, magnetic-field generation/cancellation, coil/demagnetizer control, magnetic-anomaly detection, surveillance/targeting, RF/network transmit or interception, jamming, actuator/control/effector commands, certified compass/navigation guarantees |
 
-All seven projects are **research/education artifacts**. A successful unit test,
+All eight projects are **research/education artifacts**. A successful unit test,
 simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, timing
-receiver/oscillator bench, acoustic-array/microphone bench, field, or safety certification.
+receiver/oscillator bench, acoustic-array/microphone bench, magnetometer/magnetic-bench,
+field, or safety certification.
 
 ## 2. Functional requirements
 
@@ -142,16 +144,31 @@ receiver/oscillator bench, acoustic-array/microphone bench, field, or safety cer
 | ACO-09 | Runtime bootstrap shall use the `ACOUSTIC` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
 | ACO-10 | The project shall document a passive acoustic bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated audio, microphone/array, waveform, RF, bench, field, SITL, and localization use. | Documentation review |
 
+### 2.9 Project 08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| MAG-01 | The project shall be passive and read-only: core, adapters, scenario, and entry point shall have no magnetometer-driver, I2C/SPI, field-generation/cancellation, coil, network, socket, RF, serial, actuator, or control-command interface, and shall not detect/target anomalies or surveil people. | Unit + architecture test + code review |
+| MAG-02 | Field observations shall use validated finite local body-frame horizontal components `(bx_ut, by_ut)` in microtesla, positive isotropic component uncertainty, and quality in `(0, 1]` for locally configured unique channels (minimum three). The convention `bx = H cos(psi - delta)`, `by = -H sin(psi - delta)`, magnetic heading `atan2(-by, bx)`, and east-positive true-heading addition shall be documented; the gate shall reject invalid clock, unknown channel, duplicate channel, future timestamp, staleness, excessive uncertainty, low quality, and implausible field magnitude in a deterministic order with reason codes. | Unit + property tests |
+| MAG-03 | The robust multi-channel solver shall exhaustively seed from every two-observation pair, maximize residual inliers then minimize capped squared normalized vector residual, hard-exclude residuals beyond the gate, and refine with Huber IRLS weighted component means. It shall fail closed on invalid observations, implausible field magnitude, non-finite accumulator/weight/covariance, or insufficient inliers, and report true heading, heading std, inlier residual RMS, consensus field vector/strength, and inlier/total counts. | Unit + property tests |
+| MAG-04 | Channel residuals beyond the fault threshold shall reject the observation including during initialization; consecutive steady-state rejects shall declare a per-channel fault and quarantine that channel; only observations actually accepted into the solved heading shall be reported as accepted; recovery shall require configured consecutive hits within the recovery residual threshold and emit a cleared-fault event. | Unit + scenario simulation |
+| MAG-05 | Trust modes shall distinguish `INITIALIZING`, `MONITORING`, `DEGRADED`, and latched `UNTRUSTED`. Channel exclusion/quarantine, heading std above the alert limit, or rejected measurements shall report `DEGRADED`; initial or steady-state heading std above the max, heading jump beyond the gate, residual-gate initialization failure, solver/inlier failure, or invalid clock shall latch `UNTRUSTED` until explicit reset. | Unit + scenario simulation |
+| MAG-06 | An `UNTRUSTED` snapshot shall omit heading metrics while preserving available channel ages and fault context; the scenario shall stop on `UNTRUSTED` and report `UNTRUSTED` final-state precedence, `DEGRADED` on supervisor fault or persistent degraded final mode, `INITIALIZING` when uninitialized, and `COMPLETE` only when ending `MONITORING`. | Unit + scenario tests |
+| MAG-07 | The magnetic-heading scenario shall validate supervisor health around every scan, publish trust/fault/recovery/health events through versioned runtime events, expose channel online/stale/unknown health, end `DEGRADED` on supervisor fault even if not initialized, and stop fail-closed on supervisor fault or latched `UNTRUSTED`. | Unit + scenario tests |
+| MAG-08 | The deterministic seeded magnetic simulation shall exercise horizontal-field vector noise, true-heading motion, declination, timestamp offsets, channel outages, and a channel vector step bias by default, record summary and optional JSONL events labelled `sim` with a non-magnetometer/non-field-generation note, exit `0` only for `COMPLETE` plus `MONITORING`, and fail closed on stale/future/outage/fault/error configurations. | Unit + CLI tests |
+| MAG-09 | Runtime bootstrap shall use the `MAGNETIC` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
+| MAG-10 | The project shall document a passive magnetic bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated magnetometer hardware, calibration, magnetic-bench/field, anomaly-detection, RF, and navigation use. | Documentation review |
+
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 | :--- | :--- |
-| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, audio/microphone hardware, socket, network, system-clock write, or actuator dependencies. |
+| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, timing receiver, audio/microphone, magnetometer/field-generation hardware, socket, network, system-clock write, or actuator dependencies. |
 | N-02 | Public functions and dataclasses shall have type hints and deterministic behavior where practical. |
 | N-03 | Pure logic shall be covered by unit tests that run on a laptop without special hardware. |
 | N-04 | Runtime code shall fail safe on exceptions and lost links. |
 | N-05 | Documentation shall distinguish simulation, bench, and field evidence. |
-| N-06 | The repository shall remain buildable as seven independent Python packages. |
+| N-06 | The repository shall remain buildable as eight independent Python packages. |
 
 ## 4. Constraints and assumptions
 
@@ -183,18 +200,27 @@ receiver/oscillator bench, acoustic-array/microphone bench, field, or safety cer
   microphone array, audio-capture front end, raw audio/waveform processing, acoustic
   calibration, privacy/legal review for acoustic collection, near-field/multipath model,
   serial/network adapter, or real acoustic capture is included or validated.
-- Field use, radio reception, and acoustic testing (including any future GNSS,
-  timing-receiver, microphone-array, or audio work) are subject to local law,
-  airspace/spectrum/privacy rules, and the operator's safety and legal review. Do not
-  generate real GNSS/RF/acoustic interference, manipulate live timing services, record raw
-  audio or personal data, or use any prototype for surveillance/targeting/effector control.
+- The magnetic-heading project assumes only configured, aligned, calibrated body-frame
+  horizontal-field components `(bx_ut, by_ut)` in microtesla from local read-only channels
+  with comparable monotonic timestamps, positive isotropic component uncertainty, and
+  quality values, plus a documented east-positive declination. No magnetometer driver,
+  I2C/SPI bus, sensor calibration, hard/soft-iron compensation, tri-axial tilt model,
+  magnetic-anomaly model, field generator/coil, bench/field characterization, or real
+  magnetometer capture is included or validated.
+- Field use, radio reception, acoustic testing, and magnetic work (including any future
+  GNSS, timing-receiver, microphone-array, audio, magnetometer, or magnetic-bench work) are
+  subject to local law, airspace/spectrum/privacy rules, and the operator's safety and legal
+  review. Do not generate real GNSS/RF/acoustic/magnetic interference, drive coils or field
+  generators, manipulate live timing services, record raw audio or personal/location data,
+  detect magnetic anomalies, or use any prototype for surveillance/targeting/effector
+  control.
 - No trained model weights are guaranteed to be present in the repository.
 
 ## 5. Release acceptance gate
 
 A software release may be tagged only when:
 
-1. CI is green for all seven packages on Python 3.10, 3.11, and 3.12.
+1. CI is green for all eight packages on Python 3.10, 3.11, and 3.12.
 2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
    floor; strict `mypy` passes for all packages.
 3. README and safety docs match the code's actual limits.

@@ -25,6 +25,7 @@ install-dev:
 	$(PYTHON) -m pip install -e "05-navigation-integrity-monitor[dev]"
 	$(PYTHON) -m pip install -e "06-passive-timing-integrity-monitor[dev]"
 	$(PYTHON) -m pip install -e "07-passive-acoustic-bearing-monitor[dev]"
+	$(PYTHON) -m pip install -e "08-passive-magnetic-heading-monitor[dev]"
 
 format:
 	$(RUFF) format .
@@ -41,6 +42,7 @@ typecheck:
 	cd 05-navigation-integrity-monitor && $(MYPY) src/nav_integrity src/sim_nav_integrity.py
 	cd 06-passive-timing-integrity-monitor && $(MYPY) src/timing_integrity src/sim_timing_integrity.py
 	cd 07-passive-acoustic-bearing-monitor && $(MYPY) src/acoustic_bearing src/sim_acoustic_bearing.py
+	cd 08-passive-magnetic-heading-monitor && $(MYPY) src/magnetic_heading src/sim_magnetic_heading.py
 
 test:
 	cd 01-autonomous-ibvs-uav && $(PYTEST) $(COV)
@@ -50,6 +52,7 @@ test:
 	cd 05-navigation-integrity-monitor && $(PYTEST) $(COV)
 	cd 06-passive-timing-integrity-monitor && $(PYTEST) $(COV)
 	cd 07-passive-acoustic-bearing-monitor && $(PYTEST) $(COV)
+	cd 08-passive-magnetic-heading-monitor && $(PYTEST) $(COV)
 
 mutation:
 	cd 01-autonomous-ibvs-uav && $(MUTMUT) run
@@ -59,5 +62,6 @@ mutation:
 	cd 05-navigation-integrity-monitor && $(MUTMUT) run
 	cd 06-passive-timing-integrity-monitor && $(MUTMUT) run
 	cd 07-passive-acoustic-bearing-monitor && $(MUTMUT) run
+	cd 08-passive-magnetic-heading-monitor && $(MUTMUT) run
 
 check: lint typecheck test

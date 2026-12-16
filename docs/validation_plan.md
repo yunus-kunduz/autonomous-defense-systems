@@ -6,9 +6,9 @@
 | :--- | :--- | :--- |
 | Unit | Pure decision logic and limits | Laptop / CI |
 | Replay | Detector behavior on recorded or synthetic frames | Laptop |
-| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, passive timing-offset/holdover integrity, passive planar-wavefront acoustic-bearing integrity, and safety-gate integration | Laptop / pure Python |
+| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, passive timing-offset/holdover integrity, passive planar-wavefront acoustic-bearing integrity, passive horizontal-field magnetic-heading integrity, and safety-gate integration | Laptop / pure Python |
 | SITL | MAVLink + guidance + synthetic camera integration | ArduPilot SITL / Gazebo |
-| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, passive navigation-source, passive timing-source, and passive acoustic-array/TDOA behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF, authorized non-interfering navigation setup, read-only timing-source setup with no system-clock write, and read-only acoustic-array setup with no raw-audio capture/persistence and privacy/legal/safety review |
+| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, passive navigation-source, passive timing-source, passive acoustic-array/TDOA, and passive magnetometer-channel/field-vector behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF, authorized non-interfering navigation setup, read-only timing-source setup with no system-clock write, read-only acoustic-array setup with no raw-audio capture/persistence and privacy/legal/safety review, and read-only magnetometer-channel setup with no field generation/cancellation or anomaly targeting and privacy/legal/safety/hardware review |
 | Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety/spectrum review |
 
 A lower level never substitutes for a higher level when hardware behavior is claimed.
@@ -56,7 +56,7 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Navigation filter | Bounded prediction, Joseph updates, 2D innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | NAV-03 |
 | Navigation integrity | Nominal fusion, fault declaration, quarantine/recovery hysteresis, stale/PL degradation, latched `UNTRUSTED`, reset | NAV-04…NAV-06 |
 | Navigation scenario/simulation | Default fault/recovery, supervisor degradation/initializing precedence, untrusted loop stop, stale/empty/outage faults, summary/JSONL, CLI fail-closed | NAV-07…NAV-09 |
-| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket/audio-capture imports; gateway imports socket lazily and has no transmit calls; navigation, timing, and acoustic code have no actuator/network/RF/clock-write/raw-audio seam | N-01, RF-01, NAV-01, TIM-01, ACO-01 |
+| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket/audio-capture/magnetometer-driver imports; gateway imports socket lazily and has no transmit calls; navigation, timing, acoustic, and magnetic code have no actuator/network/RF/clock-write/raw-audio/field-generation seam | N-01, RF-01, NAV-01, TIM-01, ACO-01, MAG-01 |
 | Timing clock math/gate | Finite offset/age validation, sample/spec validation, deterministic rejection reasons/order, source health online/stale/unknown | TIM-02 |
 | Timing clock filter | Bounded prediction, Joseph offset updates, scalar innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | TIM-03 |
 | Timing integrity | Locked initialization, fault declaration, quarantine/recovery hysteresis, primary staleness/holdover, protection-level degradation, covariance/holdover latches, reset | TIM-04…TIM-06 |
@@ -67,6 +67,11 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Acoustic integrity | Initialization, channel residual declaration, quarantine/recovery hysteresis, bearing uncertainty/jump latches, invalid-clock latch, latched snapshot metrics omission, reset | ACO-04…ACO-06 |
 | Acoustic scenario/simulation | Default channel fault/recovery, supervisor degradation precedence, untrusted loop stop, stale/future/jump/initial-uncertainty/persistent-fault/outage paths, summary/JSONL, CLI fail-closed | ACO-07…ACO-09 |
 | Acoustic architecture | No audio/microphone/network/socket/os/subprocess or actuator seam; no waveform/raw-audio/transmit capture calls; acoustic simulation read-only and labels non-audio/non-hardware `sim` evidence | ACO-01, ACO-10 |
+| Magnetic geometry/gate | Horizontal-field vector/heading/declination geometry, wrap, minimum/channel uniqueness validation, deterministic observation/spec rejection reasons/order, field-magnitude gate, channel health online/stale/unknown | MAG-02 |
+| Magnetic robust solver | Exact headings, exhaustive pair seeding with outlier rejection, Huber IRLS, implausible/non-finite/invalid/sufficient-inlier failures, custom config, linearized heading std and inlier residual RMS | MAG-03 |
+| Magnetic integrity | Initialization residual rejection, channel residual declaration, quarantine/recovery hysteresis, heading uncertainty/jump latches, invalid-clock/residual-gate latch, latched snapshot metrics omission, reset | MAG-04…MAG-06 |
+| Magnetic scenario/simulation | Default channel vector fault/recovery, supervisor degradation precedence, untrusted loop stop, stale/future/jump/initial-uncertainty/persistent-fault/outage paths, summary/JSONL, CLI fail-closed | MAG-07…MAG-09 |
+| Magnetic architecture | No magnetometer-driver/I2C/SPI/field-generation/network/socket/os/subprocess or actuator seam; no GPIO/PWM/send/coil-driver calls; magnetic simulation read-only and labels non-magnetometer/non-field-generation `sim` evidence | MAG-01, MAG-10 |
 
 Run locally:
 
@@ -86,15 +91,19 @@ receive-only UDP parsing/error seams, deterministic GNSS/odometry simulation, pl
 filter/integrity gating, navigation fault exclusion/recovery, deterministic timing-offset
 simulation, two-state clock-offset filter/integrity gating, timing fault exclusion/
 holdover recovery, deterministic planar-wavefront acoustic-bearing simulation, robust
-far-field TDOA solving, and acoustic channel fault exclusion/recovery; hardware,
-navigation receiver, timing receiver, acoustic-array/microphone, and RF entry points are
-validated by bench procedures instead of unit coverage. Concrete MAVLink/camera/ToF/servo/
+far-field TDOA solving, acoustic channel fault exclusion/recovery, deterministic
+horizontal-field magnetic-heading simulation, robust multi-channel heading solving, and
+magnetic channel fault exclusion/recovery; hardware, navigation receiver, timing receiver,
+acoustic-array/microphone, magnetometer/magnetic-bench, and RF entry points are validated
+by bench procedures instead of unit coverage. Concrete MAVLink/camera/ToF/servo/
 serial adapters are tested with fake underlying objects only, and the RF UDP gateway is
 tested only with fake sockets. Scenario tests, UGV simulation, RF simulation, navigation
-simulation, timing simulation, and acoustic simulation use only in-memory adapters,
-synthetic/simulated inputs, and kinematic/bearing/GNSS-odometry/clock-offset/TDOA models;
-they are not SITL, bench, driving, RF hardware, navigation receiver, timing receiver,
-microphone/acoustic-array hardware, raw-audio, or field evidence.
+simulation, timing simulation, acoustic simulation, and magnetic simulation use only
+in-memory adapters, synthetic/simulated inputs, and
+kinematic/bearing/GNSS-odometry/clock-offset/TDOA/horizontal-field models; they are not
+SITL, bench, driving, RF hardware, navigation receiver, timing receiver,
+microphone/acoustic-array hardware, raw-audio, magnetometer/field-generation hardware, or
+field evidence.
 
 ## 2.1 Mutation testing
 
@@ -107,9 +116,10 @@ python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
                       -e "02-helmet-cuas-net-launcher[dev,mutation]" \
                       -e "03-autonomous-ground-patrol-ugv[dev,mutation]" \
                       -e "04-passive-rf-perimeter[dev,mutation]" \
-                      -e "05-navigation-integrity-monitor[dev,mutation]" \\
-                      -e "06-passive-timing-integrity-monitor[dev,mutation]" \\
-                      -e "07-passive-acoustic-bearing-monitor[dev,mutation]"
+                      -e "05-navigation-integrity-monitor[dev,mutation]" \
+                      -e "06-passive-timing-integrity-monitor[dev,mutation]" \
+                      -e "07-passive-acoustic-bearing-monitor[dev,mutation]" \
+                      -e "08-passive-magnetic-heading-monitor[dev,mutation]"
 make mutation
 ```
 
@@ -117,14 +127,15 @@ The configured targets cover geometry/guidance, payload/trigger gates, UGV drive
 obstacle/safety/mission gates, passive RF geometry/measurement/triangulation/tracker/
 perimeter logic, navigation geometry/measurement gate/Kalman filter/integrity monitor,
 timing clock math/measurement gate/clock filter/integrity monitor, acoustic clock math/
-array geometry/solver/TDOA measurement gate/integrity monitor, and runtime
+array geometry/solver/TDOA measurement gate/integrity monitor, magnetic clock math/
+horizontal-field geometry/heading solver/measurement gate/integrity monitor, and runtime
 session/supervisor code. The architecture test is excluded from the mutant run
 because mutmut injects its own import trampoline; architecture is still checked by the
 normal suite.
 
 Local baseline (mutmut 3.10.0, Python 3.12; Projects 01–02 at v0.7.0, Project 03 added in
 v0.8.0, Project 04 added in v0.9.0, Project 05 added in v0.10.0, Project 06 added in
-v0.11.0, Project 07 added in v0.12.0):
+v0.11.0, Project 07 added in v0.12.0, Project 08 added in v0.13.0):
 
 | Project | Killed | Total | Killed share |
 | :--- | ---: | ---: | ---: |
@@ -135,6 +146,7 @@ v0.11.0, Project 07 added in v0.12.0):
 | 05 | 1777 | 2061 | 86.2% |
 | 06 | 1732 | 1872 | 92.5% |
 | 07 | 2022 | 2442 | 82.8% |
+| 08 | 2027 | 2491 | 81.4% |
 
 Project 03 was added in v0.8.0 with mutation targets covering its kinematics, guidance,
 route, geofence, obstacle guard, safety gate, mission state machine, session, and
@@ -164,11 +176,22 @@ argument variants (`strict=None`, omitted optional arguments), plus dataclass va
 message and small reset/process/solver internal-state variants not distinguished by
 current tests. The 6 timeouts are in `predict_tdoa_s`; the suspicious mutant changes
 `_last_timestamp_s` to `None` in an initializing process path and is not counted as
-killed. No additional targeted tests were added after this baseline; remaining survivors
-should be reviewed before treating mutation coverage as a fault-detection measure. The
-baseline is not used as a release gate. Baselines were recorded locally with the same
-mutmut/Python versions. Mutation testing is a baseline/review aid, not evidence of
-hardware, flight, launcher, driving, RF, navigation, timing, acoustic, or field safety.
+killed. Project 08 targets clock math, horizontal-field geometry/heading solver, field-vector
+measurement gating/health, magnetic integrity/fault exclusion, session, and supervisor. Its
+local baseline recorded 2027 killed and 422 surviving mutants out of 2491 (81.4%), with 41
+timeouts and 1 tool-classified suspicious mutant, no skipped mutants. A first-pass survivor
+triage found survivors predominantly in validation/diagnostic text and `require_finite`
+labels, error-detail/`None` arguments, equivalent optional/default or `strict=None`
+variants, and dataclass-validation messages, with smaller reset/process/solver internal-state
+variants not distinguished by current tests. The 41 timeouts are in dataclass
+validation-label mutants (`HeadingSolverConfig.__post_init__` and
+`MagneticObservation.__post_init__`); the suspicious mutant removes the `bx_ut` error detail
+in `solve_heading` and is not counted as killed. No additional targeted tests were added
+after this baseline; remaining survivors should be reviewed before treating mutation
+coverage as a fault-detection measure. The baseline is not used as a release gate.
+Baselines were recorded locally with the same mutmut/Python versions. Mutation testing is a
+baseline/review aid, not evidence of hardware, flight, launcher, driving, RF, navigation,
+timing, acoustic, magnetic, or field safety.
 
 ## 2.2 Fault-injection matrix
 
@@ -209,6 +232,10 @@ hardware, flight, launcher, driving, RF, navigation, timing, acoustic, or field 
 | Acoustic channel residual bias/outlier | Pair-seeded solver/limit rejects outlier; repeated residual rejects declare and quarantine channel; recover only after consecutive recovery hits |
 | Acoustic degenerate array/solver failure, uncertainty exceedance, or bearing jump | Solver/geometry/limit failures latch `UNTRUSTED` with bearing metrics omitted; scenario stops and exits nonzero |
 | Invalid acoustic CLI/monitor configuration | Entry point exits `2`; invalid snapshot/monitor state raises and fails closed with no audio-capture or output/actuator path available |
+| Stale/future/unknown/duplicate/over-uncertain/low-quality/implausible-magnitude magnetic field sample | Magnetic gate rejects with stable reason; no solver update or accepted count; monitor remains `INITIALIZING` when no scan initializes |
+| Magnetic channel vector residual bias/outlier | Pair-seeded solver/limit rejects outlier including during initialization; repeated residual rejects declare and quarantine channel; recover only after consecutive recovery hits |
+| Magnetic invalid solver/heading uncertainty exceedance/heading jump/invalid clock | Invalid observation, magnitude, non-finite solver/limit failures latch `UNTRUSTED` with heading metrics omitted; scenario stops and exits nonzero |
+| Invalid magnetic CLI/monitor configuration | Entry point exits `2`; invalid snapshot/monitor state raises and fails closed with no magnetometer-driver/field-generation or output/actuator path available |
 
 ## 3. UGV kinematic simulation (Project 03)
 
@@ -390,6 +417,47 @@ raw-audio storage, network, RF, or actuator output exists; coordinates are local
 east/north metres, TDOA observations are local scalars, and no waveform/microphone/array or
 localization claim is made. Acoustic bench work must follow the
 [bring-up and evidence-boundary checklist](../07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
+
+## 3.6 Magnetic-heading simulation (Project 08)
+
+This is deterministic horizontal magnetic-field vector simulation only, not magnetometer
+hardware access, sensor calibration, magnetic-bench/field, anomaly-detection, RF, SITL, or
+navigation-certification evidence. The package and simulation use only the Python standard
+library and have no magnetometer-driver, I2C/SPI, field-generation/cancellation, coil,
+anomaly-targeting, network, RF, or control/actuator interface.
+
+1. From `08-passive-magnetic-heading-monitor/`, install the dev extra and run:
+   ```bash
+   python3 src/sim_magnetic_heading.py --steps 100 --dt 0.25 --output logs/sim/summary.json
+   ```
+2. Set `MAGNETIC_EVENT_LOG=logs/sim/events.jsonl` to record the event stream; set
+   `MAGNETIC_CODE_REVISION` when running outside a git checkout.
+3. Confirm the default run emits one `MAG2` channel-fault declaration, one recovery, three
+   mode events, `highest_mode: "DEGRADED"`, finishes `final_state: "COMPLETE"` plus
+   `final_mode: "MONITORING"`, and exits `0`. Record seed, channel count/axes, initial
+   heading/rate, declination, field strength, noise/uncertainty, step-fault window/vector
+   bias, residual/uncertainty/jump limits, accepted/rejected counts, and final heading
+   error.
+4. Repeat with `--stale-measurements` and `--future-measurements`. Each must exit non-zero,
+   remain `INITIALIZING`, report no heading solution, and show rejected reasons.
+5. Run a tight `--heading-jump-gate-deg` (for example `--steps 10 --heading-jump-gate-deg
+   0.0001`) and a tight `--max-heading-std-deg`; both must latch `UNTRUSTED`, emit
+   `magnetic.untrusted-latched`, stop the loop, and exit `1`.
+6. Run `--steps 60 --fault-start 5 --fault-duration 60` and confirm a persistent channel
+   fault ends `DEGRADED` with nonzero exit; run a channel outage with
+   `--outage-channel MAG2 --outage-start 5 --outage-duration 10` and confirm remaining
+   healthy channels can still solve or the monitor fails closed, without raw sensor dumps.
+7. Record the summary, event-log path, code revision, mode/fault/recovery transitions, and
+   the explicit non-magnetometer/non-field-generation note. Confirm events are one JSON
+   object per line with `evidence_level: "sim"`.
+
+Acceptance: the default run recovers to `MONITORING` after channel quarantine/recovery;
+stale/future, persistent fault, jump, and uncertainty runs fail closed; no magnetometer
+driver, I2C/SPI, field generation/cancellation, raw sensor dump, network, RF, or actuator
+output exists; field vectors are local body-frame horizontal components in microtesla,
+declination is east-positive, and no calibrated-compass/magnetometer/field-generation or
+navigation claim is made. Magnetic bench work must follow the
+[bring-up and evidence-boundary checklist](../08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 4. SITL validation (Project 01)
 
@@ -576,11 +644,37 @@ targets/stale ToF never trigger.
 - [ ] Follow the full
       [passive acoustic bring-up and evidence-boundary checklist](../07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
 
+### Project 08 (passive, read-only; no magnetometer/magnetic-bench hardware validated)
+
+- [ ] Obtain safety/privacy/legal/hardware review; connect no magnetometer driver, I2C/SPI
+      bus, field generator/coil, demagnetizer, network, RF hardware, actuator, motor,
+      flight-control, effector, or surveillance/targeting/control interface. Never generate
+      or cancel external magnetic fields, target anomalies, or retain location/personal data.
+- [ ] Use only an authorized passive body-frame horizontal-field vector feed or locally
+      injected simulation and verify microtesla units, body-forward/right axes, magnetic
+      heading sign, east-positive declination, and isotropic uncertainty in test notes.
+- [ ] Confirm channel alignment/calibration and hard/soft-iron and tilt assumptions are
+      documented outside this prototype; verify unknown/duplicate channels, minimum three
+      channels, field-magnitude range, and stale/future/uncertainty/quality rejection limits
+      and channel online/stale/unknown health.
+- [ ] Exercise authorized synthetic or locally injected vector bias (not field generation
+      or interference) and confirm robust pair-seeded solving, initialization residual
+      rejection, channel fault declaration, quarantine, and consecutive recovery hysteresis.
+- [ ] Verify invalid-input/solver failure, heading uncertainty exceedance, heading jump,
+      invalid-clock/residual-gate latch, latched snapshot metrics omission, explicit reset,
+      and supervisor fail-closed exit.
+- [ ] Confirm finite JSON summary and JSONL event evidence are labelled `bench` only when a
+      real passive magnetometer-channel bench run occurs; do not mislabel simulation or
+      replay. Never connect the monitor to field generation/cancellation, a network, or an
+      effector/control loop.
+- [ ] Follow the full
+      [passive magnetic bring-up and evidence-boundary checklist](../08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
+
 ## 7. Release checklist
 
-- [ ] CI green on Python 3.10/3.11/3.12 for all seven packages.
-- [ ] Strict `mypy` and 90% coverage gate pass for all seven packages.
-- [ ] Unit tests cover every safety gate across all seven projects.
+- [ ] CI green on Python 3.10/3.11/3.12 for all eight packages.
+- [ ] Strict `mypy` and 90% coverage gate pass for all eight packages.
+- [ ] Unit tests cover every safety gate across all eight projects.
 - [ ] No known credentials in tree/history.
 - [ ] README limits match code constants.
 - [ ] Hardware claims labeled with evidence level.

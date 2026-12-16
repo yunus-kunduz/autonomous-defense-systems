@@ -2,7 +2,7 @@
 
 The goal is a professional, testable research baseline before adding features. Each phase
 ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
-Projects 03, 04, 05, 06, and 07 have their own sections below.
+Projects 03, 04, 05, 06, 07, and 08 have their own sections below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -50,10 +50,10 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for all seven projects and run manually with
+  - Mutation targets are configured for all eight projects and run manually with
     `make mutation`; their local baselines are documented in the validation plan. Survival
-    triage is ongoing. Projects 04, 05, 06, and 07 add their own mutation targets in
-    v0.9.0, v0.10.0, v0.11.0, and v0.12.0.
+    triage is ongoing. Projects 04, 05, 06, 07, and 08 add their own mutation targets in
+    v0.9.0, v0.10.0, v0.11.0, v0.12.0, and v0.13.0.
 
 ## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
 
@@ -216,6 +216,49 @@ integration and privacy/legal review are pending.
 - [ ] Certified acoustic-localization/integrity analysis and tuning; no waveform/near-field,
       surveillance/targeting, or effector/vehicle control claim.
 
+## Project 08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor (v0.13.0)
+
+Read-only software/simulation baseline is complete; magnetometer/magnetic-bench hardware
+integration and independent review are pending.
+
+- [x] Independent `magnetic-heading` Python package with pure finite clock math, body-frame
+      horizontal-field geometry and robust multi-channel heading solver, read-only field
+      measurement gate, channel health, and no magnetometer-driver/I2C/SPI/field-generation/
+      network/RF/actuator interface.
+- [x] Validated body-forward/body-right horizontal-field convention (`bx = H cos(psi - delta)`,
+      `by = -H sin(psi - delta)`), east-positive declination, magnetic/true heading wrap, and
+      fail-closed solver on invalid observations, implausible field magnitude, non-finite
+      accumulators/weights/covariance, or insufficient inliers.
+- [x] Exhaustive two-observation seed selection maximizing residual inliers and minimizing
+      capped squared normalized residual, hard residual inlier gating, Huber IRLS refinement,
+      linearized heading std, inlier residual RMS, and consensus field vector/strength.
+- [x] Per-channel residual gating including initialization residual rejection, consecutive-
+      reject fault declaration, quarantine, consecutive-hit recovery hysteresis, and stable
+      accepted/rejected/fault events.
+- [x] Explicit `INITIALIZING`/`MONITORING`/`DEGRADED`/`UNTRUSTED` modes, heading-uncertainty
+      and heading-jump fail-closed latches, latched snapshot metrics omission, and explicit
+      reset.
+- [x] Stdlib-only runtime, versioned JSONL events, heartbeat supervisor, finite scenario
+      loop, fail-closed supervisor/untrusted exits, and `MAGNETIC_*` session bootstrap.
+- [x] Deterministic horizontal-field vector simulation (`magnetic-heading-sim` /
+      `src/sim_magnetic_heading.py`) with seeded component noise, true-heading motion,
+      declination, channel outages, timestamp offsets, default `MAG2` vector step bias,
+      summary/JSONL output, and fail-closed exit behavior.
+- [x] Unit, property, scenario, simulation, runtime/session, and read-only/no-magnetometer
+      architecture tests.
+- [x] Project README, passive magnetic bring-up/evidence-boundary checklist, requirements
+      `MAG-01`–`MAG-10`, risk/FMEA updates, and ADR 0007.
+- [ ] Passive magnetometer-channel bench integration with axis/sign/unit/declination
+      calibration, no field generation/cancellation or interference, authorized
+      non-interfering inputs, no raw location/personal data retention, and independent
+      safety/privacy/legal/hardware review.
+- [ ] Documented scalar field-vector replay fixtures and characterization of real component
+      noise, bias drift, hard/soft-iron effects, mounting misalignment, timestamp skew, and
+      outages without field generation or anomaly targeting.
+- [ ] Certified compass/heading or navigation-integrity analysis and tuning; no magnetic-
+      anomaly detection, surveillance/targeting, field-generation, or effector/vehicle control
+      claim.
+
 ## Phase 3 — Hardware-in-the-loop and safety review
 
 - [ ] Bench fixture for servo pulse measurement and ToF calibration.
@@ -244,4 +287,7 @@ integration and privacy/legal review are pending.
 - Audio capture, raw-audio persistence, waveform synthesis, microphone/array hardware
   claims, surveillance/targeting, acoustic interference, or any effector/control interface
   for the acoustic-bearing monitor.
+- Magnetometer hardware access, I2C/SPI drivers, magnetic-field generation/cancellation,
+  coil or demagnetizer control, magnetic-anomaly detection, surveillance/targeting, or any
+  effector/control interface for the magnetic-heading monitor.
 - Claims of certified or operational capability.

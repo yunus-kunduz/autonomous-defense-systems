@@ -4,7 +4,8 @@ This repository contains safety-relevant research prototypes. Contributions are 
 but changes that affect guidance, payload arming, launcher triggering, UGV motion limits,
 RF bearing fusion/tracking/perimeter alerts, navigation filter/integrity/fault-exclusion or
 protection-level limits, timing clock filter/integrity/fault-exclusion/holdover limits,
-acoustic bearing geometry/solver/integrity/channel-exclusion limits, or hardware limits
+acoustic bearing geometry/solver/integrity/channel-exclusion limits, magnetic heading
+geometry/solver/integrity/channel-exclusion limits, or hardware limits
 require explicit test evidence and a safety review.
 
 ## Development setup
@@ -23,7 +24,8 @@ python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "04-passive-rf-perimeter[dev]" \
                       -e "05-navigation-integrity-monitor[dev]" \
                       -e "06-passive-timing-integrity-monitor[dev]" \
-                      -e "07-passive-acoustic-bearing-monitor[dev]"
+                      -e "07-passive-acoustic-bearing-monitor[dev]" \
+                      -e "08-passive-magnetic-heading-monitor[dev]"
 make check
 ```
 
@@ -47,6 +49,9 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
 
 cd ../07-passive-acoustic-bearing-monitor
 python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only acoustic monitor
+
+cd ../08-passive-magnetic-heading-monitor
+python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only magnetic monitor
 ```
 
 ## Before opening a pull request
@@ -56,15 +61,17 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
    machines, trigger gating, freshness checks, bearing fusion, tracking, perimeter
    alerting, navigation filtering, integrity/fault-exclusion, timing offset filtering,
    timing integrity/holdover/fault-exclusion, acoustic TDOA geometry/solver, acoustic
-   channel fault exclusion/recovery, and bearing integrity limits).
+   channel fault exclusion/recovery, bearing integrity limits, magnetic horizontal-field
+   geometry/solver, magnetic channel fault exclusion/recovery, and heading integrity limits).
 3. Run `make check`; this includes Ruff, strict `mypy`, and the 90% coverage gate. Run
    `make format` before committing formatting changes.
 4. Update the relevant README, safety checklist, or risk register when behavior or limits
    change.
 5. Describe hardware/RF validation separately from software tests. Do not claim a flight,
    launcher, UGV, RF bench, navigation receiver/odometry bench, timing receiver/oscillator
-   bench, microphone/acoustic-array/audio bench, or field test that was not performed.
-   Fake-socket, navigation simulation, timing simulation, and acoustic TDOA simulation
+   bench, microphone/acoustic-array/audio bench, magnetometer/magnetic-bench, or field test
+   that was not performed. Fake-socket, navigation simulation, timing simulation, acoustic
+   TDOA simulation, and magnetic horizontal-field simulation
    tests are not hardware bench evidence.
 
 ## Safety rules for hardware changes
@@ -90,8 +97,13 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
   surveillance/targeting, actuator, or control-command interfaces. Do not generate acoustic
   interference, record personal data, or present TDOA simulation as microphone/acoustic
   array/bench validation.
-- Do not include live credentials, private keys, RF/navigation/timing/acoustic captures,
-  raw audio, or personal data in commits.
+- Keep the magnetic-heading monitor passive/read-only: do not add magnetometer drivers,
+  I2C/SPI buses, magnetic-field generation/cancellation, coils/demagnetizers, network, RF,
+  anomaly-targeting, surveillance, actuator, or control-command interfaces. Do not generate
+  or cancel magnetic fields, target anomalies, or present field-vector simulation as
+  magnetometer/calibrated-compass/magnetic-bench validation.
+- Do not include live credentials, private keys, RF/navigation/timing/acoustic/magnetic
+  captures, raw audio/sensor dumps, location data, or personal data in commits.
 
 ## Commit style
 
