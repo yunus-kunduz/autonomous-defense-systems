@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a ground patrol UGV, and a passive RF perimeter fusion network.">
+  <meta name="description" content="Research prototypes for autonomous IBVS UAV terminal guidance, a helmet-mounted counter-UAS net launcher, a ground patrol UGV, a passive RF perimeter fusion network, and a read-only navigation integrity monitor.">
   <title>Autonomous Defense Systems</title>
   <style>
     :root {
@@ -111,13 +111,14 @@
       <div class="eyebrow">Research &amp; engineering prototypes</div>
       <h1>Autonomous Defense Systems</h1>
       <p class="lead">
-        Autonomous perception, terminal guidance, counter-UAS, ground patrol, and passive RF
-        perimeter-awareness research. The repository contains four independent
-        hardware/software prototypes with documented test and safety procedures.
+        Autonomous perception, terminal guidance, counter-UAS, ground patrol, passive RF
+        perimeter awareness, and passive navigation integrity research. The repository
+        contains five independent hardware/software prototypes with documented test and
+        safety procedures.
       </p>
       <div class="actions">
         <a class="button primary" href="https://github.com/yunus-kunduz/autonomous-defense-systems">View source on GitHub</a>
-        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.9.0">v0.9.0 release</a>
+        <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/releases/tag/v0.10.0">v0.10.0 release</a>
         <a class="button" href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/LICENSE">MIT License</a>
       </div>
     </header>
@@ -132,8 +133,12 @@
       stop for any powered test. The passive RF perimeter project is receive-only with no
       jamming or effector interface; it is simulation/fake-socket only, has no RF hardware
       or field validation, and requires legal/spectrum review before connecting real
-      receivers. Validate hardware with propellers/payloads removed and wheels raised before
-      any field test, and follow all local laws and airspace/radio rules.
+      receivers. The navigation integrity monitor is a read-only, simulation-only monitor
+      with no receiver, RF, network, actuator, or vehicle-control interface; it is not a
+      certified navigation/integrity system and must not be used as the sole navigation
+      source. Validate hardware with propellers/payloads removed and wheels raised before
+      any field test, follow all local laws and airspace/radio rules, and never generate
+      real GNSS interference.
     </div>
 
     <section>
@@ -204,6 +209,23 @@
           </div>
           <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/04-passive-rf-perimeter">Open project →</a>
         </article>
+
+        <article class="card">
+          <div class="number">05</div>
+          <h2>Navigation Integrity Monitor</h2>
+          <p>
+            Passive read-only planar GNSS/odometry fusion with a bounded Kalman filter,
+            innovation chi-square gating, source fault declaration/quarantine/recovery,
+            protection-level monitoring, and latched fail-closed <code>UNTRUSTED</code> simulation.
+          </p>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">Kalman Filter</span>
+            <span class="tag">Fault Exclusion</span>
+            <span class="tag">Read-Only</span>
+          </div>
+          <a href="https://github.com/yunus-kunduz/autonomous-defense-systems/tree/main/05-navigation-integrity-monitor">Open project →</a>
+        </article>
       </div>
     </section>
 
@@ -218,9 +240,12 @@
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/fmea.md">Failure mode and effects analysis</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0002-ugv-safety-architecture.md">UGV safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0003-passive-rf-safety-architecture.md">Passive RF safety architecture decision record</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/docs/adr/0004-navigation-integrity-safety-architecture.md">Navigation integrity safety architecture decision record</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md">UGV bring-up and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md">Passive RF receive-only bring-up and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/04-passive-rf-perimeter/README.md">Passive RF perimeter README</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/05-navigation-integrity-monitor/README.md">Navigation integrity monitor README</a></li>
+        <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md">Navigation passive bring-up and evidence-boundary checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md">UAV preflight and safety checklist</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/01-autonomous-ibvs-uav/docs/architecture_and_math.md">IBVS architecture and control math</a></li>
         <li><a href="https://github.com/yunus-kunduz/autonomous-defense-systems/blob/main/CITATION.cff">Citation metadata</a></li>

@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the four research prototypes. It complements
+This is a lightweight design-review FMEA for the five research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -57,7 +57,21 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | P4-08 | Receive-only software accidentally gains transmit or effector path | Legal/spectrum interference or unsafe action | 5 | 1 | 1 | 5 | Passive-only scope; no send/effector API; architecture test rejects send calls and socket imports outside lazy gateway; legal/spectrum review before hardware | Architecture test + code review |
 | P4-09 | Simulation/fake-socket output treated as RF hardware/field evidence | Unsafe confidence in unvalidated capability | 4 | 2 | 2 | 16 | `sim`/`bench`/`field` evidence labels, summary note, README and receive-only checklist; no RF front end/antenna/clock/field validation claimed | Tests + documentation review; RF bench required |
 
-## 5. Review checklist
+## 5. Project 05 — Navigation Integrity and GNSS Fault-Exclusion Monitor
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| N-01 | Stale, future, unknown, wrong-kind, or badly scaled GNSS/odometry sample enters fusion | Corrupted navigation state or overconfident trust | 4 | 3 | 1 | 12 | Deterministic pre-filter measurement gate with stable reasons; finite validation; genuine registry/kind checks; accepted-sample health only | Unit + property tests |
+| N-02 | GNSS step bias or odometry fault is not excluded quickly enough | Estimate pulled off truth before fault declaration | 4 | 3 | 2 | 24 | Innovation/Mahalanobis gate; consecutive-reject declaration; quarantine until recovery streak; step-fault simulation | Unit + simulation; receiver bench calibration required |
+| N-03 | Healthy source falsely excluded or oscillates across fault/recovery thresholds | Unnecessary degraded mode or chatter | 3 | 3 | 2 | 18 | Configurable gate, declaration threshold, recovery hits; quarantine hysteresis; clear-mode events; recovery simulation | Unit + simulation; tuning against real noise pending |
+| N-04 | Singular/non-finite innovation covariance or excessive filter growth produces overconfident state | Unsafe trust in invalid navigation estimate | 5 | 1 | 1 | 5 | Bounded dt, Joseph-form updates, finite/singularity checks, position-std/protection limits, latched `UNTRUSTED`, explicit reset | Unit + property tests |
+| N-05 | Prolonged GNSS outage with odometry updates masks drift and dead reckoning is mistaken for trusted navigation | Unrecognized divergence | 5 | 3 | 2 | 30 | Absolute-staleness and protection-level degradation; dead-reckoning flag; fail-closed `UNTRUSTED` latch and scenario stop; simulation demonstrates combined outage | Unit + simulation; bench/flight review required |
+| N-06 | Stale/faulted supervisor is not honored before a scan or final mode misreports it | Monitoring continues with untrusted input | 4 | 2 | 1 | 8 | Scenario checks supervisor each step; supervisor fault produces final `DEGRADED` precedence; `UNTRUSTED` stops loop; no output interface to safe | Unit + scenario tests |
+| N-07 | Planar simulation is mistaken for receiver/bench/field or certified navigation integrity evidence | Unsafe confidence / operational use | 5 | 2 | 2 | 20 | `sim` evidence label, explicit summary non-hardware note, README/checklist boundary, no hardware/capture included | Tests + documentation review; bench required |
+| N-08 | Read-only monitor is connected to controls or used for real GNSS interference | Unsafe command loop or illegal RF interference | 5 | 1 | 1 | 5 | No actuator/guidance/network/RF interface; architecture tests forbid socket/hardware/actuator imports and send/GPIO calls; checklist forbids interference/control integration | Architecture test + code review |
+| N-09 | Coordinate-frame, sign, time-base, or odometry-scale mismatch enters real hardware | Biased/misassociated navigation estimates | 4 | 3 | 2 | 24 | Documented local north/east metres and m/s; timestamp/sigma gates; bring-up checklist requires conversion/calibration review | Unit + simulation; bench calibration required |
+
+## 6. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
@@ -67,14 +81,21 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 - [ ] Any new sensor, RF receiver, or actuator adds a failure mode and a test.
 - [ ] Passive RF changes preserve receive-only scope and do not claim unperformed bench or
       field validation.
+- [ ] Navigation-monitor changes preserve the read-only/no-actuator boundary, fail-closed
+      `UNTRUSTED` latch, and simulation-versus-hardware evidence distinction.
 
-## 6. Limitations
+## 7. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
-reliability, aviation, motor-vehicle, medical-device, or RF/spectrum review. Hardware tests
-must be performed with actuators isolated, the CO₂ cartridge removed, propellers/payloads
-removed, and UGV drive wheels raised. The UGV microcontroller firmware and independent
-watchdog are outside this repository and must be reviewed before any powered test. The
-passive RF project has no RF front end, antenna calibration, clock synchronization, or
-datagram authentication included; any real receiver/network deployment requires separate
-legal/spectrum and security review and must remain receive-only with no effector interface.
+reliability, aviation, motor-vehicle, medical-device, RF/spectrum, or navigation-safety
+review. Hardware tests must be performed with actuators isolated, the CO₂ cartridge removed,
+propellers/payloads removed, and UGV drive wheels raised. The UGV microcontroller firmware
+and independent watchdog are outside this repository and must be reviewed before any
+powered test. The passive RF project has no RF front end, antenna calibration, clock
+synchronization, or datagram authentication included; any real receiver/network deployment
+requires separate legal/spectrum and security review and must remain receive-only with no
+effector interface. The navigation integrity project has no GNSS receiver, antenna, serial
+adapter, odometry calibration, global coordinate conversion, real navigation capture, or
+certified RAIM/integrity guarantee; any passive bench integration requires separate safety,
+legal, and RF review, must not generate GNSS interference, and must never drive an actuator
+or vehicle control loop.

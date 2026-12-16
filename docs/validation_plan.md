@@ -6,9 +6,9 @@
 | :--- | :--- | :--- |
 | Unit | Pure decision logic and limits | Laptop / CI |
 | Replay | Detector behavior on recorded or synthetic frames | Laptop |
-| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, and safety-gate integration | Laptop / pure Python |
+| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, and safety-gate integration | Laptop / pure Python |
 | SITL | MAVLink + guidance + synthetic camera integration | ArduPilot SITL / Gazebo |
-| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, and passive RF receiver/bearing/network behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF setup with legal review |
+| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, and passive navigation-source behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF and authorized, non-interfering navigation setup with legal/safety review |
 | Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety/spectrum review |
 
 A lower level never substitutes for a higher level when hardware behavior is claimed.
@@ -52,7 +52,11 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | RF passive scenario | Default alert run, stale/future rejection, supervisor degradation, clear on coast/loss, events | RF-08 |
 | RF UDP gateway | Fake-socket bind/scan/close, strict JSON schema, malformed accounting, budget/error paths, no send calls | RF-10 |
 | RF simulation entry point | Summary/JSONL output, `sim` label, noise/seed, stale/future/outage faults, argument validation | RF-09 |
-| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket imports; gateway imports socket lazily and has no transmit calls | N-01, RF-01 |
+| Navigation geometry/gate | Finite north/east geometry, sample/spec validation, deterministic rejection reasons/order, sensor health | NAV-02 |
+| Navigation filter | Bounded prediction, Joseph updates, 2D innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | NAV-03 |
+| Navigation integrity | Nominal fusion, fault declaration, quarantine/recovery hysteresis, stale/PL degradation, latched `UNTRUSTED`, reset | NAV-04…NAV-06 |
+| Navigation scenario/simulation | Default fault/recovery, supervisor degradation/initializing precedence, untrusted loop stop, stale/empty/outage faults, summary/JSONL, CLI fail-closed | NAV-07…NAV-09 |
+| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket imports; gateway imports socket lazily and has no transmit calls; navigation code has no actuator/network/RF seam | N-01, RF-01, NAV-01 |
 
 Run locally:
 
@@ -68,12 +72,14 @@ make mutation   # manual, optional; requires the mutation extras
 core, replay, runtime, session, hardware-adapter seams, scenario, property, architecture,
 metrics, SITL dry-run checks, UGV kinematic simulation, serial rover framing, passive RF
 bearing geometry, measurement gating, robust triangulation, tracking, perimeter alerting,
-receive-only UDP parsing/error seams, and RF bearing simulation; hardware and RF entry
-points are validated by bench procedures instead of unit coverage. Concrete
-MAVLink/camera/ToF/servo/serial adapters are tested with fake underlying objects only, and
-the RF UDP gateway is tested only with fake sockets. Scenario tests, UGV simulation, and RF
-simulation use only in-memory adapters, synthetic/simulated inputs, and kinematic/bearing
-models; they are not SITL, bench, driving, RF hardware, or field evidence.
+receive-only UDP parsing/error seams, deterministic GNSS/odometry simulation, planar
+filter/integrity gating, and navigation fault exclusion/recovery; hardware, navigation
+receiver, and RF entry points are validated by bench procedures instead of unit coverage.
+Concrete MAVLink/camera/ToF/servo/serial adapters are tested with fake underlying objects
+only, and the RF UDP gateway is tested only with fake sockets. Scenario tests, UGV
+simulation, RF simulation, and navigation simulation use only in-memory adapters,
+synthetic/simulated inputs, and kinematic/bearing/GNSS-odometry models; they are not SITL,
+bench, driving, RF hardware, navigation receiver, or field evidence.
 
 ## 2.1 Mutation testing
 
@@ -85,18 +91,20 @@ root target:
 python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
                       -e "02-helmet-cuas-net-launcher[dev,mutation]" \
                       -e "03-autonomous-ground-patrol-ugv[dev,mutation]" \
-                      -e "04-passive-rf-perimeter[dev,mutation]"
+                      -e "04-passive-rf-perimeter[dev,mutation]" \
+                      -e "05-navigation-integrity-monitor[dev,mutation]"
 make mutation
 ```
 
 The configured targets cover geometry/guidance, payload/trigger gates, UGV drive/route/
 obstacle/safety/mission gates, passive RF geometry/measurement/triangulation/tracker/
-perimeter logic, and runtime session/supervisor code. The architecture test is excluded
-from the mutant run because mutmut injects its own import trampoline; architecture is still
-checked by the normal suite.
+perimeter logic, navigation geometry/measurement gate/Kalman filter/integrity monitor, and
+runtime session/supervisor code. The architecture test is excluded from the mutant run
+because mutmut injects its own import trampoline; architecture is still checked by the
+normal suite.
 
 Local baseline (mutmut 3.10.0, Python 3.12; Projects 01–02 at v0.7.0, Project 03 added in
-v0.8.0, Project 04 added in v0.9.0):
+v0.8.0, Project 04 added in v0.9.0, Project 05 added in v0.10.0):
 
 | Project | Killed | Total | Killed share |
 | :--- | ---: | ---: | ---: |
@@ -104,16 +112,22 @@ v0.8.0, Project 04 added in v0.9.0):
 | 02 | 341 | 443 | 77.0% |
 | 03 | 645 | 854 | 75.5% |
 | 04 | 1632 | 2200 | 74.2% |
+| 05 | 1777 | 2061 | 86.2% |
 
 Project 03 was added in v0.8.0 with mutation targets covering its kinematics, guidance,
 route, geofence, obstacle guard, safety gate, mission state machine, session, and
 supervisor. Project 04 was added in v0.9.0 with mutation targets covering geometry,
 measurement gating/health, robust triangulation, multi-target tracking, perimeter
-assessment, session, and supervisor. Baselines were recorded locally with the same
-mutmut/Python versions. Mutation testing is a baseline/review aid, not a release gate.
-Surviving mutants are not yet fully triaged as missing tests versus equivalent mutants, and
-a mutation score is not evidence of hardware, flight, launcher, driving, RF, or field
-safety.
+assessment, session, and supervisor. Project 05 targets geometry, measurement gating/health,
+planar Kalman filter, integrity/fault exclusion, session, and supervisor; its final local
+baseline recorded 1777 killed and 284 surviving mutants out of 2061 with no timeouts.
+A first-pass survivor review found many survivors are validation-message/case or
+`require_finite` field-label variants, internal reset/counter values whose falsy
+replacements are not distinguished by the current tests, and a few threshold or overflow
+variants. The survivors are not yet fully triaged as missing tests versus equivalent
+mutants; the baseline is not used as a release gate. Baselines were recorded locally with
+the same mutmut/Python versions. Mutation testing is a baseline/review aid, not evidence of
+hardware, flight, launcher, driving, RF, navigation, or field safety.
 
 ## 2.2 Fault-injection matrix
 
@@ -140,6 +154,11 @@ safety.
 | Supervisor fault during passive watch | Scenario ends `DEGRADED`, emits `perimeter.degraded`, and suppresses new alerts |
 | Malformed/oversized/unknown-key UDP datagram | Gateway records decode error and drops it; valid samples still scan |
 | UDP bind/receive/close failure | Gateway raises `HardwareIOError`; entry point returns nonzero and closes socket/event sink |
+| Stale/future/out-of-order GNSS or odometry measurements | Measurement gate rejects all reports with stable reason; no filter update or accepted count |
+| GNSS step fault or odometry velocity fault | Repeated out-of-gate innovations declare the source fault; quarantined while faulted; recover only after consecutive recovery hits |
+| GNSS/odometry outage or excessive covariance | Stale absolute position degrades and dead reckoning is not trusted `NOMINAL`; covariance above limit latches `UNTRUSTED` and the scenario stops |
+| Supervisor fault before first fix or during run | Final state is `DEGRADED` with supervisor reason; loop stops; no scan after fault |
+| Invalid navigation CLI/filter configuration | Entry point exits `2`; invalid snapshot/filter state raises and fails closed with no hardware/output path available |
 
 ## 3. UGV kinematic simulation (Project 03)
 
@@ -213,6 +232,40 @@ node, packet timing, antenna geometry, or network-security deployment has been v
 Acceptance: no send call exists; malformed data is dropped and logged; valid bounded data is
 gated and tracked; bind/receive/close failures fail closed. Fake-socket tests are not bench
 or field evidence.
+
+## 3.3 Navigation integrity simulation (Project 05)
+
+This is deterministic planar GNSS/odometry simulation only, not receiver, antenna,
+odometry hardware, RF interference, bench, field, or flight evidence. The package and
+simulation use only the Python standard library and have no receiver, network, RF, or
+control/actuator interface.
+
+1. From `05-navigation-integrity-monitor/`, install the dev extra and run:
+   ```bash
+   python3 src/sim_nav_integrity.py --steps 80 --dt 0.5 --output logs/sim/summary.json
+   ```
+2. Set `NAVINT_EVENT_LOG=logs/sim/events.jsonl` to record the event stream; set
+   `NAVINT_CODE_REVISION` when running outside a git checkout.
+3. Confirm the default run emits one fault declaration and one recovery after the GNSS step
+   fault ends, records `highest_mode: "DEGRADED"`, finishes `final_mode: "NOMINAL"`, and
+   exits `0`. Record seed, noise, step threshold, recovery streak, accepted/rejected counts,
+   and final error.
+4. Repeat with `--stale-measurements`, `--future-measurements`, and
+   `--gnss-outage-start 0 --gnss-outage-duration 30`. Each must exit non-zero, not claim a
+   trusted solution, and show rejected reasons.
+5. Run a combined GNSS/odometry outage (for example `--steps 40 --gnss-outage-start 5
+   --gnss-outage-duration 35 --odometry-outage-start 5 --odometry-outage-duration 35`) and
+   confirm covariance exceedance latches `UNTRUSTED` and the scenario stops.
+6. Run with `--gnss-step-duration 0` and confirm a no-fault nominal run.
+7. Record the summary, event-log path, code revision, mode/fault/recovery transitions, and
+   the explicit non-hardware note. Confirm events are one JSON object per line with
+   `evidence_level: "sim"`.
+
+Acceptance: the default run recovers to `NOMINAL` after exclusion; invalid/stale/future and
+insufficient-sensor runs fail closed; no actuator/network/RF output exists; geometry is
+local planar north/east metres, and no receiver or geodesic navigation claim is made.
+GNSS/odometry bench work must follow the
+[bring-up and evidence-boundary checklist](../05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 4. SITL validation (Project 01)
 
@@ -332,11 +385,31 @@ targets/stale ToF never trigger.
 - [ ] Follow the full
       [receive-only bring-up checklist](../04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md).
 
+### Project 05 (passive, read-only; no receiver/odometry hardware validated)
+
+- [ ] Obtain safety/legal/RF review; connect no actuator, motor, guidance, flight-control, or
+      effector interface. Never generate real GNSS interference.
+- [ ] Use only an authorized receiver/antenna/odometry setup and verify local north/east
+      metre and metre/second conventions, signs, and coordinate conversion in test notes.
+- [ ] Measure/configure position and velocity sigma and quality scales; verify timestamp
+      monotonicity/shared clock assumptions and stale/future/sigma/quality rejection limits.
+- [ ] Confirm unknown sources/kind mismatches cannot enter fusion and local source specs stay
+      authoritative.
+- [ ] Exercise authorized synthetic or locally injected position bias (not over-the-air
+      GNSS interference) and confirm declaration, quarantine, and recovery hysteresis.
+- [ ] Verify GNSS/odometry outage behavior, protection-level limits, dead-reckoning status,
+      covariance exceedance latch, and explicit reset procedure.
+- [ ] Confirm supervisor fault/degradation, fail-closed exit, finite JSON summary, and JSONL
+      event evidence labelled `bench` only when a real bench run occurs; do not mislabel
+      simulation or replay.
+- [ ] Follow the full
+      [passive bring-up and evidence-boundary checklist](../05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+
 ## 7. Release checklist
 
-- [ ] CI green on Python 3.10/3.11/3.12 for all four packages.
-- [ ] Strict `mypy` and 90% coverage gate pass for all four packages.
-- [ ] Unit tests cover every safety gate across all four projects.
+- [ ] CI green on Python 3.10/3.11/3.12 for all five packages.
+- [ ] Strict `mypy` and 90% coverage gate pass for all five packages.
+- [ ] Unit tests cover every safety gate across all five projects.
 - [ ] No known credentials in tree/history.
 - [ ] README limits match code constants.
 - [ ] Hardware claims labeled with evidence level.

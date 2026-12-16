@@ -1,6 +1,6 @@
 # System Requirements and Acceptance Criteria
 
-This document converts the four prototypes into explicit, testable requirements. It is
+This document converts the five prototypes into explicit, testable requirements. It is
 the baseline for the architecture, test plan, and release checklist. Requirements marked
 `SIM` are verifiable in simulation; requirements marked `BENCH`/`FIELD` require hardware.
 
@@ -12,10 +12,11 @@ the baseline for the architecture, test plan, and release checklist. Requirement
 | 02 — Helmet C-UAS Net Launcher | Research prototype for short-range detection and a manually supervised CO₂ net launch | Injury-capable use near people, unattended operation, defeating aircraft in protected airspace, certified PPE |
 | 03 — Autonomous Ground Patrol UGV | Research prototype for supervised differential-drive waypoint patrol with obstacle, geofence, and telemetry safety gates | Unsupervised operation near people, weaponized payloads, operation without an independent motor cut-off/watchdog, certified autonomous navigation |
 | 04 — Passive RF Perimeter Fusion Network | Research prototype for receive-only bearing-only sensor fusion, multi-target tracking, and uncertainty-aware perimeter alerting | RF transmission, jamming, communications interception, kinetic/non-kinetic effectors, operation near people, certified surveillance or operational C-UAS use |
+| 05 — Navigation Integrity Monitor | Research prototype for passive, read-only planar GNSS/odometry fusion, innovation gating, fault exclusion/recovery, and navigation-trust reporting | GNSS/RF transmission, jamming, spoofing, interception, receiver/antenna/odometry hardware integration, guidance or actuator commands, certified or sole-source navigation |
 
-All four projects are **research/education artifacts**. A successful unit test,
-simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, field, or
-safety certification.
+All five projects are **research/education artifacts**. A successful unit test,
+simulation/SITL run, or fake-socket test is not a flight, driving, RF bench, navigation
+receiver bench, field, or safety certification.
 
 ## 2. Functional requirements
 
@@ -95,16 +96,31 @@ safety certification.
 | RF-10 | The UDP gateway shall be receive-only, parse bounded strict-schema JSON datagrams, reject unknown keys/malformed/non-finite values with recorded decode errors, keep sensor positions local, and fail closed on bind/receive/close errors; it is fake-tested only and provides no authentication/replay protection. | Unit + fake socket; bench/network review required |
 | RF-11 | The project shall document a receive-only bring-up/safety checklist, legal/spectrum boundary, missing RF/antenna/clock/network validation, and absence of transmit or effector capability. | Documentation review |
 
+### 2.6 Project 05 — Navigation Integrity Monitor
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| NAV-01 | The project shall be passive and read-only: core, adapters, scenario, and entry point shall have no receiver, RF, network, serial, hardware, actuator, guidance, or control-command interface, and shall not accept or generate GNSS interference. | Unit + architecture test + code review |
+| NAV-02 | Positions and velocities shall use validated finite local north/east metres and metres per second. Samples shall be source-configured and valid in ID, kind, timestamp, sigma, and quality; the measurement gate shall reject invalid clock, unknown sensor, kind mismatch, future timestamp, staleness, excessive sigma, and low quality in a deterministic documented order with reason codes. | Unit + property tests |
+| NAV-03 | The four-state planar filter shall predict within bounded finite time steps, update with Joseph-form position/velocity covariance, compute 2D innovation covariance and Mahalanobis distance, and fail closed on singular/non-finite covariance or invalid time steps. | Unit + property tests |
+| NAV-04 | Out-of-gate innovations shall be rejected; consecutive rejections shall declare a per-source fault and quarantine its samples; only consistent samples accepted in the fused estimate shall be reported as accepted; recovery shall require the configured consecutive-hit hysteresis and emit a cleared fault event. | Unit + scenario simulation |
+| NAV-05 | Trust modes shall distinguish `INITIALIZING`, `NOMINAL`, `DEGRADED`, and latched `UNTRUSTED`. Source exclusion/quarantine, stale absolute position, rejected measurements, and protection-level exceedance shall degrade; covariance or filter/time limit violation shall latch `UNTRUSTED` until an explicit reset. | Unit + scenario simulation |
+| NAV-06 | Protection level shall equal the configured factor times position standard deviation; dead-reckoning state shall be true when initialized without a recent accepted absolute fix, and shall not be presented as a trusted navigation solution in `UNTRUSTED`. | Unit |
+| NAV-07 | The navigation scenario shall validate supervisor health around processing, publish health/trust/fault/recovery events through versioned runtime events, expose sensor online/stale/unknown health, end `DEGRADED` on supervisor fault even if not initialized, and stop fail-closed on supervisor fault or latched `UNTRUSTED`. | Unit + scenario tests |
+| NAV-08 | The deterministic seeded GNSS/odometry simulation shall exercise noise, outages, timestamp offsets, and a GNSS step fault by default, record summary and optional JSONL events labelled `sim` with a non-hardware note, exit `0` only for a final `NOMINAL` mode, and fail closed on stale/future/outage/error configurations. | Unit + CLI tests |
+| NAV-09 | Runtime bootstrap shall use the `NAVINT` revision/event-log environment prefix and strict JSON/JSONL output so evidence is reproducible for the recorded code revision. | Unit + CLI tests |
+| NAV-10 | The project shall document a passive bring-up/evidence-boundary checklist and explicitly distinguish simulation from unvalidated receiver, antenna, odometry, RF, bench, field, and flight use. | Documentation review |
+
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 | :--- | :--- |
-| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, or socket dependencies. |
+| N-01 | Core decision logic shall be importable without camera, GPIO, MAVLink, serial, motor-driver, ML, RF, receiver, socket, or network dependencies. |
 | N-02 | Public functions and dataclasses shall have type hints and deterministic behavior where practical. |
 | N-03 | Pure logic shall be covered by unit tests that run on a laptop without special hardware. |
 | N-04 | Runtime code shall fail safe on exceptions and lost links. |
 | N-05 | Documentation shall distinguish simulation, bench, and field evidence. |
-| N-06 | The repository shall remain buildable as four independent Python packages. |
+| N-06 | The repository shall remain buildable as five independent Python packages. |
 
 ## 4. Constraints and assumptions
 
@@ -120,15 +136,21 @@ safety certification.
   bearing sensor nodes, and an isolated/authorized UDP sensor network. No RF front end,
   antenna calibration, cross-node clock synchronization, or datagram authentication is
   included or validated.
-- Field use and radio reception are subject to local law, airspace/spectrum rules, and the
-  operator's safety and legal review.
+- The navigation integrity project assumes only configured GNSS position and odometry
+  velocity reports already expressed in local north/east metres and metres per second with
+  comparable monotonic timestamps and defensible sigma/quality values. No GNSS receiver,
+  antenna, serial adapter, coordinate conversion, time synchronization, odometry
+  calibration, or real navigation capture is included or validated.
+- Field use and radio reception (including any future GNSS receiver work) are subject to
+  local law, airspace/spectrum rules, and the operator's safety and legal review. Do not
+  generate real GNSS interference.
 - No trained model weights are guaranteed to be present in the repository.
 
 ## 5. Release acceptance gate
 
 A software release may be tagged only when:
 
-1. CI is green for all four packages on Python 3.10, 3.11, and 3.12.
+1. CI is green for all five packages on Python 3.10, 3.11, and 3.12.
 2. Core unit tests pass, cover the safety gates listed above, and meet the 90% coverage
    floor; strict `mypy` passes for all packages.
 3. README and safety docs match the code's actual limits.

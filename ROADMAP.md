@@ -2,7 +2,7 @@
 
 The goal is a professional, testable research baseline before adding features. Each phase
 ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
-Projects 03 and 04 have their own sections below.
+Projects 03, 04, and 05 have their own sections below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -50,9 +50,10 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for all four projects and run manually with
+  - Mutation targets are configured for all five projects and run manually with
     `make mutation`; their local baselines are documented in the validation plan. Survival
-    triage is ongoing. Project 04 adds its own mutation target in v0.9.0.
+    triage is ongoing. Projects 04 and 05 add their own mutation targets in v0.9.0 and
+    v0.10.0.
 
 ## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
 
@@ -110,6 +111,38 @@ pending.
 - [ ] Datagram authentication/replay-protection threat model before any non-isolated
       network deployment.
 
+## Project 05 — Navigation Integrity and GNSS Fault-Exclusion Monitor (v0.10.0)
+
+Read-only software/simulation baseline is complete; GNSS receiver/odometry hardware and
+bench integration are pending.
+
+- [x] Independent `nav-integrity` Python package with pure local north/east geometry,
+      read-only GNSS/odometry measurement gate, sensor health, and no actuator/network/RF
+      interface.
+- [x] Bounded four-state planar Kalman filter with constant-velocity prediction, process
+      noise, Joseph-form position/velocity updates, 2D innovation covariance, Mahalanobis
+      distance, and fail-closed time/covariance errors.
+- [x] Per-source innovation gating, consecutive-reject fault declaration, quarantine,
+      consecutive-hit recovery, and stable accepted/rejected/fault reason events.
+- [x] Explicit `INITIALIZING`/`NOMINAL`/`DEGRADED`/`UNTRUSTED` modes, absolute-staleness and
+      protection-level degradation, dead-reckoning flag, and latched `UNTRUSTED` requiring
+      explicit reset.
+- [x] Stdlib-only runtime, versioned JSONL events, heartbeat supervisor, finite scenario
+      loop, fail-closed supervisor/untrusted exits, and `NAVINT_*` session bootstrap.
+- [x] Deterministic planar GNSS/odometry simulation (`nav-integrity-sim` /
+      `src/sim_nav_integrity.py`) with seeded noise, outages, timestamp offsets, default
+      GNSS step fault, summary/JSONL output, and fail-closed exit behavior.
+- [x] Unit, property, scenario, simulation, runtime/session, and read-only architecture
+      tests.
+- [x] Project README, passive bring-up/evidence-boundary checklist, requirements
+      `NAV-01`–`NAV-10`, risk/FMEA updates, and ADR 0004.
+- [ ] Passive GNSS receiver/odometry bench integration with coordinate/timestamp/scale
+      calibration, authorized non-interfering inputs, and independent safety review.
+- [ ] Licensed recorded-navigation replay fixtures and characterization of real sigma,
+      multipath, outage, and timing behavior.
+- [ ] Certified integrity/RAIM-style analysis and tuning; no sole-source or flight/vehicle
+      navigation claim.
+
 ## Phase 3 — Hardware-in-the-loop and safety review
 
 - [ ] Bench fixture for servo pulse measurement and ToF calibration.
@@ -130,4 +163,6 @@ pending.
 - Bypassing the physical Safe/Arm switch.
 - RF transmission, jamming, communications interception, or any effector interface for the
   passive RF perimeter project.
+- GNSS transmission, jamming, spoofing, interception, receiver/odometry hardware claims, or
+  any guidance/actuator/control interface for the navigation integrity monitor.
 - Claims of certified or operational capability.

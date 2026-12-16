@@ -4,6 +4,68 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [0.10.0] — 2026-12-16
+
+### Added
+
+- Project 05, `05-navigation-integrity-monitor` (`nav-integrity` package):
+  - pure standard-library core with finite local north/east geometry, source-configured
+    GNSS position and odometry velocity validation, deterministic measurement gating with
+    stable rejection reasons, and per-source online/stale/unknown health monitoring;
+  - bounded four-state constant-velocity Kalman filter with maximum time-step checking,
+    white-acceleration prediction, Joseph-form position/velocity updates, 2D innovation
+    covariance, Mahalanobis distance, and fail-closed singular/non-finite filter errors;
+  - integrity monitor with chi-square innovation gating, consecutive-reject source fault
+    declaration, quarantine, consecutive-hit recovery hysteresis, protection-level and
+    absolute-staleness tracking, explicit `INITIALIZING`/`NOMINAL`/`DEGRADED` modes, and
+    latched `UNTRUSTED` requiring explicit reset;
+  - stdlib-only runtime support (clock, config fingerprint, JSONL events, heartbeat
+    supervisor, runtime session) under `NAVINT_CODE_REVISION` and `NAVINT_EVENT_LOG`;
+  - read-only `NavigationSensorSource` protocol, `ScriptedNavigationSource`, and seeded
+    planar `SimulatedNavigationEnvironment` with GNSS/odometry noise, timestamp offsets,
+    step-fault windows, and sensor outages;
+  - finite navigation scenario reporting accepted/rejected measurements, source faults,
+    quarantine/recovery, mode transitions, supervisor-fault `DEGRADED` precedence, and
+    fail-closed stop on latched `UNTRUSTED`;
+  - dependency-free deterministic simulation (`sim_nav_integrity.py` /
+    `nav-integrity-sim`) with default GNSS step fault at step 25, summary JSON, optional
+    JSONL events, non-hardware `sim` note, and non-zero fail-closed exit codes;
+  - unit, Hypothesis property, scenario, simulation, runtime/session, and read-only
+    architecture tests;
+  - project README and passive bring-up/evidence-boundary checklist.
+- `docs/adr/0004-navigation-integrity-safety-architecture.md` and requirements
+  `NAV-01`–`NAV-10`.
+- Root Makefile and CI matrix entries for the fifth package, including wheel/sdist build,
+  wheel smoke import, and simulation entry-point smoke check.
+- Project 05 mutation-testing target for the safety-critical core, session, and supervisor.
+
+### Changed
+
+- Package versions are now `0.10.0` across all five packages.
+- README, requirements, architecture, validation plan, risk register (`R-33`–`R-40`), FMEA
+  (`N-01`–`N-09`), roadmap, citation metadata, and project page now cover Project 05 and
+  its read-only simulation evidence boundary.
+- Automated suite expanded to 578 tests (Project 05: 188), with 99.11% statement/branch
+  coverage for Project 05. CI builds and smoke-tests all five distributions.
+- Project 05 mutation baseline: 1777/2061 killed (86.2%), 284 surviving mutants with no
+  timeouts. First-pass survivor review found mostly validation/error-detail and
+  internal-state variants not distinguished by current tests; remaining survivors are not
+  fully triaged.
+
+### Safety
+
+- Project 05 is passive and read-only: it contains no GNSS receiver, antenna, RF front end,
+  transmitter, jammer, spoofing source, odometry hardware, serial/network adapter, actuator,
+  guidance, or control-command interface. Simulation is not receiver, bench, field, flight,
+  or certified navigation-integrity validation.
+- GNSS interference is not generated or supported. Real hardware integration requires
+  separate safety, legal, and RF review; the monitor must never be the sole navigation source
+  or be connected to a vehicle control loop.
+- Planar local north/east geometry, approximate linear filtering/statistical gating, and
+  tuning against simulated noise are research baselines, not certified RAIM/integrity or
+  global geodesic navigation. Existing Project 01–04 hardware/bench/field limitations and
+  credential-rotation requirements remain.
+
 ## [0.9.0] — 2026-12-15
 
 ### Added
