@@ -2,7 +2,7 @@
 
 The goal is a professional, testable research baseline before adding features. Each phase
 ends with a green CI run and updated documentation. Phases 0–2 describe Projects 01 and 02;
-Projects 03, 04, 05, 06, 07, and 08 have their own sections below.
+Projects 03, 04, 05, 06, 07, 08, and 09 have their own sections below.
 
 ## Phase 0 — Baseline and hygiene (complete)
 
@@ -50,10 +50,10 @@ and a real SITL/bench run remain pending.
   - Scripts, manifest generation, and metrics reduction are tested with dry runs. A full
     Gazebo/ArduPilot run and its recorded output remain pending.
 - [x] Add safety-critical branch coverage and mutation-testing targets.
-  - Mutation targets are configured for all eight projects and run manually with
+  - Mutation targets are configured for all nine projects and run manually with
     `make mutation`; their local baselines are documented in the validation plan. Survival
-    triage is ongoing. Projects 04, 05, 06, 07, and 08 add their own mutation targets in
-    v0.9.0, v0.10.0, v0.11.0, v0.12.0, and v0.13.0.
+    triage is ongoing. Projects 04, 05, 06, 07, 08, and 09 add their own mutation targets in
+    v0.9.0, v0.10.0, v0.11.0, v0.12.0, v0.13.0, and v0.14.0.
 
 ## Project 03 — Autonomous Ground Patrol UGV (v0.8.0)
 
@@ -259,6 +259,49 @@ integration and independent review are pending.
       anomaly detection, surveillance/targeting, field-generation, or effector/vehicle control
       claim.
 
+## Project 09 — Passive Altitude and Barometric-Channel Integrity Monitor (v0.14.0)
+
+Read-only software/simulation baseline is complete; barometer/pressure-sensor, barometric
+bench, flight-controller, and independent review are pending.
+
+- [x] Independent `altitude-integrity` Python package with pure finite clock math, local
+      scalar-altitude vertical helpers and robust multi-channel altitude solver, read-only
+      altitude measurement gate, channel health, and no barometer/pressure-sensor driver/
+      I2C/SPI/radar/lidar/GNSS/terrain/flight-controller/network/actuator interface.
+- [x] Validated local scalar `altitude_m` convention in metres above the configured vertical
+      reference, positive one-sigma `uncertainty_m`, quality `(0, 1]`, altitude range, and
+      fail-closed solver on invalid observations, non-finite accumulators/weights/covariance,
+      out-of-range consensus altitude, or insufficient inliers.
+- [x] Exhaustive two-observation seed selection maximizing residual inliers and minimizing
+      capped squared normalized residual, hard residual inlier gating, Huber IRLS refinement,
+      weighted altitude standard deviation, and inlier residual RMS.
+- [x] Per-channel residual gating including initialization residual rejection, consecutive-
+      reject fault declaration, quarantine, consecutive-hit recovery hysteresis, and stable
+      accepted/rejected/fault events.
+- [x] Explicit `INITIALIZING`/`MONITORING`/`DEGRADED`/`UNTRUSTED` modes, altitude-uncertainty
+      and altitude-jump fail-closed latches, invalid-clock/residual-gate latches, latched
+      snapshot altitude-metrics omission, and explicit reset.
+- [x] Stdlib-only runtime, versioned JSONL events, heartbeat supervisor, finite scenario loop,
+      fail-closed supervisor/untrusted exits, and `ALTITUDE_*` session bootstrap.
+- [x] Deterministic scalar-altitude simulation (`altitude-integrity-sim` /
+      `src/sim_altitude_integrity.py`) with seeded altitude noise, linear vertical motion,
+      channel outages, timestamp offsets, default `BAR2` +18 m scalar step bias,
+      summary/JSONL output, and fail-closed exit behavior.
+- [x] Unit, property, scenario, simulation, runtime/session, and read-only/no-barometer
+      architecture tests.
+- [x] Project README, passive altitude bring-up/evidence-boundary checklist, requirements
+      `ALT-01`–`ALT-10`, risk/FMEA updates, and ADR 0008.
+- [ ] Passive barometric-channel bench integration with pressure-to-altitude conversion,
+      reference-height/unit/temperature-compensation review, no barometer-driver/I2C/SPI
+      integration, no radar/lidar/GNSS interference, authorized non-interfering inputs, no raw
+      pressure/location retention, and independent safety/privacy/legal/hardware review.
+- [ ] Documented scalar-altitude replay fixtures and characterization of real channel noise,
+      bias drift, temperature effects, pressure-port lag, timestamp skew, reference changes,
+      and outages without connecting to a flight controller or interfered airspace system.
+- [ ] Certified altimeter/vertical-navigation-integrity analysis and tuning; no sole-source
+      vertical navigation, flight-controller/autopilot connection, terrain awareness,
+      airspace interference, or effector/vehicle control claim.
+
 ## Phase 3 — Hardware-in-the-loop and safety review
 
 - [ ] Bench fixture for servo pulse measurement and ToF calibration.
@@ -290,4 +333,10 @@ integration and independent review are pending.
 - Magnetometer hardware access, I2C/SPI drivers, magnetic-field generation/cancellation,
   coil or demagnetizer control, magnetic-anomaly detection, surveillance/targeting, or any
   effector/control interface for the magnetic-heading monitor.
+- Barometer or pressure-sensor hardware access, I2C/SPI or pressure-sensor drivers,
+  pressure-to-altitude conversion or temperature compensation in this prototype, radar/
+  lidar or GNSS altitude integration, terrain database, raw pressure/temperature
+  persistence, flight-controller/autopilot or actuator/control integration, sole-source
+  vertical navigation, airspace interference, or any effector/control interface for the
+  altitude-integrity monitor.
 - Claims of certified or operational capability.

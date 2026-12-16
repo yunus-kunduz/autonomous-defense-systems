@@ -1,6 +1,6 @@
 # Failure Mode and Effects Analysis (FMEA)
 
-This is a lightweight design-review FMEA for the eight research prototypes. It complements
+This is a lightweight design-review FMEA for the nine research prototypes. It complements
 the [risk register](risk_register.md) and must be revisited after any hardware, sensor,
 firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`D`) use a
 1–5 scale; `RPN = S × O × D`.
@@ -113,14 +113,28 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 | M-08 | Read-only monitor is connected to a magnetometer driver/I2C/SPI bus, field generator/coil, network, anomaly targeting, or effector/control loop | Unsafe action, interference, or surveillance/privacy violation | 5 | 1 | 1 | 5 | No driver/field-generation/network/control API; architecture tests forbid magnetometer/I2C/hardware/network imports and send/GPIO/field calls; checklist forbids field generation/cancellation, anomaly targeting, and control integration | Architecture test + code review; process control |
 | M-09 | Axis, sign, declination, unit, channel-alignment, or uncertainty-scale mismatch enters a real magnetometer setup | Biased/misassociated heading estimates | 4 | 3 | 2 | 24 | Documented `bx = H cos(psi - delta)`, `by = -H sin(psi - delta)`, µT units, body-forward/right axes, east-positive declination, and isotropic uncertainty; finite/timestamp/sigma/quality/magnitude gates; bring-up checklist requires calibration review | Unit + simulation; bench calibration required |
 
-## 9. Review checklist
+## 9. Project 09 — Passive Altitude and Barometric-Channel Integrity Monitor
+
+| ID | Failure mode | Effects | S | O | D | RPN | Detection / mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ALT-01 | Stale, future, unknown, duplicate, over-uncertain, low-quality, or out-of-range altitude sample enters the solver | Corrupted altitude state or overconfident trust | 4 | 3 | 1 | 12 | Deterministic pre-solver measurement gate with stable reasons; finite/local-channel validation; staleness/future/uncertainty/quality/altitude-range gates; accepted-sample health only | Unit + property tests |
+| ALT-02 | Large single-channel scalar-altitude bias or outlier pulls the consensus altitude | Wrong altitude reported as monitoring | 4 | 3 | 2 | 24 | Exhaustive two-observation seed selection maximizing inliers and minimizing capped normalized residual; hard residual inlier gate; Huber IRLS; uncertainty/jump latch; channel step-bias simulation | Unit + simulation; barometric-channel calibration required |
+| ALT-03 | Healthy channel falsely quarantined or oscillates across fault/recovery thresholds | Unnecessary degraded mode or chatter | 3 | 3 | 2 | 18 | Configurable residual thresholds, declaration streak, recovery hits; quarantine hysteresis including initialization residual rejection; cleared-fault events; recovery simulation | Unit + simulation; tuning against real barometric noise pending |
+| ALT-04 | Non-finite numerical state, invalid observations, out-of-range consensus, or insufficient inliers produces an invalid altitude | Unsafe trust in invalid altitude data | 5 | 1 | 1 | 5 | Minimum three unique channels, finite/uncertainty validation, non-finite accumulator/weight/covariance checks, plausible consensus range, fail-closed `AltitudeError`/latched `UNTRUSTED` | Unit + property tests |
+| ALT-05 | Altitude uncertainty exceedance, altitude jump, invalid clock, or solver failure is not latched or latched snapshot still exposes altitude metrics | False trusted altitude / unsafe confidence | 5 | 2 | 2 | 20 | `max_altitude_std_m`/`altitude_jump_gate_m`/solver/clock errors latch `UNTRUSTED`; latched snapshot omits altitude metrics; scenario stops and exits non-zero | Unit + scenario tests |
+| ALT-06 | Stale/faulted supervisor is not honored before a scan or final mode misreports it | Monitoring continues with untrusted input | 4 | 2 | 1 | 8 | Scenario checks supervisor each step; supervisor fault produces final `DEGRADED` precedence; `UNTRUSTED` stops loop; no barometer/flight-controller/actuator output interface | Unit + scenario tests |
+| ALT-07 | Altitude simulation is mistaken for barometer, pressure-sensor, calibrated-altimeter, radar/lidar, GNSS, barometric-bench, flight, field, or certified vertical-navigation evidence | Unsafe confidence / operational use | 5 | 2 | 2 | 20 | `sim` evidence label, explicit non-barometer/non-pressure-sensor summary note, README/checklist boundary, no barometer hardware or driver included | Tests + documentation review; bench required |
+| ALT-08 | Read-only monitor is connected to barometer/pressure-sensor driver, I2C/SPI bus, radar/lidar/GNSS source, terrain database, flight controller/autopilot, network, or effector/control loop | Unsafe action, airspace interference, or control-loop coupling | 5 | 1 | 1 | 5 | No driver/pressure-conversion/network/control API; architecture tests forbid barometer/I2C/hardware/network imports and send/GPIO/barometer-driver calls; checklist forbids sole-source vertical navigation, airspace interference, and control integration | Architecture test + code review; process control |
+| ALT-09 | Vertical reference, sign, unit, channel-alignment, timestamp, or uncertainty-scale mismatch enters a real barometric setup | Biased/misassociated altitude estimates | 4 | 3 | 2 | 24 | Documented local scalar altitude in metres above configured reference, positive one-sigma metre uncertainty, and quality `(0, 1]`; local unique channels; finite/timestamp/sigma/quality/altitude-range gates; bring-up checklist requires reference/unit/conversion calibration review | Unit + simulation; bench calibration required |
+
+## 10. Review checklist
 
 - [ ] Every `S ≥ 4` failure mode has at least one independent barrier.
 - [ ] Stale/missing data paths are tested.
 - [ ] Fire/arm commands are single-shot unless a documented reset occurs.
 - [ ] Physical safety barriers (switch, cartridge, propeller removal) are verified.
 - [ ] Residual risk is recorded in the risk register.
-- [ ] Any new sensor, RF receiver, or actuator adds a failure mode and a test.
+- [ ] Any new sensor, RF receiver, barometer/pressure sensor, or actuator adds a failure mode and a test.
 - [ ] Passive RF changes preserve receive-only scope and do not claim unperformed bench or
       field validation.
 - [ ] Navigation-monitor changes preserve the read-only/no-actuator boundary, fail-closed
@@ -133,8 +147,11 @@ firmware, or guidance change. Severity (`S`), occurrence (`O`), and detection (`
 - [ ] Magnetic-monitor changes preserve the read-only/no-magnetometer-hardware/no-field-
       generation/no-network boundary, fail-closed heading-integrity/`UNTRUSTED` latch, and
       simulation-versus-hardware distinction.
+- [ ] Altitude-monitor changes preserve the read-only/no-barometer-hardware/no-pressure-
+      conversion/no-flight-controller/no-network boundary, fail-closed altitude-integrity/
+      `UNTRUSTED` latch, and simulation-versus-hardware distinction.
 
-## 10. Limitations
+## 11. Limitations
 
 This FMEA is not a certified safety analysis. It does not replace a qualified
 reliability, aviation, motor-vehicle, medical-device, RF/spectrum, or navigation-safety
@@ -163,3 +180,11 @@ hard/soft-iron or tri-axial tilt model, field generator/coil, magnetic-anomaly d
 certified compass/navigation guarantee; any passive magnetic bench integration requires
 separate safety, privacy, legal, and hardware review, must not generate/cancel magnetic
 fields or target anomalies/surveil people, and must never drive an effector or control loop.
+The altitude-integrity project has no barometer or pressure-sensor driver, I2C/SPI access,
+pressure-to-altitude conversion, temperature compensation, sensor calibration, radar/lidar
+or GNSS interface, terrain database, raw pressure/temperature persistence, pneumatic or
+barometric bench characterization, or certified altimeter/vertical-navigation guarantee; any
+passive barometric-channel bench integration requires separate safety, privacy, legal, and
+hardware review, must not be used as the sole altitude source, interfere with airspace
+systems, connect to a flight controller/autopilot, or retain raw pressure/location data, and
+must never drive an effector or control loop.

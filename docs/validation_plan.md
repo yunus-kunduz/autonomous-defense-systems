@@ -6,9 +6,9 @@
 | :--- | :--- | :--- |
 | Unit | Pure decision logic and limits | Laptop / CI |
 | Replay | Detector behavior on recorded or synthetic frames | Laptop |
-| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, passive timing-offset/holdover integrity, passive planar-wavefront acoustic-bearing integrity, passive horizontal-field magnetic-heading integrity, and safety-gate integration | Laptop / pure Python |
+| Sim | Closed-loop kinematic patrol, passive RF bearing tracking, planar GNSS/odometry navigation integrity, passive timing-offset/holdover integrity, passive planar-wavefront acoustic-bearing integrity, passive horizontal-field magnetic-heading integrity, passive scalar-altitude/barometric-channel integrity, and safety-gate integration | Laptop / pure Python |
 | SITL | MAVLink + guidance + synthetic camera integration | ArduPilot SITL / Gazebo |
-| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, passive navigation-source, passive timing-source, passive acoustic-array/TDOA, and passive magnetometer-channel/field-vector behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF, authorized non-interfering navigation setup, read-only timing-source setup with no system-clock write, read-only acoustic-array setup with no raw-audio capture/persistence and privacy/legal/safety review, and read-only magnetometer-channel setup with no field generation/cancellation or anomaly targeting and privacy/legal/safety/hardware review |
+| Bench | Sensor, servo, PWM, power, motor, watchdog, safe-state, passive RF receiver/bearing/network, passive navigation-source, passive timing-source, passive acoustic-array/TDOA, passive magnetometer-channel/field-vector, and passive scalar-altitude/barometric-channel behavior | Hardware with actuators removed/isolated and wheels raised; receive-only RF, authorized non-interfering navigation setup, read-only timing-source setup with no system-clock write, read-only acoustic-array setup with no raw-audio capture/persistence and privacy/legal/safety review, read-only magnetometer-channel setup with no field generation/cancellation or anomaly targeting and privacy/legal/safety/hardware review, and read-only barometric-channel setup with no pressure-sensor driver/I2C/SPI/radar/lidar/GNSS/terrain input, pressure-conversion/calibration validation outside this prototype, no raw pressure persistence, no flight-controller connection, and privacy/legal/safety/hardware review |
 | Field | End-to-end behavior in a lawful, controlled environment | Requires separate safety/spectrum review |
 
 A lower level never substitutes for a higher level when hardware behavior is claimed.
@@ -56,7 +56,7 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Navigation filter | Bounded prediction, Joseph updates, 2D innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | NAV-03 |
 | Navigation integrity | Nominal fusion, fault declaration, quarantine/recovery hysteresis, stale/PL degradation, latched `UNTRUSTED`, reset | NAV-04…NAV-06 |
 | Navigation scenario/simulation | Default fault/recovery, supervisor degradation/initializing precedence, untrusted loop stop, stale/empty/outage faults, summary/JSONL, CLI fail-closed | NAV-07…NAV-09 |
-| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket/audio-capture/magnetometer-driver imports; gateway imports socket lazily and has no transmit calls; navigation, timing, acoustic, and magnetic code have no actuator/network/RF/clock-write/raw-audio/field-generation seam | N-01, RF-01, NAV-01, TIM-01, ACO-01, MAG-01 |
+| Architecture | Core, runtime, adapters, and scenarios have no hardware/ML/socket/audio-capture/magnetometer-driver/barometer-driver imports; gateway imports socket lazily and has no transmit calls; navigation, timing, acoustic, magnetic, and altitude code have no actuator/network/RF/clock-write/raw-audio/field-generation/barometer/I2C/SPI/pressure-conversion seam | N-01, RF-01, NAV-01, TIM-01, ACO-01, MAG-01, ALT-01 |
 | Timing clock math/gate | Finite offset/age validation, sample/spec validation, deterministic rejection reasons/order, source health online/stale/unknown | TIM-02 |
 | Timing clock filter | Bounded prediction, Joseph offset updates, scalar innovation/Mahalanobis, singular/invalid-input failures, symmetric non-negative covariance | TIM-03 |
 | Timing integrity | Locked initialization, fault declaration, quarantine/recovery hysteresis, primary staleness/holdover, protection-level degradation, covariance/holdover latches, reset | TIM-04…TIM-06 |
@@ -72,6 +72,11 @@ A lower level never substitutes for a higher level when hardware behavior is cla
 | Magnetic integrity | Initialization residual rejection, channel residual declaration, quarantine/recovery hysteresis, heading uncertainty/jump latches, invalid-clock/residual-gate latch, latched snapshot metrics omission, reset | MAG-04…MAG-06 |
 | Magnetic scenario/simulation | Default channel vector fault/recovery, supervisor degradation precedence, untrusted loop stop, stale/future/jump/initial-uncertainty/persistent-fault/outage paths, summary/JSONL, CLI fail-closed | MAG-07…MAG-09 |
 | Magnetic architecture | No magnetometer-driver/I2C/SPI/field-generation/network/socket/os/subprocess or actuator seam; no GPIO/PWM/send/coil-driver calls; magnetic simulation read-only and labels non-magnetometer/non-field-generation `sim` evidence | MAG-01, MAG-10 |
+| Altitude vertical geometry/gate | Altitude difference/vertical-rate validation, minimum/channel uniqueness validation, deterministic observation/config rejection reasons/order, staleness/future/uncertainty/quality/altitude-range gates, channel health online/stale/unknown | ALT-02 |
+| Altitude robust solver | Exact altitudes, exhaustive pair seeding with outlier rejection, Huber IRLS, non-finite/implausible/sufficient-inlier failures, custom config, weighted altitude std and inlier residual RMS | ALT-03 |
+| Altitude integrity | Initialization residual rejection, channel residual declaration, quarantine/recovery hysteresis, altitude uncertainty/jump latches, invalid-clock/residual-gate latch, latched snapshot metrics omission, reset | ALT-04…ALT-06 |
+| Altitude scenario/simulation | Default channel scalar bias/recovery, supervisor degradation precedence, untrusted loop stop, stale/future/jump/initial-uncertainty/persistent-fault/outage paths, summary/JSONL, CLI fail-closed | ALT-07…ALT-09 |
+| Altitude architecture | No barometer/pressure-sensor driver, I2C/SPI, radar/lidar, GNSS, terrain, flight-controller, pressure-conversion, network/socket/os/subprocess, or actuator seam; no GPIO/PWM/send/barometer-driver calls; altitude simulation read-only and labels non-barometer/non-pressure-sensor `sim` evidence | ALT-01, ALT-10 |
 
 Run locally:
 
@@ -92,18 +97,20 @@ filter/integrity gating, navigation fault exclusion/recovery, deterministic timi
 simulation, two-state clock-offset filter/integrity gating, timing fault exclusion/
 holdover recovery, deterministic planar-wavefront acoustic-bearing simulation, robust
 far-field TDOA solving, acoustic channel fault exclusion/recovery, deterministic
-horizontal-field magnetic-heading simulation, robust multi-channel heading solving, and
-magnetic channel fault exclusion/recovery; hardware, navigation receiver, timing receiver,
-acoustic-array/microphone, magnetometer/magnetic-bench, and RF entry points are validated
-by bench procedures instead of unit coverage. Concrete MAVLink/camera/ToF/servo/
+horizontal-field magnetic-heading simulation, robust multi-channel heading solving,
+magnetic channel fault exclusion/recovery, deterministic scalar-altitude simulation, robust
+multi-channel altitude solving, and altitude channel fault exclusion/recovery; hardware,
+navigation receiver, timing receiver, acoustic-array/microphone, magnetometer/magnetic-bench,
+barometer/barometric-bench, and RF entry points are validated by bench procedures instead
+of unit coverage. Concrete MAVLink/camera/ToF/servo/
 serial adapters are tested with fake underlying objects only, and the RF UDP gateway is
 tested only with fake sockets. Scenario tests, UGV simulation, RF simulation, navigation
 simulation, timing simulation, acoustic simulation, and magnetic simulation use only
 in-memory adapters, synthetic/simulated inputs, and
 kinematic/bearing/GNSS-odometry/clock-offset/TDOA/horizontal-field models; they are not
 SITL, bench, driving, RF hardware, navigation receiver, timing receiver,
-microphone/acoustic-array hardware, raw-audio, magnetometer/field-generation hardware, or
-field evidence.
+microphone/acoustic-array hardware, raw-audio, magnetometer/field-generation hardware,
+barometer/pressure-sensor hardware, raw-pressure data, or field evidence.
 
 ## 2.1 Mutation testing
 
@@ -119,7 +126,8 @@ python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
                       -e "05-navigation-integrity-monitor[dev,mutation]" \
                       -e "06-passive-timing-integrity-monitor[dev,mutation]" \
                       -e "07-passive-acoustic-bearing-monitor[dev,mutation]" \
-                      -e "08-passive-magnetic-heading-monitor[dev,mutation]"
+                      -e "08-passive-magnetic-heading-monitor[dev,mutation]" \
+                      -e "09-passive-altitude-integrity-monitor[dev,mutation]"
 make mutation
 ```
 
@@ -128,14 +136,15 @@ obstacle/safety/mission gates, passive RF geometry/measurement/triangulation/tra
 perimeter logic, navigation geometry/measurement gate/Kalman filter/integrity monitor,
 timing clock math/measurement gate/clock filter/integrity monitor, acoustic clock math/
 array geometry/solver/TDOA measurement gate/integrity monitor, magnetic clock math/
-horizontal-field geometry/heading solver/measurement gate/integrity monitor, and runtime
+horizontal-field geometry/heading solver/measurement gate/integrity monitor, altitude clock
+math/vertical helpers/altitude solver/measurement gate/integrity monitor, and runtime
 session/supervisor code. The architecture test is excluded from the mutant run
 because mutmut injects its own import trampoline; architecture is still checked by the
 normal suite.
 
 Local baseline (mutmut 3.10.0, Python 3.12; Projects 01–02 at v0.7.0, Project 03 added in
 v0.8.0, Project 04 added in v0.9.0, Project 05 added in v0.10.0, Project 06 added in
-v0.11.0, Project 07 added in v0.12.0, Project 08 added in v0.13.0):
+v0.11.0, Project 07 added in v0.12.0, Project 08 added in v0.13.0, Project 09 added in v0.14.0):
 
 | Project | Killed | Total | Killed share |
 | :--- | ---: | ---: | ---: |
@@ -147,6 +156,7 @@ v0.11.0, Project 07 added in v0.12.0, Project 08 added in v0.13.0):
 | 06 | 1732 | 1872 | 92.5% |
 | 07 | 2022 | 2442 | 82.8% |
 | 08 | 2027 | 2491 | 81.4% |
+| 09 | 1824 | 2178 | 83.7% |
 
 Project 03 was added in v0.8.0 with mutation targets covering its kinematics, guidance,
 route, geofence, obstacle guard, safety gate, mission state machine, session, and
@@ -189,9 +199,21 @@ validation-label mutants (`HeadingSolverConfig.__post_init__` and
 in `solve_heading` and is not counted as killed. No additional targeted tests were added
 after this baseline; remaining survivors should be reviewed before treating mutation
 coverage as a fault-detection measure. The baseline is not used as a release gate.
+Project 09 targets clock math, vertical helpers/altitude solver, altitude measurement
+gating/health, altitude integrity/fault exclusion, session, and supervisor. Its local
+baseline recorded 1824 killed and 353 surviving mutants out of 2178 (83.7%), with 0 timeouts
+and 1 tool-classified suspicious mutant, no skipped mutants. The 353 survivors are
+concentrated in `altitude.py` (145), `integrity.py` (149), and `measurement.py` (52), with 8
+in clock math/session/supervisor; they remain to be triaged in detail as missing tests versus
+equivalent mutants. The suspicious mutant changes the `AltitudeSnapshot.__post_init__`
+`residual_rms_m` field assignment to `RESIDUAL_RMS_M` and is not counted as killed. No
+additional targeted tests were added after this baseline; remaining survivors should be
+reviewed before treating mutation coverage as a fault-detection measure. The baseline is not
+used as a release gate.
+
 Baselines were recorded locally with the same mutmut/Python versions. Mutation testing is a
 baseline/review aid, not evidence of hardware, flight, launcher, driving, RF, navigation,
-timing, acoustic, magnetic, or field safety.
+timing, acoustic, magnetic, barometric-altitude, or field safety.
 
 ## 2.2 Fault-injection matrix
 
@@ -236,6 +258,10 @@ timing, acoustic, magnetic, or field safety.
 | Magnetic channel vector residual bias/outlier | Pair-seeded solver/limit rejects outlier including during initialization; repeated residual rejects declare and quarantine channel; recover only after consecutive recovery hits |
 | Magnetic invalid solver/heading uncertainty exceedance/heading jump/invalid clock | Invalid observation, magnitude, non-finite solver/limit failures latch `UNTRUSTED` with heading metrics omitted; scenario stops and exits nonzero |
 | Invalid magnetic CLI/monitor configuration | Entry point exits `2`; invalid snapshot/monitor state raises and fails closed with no magnetometer-driver/field-generation or output/actuator path available |
+| Stale/future/unknown/duplicate/over-uncertain/low-quality/out-of-range altitude sample | Altitude gate rejects with stable reason; no solver update or accepted count; monitor remains `INITIALIZING` when no scan initializes |
+| Altitude channel scalar residual bias/outlier | Pair-seeded solver/limit rejects outlier including during initialization; repeated residual rejects declare and quarantine channel; recover only after consecutive recovery hits |
+| Altitude invalid observation/non-finite solver/altitude uncertainty exceedance/altitude jump/invalid clock | Invalid observation, non-finite solver/limit failures latch `UNTRUSTED` with altitude metrics omitted; scenario stops and exits nonzero |
+| Invalid altitude CLI/monitor configuration | Entry point exits `2`; invalid snapshot/monitor state raises and fails closed with no barometer-driver/flight-controller/pressure-conversion or output/actuator path available |
 
 ## 3. UGV kinematic simulation (Project 03)
 
@@ -459,6 +485,51 @@ declination is east-positive, and no calibrated-compass/magnetometer/field-gener
 navigation claim is made. Magnetic bench work must follow the
 [bring-up and evidence-boundary checklist](../08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
 
+## 3.7 Altitude-integrity simulation (Project 09)
+
+This is deterministic local scalar-altitude simulation only, not barometer or
+pressure-sensor hardware access, pressure-to-altitude conversion, temperature compensation,
+sensor calibration, radar/lidar/GNSS input, terrain awareness, barometric bench/field, SITL,
+flight-controller, or certified vertical-navigation evidence. The simulator emits configured
+local scalar altitudes with positive one-sigma uncertainty and quality; it models noise,
+linear vertical motion, timestamp offsets, channel outages, and scalar channel step biases,
+and has no barometer driver, I2C/SPI, radar/lidar, GNSS, terrain, raw-pressure persistence,
+network, or actuator seam.
+
+To reproduce the default run:
+
+1. From `09-passive-altitude-integrity-monitor/`, install the dev extra and run:
+
+   ```bash
+   python3 src/sim_altitude_integrity.py --steps 100 --dt 0.25 --output logs/sim/summary.json
+   ```
+
+   The default injects a `BAR2` +18 m step bias at steps 25–36 with four logical channels,
+   initial local altitude 120 m, vertical rate +0.8 m/s, 0.4 m noise sigma, and 0.6 m
+   declared uncertainty. The expected result is final state `COMPLETE`, final mode
+   `MONITORING`, highest mode `DEGRADED`, one channel-fault declaration, one recovery, and
+   three mode events. Exit code `0` requires `COMPLETE` and `MONITORING`.
+2. Inject stale and future timestamps with `--stale-measurements` and
+   `--future-measurements`; the gate rejects all observations, the monitor remains
+   `INITIALIZING`, and the entry point exits nonzero.
+3. Tighten the altitude-jump gate (`--steps 10 --altitude-jump-gate-m 0.0001`); the
+   uncertainty/jump check latches `UNTRUSTED`, emits `altitude.untrusted-latched`, stops the
+   loop, and exits `1`.
+4. Tighten the uncertainty limits (`--steps 10 --alert-altitude-std-m 0.05
+   --max-altitude-std-m 0.1`); the altitude standard-deviation limit latches `UNTRUSTED`
+   and stops the loop.
+5. Use a channel outage (`--outage-channel BAR2 --outage-start 5 --outage-duration 10`) and
+   a persistent channel fault (`--steps 60 --fault-start 5 --fault-duration 60`); confirm
+   remaining healthy channels solve or the monitor fails closed, and a persistent fault ends
+   `DEGRADED` with exit `1` rather than claiming `MONITORING`.
+6. Confirm summary and JSONL events carry the recorded code revision, configuration hash,
+   `sim` evidence label, and non-barometer/non-pressure-sensor note.
+
+A successful run is `sim` evidence only; no barometer, pressure-sensor, calibrated-altimeter,
+radar/lidar, GNSS, vertical-navigation, bench, field, or certified claim is made. Barometric
+bench work must follow the
+[bring-up and evidence-boundary checklist](../09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+
 ## 4. SITL validation (Project 01)
 
 The checked-in helpers pin the connection endpoint, parameter file, sysid, and speedup so a
@@ -670,11 +741,40 @@ targets/stale ToF never trigger.
 - [ ] Follow the full
       [passive magnetic bring-up and evidence-boundary checklist](../08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
 
+### Project 09 (passive, read-only; no barometer/pressure-sensor/barometric-bench hardware validated)
+
+- [ ] Obtain safety/privacy/legal/hardware review; connect no barometer or pressure-sensor
+      driver, I2C/SPI bus, radar/lidar or GNSS receiver, terrain database, flight controller,
+      autopilot, network, RF hardware, actuator, motor, or effector/control interface. Never
+      use it as the sole altitude source, interfere with airspace systems, or retain raw
+      pressure/temperature data or location/trajectory labels.
+- [ ] Use only an authorized passive local scalar-altitude feed or locally injected
+      simulation and verify metres above the documented vertical reference, positive
+      one-sigma uncertainty in metres, quality in `(0, 1]`, monotonic timestamps, and channel
+      alignment. Pressure-to-altitude conversion, reference-height/QNH/geoid handling,
+      temperature compensation, and calibration must be documented outside this prototype.
+- [ ] Confirm unknown/duplicate channels, minimum three channels, altitude range, and
+      stale/future/uncertainty/quality rejection limits, plus channel online/stale/unknown
+      health and no barometer-driver, pressure-conversion, or flight-controller path.
+- [ ] Exercise authorized synthetic or locally injected scalar-altitude bias and outage
+      feeds (not pressure/radar/lidar/GNSS/RF interference) and confirm robust pair-seeded
+      solving, initialization residual rejection, channel fault declaration, quarantine, and
+      consecutive recovery hysteresis.
+- [ ] Verify invalid-input/solver failure, altitude uncertainty exceedance, altitude jump,
+      invalid-clock/residual-gate latch, latched snapshot metrics omission, explicit reset,
+      and supervisor fail-closed exit.
+- [ ] Confirm finite JSON summary and JSONL event evidence are labelled `bench` only when a
+      real passive barometric-channel bench run occurs; do not mislabel simulation or replay.
+      Never connect the monitor to a flight controller, autopilot, network, or effector/control
+      loop.
+- [ ] Follow the full
+      [passive altitude bring-up and evidence-boundary checklist](../09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+
 ## 7. Release checklist
 
-- [ ] CI green on Python 3.10/3.11/3.12 for all eight packages.
-- [ ] Strict `mypy` and 90% coverage gate pass for all eight packages.
-- [ ] Unit tests cover every safety gate across all eight projects.
+- [ ] CI green on Python 3.10/3.11/3.12 for all nine packages.
+- [ ] Strict `mypy` and 90% coverage gate pass for all nine packages.
+- [ ] Unit tests cover every safety gate across all nine projects.
 - [ ] No known credentials in tree/history.
 - [ ] README limits match code constants.
 - [ ] Hardware claims labeled with evidence level.

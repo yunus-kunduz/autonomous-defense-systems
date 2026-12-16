@@ -6,6 +6,6 @@ hardware imports so that guidance and safety logic can be tested on any machine.
 
 from __future__ import annotations
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 
 __all__ = ["__version__"]

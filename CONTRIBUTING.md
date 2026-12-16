@@ -5,8 +5,9 @@ but changes that affect guidance, payload arming, launcher triggering, UGV motio
 RF bearing fusion/tracking/perimeter alerts, navigation filter/integrity/fault-exclusion or
 protection-level limits, timing clock filter/integrity/fault-exclusion/holdover limits,
 acoustic bearing geometry/solver/integrity/channel-exclusion limits, magnetic heading
-geometry/solver/integrity/channel-exclusion limits, or hardware limits
-require explicit test evidence and a safety review.
+geometry/solver/integrity/channel-exclusion limits, altitude solver/measurement/integrity/
+channel-exclusion/uncertainty/jump limits, or hardware limits require explicit test evidence
+and a safety review.
 
 ## Development setup
 
@@ -25,7 +26,8 @@ python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
                       -e "05-navigation-integrity-monitor[dev]" \
                       -e "06-passive-timing-integrity-monitor[dev]" \
                       -e "07-passive-acoustic-bearing-monitor[dev]" \
-                      -e "08-passive-magnetic-heading-monitor[dev]"
+                      -e "08-passive-magnetic-heading-monitor[dev]" \
+                      -e "09-passive-altitude-integrity-monitor[dev]"
 make check
 ```
 
@@ -52,6 +54,9 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
 
 cd ../08-passive-magnetic-heading-monitor
 python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only magnetic monitor
+
+cd ../09-passive-altitude-integrity-monitor
+python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only altitude monitor
 ```
 
 ## Before opening a pull request
@@ -62,17 +67,20 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
    alerting, navigation filtering, integrity/fault-exclusion, timing offset filtering,
    timing integrity/holdover/fault-exclusion, acoustic TDOA geometry/solver, acoustic
    channel fault exclusion/recovery, bearing integrity limits, magnetic horizontal-field
-   geometry/solver, magnetic channel fault exclusion/recovery, and heading integrity limits).
+   geometry/solver, magnetic channel fault exclusion/recovery, heading integrity limits,
+   altitude vertical helpers/solver, altitude channel fault exclusion/recovery, and altitude
+   uncertainty/jump integrity limits).
 3. Run `make check`; this includes Ruff, strict `mypy`, and the 90% coverage gate. Run
    `make format` before committing formatting changes.
 4. Update the relevant README, safety checklist, or risk register when behavior or limits
    change.
 5. Describe hardware/RF validation separately from software tests. Do not claim a flight,
    launcher, UGV, RF bench, navigation receiver/odometry bench, timing receiver/oscillator
-   bench, microphone/acoustic-array/audio bench, magnetometer/magnetic-bench, or field test
-   that was not performed. Fake-socket, navigation simulation, timing simulation, acoustic
-   TDOA simulation, and magnetic horizontal-field simulation
-   tests are not hardware bench evidence.
+   bench, microphone/acoustic-array/audio bench, magnetometer/magnetic-bench, barometer/
+   pressure-sensor/barometric bench, or field test that was not performed. Fake-socket,
+   navigation simulation, timing simulation, acoustic TDOA simulation, magnetic
+   horizontal-field simulation, and scalar-altitude simulation tests are not hardware bench
+   evidence.
 
 ## Safety rules for hardware changes
 
@@ -102,8 +110,16 @@ python -m pip install -e ".[dev]"   # stdlib-only runtime/simulation, read-only 
   anomaly-targeting, surveillance, actuator, or control-command interfaces. Do not generate
   or cancel magnetic fields, target anomalies, or present field-vector simulation as
   magnetometer/calibrated-compass/magnetic-bench validation.
-- Do not include live credentials, private keys, RF/navigation/timing/acoustic/magnetic
-  captures, raw audio/sensor dumps, location data, or personal data in commits.
+- Keep the altitude-integrity monitor passive/read-only: do not add barometer or
+  pressure-sensor drivers, I2C/SPI buses, pressure-to-altitude conversion/temperature
+  compensation in this prototype, radar/lidar or GNSS inputs, terrain database,
+  flight-controller/autopilot, network, RF, actuator, or control-command interfaces. Do not
+  use it as the sole altitude source, interfere with airspace systems, connect it to a
+  flight-control loop, or present scalar-altitude simulation as barometer, calibrated-
+  altimeter, radar/lidar/GNSS, barometric-bench, or field validation.
+- Do not include live credentials, private keys, RF/navigation/timing/acoustic/magnetic/
+  barometric-altitude captures, raw audio/pressure/sensor dumps, location data, or personal
+  data in commits.
 
 ## Commit style
 
