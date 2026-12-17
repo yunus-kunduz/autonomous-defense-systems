@@ -14,7 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REQUIRED_DOCS = (
     "02-architecture/system-architecture/system_architecture.md",
     "02-architecture/software-architecture/software_architecture.md",
-    "02-architecture/autosar-like-design/autosar_like_design.md",
+    "02-architecture/face-ima-design/face_ima_design.md",
     "02-architecture/interfaces/ICD.md",
     "02-architecture/state-machines/flight_state_machine.md",
 )

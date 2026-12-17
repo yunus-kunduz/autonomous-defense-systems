@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: Stage 2 P0-P4 checks / Python ${{ matrix.python-version }}
+    name: Stage 2 P0-P5 checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,12 +39,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install verification tools and P3/P4 scientific stack
+      - name: Install verification tools and P3/P4/P5 scientific stack
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest hypothesis mypy ruff numpy scipy matplotlib
+          python -m pip install pytest hypothesis mypy ruff numpy scipy matplotlib pymavlink
           python -m pip install --no-deps -e ./03-flight-dynamics-and-aerodynamics
           python -m pip install --no-deps -e ./04-environment-and-sensors
+          python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
 
       - name: Lint
         run: make lint
@@ -58,7 +59,7 @@ jobs:
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P4 tests
+      - name: P0-P5 tests
         run: make test
 
   p3-evidence:
@@ -129,3 +130,45 @@ jobs:
           test -s 12-results-and-evidence/p4/p4_dropzone_cues.png
           test -s 12-results-and-evidence/p4/p4_actuator_structural.png
           test -s 12-results-and-evidence/p4/p4_payload_monitor.png
+
+  p5-evidence:
+    name: P5 reference evidence regeneration / Python 3.12
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install P5 scientific and MAVLink stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy matplotlib pymavlink
+          python -m pip install --no-deps -e ./04-environment-and-sensors
+          python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
+
+      - name: Regenerate P5 analysis evidence
+        run: make p5-evidence
+
+      - name: Verify evidence outputs exist
+        run: |
+          test -s 12-results-and-evidence/p5/p5_results.md
+          test -s 12-results-and-evidence/p5/p5_summary.json
+          test -s 12-results-and-evidence/p5/p5_scenario_matrix.csv
+          test -s 12-results-and-evidence/p5/p5_fault_gate_events.jsonl
+          test -s 12-results-and-evidence/p5/p5_monte_carlo.csv
+          test -s 12-results-and-evidence/p5/p5_monte_carlo.json
+          test -s 12-results-and-evidence/p5/p5_nominal_error_uncertainty.png
+          test -s 12-results-and-evidence/p5/p5_gnss_denied_degradation.png
+          test -s 12-results-and-evidence/p5/p5_fault_gating.png
+          test -s 12-results-and-evidence/p5/p5_nees_nis_consistency.png
+          test -s 12-results-and-evidence/p5/p5_monte_carlo_consistency.png
+          test -s 12-results-and-evidence/p5/p5_ima_schedule.png
+          test -s 12-results-and-evidence/p5/p5_octave_results.md
+          test -s 12-results-and-evidence/p5/p5_octave_results.json

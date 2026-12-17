@@ -2,7 +2,7 @@
 
 - **Baseline:** P1 (2026-12-16)
 - **Scope:** Airborne flight software, mission/autonomy software, ground/operator software, and verification/tooling software for the unarmed hybrid VTOL aircraft.
-- **Implementation target:** deterministic embedded C/C++ for flight-critical paths; Python reference models and tooling for analysis/verification; AUTOSAR-like component structure (not an AUTOSAR conformity claim).
+- **Implementation target:** deterministic embedded C/C++ for flight-critical paths; Python reference models and tooling for analysis/verification; FACE UoP ports, ARINC 653 project-profile partitions, and DO-178C-aligned lifecycle mapping (project profiles, not conformity/certification claims).
 
 ## Architecture, configuration, and platform
 

@@ -2,6 +2,29 @@
 
 All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
 
+## [Unreleased] — P5 estimation, standards profiles, and toolchain evidence — 2026-12-17
+
+### Added
+
+- P5 Python package `estimation_fusion` (`05-estimation-and-sensor-fusion`, distribution `hybrid-vtol-p5 0.1.0`): 8-state NED dynamics `[pn, pe, pd, vn, ve, vd, psi, r]`, `F/G/Q`, GNSS/baro/airspeed-with-configured-wind/magnetometer measurement models, Joseph-form EKF, UKF (`alpha=0.5, beta=2, kappa=0`), particle filter (600 default particles, optimal Gaussian proposal for linear GNSS/baro updates, bootstrap nonlinear updates, systematic resampling at ESS < N/2, roughening 0.2, 4x gate scaling), innovation gating, covariance/NEES/NIS/confidence metrics and mode logic.
+- P5 10-scenario deterministic catalogue and seeded 8-seed Monte Carlo across EKF/UKF/PF; P4 `HealthReport`/`DropZoneCueResult`/`PayloadStatus` consumed read-only for validity and status adapters, with no cargo-release command path.
+- P5 ARINC 653 project-profile XML schedule loader/validator and Python timing simulator: 6 partitions, 100 ms major frame, 30 windows, nominal 10 frames/300 dispatches/0 deadline misses/0 budget violations; `P_NAV` 5 ms overrun yields 50 deadline misses/10 budget violations/max overrun 1.0 ms.
+- P5 transport: real MAVLink v2 frames from generated `hybrid_vtol` dialect (`HYBRID_VTOL_NAV_STATE` 42100, `HYBRID_VTOL_HEALTH` 42101, `HYBRID_VTOL_DROPZONE` 42102, `HYBRID_VTOL_CARGO_STATUS` 42103) with CRC rejection test; ROS 2 `hybrid_vtol_msgs` (4 `.msg`) and read-only `hybrid_vtol_bridge` skeleton (`CargoStatus.monitor_only = 1`, no release command message).
+- Standards project profiles under `02-architecture/standards/`: FACE UoP register, ARINC 653 profile, DO-178C verification evidence matrix, MAVLink XML, ROS 2 message/bridge skeleton; active architecture wording moved from AUTOSAR-like to FACE/IMA (`02-architecture/face-ima-design/face_ima_design.md`) with `UoP-*` identifiers.
+- P5 evidence under `12-results-and-evidence/p5/`: `p5_results.md`, `p5_summary.json`, `p5_scenario_matrix.csv`, `p5_fault_gate_events.jsonl`, `p5_monte_carlo.csv/json`, six plots, and GNU Octave cross-check `p5_octave_results.md/json`.
+- MATLAB-compatible `.m` cross-check `05-estimation-and-sensor-fusion/matlab/run_p5_octave.m`; Python comparison test `tests/test_matlab_crosscheck.py`.
+- Risk register RISK-020 (PF finite-sample NEES/IMU-bias sensitivity) and RISK-021 (unexecuted certified/ROS 2/native MATLAB toolchains); P5 status updates on RISK-002/003/009/015/018/019; acceptance criteria P5 gate marked complete.
+
+### Verification
+
+- P5 tests: **36 passed**; Ruff check/format and strict mypy clean for P5 source, tests, scripts.
+- Scenario matrix (20 s, seeded): EKF/UKF nominal RMSE 0.419 m / mean NEES 0.695; GNSS-denied RMSE 1.455/1.454 m / NEES 0.906/0.905 / 50 invalid GNSS / mode sequence NOMINAL -> DEGRADED_GNSS -> NOMINAL; spoof rejects 22 EKF/UKF and 20 PF GNSS updates; velocity outlier rejects 7 EKF/UKF and 5 PF; baro/airspeed/mag biases gated; EKF `imu_accel_bias` RMSE 0.514 m / NEES 2.368.
+- Monte Carlo (8 seeds): EKF/UKF nominal RMSE 0.42 m, NEES ~0.83; GNSS-denied RMSE ~1.05 m, NEES ~0.83; spoof RMSE ~0.57 m, NEES ~0.83. PF finite-sample NEES inflation (nominal mean ~5.21, GNSS-denied ~3.59, spoof ~4.51) documented as limitation (RISK-020).
+- GNU Octave 8.4.0 numeric `.m` execution: `q_pp = 2.56e-8`, `q_pv = 2.56e-6`, `q_vv = 2.56e-4`; EKF update NIS `2.015092`, `trace(P_post) = 9.307252`, uncertainty `3.021331 m`; matches Python reference in automated test.
+- MAVLink frame smoke/corruption tests pass; ROS 2 definitions are schema/JSON-tested only because `ros2`/`rclpy` is not installed.
+- Native MATLAB/Simulink, ROS 2/colcon, certified ARINC 653 RTOS/IMA and DO-178C coverage tools remain unexecuted; no certification, hardware, HIL, or flight-test claim.
+- P5 boundary: navigation/health/drop-zone/cargo-monitor status only; no cargo-release command and no weapon/effector/targeting path; civil cargo release remains the single FCC-local ADR-0002 gate.
+
 ## [Unreleased] — P4 sensors, fault injection, and health monitoring — 2026-12-17
 
 ### Added
@@ -57,7 +80,7 @@ All notable changes to Stage 2 / Project 01 are recorded here. The project follo
 - Stage 2 CI workflow (`.github/workflows/stage-2-ci.yml`) and project `Makefile`.
 - Product scope and safety boundary ADR (ADR-0001), roadmap, risk register, and traceability CSV/README.
 - CONOPS, 39 system requirements (`SYS-*`), 27 software requirements (`SWR-*`), 18 safety requirements (`SAF-*`), and acceptance criteria.
-- System architecture, software architecture, AUTOSAR-like component design, Interface Control Document (ICD), and flight/authority/failsafe state machines.
+- System architecture, software architecture, FACE/IMA component and partition design, Interface Control Document (ICD), and flight/authority/failsafe state machines.
 - Traceability and architecture-boundary validators with tests, plus P0–P2 evidence summary.
 
 ### Verification

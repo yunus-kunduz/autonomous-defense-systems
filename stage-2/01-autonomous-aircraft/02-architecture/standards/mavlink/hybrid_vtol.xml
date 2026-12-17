@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<mavlink>
+  <version>3</version>
+  <dialect>42</dialect>
+  <enums>
+    <enum name="HYBRID_VTOL_ESTIMATOR_MODE">
+      <description>P5 navigation estimator mode.</description>
+      <entry value="0" name="HYBRID_VTOL_ESTIMATOR_MODE_NOMINAL">
+        <description>GNSS aiding active with valid innovations.</description>
+      </entry>
+      <entry value="1" name="HYBRID_VTOL_ESTIMATOR_MODE_DEGRADED_GNSS">
+        <description>GNSS unavailable/rejected; dead-reckoning with air-data and heading aiding.</description>
+      </entry>
+      <entry value="2" name="HYBRID_VTOL_ESTIMATOR_MODE_DEAD_RECKONING">
+        <description>GNSS unavailable/rejected and uncertainty above degraded threshold.</description>
+      </entry>
+      <entry value="3" name="HYBRID_VTOL_ESTIMATOR_MODE_INVALID">
+        <description>Estimator state/covariance invalid; consumers must fail closed.</description>
+      </entry>
+    </enum>
+    <enum name="HYBRID_VTOL_HEALTH_STATE">
+      <description>P4/P5 health state for telemetry.</description>
+      <entry value="0" name="HYBRID_VTOL_HEALTH_NOMINAL">
+        <description>Nominal health.</description>
+      </entry>
+      <entry value="1" name="HYBRID_VTOL_HEALTH_DEGRADED">
+        <description>Degraded health.</description>
+      </entry>
+      <entry value="2" name="HYBRID_VTOL_HEALTH_CRITICAL">
+        <description>Critical health.</description>
+      </entry>
+      <entry value="3" name="HYBRID_VTOL_HEALTH_INVALID">
+        <description>Invalid/unknown health.</description>
+      </entry>
+    </enum>
+    <enum name="HYBRID_VTOL_SAFE_ARM_STATE">
+      <description>Civil cargo physical safe/arm state.</description>
+      <entry value="0" name="HYBRID_VTOL_SAFE_ARM_SAFE_LOCKED">
+        <description>Physical safe/arm locked.</description>
+      </entry>
+      <entry value="1" name="HYBRID_VTOL_SAFE_ARM_ARMED">
+        <description>Physical safe/arm armed for civil relief cargo release gate.</description>
+      </entry>
+      <entry value="2" name="HYBRID_VTOL_SAFE_ARM_INHIBITED">
+        <description>Inhibited by interlock.</description>
+      </entry>
+      <entry value="3" name="HYBRID_VTOL_SAFE_ARM_FAULT">
+        <description>Safe/arm interlock fault.</description>
+      </entry>
+    </enum>
+    <enum name="HYBRID_VTOL_CARGO_LOCK_STATE">
+      <description>Civil cargo lock state.</description>
+      <entry value="0" name="HYBRID_VTOL_CARGO_LOCK_LOCKED">
+        <description>Cargo latch locked and valid.</description>
+      </entry>
+      <entry value="1" name="HYBRID_VTOL_CARGO_LOCK_UNLOCKED">
+        <description>Cargo latch unlocked.</description>
+      </entry>
+      <entry value="2" name="HYBRID_VTOL_CARGO_LOCK_UNKNOWN">
+        <description>Cargo latch state unknown.</description>
+      </entry>
+      <entry value="3" name="HYBRID_VTOL_CARGO_LOCK_FAULT">
+        <description>Cargo latch fault.</description>
+      </entry>
+    </enum>
+  </enums>
+  <messages>
+    <message id="42100" name="HYBRID_VTOL_NAV_STATE">
+      <description>P5 fused navigation state (telemetry/health only; no actuator or cargo-release command).</description>
+      <field type="uint64_t" name="timestamp_us">Monotonic timestamp in microseconds.</field>
+      <field type="float" name="pn_m">North position in metres.</field>
+      <field type="float" name="pe_m">East position in metres.</field>
+      <field type="float" name="pd_m">Down position in metres (negative altitude).</field>
+      <field type="float" name="vn_mps">North velocity in m/s.</field>
+      <field type="float" name="ve_mps">East velocity in m/s.</field>
+      <field type="float" name="vd_mps">Down velocity in m/s.</field>
+      <field type="float" name="psi_rad">Heading/yaw in radians.</field>
+      <field type="float" name="yaw_rate_rps">Yaw rate in rad/s.</field>
+      <field type="float" name="position_uncertainty_m">Bounded position uncertainty indicator in metres.</field>
+      <field type="float" name="confidence_index">Normalised confidence index 0..1.</field>
+      <field type="uint8_t" name="mode">Estimator mode (HYBRID_VTOL_ESTIMATOR_MODE).</field>
+      <field type="uint8_t" name="flags">Bit 0 valid, bit 1 GNSS recently accepted, bit 2 covariance PSD.</field>
+      <field type="uint16_t" name="rejected_updates">Cumulative innovation-gated updates.</field>
+      <field type="uint16_t" name="accepted_updates">Cumulative accepted updates.</field>
+    </message>
+    <message id="42101" name="HYBRID_VTOL_HEALTH">
+      <description>P4/P5 health and friendly-zone summary (telemetry/health only; no weapon/effector path).</description>
+      <field type="uint64_t" name="timestamp_us">Monotonic timestamp in microseconds.</field>
+      <field type="uint32_t" name="sensor_fault_bitmask">Active sensor fault bitmask.</field>
+      <field type="uint32_t" name="payload_inhibit_bitmask">Active civil cargo inhibit flags.</field>
+      <field type="float" name="dropzone_confidence">Friendly drop-zone confidence 0..1.</field>
+      <field type="uint8_t" name="overall">Overall health (HYBRID_VTOL_HEALTH_STATE).</field>
+      <field type="uint8_t" name="health_ok_for_release">Status flag only; not a release command.</field>
+      <field type="uint8_t" name="dropzone_friendly">Friendly drop-zone verification status.</field>
+      <field type="uint8_t" name="dropzone_reason_count">Number of active fail-closed drop-zone reasons.</field>
+      <field type="uint8_t" name="degraded_mode_count">Number of active degraded modes.</field>
+    </message>
+    <message id="42102" name="HYBRID_VTOL_DROPZONE">
+      <description>Friendly drop-zone cue evidence (mandatory cues override weighted confidence).</description>
+      <field type="uint64_t" name="timestamp_us">Monotonic timestamp in microseconds.</field>
+      <field type="uint32_t" name="reason_bits">Bitmask of active fail-closed reasons.</field>
+      <field type="float" name="confidence">Weighted friendly confidence 0..1.</field>
+      <field type="float" name="marker_quality">Visual fiducial/marker quality 0..1.</field>
+      <field type="float" name="occupancy_quality">LiDAR occupancy scan quality 0..1.</field>
+      <field type="uint8_t" name="friendly">Friendly status (mandatory cue conjunction).</field>
+      <field type="uint8_t" name="rtk_status">RTK status enum.</field>
+      <field type="uint8_t" name="operator_confirmed">Operator confirmation flag.</field>
+    </message>
+    <message id="42103" name="HYBRID_VTOL_CARGO_STATUS">
+      <description>Civil payload/cargo monitor status. This dialect has no cargo-release command message.</description>
+      <field type="uint64_t" name="timestamp_us">Monotonic timestamp in microseconds.</field>
+      <field type="uint32_t" name="inhibit_bitmask">Active payload monitor inhibit flag bitmask.</field>
+      <field type="float" name="payload_quality">Payload data quality 0..1.</field>
+      <field type="float" name="cargo_mass_kg">Cargo mass in kilograms.</field>
+      <field type="float" name="cargo_cg_offset_m">Cargo CG offset in metres.</field>
+      <field type="uint8_t" name="health">Payload monitor health (HYBRID_VTOL_HEALTH_STATE).</field>
+      <field type="uint8_t" name="safe_arm_state">Physical safe/arm state (HYBRID_VTOL_SAFE_ARM_STATE).</field>
+      <field type="uint8_t" name="lock_state">Cargo lock state (HYBRID_VTOL_CARGO_LOCK_STATE).</field>
+      <field type="uint8_t" name="monitor_only">Always 1: status/inhibit flags only, never a release command.</field>
+    </message>
+  </messages>
+</mavlink>

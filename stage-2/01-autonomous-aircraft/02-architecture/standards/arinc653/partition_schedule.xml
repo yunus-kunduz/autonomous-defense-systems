@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project profile of ARINC 653 IMA scheduling concepts. It is not a claim of
+     ARINC 653 certification or of compatibility with a specific ARINC 653 RTOS.
+     Times are milliseconds; the major time frame repeats every 100 ms. -->
+<ARINC653ScheduleProfile name="hybrid-vtol-ima-p5" module="FCC_IMA" major_frame_ms="100">
+  <Partitions>
+    <Partition name="P_SENSOR" criticality="C1" entry_point="sensor_io" budget_ms="20" period_ms="20"/>
+    <Partition name="P_NAV" criticality="C1" entry_point="est_nav" budget_ms="20" period_ms="20"/>
+    <Partition name="P_HEALTH" criticality="C1" entry_point="health_monitor" budget_ms="15" period_ms="20"/>
+    <Partition name="P_GNC" criticality="C1" entry_point="gnc" budget_ms="10" period_ms="20"/>
+    <Partition name="P_PAYLOAD" criticality="C2" entry_point="payload_monitor" budget_ms="10" period_ms="20"/>
+    <Partition name="P_LOG" criticality="C3" entry_point="logger" budget_ms="25" period_ms="20"/>
+  </Partitions>
+  <Windows>
+    <Window partition="P_SENSOR" offset_ms="0" duration_ms="4"/>
+    <Window partition="P_NAV" offset_ms="4" duration_ms="4"/>
+    <Window partition="P_HEALTH" offset_ms="8" duration_ms="3"/>
+    <Window partition="P_GNC" offset_ms="11" duration_ms="2"/>
+    <Window partition="P_PAYLOAD" offset_ms="13" duration_ms="2"/>
+    <Window partition="P_LOG" offset_ms="15" duration_ms="5"/>
+    <Window partition="P_SENSOR" offset_ms="20" duration_ms="4"/>
+    <Window partition="P_NAV" offset_ms="24" duration_ms="4"/>
+    <Window partition="P_HEALTH" offset_ms="28" duration_ms="3"/>
+    <Window partition="P_GNC" offset_ms="31" duration_ms="2"/>
+    <Window partition="P_PAYLOAD" offset_ms="33" duration_ms="2"/>
+    <Window partition="P_LOG" offset_ms="35" duration_ms="5"/>
+    <Window partition="P_SENSOR" offset_ms="40" duration_ms="4"/>
+    <Window partition="P_NAV" offset_ms="44" duration_ms="4"/>
+    <Window partition="P_HEALTH" offset_ms="48" duration_ms="3"/>
+    <Window partition="P_GNC" offset_ms="51" duration_ms="2"/>
+    <Window partition="P_PAYLOAD" offset_ms="53" duration_ms="2"/>
+    <Window partition="P_LOG" offset_ms="55" duration_ms="5"/>
+    <Window partition="P_SENSOR" offset_ms="60" duration_ms="4"/>
+    <Window partition="P_NAV" offset_ms="64" duration_ms="4"/>
+    <Window partition="P_HEALTH" offset_ms="68" duration_ms="3"/>
+    <Window partition="P_GNC" offset_ms="71" duration_ms="2"/>
+    <Window partition="P_PAYLOAD" offset_ms="73" duration_ms="2"/>
+    <Window partition="P_LOG" offset_ms="75" duration_ms="5"/>
+    <Window partition="P_SENSOR" offset_ms="80" duration_ms="4"/>
+    <Window partition="P_NAV" offset_ms="84" duration_ms="4"/>
+    <Window partition="P_HEALTH" offset_ms="88" duration_ms="3"/>
+    <Window partition="P_GNC" offset_ms="91" duration_ms="2"/>
+    <Window partition="P_PAYLOAD" offset_ms="93" duration_ms="2"/>
+    <Window partition="P_LOG" offset_ms="95" duration_ms="5"/>
+  </Windows>
+  <SamplingPorts>
+    <SamplingPort name="SP_SENSOR_OUT" source="P_SENSOR" destinations="P_NAV,P_HEALTH,P_LOG" refresh_period_ms="20" max_age_ms="60"/>
+    <SamplingPort name="SP_NAV_STATE" source="P_NAV" destinations="P_GNC,P_HEALTH,P_LOG" refresh_period_ms="20" max_age_ms="60"/>
+    <SamplingPort name="SP_HEALTH_STATUS" source="P_HEALTH" destinations="P_NAV,P_GNC,P_PAYLOAD,P_LOG" refresh_period_ms="20" max_age_ms="60"/>
+    <SamplingPort name="SP_GNC_STATUS" source="P_GNC" destinations="P_HEALTH,P_LOG" refresh_period_ms="20" max_age_ms="60"/>
+    <SamplingPort name="SP_PAYLOAD_STATUS" source="P_PAYLOAD" destinations="P_HEALTH,P_LOG" refresh_period_ms="20" max_age_ms="80"/>
+  </SamplingPorts>
+  <QueuingPorts>
+    <QueuingPort name="QP_LOG_EVENTS" source="P_HEALTH" destination="P_LOG" max_messages="64" max_message_size_bytes="256"/>
+    <QueuingPort name="QP_LOG_SENSOR_FAULTS" source="P_SENSOR" destination="P_LOG" max_messages="64" max_message_size_bytes="256"/>
+  </QueuingPorts>
+</ARINC653ScheduleProfile>

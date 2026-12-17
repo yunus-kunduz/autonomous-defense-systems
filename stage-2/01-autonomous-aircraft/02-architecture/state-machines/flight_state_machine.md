@@ -62,19 +62,19 @@ stateDiagram-v2
 
 | From -> To | Trigger / guard | Actions / authority | Related requirements |
 | :--- | :--- | :--- | :--- |
-| GROUND -> PREFLIGHT | Power-on, config parse, no latched termination fault | `SWC-CONFIG` loads/validates; log boot event | SWR-ARC-003, SAF-013 |
-| PREFLIGHT -> TAKEOFF_VTOL | Operator approval (HITL if configured), arm interlock, mass/CG valid, sensors/health nominal, geofence/corridor valid, landing-site/datalink status acceptable | `SWC-VEH-MGR` checks; FCC accepts only valid authority state; start mission log | SYS-PLT-003, SYS-OPS-001, SAF-013 |
+| GROUND -> PREFLIGHT | Power-on, config parse, no latched termination fault | `UoP-CONFIG` loads/validates; log boot event | SWR-ARC-003, SAF-013 |
+| PREFLIGHT -> TAKEOFF_VTOL | Operator approval (HITL if configured), arm interlock, mass/CG valid, sensors/health nominal, geofence/corridor valid, landing-site/datalink status acceptable | `UoP-VEH-MGR` checks; FCC accepts only valid authority state; start mission log | SYS-PLT-003, SYS-OPS-001, SAF-013 |
 | TAKEOFF_VTOL -> HOVER | Vertical climb/target hover criteria reached | Transition to hover hold; mission/PAUSE indication | SYS-PLT-002, SYS-AUT-001 |
-| HOVER / TAKEOFF_VTOL -> TRANSITION_TO_WING | Transition preconditions: airspeed/height/attitude, actuator/health, energy, state uncertainty within corridor | `SWC-GNC` executes transition; monitor abort criteria | SYS-GNC-002, SAF-008 |
+| HOVER / TAKEOFF_VTOL -> TRANSITION_TO_WING | Transition preconditions: airspeed/height/attitude, actuator/health, energy, state uncertainty within corridor | `UoP-GNC` executes transition; monitor abort criteria | SYS-GNC-002, SAF-008 |
 | TRANSITION_TO_WING -> CRUISE | Wing-borne stable criteria met | Complete transition; enable wing-borne guidance | SYS-GNC-002, SAF-008 |
 | TRANSITION_TO_WING -> HOVER | Abort criteria or operator abort | Abort to hover; log reason; no mission advancement | SAF-008 |
 | CRUISE/MISSION/LOITER -> TRANSITION_TO_HOVER | Recovery area reached or RTB/DIVERT/GO_AROUND/emergency path | Transition to hover per envelope; monitor criteria | SYS-GNC-002, SAF-008 |
-| HOVER -> CARGO_RELEASE | Pre-briefed friendly site ID/geofence matched, RTK within zone, visual marker/fiducial quality valid, `dropzone.friendly_confidence` ≥ threshold, operator confirmed zone/clear area, HITL two-step approval valid, release envelope valid, cargo lock/mass-CG valid, physical safe/arm = ARMED, no critical health fault | Enter relief release phase; `SWC-DROPZONE`/`SWC-CARGO` hold release-ready evidence; any invalid/unknown condition remains in HOVER/INHIBITED and never commands release | SYS-PLT-007/008, SAF-019..021 |
+| HOVER -> CARGO_RELEASE | Pre-briefed friendly site ID/geofence matched, RTK within zone, visual marker/fiducial quality valid, `dropzone.friendly_confidence` ≥ threshold, operator confirmed zone/clear area, HITL two-step approval valid, release envelope valid, cargo lock/mass-CG valid, physical safe/arm = ARMED, no critical health fault | Enter relief release phase; `UoP-DROPZONE`/`UoP-CARGO` hold release-ready evidence; any invalid/unknown condition remains in HOVER/INHIBITED and never commands release | SYS-PLT-007/008, SAF-019..021 |
 | CARGO_RELEASE -> HOVER | Release feedback confirms released, OR release aborted/inhibited, OR operator cancels | On release: update mass/CG/energy/envelope, adjust control/trim, latch RELEASED, record release telemetry; on abort/inhibit: no release command, log reason, hold/RTB/replan | SYS-PLT-009, SAF-019..022 |
-| HOVER -> APPROACH | Landing clearance, site selected, `land.*` valid | Start approach; `SWC-LAND` checks pad/occupancy/obstacle/wind/precision lock | SYS-GNC-003..005, SAF-009 |
+| HOVER -> APPROACH | Landing clearance, site selected, `land.*` valid | Start approach; `UoP-LAND` checks pad/occupancy/obstacle/wind/precision lock | SYS-GNC-003..005, SAF-009 |
 | APPROACH -> LANDING | Precision lock present, pad clear/obstacle clear, wind/gust within limit, alignment/glide-slope within limits, landing score above threshold | Descend; gear/flap/brake per config; record touchdown telemetry | SYS-GNC-003..005, SAF-009 |
 | APPROACH/LANDING -> GO_AROUND | Any landing criterion fails, operator go-around, DAA/obstacle conflict | Abort descent, climb/hold per GNC policy, show reason | SYS-GNC-004, SAF-009 |
-| any active flight phase -> RTB | Operator RTB, energy reserve/early-RTB, weather limit, datalink loss policy, geofence/health decision | `SWC-FAILSAFE` arbitrates; route to pre-approved recovery site | SYS-AUT-003/004, SAF-004/006/007 |
+| any active flight phase -> RTB | Operator RTB, energy reserve/early-RTB, weather limit, datalink loss policy, geofence/health decision | `UoP-FAILSAFE` arbitrates; route to pre-approved recovery site | SYS-AUT-003/004, SAF-004/006/007 |
 | any active flight phase -> DIVERT | Selected alternate landing site valid and needed for weather/energy/pad/health | Update landing site and route; log rationale | SYS-GNC-004, SAF-016 |
 | any active flight phase -> EMERGENCY_LAND | Critical health, energy, unable to continue, guidance constraints | Descend/land at lowest-risk site if available; if not, terminate per policy | SAF-016 |
 | any state -> TERMINATED | Manual flight-termination/test-conductor command or unrecoverable safe-state command | Latch termination, safe actuators, show feedback; reset only on ground | SYS-GNC-006, SYS-OPS-001, SAF-012 |
@@ -130,11 +130,11 @@ When multiple triggers are active, the highest priority (lowest number) action i
 | 1 | `TERMINATE` | Manual/test termination; unrecoverable safe-state command | FCC/HSS + MT path |
 | 2 | `EMERGENCY_LAND` | Critical health/energy/control loss; no viable continued flight | FCC failsafe manager |
 | 3 | `DAA_AVOID` / separation manoeuvre | Valid traffic/obstacle conflict within configured threshold | GNC + SIT-AWARE, per VLOS/BVLOS authority |
-| 4 | Geofence/altitude-corridor containment | Predicted or actual geofence/corridor breach | FCC safety gate + `SWC-AVOID` |
-| 5 | `GO_AROUND` / `DIVERT` | Pad occupied/unknown, obstacle, precision-lock loss, wind/gust limit, landing score fail | `SWC-LAND` |
-| 6 | `RTB` | Energy reserve/early-RTB, weather limit, sustained datalink loss policy, operator command | `SWC-FAILSAFE` |
-| 7 | `HOLD` | Datalink loss in a hold-capable phase, temporary condition without higher-priority trigger | `SWC-FAILSAFE` |
-| 8 | Cargo release inhibit | Any release interlock invalid/unknown while in `CARGO_RELEASE`; release remains latched inhibited and no actuator command is issued | FCC gate / `SWC-CARGO` |
+| 4 | Geofence/altitude-corridor containment | Predicted or actual geofence/corridor breach | FCC safety gate + `UoP-AVOID` |
+| 5 | `GO_AROUND` / `DIVERT` | Pad occupied/unknown, obstacle, precision-lock loss, wind/gust limit, landing score fail | `UoP-LAND` |
+| 6 | `RTB` | Energy reserve/early-RTB, weather limit, sustained datalink loss policy, operator command | `UoP-FAILSAFE` |
+| 7 | `HOLD` | Datalink loss in a hold-capable phase, temporary condition without higher-priority trigger | `UoP-FAILSAFE` |
+| 8 | Cargo release inhibit | Any release interlock invalid/unknown while in `CARGO_RELEASE`; release remains latched inhibited and no actuator command is issued | FCC gate / `UoP-CARGO` |
 | 9 | Nominal mission | No active trigger; normal guidance per `mission.phase` | Mission/GNC |
 
 The final priority ordering and thresholds are safety-case decisions finalized in P6/P7/P10 and verified by scenario tests. Unknown trigger sources are treated as critical until resolved. Every failsafe activation logs trigger source(s), selected action, backup site, and timestamps.

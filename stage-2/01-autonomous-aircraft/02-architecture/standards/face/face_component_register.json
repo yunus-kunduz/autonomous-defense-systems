@@ -1,0 +1,113 @@
+{
+  "standard": "FACE-aligned project component/interface register",
+  "conformity_claim": false,
+  "notes": [
+    "This register uses FACE Unit of Portability (UoP) and typed-port concepts as the project architecture baseline.",
+    "FACE profile assignment and FACE conformance testing are supplier/industry-partner decisions and are not claimed here.",
+    "No weapon/effector/SMS/LAR/targeting/firing interface exists; the only release output is the dedicated civil cargo-release gate under ADR-0002."
+  ],
+  "profiles": {
+    "safety_critical": "FACE safety-critical profile target for FCC UoPs (placeholder, not certified)",
+    "general_purpose": "FACE general-purpose profile target for MMC/operator/tooling UoPs (placeholder, not certified)"
+  },
+  "uops": [
+    {
+      "id": "UoP-SENSOR-IO",
+      "partition": "P_SENSOR",
+      "profile": "safety_critical",
+      "responsibility": "Sensor acquisition, timestamp/range/freshness validation, validity/fault publication",
+      "inputs": ["IF-SENS", "IF-ACT.feedback"],
+      "outputs": ["IF-SENS.validated", "IF-HEALTH.sensor_faults"],
+      "requirements": ["SWR-SEN-001", "SAF-002"]
+    },
+    {
+      "id": "UoP-EST-NAV",
+      "partition": "P_NAV",
+      "profile": "safety_critical",
+      "responsibility": "EKF/UKF/particle-filter navigation estimation with covariance, innovation gating, GNSS-denied degradation",
+      "inputs": ["sens.*", "health.*"],
+      "outputs": ["nav.*"],
+      "requirements": ["SWR-EST-001", "SWR-EST-002", "SYS-NAV-002", "SYS-NAV-003"]
+    },
+    {
+      "id": "UoP-HEALTH",
+      "partition": "P_HEALTH",
+      "profile": "safety_critical",
+      "responsibility": "Sensor/actuator/payload health aggregation, fault isolation, recovery, degraded-mode reporting",
+      "inputs": ["sens.*", "nav.*", "act.feedback", "payload.*", "cargo.status.*"],
+      "outputs": ["health.*", "IF-HEALTH"],
+      "requirements": ["SWR-SEN-002", "SAF-002"]
+    },
+    {
+      "id": "UoP-GNC",
+      "partition": "P_GNC",
+      "profile": "safety_critical",
+      "responsibility": "Guidance/control, envelope protection and actuator output within the FCC safety gate",
+      "inputs": ["nav.*", "fms.*", "aut.*", "failsafe.*", "health.*"],
+      "outputs": ["gnc.*", "IF-ACT"],
+      "requirements": ["SWR-GNC-001", "SWR-GNC-002", "SWR-FMS-002"]
+    },
+    {
+      "id": "UoP-PAYLOAD",
+      "partition": "P_PAYLOAD",
+      "profile": "general_purpose",
+      "responsibility": "Civil payload quality and cargo lock/actuator/safe-arm/mass/CG monitoring; inhibit flags only, no release command port",
+      "inputs": ["IF-PAYLOAD", "IF-CARGO.status"],
+      "outputs": ["payload.*", "cargo.status.*", "IF-HEALTH"],
+      "requirements": ["SWR-PLT-002", "SAF-001"]
+    },
+    {
+      "id": "UoP-DROPZONE",
+      "partition": "P_PAYLOAD",
+      "profile": "general_purpose",
+      "responsibility": "Friendly drop-zone cue verification; mandatory site/RTK/marker/occupancy/operator cues fail closed",
+      "inputs": ["IF-SENS.camera", "IF-NAV", "IF-CARGO.site", "operator confirmation"],
+      "outputs": ["dropzone.*", "IF-CARGO.status"],
+      "requirements": ["SWR-PLT-003", "SAF-019", "SAF-020"]
+    },
+    {
+      "id": "UoP-CARGO",
+      "partition": "P_GNC",
+      "profile": "safety_critical",
+      "responsibility": "Single civil cargo-release gate, HITL two-step approval, release interlocks, dedicated release actuator feedback; fail-closed",
+      "inputs": ["dropzone.*", "aut.*", "cargo.status.*", "health.*", "physical safe/arm"],
+      "outputs": ["cargo.release_command", "cargo.release_feedback", "cargo.release_status"],
+      "requirements": ["SWR-PLT-004", "SWR-PLT-005", "SWR-PLT-006", "SAF-019", "SAF-020", "SAF-021", "SAF-022"]
+    },
+    {
+      "id": "UoP-HMI-GW",
+      "partition": "P_LOG",
+      "profile": "general_purpose",
+      "responsibility": "Operator display/command gateway; MAVLink/ROS 2 bridges are status/telemetry and validated command transports, never cargo-release actuator commands",
+      "inputs": ["nav.*", "health.*", "payload.*", "dropzone.*", "failsafe.*", "operator commands"],
+      "outputs": ["hmi.*", "MAVLink HYBRID_VTOL_*", "ROS 2 hybrid_vtol_msgs/*"],
+      "requirements": ["SWR-HMI-001", "SWR-HMI-002", "SYS-OPS-004"]
+    },
+    {
+      "id": "UoP-LOG",
+      "partition": "P_LOG",
+      "profile": "general_purpose",
+      "responsibility": "UTC/event logging, config hash, run/seed provenance and evidence export",
+      "inputs": ["all UoP events", "IF-LOG"],
+      "outputs": ["JSONL/CSV/Markdown evidence", "IF-LOG"],
+      "requirements": ["SWR-OPS-001", "SWR-OPS-002", "SYS-HMI-003"]
+    }
+  ],
+  "external_transports": {
+    "mavlink": {
+      "dialect_xml": "02-architecture/standards/mavlink/hybrid_vtol.xml",
+      "messages": [
+        "HYBRID_VTOL_NAV_STATE",
+        "HYBRID_VTOL_HEALTH",
+        "HYBRID_VTOL_DROPZONE",
+        "HYBRID_VTOL_CARGO_STATUS"
+      ],
+      "contains_release_command": false
+    },
+    "ros2": {
+      "package": "02-architecture/standards/ros2/hybrid_vtol_msgs",
+      "messages": ["NavState.msg", "HealthStatus.msg", "DropZoneStatus.msg", "CargoStatus.msg"],
+      "contains_release_command": false
+    }
+  }
+}

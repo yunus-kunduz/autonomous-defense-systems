@@ -1,0 +1,278 @@
+[
+  {
+    "all_modes": [
+      "NOMINAL"
+    ],
+    "filter": "EKF",
+    "final_error_mean_m": 0.34001,
+    "final_error_std_m": 0.175711,
+    "max_uncertainty_mean_m": 2.089805,
+    "nees_mean": 0.822278,
+    "nees_std": 0.061717,
+    "nis_mean": 1.698313,
+    "nis_std": 0.081228,
+    "position_rmse_mean_m": 0.485714,
+    "position_rmse_std_m": 0.088467,
+    "rejection_rate_mean": 0.000714,
+    "runs": 8,
+    "scenario": "nominal",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.171462,
+    "velocity_rmse_std_mps": 0.01331
+  },
+  {
+    "all_modes": [
+      "NOMINAL"
+    ],
+    "filter": "UKF",
+    "final_error_mean_m": 0.340166,
+    "final_error_std_m": 0.1757,
+    "max_uncertainty_mean_m": 2.089805,
+    "nees_mean": 0.822299,
+    "nees_std": 0.061723,
+    "nis_mean": 1.698311,
+    "nis_std": 0.081236,
+    "position_rmse_mean_m": 0.485711,
+    "position_rmse_std_m": 0.088503,
+    "rejection_rate_mean": 0.000714,
+    "runs": 8,
+    "scenario": "nominal",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.171468,
+    "velocity_rmse_std_mps": 0.013313
+  },
+  {
+    "all_modes": [
+      "NOMINAL"
+    ],
+    "filter": "PF",
+    "final_error_mean_m": 0.497998,
+    "final_error_std_m": 0.293132,
+    "max_uncertainty_mean_m": 2.221851,
+    "nees_mean": 5.214791,
+    "nees_std": 6.301135,
+    "nis_mean": 1.774909,
+    "nis_std": 0.116899,
+    "position_rmse_mean_m": 0.846806,
+    "position_rmse_std_m": 0.354783,
+    "rejection_rate_mean": 0.0,
+    "runs": 8,
+    "scenario": "nominal",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.181803,
+    "velocity_rmse_std_mps": 0.016006
+  },
+  {
+    "all_modes": [
+      "NOMINAL",
+      "DEGRADED_GNSS"
+    ],
+    "filter": "EKF",
+    "final_error_mean_m": 0.44282,
+    "final_error_std_m": 0.209424,
+    "max_uncertainty_mean_m": 2.456502,
+    "nees_mean": 0.827668,
+    "nees_std": 0.122689,
+    "nis_mean": 1.361381,
+    "nis_std": 0.081439,
+    "position_rmse_mean_m": 1.046147,
+    "position_rmse_std_m": 0.361411,
+    "rejection_rate_mean": 0.000577,
+    "runs": 8,
+    "scenario": "gnss_denied",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.24284,
+    "velocity_rmse_std_mps": 0.046122
+  },
+  {
+    "all_modes": [
+      "NOMINAL",
+      "DEGRADED_GNSS"
+    ],
+    "filter": "UKF",
+    "final_error_mean_m": 0.443962,
+    "final_error_std_m": 0.209823,
+    "max_uncertainty_mean_m": 2.456537,
+    "nees_mean": 0.828098,
+    "nees_std": 0.122222,
+    "nis_mean": 1.361322,
+    "nis_std": 0.081439,
+    "position_rmse_mean_m": 1.046524,
+    "position_rmse_std_m": 0.361505,
+    "rejection_rate_mean": 0.000577,
+    "runs": 8,
+    "scenario": "gnss_denied",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.242844,
+    "velocity_rmse_std_mps": 0.046226
+  },
+  {
+    "all_modes": [
+      "NOMINAL",
+      "DEGRADED_GNSS"
+    ],
+    "filter": "PF",
+    "final_error_mean_m": 0.622009,
+    "final_error_std_m": 0.334239,
+    "max_uncertainty_mean_m": 2.979863,
+    "nees_mean": 3.586068,
+    "nees_std": 2.646164,
+    "nis_mean": 1.413308,
+    "nis_std": 0.077637,
+    "position_rmse_mean_m": 1.310537,
+    "position_rmse_std_m": 0.556677,
+    "rejection_rate_mean": 0.0,
+    "runs": 8,
+    "scenario": "gnss_denied",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.253893,
+    "velocity_rmse_std_mps": 0.04325
+  },
+  {
+    "all_modes": [
+      "NOMINAL",
+      "DEGRADED_GNSS"
+    ],
+    "filter": "EKF",
+    "final_error_mean_m": 0.36081,
+    "final_error_std_m": 0.161072,
+    "max_uncertainty_mean_m": 2.089805,
+    "nees_mean": 0.829835,
+    "nees_std": 0.158597,
+    "nis_mean": 1.581629,
+    "nis_std": 0.074509,
+    "position_rmse_mean_m": 0.56887,
+    "position_rmse_std_m": 0.135628,
+    "rejection_rate_mean": 0.029286,
+    "runs": 8,
+    "scenario": "gnss_spoof",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.198066,
+    "velocity_rmse_std_mps": 0.02731
+  },
+  {
+    "all_modes": [
+      "NOMINAL",
+      "DEGRADED_GNSS"
+    ],
+    "filter": "UKF",
+    "final_error_mean_m": 0.360983,
+    "final_error_std_m": 0.161063,
+    "max_uncertainty_mean_m": 2.089805,
+    "nees_mean": 0.829751,
+    "nees_std": 0.158456,
+    "nis_mean": 1.58162,
+    "nis_std": 0.074512,
+    "position_rmse_mean_m": 0.568719,
+    "position_rmse_std_m": 0.135532,
+    "rejection_rate_mean": 0.029286,
+    "runs": 8,
+    "scenario": "gnss_spoof",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.198086,
+    "velocity_rmse_std_mps": 0.027347
+  },
+  {
+    "all_modes": [
+      "NOMINAL",
+      "DEGRADED_GNSS"
+    ],
+    "filter": "PF",
+    "final_error_mean_m": 0.478868,
+    "final_error_std_m": 0.186027,
+    "max_uncertainty_mean_m": 2.221851,
+    "nees_mean": 4.508335,
+    "nees_std": 4.918386,
+    "nis_mean": 1.63792,
+    "nis_std": 0.071441,
+    "position_rmse_mean_m": 0.86595,
+    "position_rmse_std_m": 0.280094,
+    "rejection_rate_mean": 0.028571,
+    "runs": 8,
+    "scenario": "gnss_spoof",
+    "seeds": [
+      20261217,
+      20269136,
+      20277055,
+      20284974,
+      20292893,
+      20300812,
+      20308731,
+      20316650
+    ],
+    "velocity_rmse_mean_mps": 0.203331,
+    "velocity_rmse_std_mps": 0.024611
+  }
+]

@@ -54,6 +54,33 @@ Reproduction commands from `stage-2/01-autonomous-aircraft/`:
 (cd 04-environment-and-sensors/matlab && octave --no-gui --quiet run_p4_octave.m)
 ```
 
-P4 limitations: reference simulation only; deterministic seeded Gaussian noise and first-order fault transformations; slow IMU bias/drift deferred to P5/P9 (RISK-019); no hardware/HIL/Iron Bird/flight-test/certification claim; P4 emits health/inhibit flags only and has no release command; native MATLAB/Simulink remains unexecuted (RISK-009). **P5–P10 have no numerical results yet.**
+P4 limitations: reference simulation only; deterministic seeded Gaussian noise and first-order fault transformations; slow IMU bias/drift deferred to P5/P9 (RISK-019); no hardware/HIL/Iron Bird/flight-test/certification claim; P4 emits health/inhibit flags only and has no release command; native MATLAB/Simulink remains unexecuted (RISK-009).
+
+## P5 evidence (executed 2026-12-17)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p5_results.md](p5/p5_results.md) | P5 report: model equations, Q/R/gate numerics, 10 scenarios x 3 filters, fault counters, 8-seed Monte Carlo, IMA timing, MAVLink/ROS 2 transport, limitations | Executed (Python 3.12.3, NumPy 2.5.5, Matplotlib 3.11.2, pymavlink 2.4.50, `dt = 0.02 s`) |
+| [p5_summary.json](p5/p5_summary.json) | Config SHA-256, tool versions, scenario matrix, seeds, Monte Carlo, IMA and transport records | Executed |
+| [p5_scenario_matrix.csv](p5/p5_scenario_matrix.csv) | Scenario x filter metrics (RMSE, NEES, NIS, rejection/invalid counts, modes) | Executed; 30 rows (10 scenarios x EKF/UKF/PF) |
+| [p5_fault_gate_events.jsonl](p5/p5_fault_gate_events.jsonl) | Time-stamped rejected/gated measurement events | Executed |
+| [p5_monte_carlo.csv](p5/p5_monte_carlo.csv) / [p5_monte_carlo.json](p5/p5_monte_carlo.json) | Seeded Monte Carlo statistics for `nominal`, `gnss_denied`, `gnss_spoof` x 3 filters, 8 seeds | Executed |
+| [p5_nominal_error_uncertainty.png](p5/p5_nominal_error_uncertainty.png) | Nominal position error, uncertainty, confidence | Executed simulation plot |
+| [p5_gnss_denied_degradation.png](p5/p5_gnss_denied_degradation.png) | 5–15 s GNSS-denied error/uncertainty degradation and recovery | Executed simulation plot |
+| [p5_fault_gating.png](p5/p5_fault_gating.png) | NIS gating for spoof, baro bias, airspeed bias, magnetometer interference | Executed simulation plot |
+| [p5_nees_nis_consistency.png](p5/p5_nees_nis_consistency.png) | Nominal NEES and accepted NIS consistency | Executed simulation plot |
+| [p5_monte_carlo_consistency.png](p5/p5_monte_carlo_consistency.png) | Monte Carlo RMSE and NEES mean/std | Executed simulation plot |
+| [p5_ima_schedule.png](p5/p5_ima_schedule.png) | ARINC 653 project-profile 100 ms major-frame timeline and budget use | Executed timing simulation plot |
+| [p5_octave_results.md](p5/p5_octave_results.md) / [p5_octave_results.json](p5/p5_octave_results.json) | GNU Octave 8.4.0 execution of MATLAB-compatible `.m` numeric cross-check (F/Q, measurement/Jacobian, EKF update NIS/trace) | Executed in Octave 8.4.0; compared with Python in `test_matlab_crosscheck.py` |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+.venv/bin/python -m pytest 05-estimation-and-sensor-fusion/tests -q
+.venv/bin/python 05-estimation-and-sensor-fusion/scripts/run_p5_analysis.py
+(cd 05-estimation-and-sensor-fusion/matlab && octave --no-gui --quiet run_p5_octave.m > ../../12-results-and-evidence/p5/p5_octave_results.md)
+```
+
+P5 limitations: reference simulation only; 8-state model without wind/attitude/IMU-bias states; PF finite-sample NEES inflation and IMU accelerometer bias sensitivity (RISK-020); native MATLAB/Simulink not installed/licensed (`.m` scripts Octave-tested; RISK-009); ROS 2/colcon/rclpy not installed (schema/JSON tests only); ARINC 653/FACE/DO-178C artefacts are project profiles/engineering mappings, not RTOS/certification claims; no hardware/HIL/Iron Bird/flight-test claim; no cargo-release command or weapon/effector path in P5. **P6–P10 have no numerical results yet.**
 
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).

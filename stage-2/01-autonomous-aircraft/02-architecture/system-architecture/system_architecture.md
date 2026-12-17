@@ -68,7 +68,7 @@ flowchart LR
 | Mission phase, sub-task priority, sensor allocation | MMC | Requests only; cannot bypass FCC limits |
 | Autonomy level, HITL/HOTL authority, approval countdown | MMC + operator, enforced by FCC | FCC accepts commands only from valid authority state |
 | Failsafe trigger arbitration and backup plan | FCC (execution), MMC (policy/display) | FCC has final authority to execute safe state |
-| Payload/cargo quality and lock monitoring | MMC | Civil payload/cargo monitoring; reports lock/mass/CG/actuator status; no direct release command port (release only via the SWC-CARGO/HITL gate) |
+| Payload/cargo quality and lock monitoring | MMC | Civil payload/cargo monitoring; reports lock/mass/CG/actuator status; no direct release command port (release only via the UoP-CARGO/HITL gate) |
 | Friendly drop-zone verification and operator confirmation | MMC + operator | Pre-briefed site ID/geofence + RTK + visual marker + operator confirmation; unknown is not friendly |
 | Civil relief cargo release | FCC safety gate + dedicated actuator | HITL two-step approval, release envelope, occupancy/lock/health interlocks, physical safe/arm; fail-closed; no weapon/effector path |
 | Logging/telemetry/evidence | MMC + GCS | UTC time, config hash, event IDs |
@@ -118,20 +118,20 @@ Flight phase and authority state machines are specified in [flight_state_machine
 
 | Failure / condition | Primary response | Architectural owner |
 | :--- | :--- | :--- |
-| IMU/GNSS/baro/pitot/mag invalid or stale | Mark invalid, fuse remaining valid sensors, report degraded mode; if state estimate invalid, enter configured failsafe/hover/landing/termination policy | FCC / `SWC-EST-NAV` / `SWC-HEALTH` |
-| GNSS loss/RTK loss | Continue with fused inertial/air-data/visual/radar aiding as available; degrade precision landing; go-around/divert if landing lock fails | FCC / `SWC-EST-NAV` / `SWC-LAND` |
-| Actuator saturation/jam | Limit commands, detect fault, abort transition or go-around/landing; select lowest-risk action | FCC / `SWC-GNC` / `SWC-HEALTH` |
-| Datalink/GCS loss | Start link-loss timer; execute deterministic hold/RTB/landing backup plan; continue logging | FCC / `SWC-FAILSAFE`; MMC not required for execution |
+| IMU/GNSS/baro/pitot/mag invalid or stale | Mark invalid, fuse remaining valid sensors, report degraded mode; if state estimate invalid, enter configured failsafe/hover/landing/termination policy | FCC / `UoP-EST-NAV` / `UoP-HEALTH` |
+| GNSS loss/RTK loss | Continue with fused inertial/air-data/visual/radar aiding as available; degrade precision landing; go-around/divert if landing lock fails | FCC / `UoP-EST-NAV` / `UoP-LAND` |
+| Actuator saturation/jam | Limit commands, detect fault, abort transition or go-around/landing; select lowest-risk action | FCC / `UoP-GNC` / `UoP-HEALTH` |
+| Datalink/GCS loss | Start link-loss timer; execute deterministic hold/RTB/landing backup plan; continue logging | FCC / `UoP-FAILSAFE`; MMC not required for execution |
 | MMC failure/freeze | FCC continues safe flight/failsafe with last valid requests within timeout; watchdog reports MMC failure; operator/local plan triggers RTB/landing | FCC / HSS |
 | FCC deadline miss/watchdog | HSS gates outputs to defined safe state, records fault, alerts operator if link available | HSS |
-| Pad unsafe (occupancy/obstacle/wind/precision lock fail) | Go-around or divert; do not continue landing | FCC / `SWC-LAND` |
-| Energy reserve breach / weather limit | Early RTB/divert; geofence/corridor containment has priority | `SWC-FAILSAFE` / `SWC-FMS` / FCC gate |
-| Friendly drop zone unrecognised/low confidence/mismatched | Release inhibited fail-closed; hold/replan/RTB; operator alerted; never guess friendly | `SWC-DROPZONE` / cargo release gate / operator |
-| Cargo lock/mass/CG invalid or drop area occupancy unknown | Release inhibited; hold or return; cargo treated as not releasable | `SWC-CARGO` / FCC gate / `SWC-HEALTH` |
-| Release actuator jam or feedback mismatch | Latch release state, inhibit further actuation, log fault, assess post-release flight configuration | FCC gate / `SWC-CARGO` / `SWC-HEALTH` |
-| Release executed / mass-CG shift | Update mass/CG/energy and envelope, adjust control/trim, log telemetry, prohibit second release until reset/new approval | FCC / `SWC-GNC` / `SWC-CARGO` |
+| Pad unsafe (occupancy/obstacle/wind/precision lock fail) | Go-around or divert; do not continue landing | FCC / `UoP-LAND` |
+| Energy reserve breach / weather limit | Early RTB/divert; geofence/corridor containment has priority | `UoP-FAILSAFE` / `UoP-FMS` / FCC gate |
+| Friendly drop zone unrecognised/low confidence/mismatched | Release inhibited fail-closed; hold/replan/RTB; operator alerted; never guess friendly | `UoP-DROPZONE` / cargo release gate / operator |
+| Cargo lock/mass/CG invalid or drop area occupancy unknown | Release inhibited; hold or return; cargo treated as not releasable | `UoP-CARGO` / FCC gate / `UoP-HEALTH` |
+| Release actuator jam or feedback mismatch | Latch release state, inhibit further actuation, log fault, assess post-release flight configuration | FCC gate / `UoP-CARGO` / `UoP-HEALTH` |
+| Release executed / mass-CG shift | Update mass/CG/energy and envelope, adjust control/trim, log telemetry, prohibit second release until reset/new approval | FCC / `UoP-GNC` / `UoP-CARGO` |
 | Operator manual takeover or test termination | Override/terminate per procedure; deterministic actuator safing; confirmation/status shown | FCC / `MT` path |
-| Invalid configuration/mass-CG | Block arming/take-off; display cause and required correction | FCC / `SWC-VEH-MGR` |
+| Invalid configuration/mass-CG | Block arming/take-off; display cause and required correction | FCC / `UoP-VEH-MGR` |
 
 ## 8. Safety boundary and excluded interfaces
 
@@ -144,4 +144,4 @@ Flight phase and authority state machines are specified in [flight_state_machine
 
 The domain allocation above is logical. A representative physical deployment is one FCC flight computer, one mission computer, a safety supervisor/watchdog, a sensor suite, actuator controllers, a datalink radio, and a GCS. Actual hardware selection is deferred to the industry-partner phase; no hardware has been procured or tested in this baseline.
 
-MATLAB/Simulink/AUTOSAR tooling is not installed in the current environment (see [toolchain report](../../11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)); P2 artefacts are tool-independent specifications and will map to the available toolchain during P8/P9.
+Native MATLAB/Simulink is not installed/licensed locally and certified ARINC 653/DO-178C/FACE toolchains are not installed (see [toolchain report](../../11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)); GNU Octave 8.4.0 executes MATLAB-compatible `.m` cross-checks. P2 artefacts are specifications; P5 adds FACE/IMA/DO-178C project profiles, MAVLink/ROS 2 status adapters and evidence, while certified target implementation and verification remain P8/P9.

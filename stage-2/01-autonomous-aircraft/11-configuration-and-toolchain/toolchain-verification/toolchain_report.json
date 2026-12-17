@@ -5,7 +5,7 @@
       "category": "runtime",
       "name": "python3",
       "notes": "",
-      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/python3",
+      "path": "/usr/bin/python3",
       "purpose": "Reference models, tooling, tests, and evidence scripts",
       "required": true,
       "status": "AVAILABLE",
@@ -82,7 +82,7 @@
       "category": "verification",
       "name": "pytest",
       "notes": "Available as a Python package in most environments.",
-      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/pytest",
+      "path": "/usr/local/bin/pytest",
       "purpose": "Automated tests for reference software and tooling",
       "required": false,
       "status": "AVAILABLE",
@@ -93,18 +93,18 @@
       "category": "verification",
       "name": "mypy",
       "notes": "",
-      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/mypy",
+      "path": "/usr/local/bin/mypy",
       "purpose": "Static type checking for Python reference software",
       "required": false,
       "status": "AVAILABLE",
-      "version": "mypy 2.5.0 (compiled: yes)"
+      "version": "mypy 2.4.1 (compiled: yes)"
     },
     {
       "available": true,
       "category": "verification",
       "name": "ruff",
       "notes": "",
-      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/ruff",
+      "path": "/usr/local/bin/ruff",
       "purpose": "Python linting and formatting checks",
       "required": false,
       "status": "AVAILABLE",
@@ -144,7 +144,7 @@
       "version": "GNU Octave, version 8.4.0"
     }
   ],
-  "generated_utc": "2026-12-17T06:09:17+00:00",
+  "generated_utc": "2026-12-17T08:15:23+00:00",
   "host": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
   "optional_missing": [
     "cmake",
@@ -153,7 +153,7 @@
     "simulink",
     "control"
   ],
-  "python_executable": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/python3",
+  "python_executable": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/python",
   "python_packages": [
     {
       "available": true,

@@ -18,28 +18,28 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | Enums | Unknown/undefined values are rejected or mapped to an explicit `INVALID`/`UNKNOWN` state, never silently treated as nominal |
 | Quality | Confidence/quality values are normalised `[0.0, 1.0]` unless stated otherwise |
 | Rates/timeouts | Initial design values; final values are fixed in P8 timing analysis and verified in P9 HIL/SIL |
-| Transport | Logical RTE-like ports on the aircraft; encrypted datalink to GCS; no excluded interface exists |
+| Transport | FACE-aligned typed ports and ARINC 653 project-profile partition channels on the aircraft; MAVLink v2/ROS 2 status telemetry to GCS/monitor; encrypted datalink to GCS; no excluded interface exists |
 
 ## 3. Interface summary
 
 | Interface group | Producer | Consumer | Initial rate / latency | Timeout / failure rule | Safety class |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `IF-SENS` | Sensor suite | `SWC-SENSOR-IO` | Sensor-specific (IMU 100–200 Hz; GNSS 5–20 Hz; perception 5–20 Hz) | Per-sensor timeout; mark invalid, isolate source, notify health | C1 |
-| `IF-NAV` | `SWC-EST-NAV` | GNC, VEH, FMS, SIT, HMI, LOG | 50–100 Hz, latency ≤ 20 ms target | Invalid/stale estimate -> degraded/failsafe | C1 |
-| `IF-FMS` | `SWC-FLIGHT-MGR` | GNC requests, LAND context, HMI, LOG | 5–20 Hz | Stale desired values rejected; FCC holds safe flight policy | C2 |
-| `IF-GNC` | `SWC-GNC` | `SWC-IO-ACT`, LAND, HMI, LOG | 100–200 Hz | Invalid/low-quality outputs gated by HSS/safety gate | C1 |
-| `IF-LAND` | `SWC-LAND` | `SWC-IO-ACT` (gear/flap/brake), GNC, HMI, LOG | 20–50 Hz | Invalid landing data -> go-around/divert or inhibit landing | C1 |
-| `IF-ACT` | `SWC-IO-ACT` | Actuator controllers / vehicle | 100–200 Hz | Loss of valid command -> actuator controller safe state + HSS gate | C1 |
-| `IF-MISSION` | `SWC-MISSION` | FMS, AUTONOMY, HMI, LOG | 5–10 Hz + event | Stale mission requests do not block safe flight/failsafe | C2 |
-| `IF-AUT` | `SWC-AUTONOMY` | GNC/GATE, FAILSAFE, HMI, LOG | 10–20 Hz + event | Ambiguous authority -> safe state; countdown expiry executes default action | C2 |
-| `IF-FAILSAFE` | `SWC-FAILSAFE` | GNC, LAND, MISSION, HMI, LOG | 10–20 Hz + event | Highest-priority action executed by FCC; logged | C1 |
-| `IF-DLINK` | `SWC-DLINK` / GCS | MMC, FCC, HMI, LOG | 5–20 Hz | Age/health threshold triggers deterministic datalink-loss backup | C2 |
-| `IF-HEALTH` | `SWC-HEALTH` / HSS | All SWCs, HMI, LOG | 20–50 Hz + event | Invalid/critical health gates outputs and triggers failsafe | C1 |
-| `IF-HMI` | `SWC-HMI-GW` / operator | Operator / AUTONOMY / FCC | 5–10 Hz + event | Unvalidated/stale operator command rejected; confirmation shown | C2 |
+| `IF-SENS` | Sensor suite | `UoP-SENSOR-IO` | Sensor-specific (IMU 100–200 Hz; GNSS 5–20 Hz; perception 5–20 Hz) | Per-sensor timeout; mark invalid, isolate source, notify health | C1 |
+| `IF-NAV` | `UoP-EST-NAV` | GNC, VEH, FMS, SIT, HMI, LOG | 50–100 Hz, latency ≤ 20 ms target | Invalid/stale estimate -> degraded/failsafe | C1 |
+| `IF-FMS` | `UoP-FLIGHT-MGR` | GNC requests, LAND context, HMI, LOG | 5–20 Hz | Stale desired values rejected; FCC holds safe flight policy | C2 |
+| `IF-GNC` | `UoP-GNC` | `UoP-IO-ACT`, LAND, HMI, LOG | 100–200 Hz | Invalid/low-quality outputs gated by HSS/safety gate | C1 |
+| `IF-LAND` | `UoP-LAND` | `UoP-IO-ACT` (gear/flap/brake), GNC, HMI, LOG | 20–50 Hz | Invalid landing data -> go-around/divert or inhibit landing | C1 |
+| `IF-ACT` | `UoP-IO-ACT` | Actuator controllers / vehicle | 100–200 Hz | Loss of valid command -> actuator controller safe state + HSS gate | C1 |
+| `IF-MISSION` | `UoP-MISSION` | FMS, AUTONOMY, HMI, LOG | 5–10 Hz + event | Stale mission requests do not block safe flight/failsafe | C2 |
+| `IF-AUT` | `UoP-AUTONOMY` | GNC/GATE, FAILSAFE, HMI, LOG | 10–20 Hz + event | Ambiguous authority -> safe state; countdown expiry executes default action | C2 |
+| `IF-FAILSAFE` | `UoP-FAILSAFE` | GNC, LAND, MISSION, HMI, LOG | 10–20 Hz + event | Highest-priority action executed by FCC; logged | C1 |
+| `IF-DLINK` | `UoP-DLINK` / GCS | MMC, FCC, HMI, LOG | 5–20 Hz | Age/health threshold triggers deterministic datalink-loss backup | C2 |
+| `IF-HEALTH` | `UoP-HEALTH` / HSS | All UoPs, HMI, LOG | 20–50 Hz + event | Invalid/critical health gates outputs and triggers failsafe | C1 |
+| `IF-HMI` | `UoP-HMI-GW` / operator | Operator / AUTONOMY / FCC | 5–10 Hz + event | Unvalidated/stale operator command rejected; confirmation shown | C2 |
 | `IF-MAN` | Manual takeover/termination path | FCC/HSS output gate | Event / discrete | Highest priority; latched termination; deterministic safing | C1 |
-| `IF-PAYLOAD` | Civil payload/cargo monitor | MMC/`SWC-PAYLOAD`, HMI | 1–5 Hz | Invalid/unknown lock or quality -> warning; no weapon/effector path | C3 |
+| `IF-PAYLOAD` | Civil payload/cargo monitor | MMC/`UoP-PAYLOAD`, HMI | 1–5 Hz | Invalid/unknown lock or quality -> warning; no weapon/effector path | C3 |
 | `IF-CARGO` | Drop-zone verifier, cargo release manager, dedicated actuator | FCC gate, MMC/HMI, LOG, cargo actuator | 5–10 Hz + event | Unknown/unverified/low-confidence zone, missing HITL, invalid envelope/lock/occupancy/health -> fail-closed inhibit | C1 |
-| `IF-LOG` | `SWC-LOG` | Evidence storage / GCS | Event + 5–20 Hz telemetry | Timestamp/config hash/run metadata required; overrun counted | C3 |
+| `IF-LOG` | `UoP-LOG` | Evidence storage / GCS | Event + 5–20 Hz telemetry | Timestamp/config hash/run metadata required; overrun counted | C3 |
 
 ## 4. `IF-SENS` — Sensor inputs to FCC
 
@@ -187,7 +187,7 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | `health.sensor_faults`, `health.actuator_faults` | Active sensor/actuator fault sets | bitfield/list | Defined fault IDs | 20–50 Hz + event | HEALTH -> all | Unknown fault -> conservative handling |
 | `health.power_state` | Power/energy health state | enum/struct | NOMINAL, LOW, CRITICAL, INVALID | 1–10 Hz | HEALTH -> FAILSAFE/HMI | CRITICAL/INVALID -> reserve/landing policy |
 | `health.config_valid` | Configuration/mass-CG validation result | bool + reason | 0/1 | Startup/on change | CONFIG -> FCC/HMI | False -> arming/take-off inhibited |
-| `health.heartbeat` | Component heartbeat for deadline monitoring | counter | Monotonic | Per task | SWCs -> HSS | Missing -> deadline miss/fault, gate outputs |
+| `health.heartbeat` | Component heartbeat for deadline monitoring | counter | Monotonic | Per task | UoPs -> HSS | Missing -> deadline miss/fault, gate outputs |
 | `hss.watchdog_ok`, `hss.gate_ok` | HSS watchdog and output-gate status | bool | 0/1 | Per control cycle | HSS -> IO-ACT | False -> actuator safe state; latched until reset |
 | `man.takeover_switch` | Physical manual-takeover discrete (test/emergency) | discrete | ENGAGED / RELEASED | Event / discrete | MT -> FCC/HSS | Loss/unknown -> treated as not safe for flight/test |
 | `man.terminate_request` | Test flight-termination command | discrete + auth | REQUESTED / CLEARED | Event | MT/test conductor -> FCC/HSS | Missing feedback -> verify on bench; never assume armed |
@@ -204,7 +204,7 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | `payload.data_quality` | Civil camera/LiDAR payload data quality indicator | float32 | 0.0..1.0 per payload (config) | 1–5 Hz | PAYLOAD -> HMI/MISSION | Invalid -> quality 0/warning; mission impact assessed |
 | `payload.cargo_lock_state` | Cargo-lock state | enum | LOCKED, UNLOCKED, UNKNOWN, FAULT | 1–5 Hz | PAYLOAD -> HMI/MISSION | UNKNOWN/FAULT -> warning; take-off/landing policy check |
 | `payload.cargo_lock_valid` | Cargo-lock status validity | bool | 0/1 | 1–5 Hz | PAYLOAD -> HMI/MISSION | False -> treat as unknown; release inhibited; no weapon/effector path |
-| `log.event_id`, `log.timestamp_utc`, `log.source`, `log.code`, `log.severity` | Structured event record | ID/ISO-8601/time/string/enum | Defined event catalogue | Event | All SWCs -> LOG/GCS | Buffer overrun counted/reported; critical events prioritised |
+| `log.event_id`, `log.timestamp_utc`, `log.source`, `log.code`, `log.severity` | Structured event record | ID/ISO-8601/time/string/enum | Defined event catalogue | Event | All UoPs -> LOG/GCS | Buffer overrun counted/reported; critical events prioritised |
 | `log.config_hash`, `log.run_id`, `log.seed` | Configuration/run provenance | hash/string/uint64 | Versioned | Run/event | CONFIG/LOG -> GCS evidence | Missing provenance -> test report marked incomplete |
 
 ## 13. `fms.envelope_flags` bitmask (initial definition)

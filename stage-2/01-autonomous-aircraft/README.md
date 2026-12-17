@@ -14,13 +14,13 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 | :--- | :--- | :--- |
 | P0 | Skeleton, toolchain verification, configuration control | Complete |
 | P1 | CONOPS, system/software/safety requirements, acceptance criteria, traceability | Complete |
-| P2 | System/software architecture, AUTOSAR-like component design, ICD, state machines | Complete |
+| P2 | System/software architecture, FACE/IMA component and partition design, ICD, state machines | Complete |
 | P3 | Hybrid VTOL flight dynamics, aerodynamics, environment, trim, friendly drop-zone/cargo-release gate and simulation evidence | Complete (reference baseline; MATLAB/Simulink limitation recorded) |
 | P4 | Sensor models, health monitoring, fault injection, friendly-zone sensor cues, payload/actuator/structural monitoring | Complete (reference baseline; 21-scenario matrix, 96 tests, Octave cross-check; MATLAB/Simulink limitation recorded) |
-| P5 | Probabilistic estimation and sensor fusion | Planned |
+| P5 | Probabilistic estimation and sensor fusion | Complete (reference baseline; 10 scenarios x 3 filters, 8-seed Monte Carlo, 36 tests, Octave cross-check, FACE/IMA/MAVLink/ROS 2/DO-178C profiles; tool limitations recorded) |
 | P6 | Guidance, navigation, control, flight management, envelope protection | Planned |
 | P7 | Mission autonomy, human-machine teaming, operator interface, civil multi-platform coordination | Planned |
-| P8 | Embedded C/C++ software, HAL, AUTOSAR-like realisation, static analysis | Planned |
+| P8 | Embedded C/C++ software, HAL, FACE/IMA and DO-178C-aligned realisation, static analysis | Planned |
 | P9 | MIL/SIL/HIL verification, Monte Carlo campaigns, Iron Bird procedures | Planned |
 | P10 | V&V, safety/security evidence, ICD and flight-test cards, product baseline | Planned |
 
@@ -37,13 +37,13 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 01-autonomous-aircraft/
 ├── 00-program-management/          # Roadmap, risks, ADRs, traceability
 ├── 01-requirements/                # CONOPS, SYS/SWR/SAF requirements, acceptance criteria
-├── 02-architecture/                # System/software architecture, AUTOSAR-like design, ICD, state machines
+├── 02-architecture/                # System/software architecture, FACE/IMA design, ICD, state machines
 ├── 03-flight-dynamics-and-aerodynamics/   # P3: 6-DOF hybrid VTOL, aero, propulsion, environment
 ├── 04-environment-and-sensors/            # P4: sensor models, health monitoring, fault injection
 ├── 05-estimation-and-sensor-fusion/       # P5: EKF/UKF/particle filter, consistency, Monte Carlo
 ├── 06-guidance-navigation-control/        # P6: GNC, flight management, envelope protection, landing
 ├── 07-mission-autonomy-and-failsafe/      # P7: mission autonomy, HMI, authority, failsafe
-├── 08-embedded-software/                  # P8: C/C++, HAL, AUTOSAR-like artefacts
+├── 08-embedded-software/                  # P8: C/C++, HAL, FACE/IMA and DO-178C-aligned artefacts
 ├── 09-verification-and-validation/        # P9: MIL/SIL/HIL, Monte Carlo, Iron Bird procedures
 ├── 10-safety-and-security/                # P10: FMEA/FTA, threat model, safety/security case
 ├── 11-configuration-and-toolchain/        # Toolchain checks, configs, scripts, tests
@@ -52,7 +52,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 
 ## Quick checks
 
-From this directory, using the project virtual environment for the P3/P4 scientific stack:
+From this directory, using the project virtual environment for the P3–P5 scientific stack:
 
 ```bash
 # P3 Python tests and reproducible evidence
@@ -76,17 +76,24 @@ From this directory, using the project virtual environment for the P3/P4 scienti
 # MATLAB-compatible numeric scripts (GNU Octave installed in this environment)
 (cd 03-flight-dynamics-and-aerodynamics/matlab && octave --no-gui --quiet run_p3_octave.m)
 (cd 04-environment-and-sensors/matlab && octave --no-gui --quiet run_p4_octave.m)
+
+# P5 Python tests, evidence, and MATLAB-compatible Octave cross-check
+.venv/bin/python -m pytest 05-estimation-and-sensor-fusion/tests -q
+.venv/bin/python 05-estimation-and-sensor-fusion/scripts/run_p5_analysis.py
+(cd 05-estimation-and-sensor-fusion/matlab && octave --no-gui --quiet run_p5_octave.m > ../../12-results-and-evidence/p5/p5_octave_results.md)
 ```
 
 The toolchain report is a point-in-time capability probe. In the current environment:
 
-- **Available:** Python 3.12, project `.venv` with NumPy/SciPy/Matplotlib/pytest/Hypothesis/mypy/Ruff, GCC/G++, Make, Git, GNU Octave 8.4.0.
-- **Missing:** MATLAB/Simulink and licence; CMake/Ninja. The Simulink model builder/runner is provided but **not executed**, and no Simulink result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md).
+- **Available:** Python 3.12, project `.venv` with NumPy/SciPy/Matplotlib/pytest/Hypothesis/mypy/Ruff/pymavlink, GCC/G++, Make, Git, GNU Octave 8.4.0.
+- **Missing:** MATLAB/Simulink and licence; CMake/Ninja; ROS 2/rclpy/colcon; certified ARINC 653 RTOS/IMA and DO-178C coverage tools. MATLAB-compatible `.m` scripts are provided and executed in GNU Octave 8.4.0; the Simulink model builder/runner is provided but **not executed**, and no Simulink, ROS 2 runtime, or certified-tool result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md).
 - Scientific Python packages are installed in the ignored project `.venv` (`.venv/bin/python`); the system `python3` toolchain probe may still report them missing unless CI has installed them.
 
 P3 evidence: [p3_results.md](12-results-and-evidence/p3/p3_results.md), [p3_summary.json](12-results-and-evidence/p3/p3_summary.json), [p3_octave_results.md](12-results-and-evidence/p3/p3_octave_results.md).
 
 P4 evidence: [p4_results.md](12-results-and-evidence/p4/p4_results.md), [p4_summary.json](12-results-and-evidence/p4/p4_summary.json), [p4_scenario_matrix.csv](12-results-and-evidence/p4/p4_scenario_matrix.csv), [p4_fault_events.jsonl](12-results-and-evidence/p4/p4_fault_events.jsonl), [p4_octave_results.md](12-results-and-evidence/p4/p4_octave_results.md).
+
+P5 evidence: [p5_results.md](12-results-and-evidence/p5/p5_results.md), [p5_summary.json](12-results-and-evidence/p5/p5_summary.json), [p5_scenario_matrix.csv](12-results-and-evidence/p5/p5_scenario_matrix.csv), [p5_fault_gate_events.jsonl](12-results-and-evidence/p5/p5_fault_gate_events.jsonl), [p5_monte_carlo.csv](12-results-and-evidence/p5/p5_monte_carlo.csv), [p5_octave_results.md](12-results-and-evidence/p5/p5_octave_results.md).
 
 ## Key entry points
 
@@ -98,7 +105,7 @@ P4 evidence: [p4_results.md](12-results-and-evidence/p4/p4_results.md), [p4_summ
 - [ADR-0002 — Civil relief cargo release](00-program-management/decisions/ADR-0002-civil-relief-cargo-release.md)
 - [System architecture](02-architecture/system-architecture/system_architecture.md)
 - [Software architecture](02-architecture/software-architecture/software_architecture.md)
-- [AUTOSAR-like component design](02-architecture/autosar-like-design/autosar_like_design.md)
+- [FACE/IMA component design](02-architecture/face-ima-design/face_ima_design.md)
 - [Interface Control Document](02-architecture/interfaces/ICD.md)
 - [Flight state machine](02-architecture/state-machines/flight_state_machine.md)
 - [P3 flight dynamics model and README](03-flight-dynamics-and-aerodynamics/README.md)
@@ -107,4 +114,8 @@ P4 evidence: [p4_results.md](12-results-and-evidence/p4/p4_results.md), [p4_summ
 - [P4 environment and sensors README](04-environment-and-sensors/README.md)
 - [P4 results and evidence](12-results-and-evidence/p4/p4_results.md)
 - [P4 Octave numeric cross-check](12-results-and-evidence/p4/p4_octave_results.md)
+- [P5 estimation and sensor fusion README](05-estimation-and-sensor-fusion/README.md)
+- [P5 results and evidence](12-results-and-evidence/p5/p5_results.md)
+- [P5 Octave numeric cross-check](12-results-and-evidence/p5/p5_octave_results.md)
+- [FACE/IMA/MAVLink/ROS 2/DO-178C standards profiles](02-architecture/standards/README.md)
 - [Toolchain verification report](11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)

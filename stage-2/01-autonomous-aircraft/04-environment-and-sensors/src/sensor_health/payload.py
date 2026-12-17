@@ -2,7 +2,7 @@
 
 The monitor consumes validated payload telemetry and publishes health/warning
 and release-inhibit flags. It deliberately has **no release command output**:
-the only civil cargo-release command path remains SWC-CARGO / the P3 fail-closed
+the only civil cargo-release command path remains UoP-CARGO / the P3 fail-closed
 gate, and there is no weapon/effector path.
 """
 
