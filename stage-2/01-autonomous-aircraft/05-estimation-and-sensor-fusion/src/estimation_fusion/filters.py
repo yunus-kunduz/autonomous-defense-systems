@@ -282,12 +282,12 @@ class NavigationUKF(NavigationFilter):
         self.kappa = kappa
         self._lambda = alpha**2 * (STATE_DIM + kappa) - STATE_DIM
         denominator = STATE_DIM + self._lambda
-        self._wm = np.full(2 * STATE_DIM + 1, 1.0 / (2.0 * denominator), dtype=np.float64)
-        self._wc = self._wm.copy()
+        self._wm: FloatArray = np.full(
+            2 * STATE_DIM + 1, 1.0 / (2.0 * denominator), dtype=np.float64
+        )
+        self._wc: FloatArray = self._wm.copy()
         self._wm[0] = self._lambda / denominator
         self._wc[0] = self._wm[0] + (1.0 - alpha**2 + beta)
-        self._wm = np.asarray(self._wm, dtype=np.float64)
-        self._wc = np.asarray(self._wc, dtype=np.float64)
 
     def _sigma_points(self, state: FloatArray, covariance: FloatArray) -> FloatArray:
         scale = STATE_DIM + self._lambda
@@ -400,7 +400,7 @@ class ParticleFilter(NavigationFilter):
         self.n_particles = n_particles
         self.roughening_scale = roughening_scale
         self._rng = np.random.default_rng(seed)
-        self._pending_q = np.zeros((STATE_DIM, STATE_DIM), dtype=np.float64)
+        self._pending_q: FloatArray = np.zeros((STATE_DIM, STATE_DIM), dtype=np.float64)
         self._initial_update_pending = True
         chol = _safe_cholesky(self.covariance)
         draws: FloatArray = np.asarray(
