@@ -2,8 +2,12 @@ sys_id,domain,requirement_summary,software_requirements,safety_requirements,plan
 SYS-PLT-001,Platform,Hybrid fixed-wing/VTOL configuration and hover/transition/wing modes,SWR-PLT-001,SAF-008,I; S,APPROVED_BASELINE
 SYS-PLT-002,Platform,Vertical take-off/landing and approved transition envelope,SWR-PLT-001; SWR-GNC-002,SAF-008,S; T,APPROVED_BASELINE
 SYS-PLT-003,Platform,Mass/CG/payload/energy model and arming/take-off interlock,SWR-ARC-003; SWR-PLT-001,SAF-013,A; S; T,APPROVED_BASELINE
-SYS-PLT-004,Platform,"Civil payload quality and cargo-lock monitoring, no weapon/effector release",SWR-PLT-002,SAF-001,I; S,APPROVED_BASELINE
+SYS-PLT-004,Platform,Civil payload quality/cargo-lock plus HITL-approved relief cargo release; no weapon/effector release,SWR-PLT-002; SWR-PLT-003; SWR-PLT-004,SAF-001; SAF-019; SAF-020,I; S; T,APPROVED_BASELINE
 SYS-PLT-005,Platform,Configured environmental limits with warning and abort/hold/RTB/divert,SWR-SEN-002,SAF-002; SAF-016,S; T,APPROVED_BASELINE
+SYS-PLT-006,Platform,"Relief cargo mass/CG, lock/latch/release actuator status and physical safe/arm interlock",SWR-PLT-002; SWR-PLT-005,SAF-021,A; S; T,APPROVED_BASELINE
+SYS-PLT-007,Platform,"Friendly drop-zone verification using site ID/geofence, RTK and visual marker; unknown is not friendly",SWR-PLT-003,SAF-019; SAF-020,S; D,APPROVED_BASELINE
+SYS-PLT-008,Platform,HITL-approved cargo release with envelope/occupancy/lock/health interlocks and fail-closed inhibit,SWR-PLT-004; SWR-PLT-005; SWR-AUT-001,SAF-019; SAF-020; SAF-021,S; T,APPROVED_BASELINE
+SYS-PLT-009,Platform,"Post-release mass/CG/energy update, telemetry and no second release until reset/new approval",SWR-PLT-006,SAF-022,S; T,APPROVED_BASELINE
 SYS-NAV-001,Navigation,Timestamped sensor ingestion and validity flags,SWR-SEN-001,SAF-002,I; S,APPROVED_BASELINE
 SYS-NAV-002,Navigation,Fused state estimate with covariance and confidence index,SWR-EST-001,SAF-002; SAF-016,S; T,APPROVED_BASELINE
 SYS-NAV-003,Navigation,Fault detection/isolation/recovery and GNSS-denied degradation,SWR-SEN-002; SWR-EST-002,SAF-002,S; T,APPROVED_BASELINE

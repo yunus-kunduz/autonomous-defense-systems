@@ -18,6 +18,8 @@ flowchart TB
         HEALTH[HEALTH-MON]
         HMI[HMI-GW]
         PAY[PAYLOAD-MON]
+        DZ[DROPZONE-VERIFY]
+        CARGO[CARGO-RELEASE]
         LOG[LOG / EVIDENCE]
     end
     subgraph MID[Core services — RTE-like broker]
@@ -58,7 +60,9 @@ The **RTE-like broker** is the only inter-component communication path. It enfor
 | `SWC-MISSION` | MMC | Mission phase, sub-task priority, sensor/resource allocation, civil multi-platform task-sharing status | Mission plan, operator approval, `fms.*`, `sit.*` -> `mission.*` | SWR-FMS-005, SAF-010 | 5–10 Hz + event |
 | `SWC-AUTONOMY` | MMC | Autonomy level, HITL/HOTL approval list, authority transfer/reclaim, intervention countdown, confidence/rule warnings | `nav.*`, `health.*`, operator commands, `mission.*` -> `aut.*` | SWR-AUT-001, SAF-010, SAF-017 | 10–20 Hz |
 | `SWC-HMI-GW` | MMC | Alert prioritisation, operator display data, command validation/confirmation, telemetry gateway | `navigation/sit/fms/health/aut/failsafe/land/payload` -> `hmi.*`; operator commands -> RTE | SWR-HMI-001, SWR-HMI-002 | 5–10 Hz + event |
-| `SWC-PAYLOAD` | MMC | Civil payload data-quality and cargo-lock status handling; monitor-only, no release command | Payload status -> `payload.*` | SWR-PLT-002, SAF-001 | 1–5 Hz |
+| `SWC-PAYLOAD` | MMC | Civil payload data-quality, cargo mass/CG, lock/latch and release-actuator status monitoring; no direct release command port and no weapon/effector path | Payload/cargo status -> `payload.*`, `cargo.status.*` | SWR-PLT-002, SAF-001 | 1–5 Hz |
+| `SWC-DROPZONE` | MMC | Friendly drop-zone verification: pre-briefed site ID/geofence, RTK position, visual fiducial/marker quality, occupancy/clear status, and operator confirmation; confidence/not-friendly output | Camera/RTK/site data, operator confirmation -> `dropzone.*` | SWR-PLT-003, SAF-019, SAF-020 | 1–10 Hz + event |
+| `SWC-CARGO` | FCC/MMC gate | Relief cargo-release state machine, HITL approval/two-step confirmation, release-envelope/occupancy/lock/health interlocks, dedicated release-actuator command/feedback, physical safe/arm, post-release mass/CG update and latch | `dropzone.*`, `aut.*`, `cargo.*`, operator approval -> `cargo.release_command`, `cargo.release_feedback`, mass/CG update | SWR-PLT-004, SWR-PLT-005, SWR-PLT-006, SAF-019..022 | 5–10 Hz + event |
 | `SWC-DLINK` | Both/MMC | Encrypted datalink health, GCS link-health score, telemetry/command transport, stale/unauthorised command rejection | Radio frames <-> RTE signals | SWR-AUT-002, SWR-SEC-001, SAF-006, SAF-018 | 5–20 Hz |
 | `SWC-SECURITY` | Both | Authentication/integrity checks for commands/config/updates, key state, security event reporting | Command/config/update frames -> auth result/events | SWR-SEC-001, SAF-018 | Event + per-command |
 | `SWC-LOG` | MMC/GCS | UTC-stamped event/telemetry logging, config hash, seed/run ID, evidence export | All SWC events/telemetry -> logs | SWR-OPS-001, SAF-014 | Event + 5–20 Hz telemetry |
@@ -71,6 +75,7 @@ The **RTE-like broker** is the only inter-component communication path. It enfor
 | Navigation/estimation | `SWC-EST-NAV`, `SWC-HEALTH` | 10–20 ms | Deadline monitored; estimator publishes validity/age |
 | Flight management/landing | `SWC-FLIGHT-MGR`, `SWC-LAND`, `SWC-AVOID` | 50–100 ms | Deadline monitored; stale outputs invalidated |
 | Mission/autonomy/HMI/situational | `SWC-MISSION`, `SWC-AUTONOMY`, `SWC-HMI-GW`, `SWC-SIT-AWARE` | 100–200 ms | Overrun reported; FCC continues safe flight/failsafe on stale requests |
+| Cargo release gate | `SWC-DROPZONE`, `SWC-CARGO` | 100–200 ms + event | Fail-closed; release command only after HITL assertion and all interlocks; feedback/latch within one control cycle |
 | Logging/telemetry/datalink | `SWC-LOG`, `SWC-DLINK` | 50–200 ms/event | Bounded buffers; drop/overrun events counted and reported |
 
 Exact rates are configuration parameters finalized during P8 timing analysis and HIL testing. The architectural requirement is that mission/HMI timing never blocks the FCC control path and that all cross-domain inputs have explicit timeout/validity handling.
@@ -83,7 +88,8 @@ Exact rates are configuration parameters finalized during P8 timing analysis and
 - **Default action on expiry:** an unanswered approval countdown executes the configured default action (hold/RTB/land) and logs the expiry event.
 - **Fault containment:** component faults are detected by RTE/HSS and translated into explicit status; no component can write actuator commands except `SWC-IO-ACT`/`SWC-GNC` within the safety gate.
 - **Deterministic constraints (C/C++ target):** fixed-size buffers, no unbounded dynamic allocation or recursion in flight-critical paths, range/overflow checks, bounded loops, conservative floating-point usage with documented exceptions.
-- **No weapon/effector path:** `SWC-PAYLOAD` is a monitor-only component; code/ICD review blocks any release/activation command.
+- **Civil cargo release boundary:** `SWC-CARGO` is the only component allowed to produce `cargo.release_command`; it is fail-closed, requires `dropzone.friendly_verified`, HITL approval, release-envelope and physical safe/arm assertions, and has no connection to `SWC-PAYLOAD` camera/LiDAR quality or any weapon/effector path. `SWC-DROPZONE` treats unknown/low-confidence zones as not friendly.
+- **No weapon/effector path:** code/ICD/architecture reviews block any weapon/effector/SMS/LAR/targeting interface or command.
 
 ## 5. Reference and embedded implementation strategy
 
@@ -93,6 +99,7 @@ Exact rates are configuration parameters finalized during P8 timing analysis and
 | Estimation/fusion and algorithms | Python reference with seeded tests, NEES/NIS/Monte Carlo tooling | C/C++ embedded components with shared test vectors |
 | Flight-critical runtime | Python SIL behavioural model / test harness | Deterministic C/C++ with HAL, static scheduler, watchdog |
 | Mission/autonomy/HMI | Python reference/desktop HMI prototype and SIL harness | C/C++ or approved companion runtime with typed interfaces |
+| Cargo release/drop-zone logic | Python `hybrid_vtol.release` reference with scenario matrix and P3 evidence | C/C++ release manager with dedicated safe/arm output; HIL/Iron Bird verification in P8/P9 |
 | Ground tools/evidence | Python scripts producing reports/plots and evidence index | Same tooling |
 
 Python reference outputs are cross-checked against C/C++ implementations using golden vectors and tolerance criteria before P8/P9 sign-off. Missing MATLAB/Simulink in the current environment is tracked in RISK-009; no model-based result will be claimed without a real tool run.

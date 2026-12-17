@@ -2,7 +2,7 @@
 
 - **Baseline:** P2 (2026-12-16)
 - **Important:** This is an **AUTOSAR-like** logical design for component boundaries, typed ports, RTE-style communication, and BSW services. It is not an AUTOSAR conformity claim and no AUTOSAR toolchain is assumed or has been executed in this environment.
-- **Safety boundary:** No weapon, effector, SMS, LAR, targeting, or firing/activation interface or command path exists in this component design (see [ADR-0001](../../00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md)).
+- **Safety boundary:** No weapon, effector, SMS, LAR, targeting, or firing/activation interface or command path exists in this component design. The only release output is the dedicated civil relief cargo path with friendly drop-zone verification, HITL approval, and fail-closed interlocks (see [ADR-0001](../../00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md) and [ADR-0002](../../00-program-management/decisions/ADR-0002-civil-relief-cargo-release.md)).
 
 ## 1. Mapping of concepts
 
@@ -45,7 +45,9 @@ Final assurance levels (for example DAL/ASIL-like assignments) will be set by th
 | `SWC-MISSION` | C2 | MMC | Mission plan, operator approvals, `fms.*`, `sit.*`, civil fleet status | `mission.*` (phase, active task, priority list, sensor allocation, fleet sharing status) | 5–10 Hz + event | Python reference -> C/C++ companion |
 | `SWC-AUTONOMY` | C2 | MMC | `nav.confidence`, `health.*`, operator commands, `mission.*`, `hmi.*` | `aut.*` (level, authority mode, transfer state, approval list, countdown, default action, rule warnings) | 10–20 Hz | Python reference -> C/C++ companion |
 | `SWC-HMI-GW` | C2 | MMC/GCS bridge | All display signals, operator commands | `hmi.*` (alerts, prioritised display), validated command requests | 5–10 Hz + event | Python/desktop prototype; C/C++ gateway |
-| `SWC-PAYLOAD` | C3 | MMC | Payload/cargo-lock status frames | `payload.*` (data_quality, cargo_lock_state, valid) | 1–5 Hz | Python monitor; no release port |
+| `SWC-PAYLOAD` | C3 | MMC | Payload/cargo-lock/mass-CG/actuator status frames | `payload.*` (data_quality), `cargo.status.*` (lock, mass_kg, cg_offset_m, actuator feedback) | 1–5 Hz | Python monitor; no direct release command port; no weapon/effector sensor or path (release routed only through SWC-CARGO gate) |
+| `SWC-DROPZONE` | C2 | MMC | `sens.camera.*` fiducial/marker, `nav.*` RTK position, pre-briefed site/geofence, operator zone confirmation, occupancy/clear status | `dropzone.*` (site_id, valid, friendly_confidence, marker_id/quality, occupancy_clear, operator_confirmed) | 1–10 Hz + event | Python reference verifier; C/C++ companion |
+| `SWC-CARGO` | C1 | FCC gate / MMC | `dropzone.*`, `aut.*`, operator HITL approval, `cargo.status.*`, envelope/wind/occupancy/health, physical safe/arm | `cargo.release_command` (dedicated actuator only), `cargo.release_feedback`, `cargo.release_status`, mass/CG update | 5–10 Hz + event | C/C++ release gate; Python reference state machine; fail-closed; no weapon/effector reuse |
 | `SWC-DLINK` | C2 | MMC/FCC link | Radio frames, health metrics | `datalink.*` (health_score, valid_age, auth_status), telemetry/command transport | 5–20 Hz | C/C++ transport; test fake in Python |
 | `SWC-SECURITY` | C2 | Both | Command/config/update frames, keys/certs state | `sec.*` (auth_result, key_state, security_event) | Per command/event | C/C++ crypto/secure update hooks |
 | `SWC-LOG` | C3 | MMC/GCS | All events/telemetry | Log records, evidence manifest | Event + 5–20 Hz | Python/C++ logger; JSONL evidence |
@@ -56,7 +58,8 @@ Final assurance levels (for example DAL/ASIL-like assignments) will be set by th
 | :--- | :--- | :--- |
 | Static scheduler/OS | Fixed-rate tasks, event tasks, deadline monitoring | Timing analysis, HIL/WCET-style evidence when target OS known |
 | Watchdog/HSS interface | Heartbeat/deadline checks, output gate control | Fault-injection tests in SIL/HIL; independent gate proof |
-| Sensor/actuator I/O drivers | HAL abstraction, range/CRC/timestamp checks, safe defaults | Driver unit tests with fakes and loopback/HIL |
+| Sensor/actuator I/O drivers | HAL abstraction, range/CRC/timestamp checks, safe defaults; dedicated cargo release output with physical safe/arm feedback | Driver unit tests with fakes and loopback/HIL |
+| Cargo release safety gate | HITL approval/two-step check, release envelope/occupancy/lock/health interlocks, fail-closed output, latch/reset | P3 release-gate scenario tests; HIL/Iron Bird test isolation in P9 |
 | Datalink/COM | Framing, sequence/replay checks, link-health metrics, routing | Protocol tests, loss/corruption/replay scenarios |
 | Crypto/security | Authentication, integrity, key state, secure update hooks | Threat-model tests, tamper/replay tests |
 | NVM/config | Versioned config, checksum, schema validation, readback | Corrupt/incompatible config tests |

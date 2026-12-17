@@ -4,7 +4,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 
 > **Safety and scope boundary**
 >
-> This project is an unarmed civil/industrial product baseline. It does **not** include weapon or effector integration, SMS target data, LAR/fire-envelope computation, autonomous targeting or engagement, combat MUM-T coordination, or firing/activation outputs. See [ADR-0001](00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md).
+> This project is an unarmed civil/industrial product baseline. It does **not** include weapon or effector integration, SMS target data, LAR/fire-envelope computation, autonomous targeting or engagement, combat MUM-T coordination, or firing/activation outputs. A dedicated **civil relief cargo-release** capability is permitted only with a verified friendly drop zone, authenticated HITL two-step approval, fail-closed release interlocks, and a physical safe/arm interlock; see [ADR-0001](00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md) and [ADR-0002](00-program-management/decisions/ADR-0002-civil-relief-cargo-release.md).
 >
 > This repository does not claim a certified aircraft, completed hardware, or executed flight tests. Real flight testing requires an authorised operator, regulatory/airspace approvals, a safety case, and an industry partner.
 
@@ -15,7 +15,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 | P0 | Skeleton, toolchain verification, configuration control | Complete |
 | P1 | CONOPS, system/software/safety requirements, acceptance criteria, traceability | Complete |
 | P2 | System/software architecture, AUTOSAR-like component design, ICD, state machines | Complete |
-| P3 | Hybrid VTOL flight dynamics, aerodynamics, environment and actuator models | Planned |
+| P3 | Hybrid VTOL flight dynamics, aerodynamics, environment, trim, friendly drop-zone/cargo-release gate and simulation evidence | Complete (reference baseline; MATLAB/Simulink limitation recorded) |
 | P4 | Sensor models, health monitoring, fault injection | Planned |
 | P5 | Probabilistic estimation and sensor fusion | Planned |
 | P6 | Guidance, navigation, control, flight management, envelope protection | Planned |
@@ -27,9 +27,9 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 ## Product definition
 
 - **Platform:** hybrid fixed-wing + VTOL uncrewed aircraft with hover, transition, and wing-borne cruise phases.
-- **Missions:** civil/industrial BVLOS cargo/logistics, inspection, mapping, environmental monitoring, and search-and-rescue support.
+- **Missions:** civil/industrial BVLOS cargo/logistics, inspection, mapping, environmental monitoring, search-and-rescue support, and disaster-relief cargo drop.
 - **Operational concept:** remotely supervised autonomy with explicit HITL/HOTL authority, operator override, geofence/altitude-corridor compliance, detect-and-avoid, and deterministic failsafe behaviour.
-- **Payload scope:** civil cameras, LiDAR, and cargo-lock monitoring; payload data quality and lock state are reported, with no weapon or effector release path.
+- **Payload scope:** civil cameras, LiDAR, cargo-lock/mass/CG monitoring, and HITL-approved civil relief cargo release over a verified friendly drop zone. Release is fail-closed on unknown/low-confidence zone evidence, missing approval, invalid lock/mass/CG, occupied/unknown drop area, envelope violation, critical fault, or lost authority/datalink. There is no weapon or effector release path.
 
 ## Repository layout
 
@@ -52,17 +52,34 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 
 ## Quick checks
 
-From this directory:
+From this directory, using the project virtual environment for the P3 scientific stack:
 
 ```bash
-python3 11-configuration-and-toolchain/scripts/check_toolchain.py \
+# P3 Python tests and reproducible evidence
+.venv/bin/python -m pytest 03-flight-dynamics-and-aerodynamics/tests -q
+.venv/bin/python 03-flight-dynamics-and-aerodynamics/scripts/run_p3_analysis.py
+
+# Toolchain probe (use .venv Python to see the installed scientific stack)
+.venv/bin/python 11-configuration-and-toolchain/scripts/check_toolchain.py \
   --output 11-configuration-and-toolchain/toolchain-verification/toolchain_report.md \
   --json-output 11-configuration-and-toolchain/toolchain-verification/toolchain_report.json
 
-python3 -m pytest 11-configuration-and-toolchain/tests -q
+# Validators and toolchain tests
+.venv/bin/python 11-configuration-and-toolchain/scripts/validate_traceability.py
+.venv/bin/python 11-configuration-and-toolchain/scripts/validate_architecture.py
+.venv/bin/python -m pytest 11-configuration-and-toolchain/tests -q
+
+# MATLAB-compatible numeric scripts (GNU Octave installed in this environment)
+(cd 03-flight-dynamics-and-aerodynamics/matlab && octave --no-gui --quiet run_p3_octave.m)
 ```
 
-The toolchain report is a point-in-time capability probe. In the current environment MATLAB/Simulink, Octave, CMake, and NumPy/SciPy/Matplotlib are not installed; this is recorded as a verification limitation and does not block the P0–P2 document baseline. Python reference models will use the available scientific stack once installed, with a standard-library fallback only where practical.
+The toolchain report is a point-in-time capability probe. In the current environment:
+
+- **Available:** Python 3.12, project `.venv` with NumPy/SciPy/Matplotlib/pytest/Hypothesis/mypy/Ruff, GCC/G++, Make, Git, GNU Octave 8.4.0.
+- **Missing:** MATLAB/Simulink and licence; CMake/Ninja. The Simulink model builder/runner is provided but **not executed**, and no Simulink result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md).
+- Scientific Python packages are installed in the ignored project `.venv` (`.venv/bin/python`); the system `python3` toolchain probe may still report them missing unless CI has installed them.
+
+P3 evidence: [p3_results.md](12-results-and-evidence/p3/p3_results.md), [p3_summary.json](12-results-and-evidence/p3/p3_summary.json), [p3_octave_results.md](12-results-and-evidence/p3/p3_octave_results.md).
 
 ## Key entry points
 
@@ -71,9 +88,13 @@ The toolchain report is a point-in-time capability probe. In the current environ
 - [Software requirements](01-requirements/software-requirements/software_requirements.md)
 - [Safety requirements](01-requirements/safety-requirements/safety_requirements.md)
 - [Traceability matrix](00-program-management/traceability/traceability_matrix.csv)
+- [ADR-0002 — Civil relief cargo release](00-program-management/decisions/ADR-0002-civil-relief-cargo-release.md)
 - [System architecture](02-architecture/system-architecture/system_architecture.md)
 - [Software architecture](02-architecture/software-architecture/software_architecture.md)
 - [AUTOSAR-like component design](02-architecture/autosar-like-design/autosar_like_design.md)
 - [Interface Control Document](02-architecture/interfaces/ICD.md)
 - [Flight state machine](02-architecture/state-machines/flight_state_machine.md)
+- [P3 flight dynamics model and README](03-flight-dynamics-and-aerodynamics/README.md)
+- [P3 results and evidence](12-results-and-evidence/p3/p3_results.md)
+- [P3 MATLAB/Simulink/Octave status](12-results-and-evidence/p3/p3_matlab_simulink_status.md)
 - [Toolchain verification report](11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)

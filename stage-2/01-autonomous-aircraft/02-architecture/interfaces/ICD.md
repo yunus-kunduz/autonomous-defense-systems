@@ -6,7 +6,7 @@
 
 ## 1. Scope and boundary statement
 
-This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. **No weapon, effector, SMS target-data, LAR/fire-envelope, targeting, or firing/activation interface is defined or permitted.** Payload data is limited to civil sensor quality and cargo-lock state/validity; there is no release or activation command.
+This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. **No weapon, effector, SMS target-data, LAR/fire-envelope, targeting, or firing/activation interface is defined or permitted.** The only release path is the dedicated civil relief cargo-release interface (`IF-CARGO`), governed by ADR-0002: it requires a verified friendly drop zone, authenticated HITL two-step approval, release-envelope/occupancy/lock/health interlocks, and a physical safe/arm interlock. It is fail-closed and is not connected to or reusable for a weapon/effector.
 
 ## 2. Conventions
 
@@ -37,7 +37,8 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | `IF-HEALTH` | `SWC-HEALTH` / HSS | All SWCs, HMI, LOG | 20–50 Hz + event | Invalid/critical health gates outputs and triggers failsafe | C1 |
 | `IF-HMI` | `SWC-HMI-GW` / operator | Operator / AUTONOMY / FCC | 5–10 Hz + event | Unvalidated/stale operator command rejected; confirmation shown | C2 |
 | `IF-MAN` | Manual takeover/termination path | FCC/HSS output gate | Event / discrete | Highest priority; latched termination; deterministic safing | C1 |
-| `IF-PAYLOAD` | Civil payload/cargo monitor | MMC/`SWC-PAYLOAD`, HMI | 1–5 Hz | Invalid/unknown lock or quality -> warning; monitoring only | C3 |
+| `IF-PAYLOAD` | Civil payload/cargo monitor | MMC/`SWC-PAYLOAD`, HMI | 1–5 Hz | Invalid/unknown lock or quality -> warning; no weapon/effector path | C3 |
+| `IF-CARGO` | Drop-zone verifier, cargo release manager, dedicated actuator | FCC gate, MMC/HMI, LOG, cargo actuator | 5–10 Hz + event | Unknown/unverified/low-confidence zone, missing HITL, invalid envelope/lock/occupancy/health -> fail-closed inhibit | C1 |
 | `IF-LOG` | `SWC-LOG` | Evidence storage / GCS | Event + 5–20 Hz telemetry | Timestamp/config hash/run metadata required; overrun counted | C3 |
 
 ## 4. `IF-SENS` — Sensor inputs to FCC
@@ -130,11 +131,34 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | `act.gear_cmd`, `act.flap_cmd`, `act.brake_cmd` | Landing configuration commands | enum/normalised | Config-defined | 20–50 Hz | IO-ACT -> actuator controllers | Invalid -> configured default; feedback checked |
 | `act.feedback` | Actuator position/status feedback | struct | Physical bounds | 50–100 Hz | Actuators -> HEALTH/GNC | Missing -> actuator fault, degrade |
 
-## 9. `IF-MISSION`, `IF-AUT`, `IF-FAILSAFE`
+## 9. `IF-CARGO` — Civil relief cargo release and friendly drop zone
 
 | Signal | Description | Unit / type | Range / enum | Initial rate | Producer -> consumer | Invalid/timeout behaviour |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `mission.phase` | Active flight/mission phase | enum | GROUND, PREFLIGHT, TAKEOFF_VTOL, TRANSITION_TO_WING, CRUISE, MISSION, LOITER, HOVER, TRANSITION_TO_HOVER, APPROACH, LANDING, GO_AROUND, DIVERT, RTB, EMERGENCY_LAND, TERMINATED | 5–10 Hz + event | MISSION -> all/HMI | Invalid -> hold/safe policy; phase change requires FCC concurrence |
+| `cargo.site_id` | Pre-briefed friendly relief drop-zone/site ID | string/ID | Configured friendly site | Event / on zone change | DROPZONE/CARGO -> HMI/LOG | Unknown/mismatch -> not friendly; release inhibited |
+| `dropzone.valid` | Drop-zone verification data validity | bool | 0/1 | 1–10 Hz | DROPZONE -> CARGO/HMI | False -> fail-closed inhibit; hold/replan/RTB |
+| `dropzone.friendly_confidence` | Combined friendly-zone confidence from RTK, marker, and operator confirmation | float32 | 0.0..1.0 | 1–10 Hz | DROPZONE -> CARGO/HMI | Below threshold or invalid -> not friendly; inhibit |
+| `dropzone.rtk_within_zone` | RTK position inside configured drop-zone boundary | bool | 0/1 | 5–10 Hz | DROPZONE -> CARGO/HMI | False/unknown -> inhibit |
+| `dropzone.marker_id`, `dropzone.marker_quality` | Friendly visual fiducial/marker identity and detection quality | string, float32 | Configured marker ID; 0.0..1.0 | 1–10 Hz | Camera/DROPZONE -> CARGO/HMI | Missing/mismatch/low quality -> not friendly; inhibit |
+| `dropzone.occupancy_clear` | Drop-area occupancy/obstacle/safety scan result | enum | CLEAR, OCCUPIED, UNKNOWN | 1–10 Hz | DROPZONE -> CARGO/HMI | UNKNOWN/OCCUPIED -> inhibit; hold/abort release |
+| `dropzone.operator_confirmed` | Operator has visually/telemetrically confirmed friendly zone identity and clear area | bool + operator/approval ID | 0/1 | Event | HMI-GW/operator -> DROPZONE/CARGO | False/expired -> inhibit; release not armed |
+| `dropzone.release_envelope_ok` | Current phase/altitude/speed/wind inside configured relief-release envelope | bool + reason bits | Config limits | 5–10 Hz | FMS/CARGO -> HMI | False/unknown -> inhibit; hold or go-around |
+| `cargo.mass_kg`, `cargo.cg_offset_m` | Relief cargo mass and CG offset relative to reference | float32 kg, float32 m (3-axis or longitudinal) | Config limits | 1–5 Hz | PAYLOAD/CARGO -> FMS/GNC/LOG | Invalid/out-of-limit -> arming/release inhibited |
+| `cargo.lock_state`, `cargo.lock_valid` | Cargo latch/lock state and validity | enum + bool | LOCKED, UNLOCKED, UNKNOWN, FAULT | 1–5 Hz | PAYLOAD/CARGO -> CARGO/HMI | UNKNOWN/FAULT -> release inhibited; safe flight policy |
+| `cargo.safe_arm_state` | Physical/ground safe-arm interlock state | enum | SAFE_LOCKED, ARMED, INHIBITED, FAULT | Per cycle/event | CARGO/MT -> FCC gate/HMI | Not ARMED or unknown -> release inhibited |
+| `cargo.release_approval_valid`, `cargo.release_approval_id` | Authenticated HITL two-step release approval state and ID | bool + ID | Single-use approval | Event | AUTONOMY/GCS -> CARGO/FCC gate | Missing/expired/replayed -> inhibit; release not issued |
+| `cargo.release_inhibit_reason` | Bitfield/list of active release inhibits | bitfield/list | Defined in P3/P7 fault catalogue | Event/5–10 Hz | CARGO -> HMI/LOG | Unknown inhibit -> treat as inhibited |
+| `cargo.release_command` | Dedicated civil cargo-release actuator command | enum/bool | RELEASE or INHIBIT (edge/event) | Event | FCC gate/CARGO -> cargo actuator | Any missing interlock/auth -> INHIBIT; actuator defaults safe/locked |
+| `cargo.release_feedback` | Release-actuator position/latch/release confirmation | enum/struct | LOCKED, RELEASED, MOVING, FAULT, UNKNOWN | 5–10 Hz | Cargo actuator -> CARGO/FCC/LOG | No confirmation/path mismatch -> fault; latch state; no second attempt |
+| `cargo.release_status` | Cargo release state-machine state | enum | SAFE_LOCKED, ARMED_WAIT_ZONE, ZONE_VERIFIED, APPROVAL_PENDING, RELEASE_READY, RELEASED, INHIBITED, FAULT_LATCHED | 5–10 Hz + event | CARGO -> HMI/LOG | Unknown/FAULT_LATCHED -> inhibit and log |
+| `cargo.post_release_mass_kg`, `cargo.post_release_cg_m` | Updated mass/CG after confirmed release | float32 kg, m | Config limits | Event / 5–10 Hz | CARGO -> FMS/GNC/LOG | Missing after RELEASED -> conservative flight envelope, hold/land |
+| `cargo.release_telemetry` | Release event summary (time, site ID, confidence, approval ID, envelope, feedback, mass/CG) | struct | Evidence record | Event | CARGO -> LOG/GCS | Missing fields -> release evidence incomplete; safety review required |
+
+## 10. `IF-MISSION`, `IF-AUT`, `IF-FAILSAFE`
+
+| Signal | Description | Unit / type | Range / enum | Initial rate | Producer -> consumer | Invalid/timeout behaviour |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `mission.phase` | Active flight/mission phase | enum | GROUND, PREFLIGHT, TAKEOFF_VTOL, TRANSITION_TO_WING, CRUISE, MISSION, LOITER, HOVER, CARGO_RELEASE, TRANSITION_TO_HOVER, APPROACH, LANDING, GO_AROUND, DIVERT, RTB, EMERGENCY_LAND, TERMINATED | 5–10 Hz + event | MISSION -> all/HMI | Invalid -> hold/safe policy; phase change requires FCC concurrence |
 | `mission.active_task_id`, `mission.task_priority_list` | Active sub-task and priority list | ID/list | Configured tasks | 5–10 Hz | MISSION -> HMI/FMS | Invalid -> no new task; keep safe flight |
 | `mission.sensor_allocation` | Allocated sensor resources | struct | Configured resources | Event | MISSION -> HMI/LOG | Invalid -> default allocation, notify |
 | `mission.fleet_sharing_status` | Civil unarmed multi-platform task-sharing status | enum/struct | NOMINAL, DEGRADED, UNAVAILABLE | Event/1 Hz | MISSION -> HMI/LOG | UNAVAILABLE -> operate standalone; no safety impact |
@@ -151,7 +175,7 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | `failsafe.action` | Executing safe action | enum | NONE, HOLD, RTB, DIVERT, LAND_PREAPPROVED, GO_AROUND, EMERGENCY_LAND, TERMINATE | 10–20 Hz | FAILSAFE -> GNC/LAND/HMI | Invalid -> lowest-risk safe action; log |
 | `failsafe.backup_site_id` | Selected backup/landing site | ID | Configured site | Event | FAILSAFE -> HMI/LOG | Invalid -> hold/RTB; no invalid landing target |
 
-## 10. `IF-DLINK`, `IF-HEALTH`, `IF-MAN`
+## 11. `IF-DLINK`, `IF-HEALTH`, `IF-MAN`
 
 | Signal | Description | Unit / type | Range / enum | Initial rate | Producer -> consumer | Invalid/timeout behaviour |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -169,7 +193,7 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | `man.terminate_request` | Test flight-termination command | discrete + auth | REQUESTED / CLEARED | Event | MT/test conductor -> FCC/HSS | Missing feedback -> verify on bench; never assume armed |
 | `man.feedback` | Takeover/termination state and actuator safing feedback | struct | Latched/cleared state | Event/10 Hz | FCC/HSS -> HMI/LOG | Invalid -> block test until resolved |
 
-## 11. `IF-HMI`, `IF-PAYLOAD`, `IF-LOG`
+## 12. `IF-HMI`, `IF-PAYLOAD`, `IF-LOG`
 
 | Signal | Description | Unit / type | Range / enum | Initial rate | Producer -> consumer | Invalid/timeout behaviour |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -179,11 +203,11 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 | `cmd.confirmation` | Operator confirmation for critical commands | ID + action + timestamp | Two-action rule | Event | GCS -> HMI-GW/FCC | Missing confirmation -> command not executed |
 | `payload.data_quality` | Civil camera/LiDAR payload data quality indicator | float32 | 0.0..1.0 per payload (config) | 1–5 Hz | PAYLOAD -> HMI/MISSION | Invalid -> quality 0/warning; mission impact assessed |
 | `payload.cargo_lock_state` | Cargo-lock state | enum | LOCKED, UNLOCKED, UNKNOWN, FAULT | 1–5 Hz | PAYLOAD -> HMI/MISSION | UNKNOWN/FAULT -> warning; take-off/landing policy check |
-| `payload.cargo_lock_valid` | Cargo-lock status validity | bool | 0/1 | 1–5 Hz | PAYLOAD -> HMI/MISSION | False -> treat as unknown; no release/activation path exists |
+| `payload.cargo_lock_valid` | Cargo-lock status validity | bool | 0/1 | 1–5 Hz | PAYLOAD -> HMI/MISSION | False -> treat as unknown; release inhibited; no weapon/effector path |
 | `log.event_id`, `log.timestamp_utc`, `log.source`, `log.code`, `log.severity` | Structured event record | ID/ISO-8601/time/string/enum | Defined event catalogue | Event | All SWCs -> LOG/GCS | Buffer overrun counted/reported; critical events prioritised |
 | `log.config_hash`, `log.run_id`, `log.seed` | Configuration/run provenance | hash/string/uint64 | Versioned | Run/event | CONFIG/LOG -> GCS evidence | Missing provenance -> test report marked incomplete |
 
-## 12. `fms.envelope_flags` bitmask (initial definition)
+## 13. `fms.envelope_flags` bitmask (initial definition)
 
 | Bit | Flag | Meaning |
 | :--- | :--- | :--- |
@@ -198,10 +222,11 @@ This ICD defines the unarmed civil/industrial hybrid VTOL aircraft interfaces. *
 
 Unknown bits are treated as an active protection condition until validated.
 
-## 13. Safety and excluded-interface checks
+## 14. Safety and excluded-interface checks
 
 - The ICD contains no weapon, effector, SMS, LAR, targeting, or firing/activation signals.
-- Payload interface is monitor-only; there is no cargo/payload release command.
+- The only release command is `cargo.release_command` for the dedicated civil relief cargo actuator; it is fail-closed and requires `dropzone.friendly_confidence` above threshold, `dropzone.operator_confirmed`, `cargo.release_approval_valid`, valid release envelope/occupancy/lock/mass-CG/health, and `cargo.safe_arm_state == ARMED`.
+- Unknown, stale, mismatched, or low-confidence friendly-zone data never counts as friendly; release is inhibited.
 - Operator commands require authentication and confirmation per `IF-HMI`/`IF-MAN` and are rejected if stale/invalid.
 - Manual takeover and flight termination override mission/autonomy requests through the FCC/HSS output gate.
-- ICD changes require impact review against traceability, safety requirements, and ADR-0001.
+- ICD changes require impact review against traceability, safety requirements, ADR-0001, and ADR-0002.

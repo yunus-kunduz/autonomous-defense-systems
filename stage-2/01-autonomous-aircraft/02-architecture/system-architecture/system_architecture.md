@@ -29,8 +29,13 @@ flowchart LR
     ACT --> AIRCRAFT[Hybrid Fixed-Wing / VTOL Airframe]
     AIRCRAFT --> SENS
     MT[Manual Takeover / Flight Termination<br/>test-safety chain] --> FCC
-    MMC --> PAYLOAD[Civil Payload / Cargo Lock<br/>monitor only]
+    MMC --> PAYLOAD[Civil Payload / Cargo Lock<br/>monitor and release request]
     PAYLOAD --> MMC
+    SENS -->|camera/RTK/visual marker data| DZ[Friendly Drop-Zone Verifier<br/>site ID, geofence, fiducial, operator confirmation]
+    DZ -->|friendly confidence + clear status| MMC
+    MMC -->|HITL-approved release request| FCC
+    FCC -->|release gate + safe/arm check| CARGO[Civil Relief Cargo Release<br/>dedicated actuator + lock feedback]
+    CARGO -->|mass/CG/lock/release feedback| FCC
     HEALTH[Health and Safety Supervisor<br/>watchdog, deadline monitor, output gate] --- FCC
 ```
 
@@ -45,7 +50,9 @@ flowchart LR
 | Mission Management Computer (`MMC`) | Airborne mission | Flight management, situational awareness, mission/task management, autonomy/authority manager, failsafe policy proposer, HMI gateway, civil multi-platform sharing, payload monitor, logging, security services | `IF-NAV-*`, `IF-FMS-*`, `IF-MISSION-*`, `IF-AUT-*`, `IF-HMI-*`, `IF-DLINK-*`, `IF-PAYLOAD-*` |
 | Ground Control Station (`GCS`) | Ground | Mission planning, operator display, command validation/confirmation, telemetry/event review, test-conductor controls | `IF-DLINK-*` |
 | Manual takeover / flight termination (`MT`) | Test safety | Independent manual-takeover switch and flight-termination command path for test; deterministic actuator safing and feedback | `IF-MAN-*`, `IF-ACT-*` |
-| Civil payload (`PAYLOAD`) | Mission payload | Civil camera/LiDAR data-quality status and cargo-lock state/validity; monitor-only interface | `IF-PAYLOAD-*` |
+| Civil payload (`PAYLOAD`) | Mission payload | Civil camera/LiDAR data-quality status and cargo-lock state/validity | `IF-PAYLOAD-*` |
+| Friendly drop-zone verifier (`DROPZONE`) | Mission/MMC | Verifies pre-briefed site ID/geofence, RTK position, visual fiducial/marker quality, operator confirmation, and drop-zone occupancy/clear status; unknown/low-confidence means not friendly | `IF-CARGO-*`, `IF-SENS-*` |
+| Civil relief cargo release (`CARGO`) | Airborne/payload | Under-airframe relief cargo attachment, mass/CG and lock/latch sensors, dedicated release actuator, physical safe/arm interlock, release feedback; no weapon/effector connection | `IF-CARGO-*` |
 
 ## 4. Allocation across computing domains
 
@@ -61,7 +68,9 @@ flowchart LR
 | Mission phase, sub-task priority, sensor allocation | MMC | Requests only; cannot bypass FCC limits |
 | Autonomy level, HITL/HOTL authority, approval countdown | MMC + operator, enforced by FCC | FCC accepts commands only from valid authority state |
 | Failsafe trigger arbitration and backup plan | FCC (execution), MMC (policy/display) | FCC has final authority to execute safe state |
-| Payload/cargo quality and lock monitoring | MMC | Monitor-only; no release/activation command path |
+| Payload/cargo quality and lock monitoring | MMC | Civil payload/cargo monitoring; reports lock/mass/CG/actuator status; no direct release command port (release only via the SWC-CARGO/HITL gate) |
+| Friendly drop-zone verification and operator confirmation | MMC + operator | Pre-briefed site ID/geofence + RTK + visual marker + operator confirmation; unknown is not friendly |
+| Civil relief cargo release | FCC safety gate + dedicated actuator | HITL two-step approval, release envelope, occupancy/lock/health interlocks, physical safe/arm; fail-closed; no weapon/effector path |
 | Logging/telemetry/evidence | MMC + GCS | UTC time, config hash, event IDs |
 | Manual takeover/flight termination | FCC/MT | Highest priority, independent of mission traffic |
 
@@ -90,6 +99,10 @@ flowchart LR
     HM --> AUDIT
     AUDIT --> HMI[HMI-GW -> GCS]
     HMI --> MISSION
+    SENS --> DZ[DROPZONE verifier]
+    DZ --> CARGO[CARGO release manager / HITL gate]
+    CARGO --> ACT
+    CARGO --> AUDIT
 ```
 
 ## 6. Operating modes and state ownership
@@ -113,14 +126,18 @@ Flight phase and authority state machines are specified in [flight_state_machine
 | FCC deadline miss/watchdog | HSS gates outputs to defined safe state, records fault, alerts operator if link available | HSS |
 | Pad unsafe (occupancy/obstacle/wind/precision lock fail) | Go-around or divert; do not continue landing | FCC / `SWC-LAND` |
 | Energy reserve breach / weather limit | Early RTB/divert; geofence/corridor containment has priority | `SWC-FAILSAFE` / `SWC-FMS` / FCC gate |
+| Friendly drop zone unrecognised/low confidence/mismatched | Release inhibited fail-closed; hold/replan/RTB; operator alerted; never guess friendly | `SWC-DROPZONE` / cargo release gate / operator |
+| Cargo lock/mass/CG invalid or drop area occupancy unknown | Release inhibited; hold or return; cargo treated as not releasable | `SWC-CARGO` / FCC gate / `SWC-HEALTH` |
+| Release actuator jam or feedback mismatch | Latch release state, inhibit further actuation, log fault, assess post-release flight configuration | FCC gate / `SWC-CARGO` / `SWC-HEALTH` |
+| Release executed / mass-CG shift | Update mass/CG/energy and envelope, adjust control/trim, log telemetry, prohibit second release until reset/new approval | FCC / `SWC-GNC` / `SWC-CARGO` |
 | Operator manual takeover or test termination | Override/terminate per procedure; deterministic actuator safing; confirmation/status shown | FCC / `MT` path |
 | Invalid configuration/mass-CG | Block arming/take-off; display cause and required correction | FCC / `SWC-VEH-MGR` |
 
 ## 8. Safety boundary and excluded interfaces
 
 - No weapon/effector/SMS/LAR/targeting component, signal, command, or test harness exists.
-- The payload interface is limited to civil sensor data-quality and cargo-lock state/validity; it has no release or activation command.
-- The FCC safety gate is the only path to actuator commands; manual takeover and flight termination have priority over mission/autonomy requests.
+- The only release function is the dedicated **civil relief cargo** path governed by ADR-0002: friendly drop-zone verification, authenticated HITL two-step approval, release-envelope/occupancy/lock/health interlocks, and a physical safe/arm interlock. It is not connected to or reusable for a weapon/effector.
+- The FCC safety gate is the only path to actuator/release commands; manual takeover and flight termination have priority over mission/autonomy requests, and cargo release is fail-closed on any invalid or unknown condition.
 - This architecture is a design baseline, not a certification claim. The eventual hardware/software mapping must be validated through FMEA/FTA, HIL, and Iron Bird tests with an industry partner.
 
 ## 9. Deployment view and toolchain note

@@ -1,5 +1,7 @@
 # P0–P2 Baseline Evidence
 
+> **Historical snapshot (2026-12-16).** P3 later amended the requirement counts to 43 SYS / 31 SWR / 22 SAF with ADR-0002 civil relief cargo release, installed the scientific Python stack in `.venv` and GNU Octave 8.4.0, and executed P3 evidence; see [P3 results](p3/p3_results.md) and [P3 MATLAB/Simulink status](p3/p3_matlab_simulink_status.md). The values below remain the P0–P2 point-in-time record.
+
 - **Date (UTC):** 2026-12-16
 - **Project:** Stage 2 / 01 — Autonomous Hybrid VTOL Aircraft
 - **Baseline type:** Document/tooling baseline (no simulation, hardware, HIL, Iron Bird, or flight-test result is claimed)

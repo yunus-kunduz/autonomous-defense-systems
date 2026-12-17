@@ -391,8 +391,8 @@ def render_markdown(report: dict[str, Any]) -> str:
                 "",
                 *[f"- `{name}`" for name in optional_missing],
                 "",
-                "These gaps are recorded as environment limitations. They do not block the P0–P2 "
-                "document baseline, but they must be resolved or explicitly waived before the "
+                "These gaps are recorded as environment limitations. They do not block the current P0–P3 "
+                "reference baseline, but they must be resolved or explicitly waived before the "
                 "relevant MIL, scientific-Python, or model-based verification evidence is claimed.",
             ]
         )

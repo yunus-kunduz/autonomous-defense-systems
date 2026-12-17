@@ -13,8 +13,12 @@ All requirements are traceable to software/safety requirements in the [traceabil
 | SYS-PLT-001 | The aircraft shall use a hybrid fixed-wing/VTOL configuration supporting hover, transition, and wing-borne flight modes with versioned configuration data. | I, S |
 | SYS-PLT-002 | The aircraft shall perform vertical take-off and landing from a prepared vertiport/pad and transition to/from wing-borne flight only within the approved transition envelope. | S, T |
 | SYS-PLT-003 | The system shall maintain a parametric mass, centre-of-gravity, payload, fuel/battery model and shall prevent arming or take-off when weight-and-balance limits are exceeded or invalid. | A, S, T |
-| SYS-PLT-004 | The system shall report civil payload data quality and cargo-lock state to the mission manager; it shall not implement any weapon or effector release/activation path. | I, S |
+| SYS-PLT-004 | The system shall report civil payload data quality and cargo-lock state and shall provide a HITL-approved civil relief cargo-release path only when a friendly drop zone is verified; it shall not implement any weapon or effector release/activation path. | I, S |
 | SYS-PLT-005 | The system shall enforce configured wind, gust, turbulence, temperature, density, and visibility limits, issuing a warning and triggering an abort, hold, RTB, or divert action when a limit is exceeded. | S, T |
+| SYS-PLT-006 | The relief cargo system shall measure/estimate cargo mass and CG offset, report lock/latch and release-actuator status, and provide a physical safe/arm interlock for ground and test operations. | A, S, T |
+| SYS-PLT-007 | The system shall verify a friendly drop zone using a pre-briefed site ID/geofence, RTK position, and a visual fiducial/marker or equivalent zone marker; unknown, mismatched, ambiguous, or low-confidence zones shall be classified as not friendly. | S, D |
+| SYS-PLT-008 | Cargo release shall require authenticated HITL approval with two-step confirmation, valid release envelope (phase, altitude, speed, wind), known/clear drop-zone occupancy, valid cargo lock/mass/CG, valid authority/datalink, and no critical health fault; any invalid or unknown condition shall inhibit release. | S, T |
+| SYS-PLT-009 | After release the system shall update mass/CG/energy state and flight-envelope limits, record release telemetry, and prohibit another release until the cargo state is reset and a new approval is granted. | S, T |
 
 ## Navigation, fusion, and situational awareness
 

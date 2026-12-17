@@ -1,0 +1,31 @@
+case_id,description,allow_release,friendly_confidence,zone_is_friendly,reasons
+nominal,"All friendly-zone, HITL, envelope, lock and health conditions valid",True,0.988,True,
+site_unknown,Site ID not in pre-briefed friendly list,False,0.738,False,site_id_unknown_or_mismatch; friendly_confidence_below_threshold
+rtk_outside_flag,RTK reports outside drop-zone boundary,False,0.738,False,rtk_outside_drop_zone; friendly_confidence_below_threshold
+rtk_distance_far,RTK distance exceeds configured zone radius,False,0.738,False,rtk_outside_drop_zone; friendly_confidence_below_threshold
+marker_mismatch,Visual marker ID does not match pre-briefed fiducial,False,0.7,False,marker_missing_or_mismatch; friendly_confidence_below_threshold
+marker_quality_low,Marker quality below threshold,False,0.85,False,marker_quality_below_threshold
+zone_occupied,Drop area observed occupied,False,0.888,False,drop_zone_occupancy_not_clear
+zone_unknown,Drop area occupancy unknown,False,0.888,False,drop_zone_occupancy_not_clear
+zone_operator_no,Operator has not confirmed zone identity,False,0.888,False,operator_zone_not_confirmed
+operator_confirm_no,Release operator confirmation absent,False,0.988,True,operator_zone_not_confirmed
+safe_arm_safe,Physical safe/arm interlock remains SAFE_LOCKED,False,0.988,True,safe_arm_not_armed
+lock_unlocked,Cargo latch reports UNLOCKED,False,0.988,True,cargo_lock_invalid
+lock_invalid,Cargo lock validity false,False,0.988,True,cargo_lock_invalid
+mass_over,Cargo mass above configured limit,False,0.988,True,cargo_mass_out_of_limits
+cg_over,Cargo CG offset above configured limit,False,0.988,True,cargo_cg_out_of_limits
+hitl_not_requested,HITL release request not asserted,False,0.988,True,hitl_release_not_requested
+hitl_approval_invalid,HITL approval authentication invalid,False,0.988,True,hitl_approval_invalid
+hitl_approval_expired,HITL approval older than validity window,False,0.988,True,hitl_approval_expired
+hitl_two_step_missing,HITL two-step confirmation incomplete,False,0.988,True,hitl_two_step_missing
+hitl_id_missing,HITL approval ID missing,False,0.988,True,hitl_approval_id_missing
+phase_cruise,Aircraft not in CARGO_RELEASE phase,False,0.988,True,flight_phase_not_release
+altitude_low,Altitude below release envelope,False,0.988,True,altitude_outside_release_envelope
+altitude_high,Altitude above release envelope,False,0.988,True,altitude_outside_release_envelope
+speed_high,Speed above release envelope,False,0.988,True,speed_outside_release_envelope
+wind_high,Wind above release envelope,False,0.988,True,wind_outside_release_envelope
+health_critical,Critical health fault active,False,0.988,True,critical_health_fault
+authority_invalid,Authority invalid,False,0.988,True,authority_invalid
+datalink_invalid,Datalink invalid,False,0.988,True,datalink_invalid
+actuator_fault,Release actuator reports FAULT,False,0.988,True,cargo_actuator_fault
+already_released,Release already latched for this flight,False,0.988,True,already_released_latched

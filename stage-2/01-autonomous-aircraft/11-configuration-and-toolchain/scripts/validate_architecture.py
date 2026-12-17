@@ -33,6 +33,7 @@ REQUIRED_INTERFACE_GROUPS = (
     "IF-MAN",
     "IF-HMI",
     "IF-PAYLOAD",
+    "IF-CARGO",
     "IF-LOG",
 )
 REQUIRED_STATE_TOKENS = (
@@ -45,9 +46,14 @@ REQUIRED_STATE_TOKENS = (
     "HOTL",
     "MANUAL_TAKEOVER",
     "TERMINATED_LATCHED",
+    "CARGO_RELEASE",
+    "APPROVAL_PENDING",
+    "RELEASE_READY",
+    "RELEASED",
+    "SAFE_LOCKED",
 )
 FORBIDDEN_IDENTIFIER_RE = re.compile(
-    r"(?:^|[._-])(weapon|effector|sms|lar|fire|munition|warhead|targeting|release|activate)(?:[._-]|$)",
+    r"(?:^|[._-])(weapon|effector|sms|lar|fire|firing|munition|warhead|targeting|combat)(?:[._-]|$)",
     re.IGNORECASE,
 )
 INLINE_CODE_RE = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")

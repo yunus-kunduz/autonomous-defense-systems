@@ -1,6 +1,6 @@
 # Traceability
 
-`traceability_matrix.csv` is the initial P1 baseline linking each system requirement (`SYS-*`) to software requirements (`SWR-*`), safety requirements (`SAF-*`), planned verification methods, and status.
+`traceability_matrix.csv` is the P1 baseline amended in P3 (civil relief cargo release) linking each system requirement (`SYS-*`) to software requirements (`SWR-*`), safety requirements (`SAF-*`), planned verification methods, and status. Current baseline: **43 SYS / 31 SWR / 22 SAF** (see also ADR-0002).
 
 ## Columns
 

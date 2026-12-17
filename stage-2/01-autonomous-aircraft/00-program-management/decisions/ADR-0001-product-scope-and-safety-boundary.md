@@ -1,9 +1,11 @@
 # ADR-0001 — Product Scope and Safety Boundary
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0002](ADR-0002-civil-relief-cargo-release.md)
 - **Date:** 2026-12-16
 - **Phase:** P1
 - **Owners:** Systems Engineering / Safety
+
+> **Amendment (2026-12-17):** ADR-0002 adds a **civil relief cargo-release** function with mandatory HITL approval and friendly drop-zone verification. The weapon/effector/SMS/LAR/targeting/combat-MUM-T exclusions in this ADR remain fully in force.
 
 ## Context
 
@@ -23,6 +25,7 @@ In scope:
 - Human-machine teaming, HITL/HOTL authority, workload reduction, and operator override.
 - Aircraft health monitoring and fault/damage detection (civil health management, not combat damage assessment).
 - Civil unarmed multi-platform task sharing under human supervision.
+- Civil relief payload delivery: HITL-approved cargo release over a verified friendly drop zone (ADR-0002).
 - Detection, geofence/altitude-corridor compliance, precision landing, go-around/divert, and failsafe behaviour.
 - SIL/HIL/Iron Bird readiness artefacts, ICDs, and flight-test cards.
 
@@ -38,6 +41,6 @@ Out of scope and **not to be implemented in this project**:
 ## Consequences
 
 1. The architecture and ICD contain no weapon/effector/SMS interface; this is a review gate for every phase.
-2. Payload scope is limited to civil sensors and cargo-lock monitoring; the system may report payload data quality and lock state but shall not implement an autonomous weapon or effector release.
+2. Payload scope includes civil sensors, cargo-lock monitoring, and HITL-approved civil relief cargo release with friendly drop-zone verification. The system shall not implement a weapon or effector release/activation path.
 3. Any request to add an excluded capability requires a new ADR, safety review, legal/regulatory review, and explicit approval before design work starts.
 4. Verification evidence will be labelled by level (analysis, simulation, bench, HIL, Iron Bird, or flight test). No certification, hardware completion, or flight-test execution is claimed by this baseline.

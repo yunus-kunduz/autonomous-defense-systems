@@ -5,7 +5,7 @@
       "category": "runtime",
       "name": "python3",
       "notes": "",
-      "path": "/usr/bin/python3",
+      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/python3",
       "purpose": "Reference models, tooling, tests, and evidence scripts",
       "required": true,
       "status": "AVAILABLE",
@@ -82,7 +82,7 @@
       "category": "verification",
       "name": "pytest",
       "notes": "Available as a Python package in most environments.",
-      "path": "/usr/local/bin/pytest",
+      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/pytest",
       "purpose": "Automated tests for reference software and tooling",
       "required": false,
       "status": "AVAILABLE",
@@ -93,18 +93,18 @@
       "category": "verification",
       "name": "mypy",
       "notes": "",
-      "path": "/usr/local/bin/mypy",
+      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/mypy",
       "purpose": "Static type checking for Python reference software",
       "required": false,
       "status": "AVAILABLE",
-      "version": "mypy 2.4.1 (compiled: yes)"
+      "version": "mypy 2.5.0 (compiled: yes)"
     },
     {
       "available": true,
       "category": "verification",
       "name": "ruff",
       "notes": "",
-      "path": "/usr/local/bin/ruff",
+      "path": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/ruff",
       "purpose": "Python linting and formatting checks",
       "required": false,
       "status": "AVAILABLE",
@@ -133,64 +133,60 @@
       "version": null
     },
     {
-      "available": false,
+      "available": true,
       "category": "model-based",
       "name": "octave",
       "notes": "Not a Simulink equivalent and not a substitute for MATLAB/Simulink evidence.",
-      "path": null,
+      "path": "/usr/bin/octave",
       "purpose": "Optional open-source numerical fallback for prototyping",
       "required": false,
-      "status": "MISSING",
-      "version": null
+      "status": "AVAILABLE",
+      "version": "GNU Octave, version 8.4.0"
     }
   ],
-  "generated_utc": "2026-12-16T18:51:28+00:00",
+  "generated_utc": "2026-12-17T06:09:17+00:00",
   "host": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
   "optional_missing": [
     "cmake",
     "ninja",
     "matlab",
     "simulink",
-    "octave",
-    "numpy",
-    "scipy",
-    "matplotlib",
     "control"
   ],
-  "python_executable": "/usr/bin/python3",
+  "python_executable": "/tmp/opencode/ghrepos/autonomous-defense-systems/stage-2/01-autonomous-aircraft/.venv/bin/python3",
   "python_packages": [
     {
-      "available": false,
+      "available": true,
       "category": "python-package",
       "name": "numpy",
-      "notes": "Python package is not installed in this interpreter.",
+      "notes": "",
       "path": null,
       "purpose": "Numerical arrays and linear algebra for reference models",
       "required": false,
-      "status": "MISSING",
-      "version": null
+      "status": "AVAILABLE",
+      "version": "2.5.5"
     },
     {
-      "available": false,
+      "available": true,
       "category": "python-package",
       "name": "scipy",
-      "notes": "Python package is not installed in this interpreter.",
+      "notes": "",
       "path": null,
       "purpose": "Optimisation, signal processing, and scientific utilities",
       "required": false,
-      "status": "MISSING",
-      "version": null
+      "status": "AVAILABLE",
+      "version": "1.18.1"
     },
     {
-      "available": false,
+      "available": true,
       "category": "python-package",
       "name": "matplotlib",
-      "notes": "Python package is not installed in this interpreter.",
+      "notes": "",
       "path": null,
       "purpose": "Plots and evidence figures",
       "required": false,
-      "status": "MISSING",
-      "version": null
+      "status": "AVAILABLE",
+      "version": "3.11.2"
     },
     {
       "available": false,
@@ -223,7 +219,7 @@
       "purpose": "Property-based tests",
       "required": false,
       "status": "AVAILABLE",
-      "version": "6.173.4"
+      "version": "6.177.0"
     },
     {
       "available": true,
@@ -234,7 +230,7 @@
       "purpose": "Static type checking",
       "required": false,
       "status": "AVAILABLE",
-      "version": "2.4.1"
+      "version": "2.5.0"
     }
   ],
   "python_version": "3.12.3",

@@ -12,7 +12,11 @@
 | SWR-ARC-002 | Flight-critical software shall execute under a fixed-rate deterministic scheduler with deadline monitoring and watchdog supervision; missed deadlines shall be detected and reported. | SYS-GNC-001, SYS-OPS-001 | T, A |
 | SWR-ARC-003 | Configuration and parameters shall be schema-validated, range-checked, and version-compatible before arming; invalid configuration shall block arming. | SYS-PLT-003, SYS-OPS-002 | T, S |
 | SWR-PLT-001 | The vehicle manager shall enforce hybrid mode availability, mass/CG envelope, and transition preconditions before allowing take-off or transition. | SYS-PLT-001, SYS-PLT-002, SYS-PLT-003 | S, T |
-| SWR-PLT-002 | The payload monitor shall process civil payload data-quality and cargo-lock status only; the software shall contain no weapon/effector release or activation command path. | SYS-PLT-004 | I, T |
+| SWR-PLT-002 | The payload monitor shall process civil payload data quality, cargo mass/CG, lock/latch and release-actuator status; the software shall contain no weapon/effector release or activation command path. | SYS-PLT-004, SYS-PLT-006 | I, T |
+| SWR-PLT-003 | The friendly-drop-zone verifier shall combine pre-briefed site ID/geofence, RTK position, visual fiducial/marker quality, and operator confirmation into a friendly-zone confidence and reject unknown/mismatched/low-confidence zones. | SYS-PLT-007 | S, T |
+| SWR-PLT-004 | The cargo-release manager shall implement the release state machine, HITL approval/two-step confirmation, release-envelope and occupancy/lock/health interlocks, and a fail-closed inhibit on any invalid/unknown condition. | SYS-PLT-008, SYS-AUT-002 | S, T |
+| SWR-PLT-005 | The release output stage shall drive a dedicated civil cargo-release actuator only when the safety gate, physical safe/arm interlock, and authenticated approval are valid; it shall provide release feedback and inhibit output otherwise. | SYS-PLT-006, SYS-PLT-008, SYS-OPS-001 | S, T |
+| SWR-PLT-006 | After release the software shall update mass/CG/energy and envelope state, log release telemetry, latch the released state, and require an explicit reset/new approval before any further release. | SYS-PLT-009 | S, T |
 
 ## Sensors, estimation, and situational awareness
 

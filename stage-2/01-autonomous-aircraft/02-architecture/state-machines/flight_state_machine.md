@@ -16,6 +16,8 @@ stateDiagram-v2
     TAKEOFF_VTOL --> HOVER: vertical climb complete / hold
     TAKEOFF_VTOL --> EMERGENCY_LAND: fault/abort
     HOVER --> TRANSITION_TO_WING: transition criteria met
+    HOVER --> CARGO_RELEASE: friendly drop zone verified + HITL release approval + envelope valid
+    CARGO_RELEASE --> HOVER: release complete or release aborted/inhibited
     HOVER --> APPROACH: landing clearance
     HOVER --> EMERGENCY_LAND: fault/energy/geofence
     TRANSITION_TO_WING --> CRUISE: wing-borne stable
@@ -67,6 +69,8 @@ stateDiagram-v2
 | TRANSITION_TO_WING -> CRUISE | Wing-borne stable criteria met | Complete transition; enable wing-borne guidance | SYS-GNC-002, SAF-008 |
 | TRANSITION_TO_WING -> HOVER | Abort criteria or operator abort | Abort to hover; log reason; no mission advancement | SAF-008 |
 | CRUISE/MISSION/LOITER -> TRANSITION_TO_HOVER | Recovery area reached or RTB/DIVERT/GO_AROUND/emergency path | Transition to hover per envelope; monitor criteria | SYS-GNC-002, SAF-008 |
+| HOVER -> CARGO_RELEASE | Pre-briefed friendly site ID/geofence matched, RTK within zone, visual marker/fiducial quality valid, `dropzone.friendly_confidence` ≥ threshold, operator confirmed zone/clear area, HITL two-step approval valid, release envelope valid, cargo lock/mass-CG valid, physical safe/arm = ARMED, no critical health fault | Enter relief release phase; `SWC-DROPZONE`/`SWC-CARGO` hold release-ready evidence; any invalid/unknown condition remains in HOVER/INHIBITED and never commands release | SYS-PLT-007/008, SAF-019..021 |
+| CARGO_RELEASE -> HOVER | Release feedback confirms released, OR release aborted/inhibited, OR operator cancels | On release: update mass/CG/energy/envelope, adjust control/trim, latch RELEASED, record release telemetry; on abort/inhibit: no release command, log reason, hold/RTB/replan | SYS-PLT-009, SAF-019..022 |
 | HOVER -> APPROACH | Landing clearance, site selected, `land.*` valid | Start approach; `SWC-LAND` checks pad/occupancy/obstacle/wind/precision lock | SYS-GNC-003..005, SAF-009 |
 | APPROACH -> LANDING | Precision lock present, pad clear/obstacle clear, wind/gust within limit, alignment/glide-slope within limits, landing score above threshold | Descend; gear/flap/brake per config; record touchdown telemetry | SYS-GNC-003..005, SAF-009 |
 | APPROACH/LANDING -> GO_AROUND | Any landing criterion fails, operator go-around, DAA/obstacle conflict | Abort descent, climb/hold per GNC policy, show reason | SYS-GNC-004, SAF-009 |
@@ -130,6 +134,42 @@ When multiple triggers are active, the highest priority (lowest number) action i
 | 5 | `GO_AROUND` / `DIVERT` | Pad occupied/unknown, obstacle, precision-lock loss, wind/gust limit, landing score fail | `SWC-LAND` |
 | 6 | `RTB` | Energy reserve/early-RTB, weather limit, sustained datalink loss policy, operator command | `SWC-FAILSAFE` |
 | 7 | `HOLD` | Datalink loss in a hold-capable phase, temporary condition without higher-priority trigger | `SWC-FAILSAFE` |
-| 8 | Nominal mission | No active trigger; normal guidance per `mission.phase` | Mission/GNC |
+| 8 | Cargo release inhibit | Any release interlock invalid/unknown while in `CARGO_RELEASE`; release remains latched inhibited and no actuator command is issued | FCC gate / `SWC-CARGO` |
+| 9 | Nominal mission | No active trigger; normal guidance per `mission.phase` | Mission/GNC |
 
 The final priority ordering and thresholds are safety-case decisions finalized in P6/P7/P10 and verified by scenario tests. Unknown trigger sources are treated as critical until resolved. Every failsafe activation logs trigger source(s), selected action, backup site, and timestamps.
+
+## 4. Civil relief cargo-release state machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> SAFE_LOCKED
+    SAFE_LOCKED --> ARMED_WAIT_ZONE: physical safe/arm = ARMED + cargo lock/mass-CG valid
+    ARMED_WAIT_ZONE --> ZONE_VERIFIED: friendly site ID/geofence + RTK + visual marker valid
+    ZONE_VERIFIED --> APPROVAL_PENDING: operator confirms zone/clear area + HITL release request
+    APPROVAL_PENDING --> RELEASE_READY: authenticated two-step approval valid + all release interlocks valid
+    APPROVAL_PENDING --> INHIBITED: denied/expired/zone confidence lost/interlock invalid
+    RELEASE_READY --> RELEASED: release command issued + actuator feedback RELEASED
+    RELEASE_READY --> INHIBITED: interlock lost before actuation
+    RELEASED --> [*]: outstanding reset + new approval required
+    ARMED_WAIT_ZONE --> INHIBITED: unknown/low-confidence zone or lock/mass-CG invalid
+    INHIBITED --> SAFE_LOCKED: operator reset/abort
+    ARMED_WAIT_ZONE --> FAULT_LATCHED: actuator/lock fault
+    APPROVAL_PENDING --> FAULT_LATCHED: actuator fault/critical health
+    RELEASE_READY --> FAULT_LATCHED: actuator feedback mismatch
+    INHIBITED --> FAULT_LATCHED: critical health fault
+    FAULT_LATCHED --> SAFE_LOCKED: maintenance/ground reset only
+```
+
+### Cargo-release transition guards
+
+| Transition | Required guard(s) | Behaviour on failure |
+| :--- | :--- | :--- |
+| SAFE_LOCKED -> ARMED_WAIT_ZONE | Physical safe/arm = ARMED (deliberate ground/crew action), cargo lock LOCKED/valid, mass/CG within limits, no latched release | Remain SAFE_LOCKED; show reason |
+| ARMED_WAIT_ZONE -> ZONE_VERIFIED | Friendly site ID matches pre-briefed zone, RTK inside drop-zone boundary, visual fiducial/marker ID matches and quality ≥ threshold, `dropzone.friendly_confidence` ≥ threshold, drop-area occupancy CLEAR | Remain ARMED_WAIT_ZONE or move INHIBITED; never treat unknown as friendly |
+| ZONE_VERIFIED -> APPROVAL_PENDING | Operator visually/telemetrically confirms zone identity and clear area; HITL request raised | Stay ZONE_VERIFIED; release not armed |
+| APPROVAL_PENDING -> RELEASE_READY | Authenticated HITL two-step approval with approval ID, within countdown; phase `CARGO_RELEASE`; altitude/speed/wind inside release envelope; lock/mass-CG valid; no critical health fault; drop zone still verified/clear | Deny/expire or any invalid -> INHIBITED, no release command |
+| RELEASE_READY -> RELEASED | `cargo.release_command` edge issued and dedicated actuator feedback confirms RELEASED | If no feedback/mismatch -> FAULT_LATCHED; latch, log, no retry |
+| RELEASED -> post-release | Update mass/CG/energy and flight limits before further manoeuvre; latch RELEASED; no further release command without reset/new approval | Conservative envelope; hold/RTB/land |
+
+Release is fail-closed and only exists for civil relief cargo; no weapon/effector release/activation state exists in this state machine.

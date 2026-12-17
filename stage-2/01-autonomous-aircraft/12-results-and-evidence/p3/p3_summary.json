@@ -1,0 +1,541 @@
+{
+  "generated_at_utc": "2026-12-17T06:10:39.067098+00:00",
+  "python_version": "3.12.3",
+  "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+  "numpy_version": "2.5.5",
+  "parameters": {
+    "mass_empty_kg": 95.0,
+    "cargo_mass_kg": 10.0,
+    "reference_mass_kg": 105.0,
+    "wing_area_m2": 4.0,
+    "wing_span_m": 7.0,
+    "chord_m": 0.57,
+    "body_drag_area_m2": 0.8,
+    "gravity_mps2": 9.80665,
+    "rho0_kgpm3": 1.225,
+    "scale_height_m": 8500.0,
+    "inertia_ref_kgm2": [
+      220.0,
+      180.0,
+      340.0
+    ],
+    "max_thrust_forward_n": 600.0,
+    "max_thrust_vtol_n": 1800.0,
+    "max_surface_deflection_rad": 0.35,
+    "thrust_tau_s": 0.25,
+    "max_cargo_mass_kg": 25.0,
+    "max_cg_offset_m": 0.25,
+    "cl0": 0.25,
+    "cl_alpha": 4.5,
+    "cl_elevator": 0.35,
+    "cd0": 0.035,
+    "cd_k": 0.06,
+    "body_cd": 0.6,
+    "cy_beta": -0.35,
+    "cy_rudder": 0.2,
+    "cm0": 0.02,
+    "cm_alpha": -0.4,
+    "cm_q": -8.0,
+    "cm_de": -0.9,
+    "cl_beta": -0.08,
+    "cl_p": -0.4,
+    "cl_da": 0.15,
+    "cn_beta": 0.08,
+    "cn_r": -0.2,
+    "cn_dr": -0.12
+  },
+  "release_envelope": {
+    "allowed_site_ids": [
+      "RELIEF-ALPHA",
+      "RELIEF-BRAVO"
+    ],
+    "required_marker_id": "FIDUCIAL-7",
+    "min_marker_quality": 0.8,
+    "min_friendly_confidence": 0.85,
+    "zone_radius_m": 30.0,
+    "allowed_phase": "CARGO_RELEASE",
+    "min_altitude_m": 15.0,
+    "max_altitude_m": 80.0,
+    "max_speed_mps": 8.0,
+    "max_wind_mps": 10.0,
+    "max_cargo_mass_kg": 25.0,
+    "max_cg_offset_m": 0.25,
+    "approval_validity_s": 60.0
+  },
+  "hover_trim": {
+    "mass_kg": 105.0,
+    "weight_n": 1029.69825,
+    "vtol_thrust_n": 1029.69825,
+    "thrust_margin_n": 770.3017500000001,
+    "thrust_fraction": 0.5720545833333333
+  },
+  "wing_trim_22_mps_60m": {
+    "airspeed_mps": 22.0,
+    "altitude_m": 60.0,
+    "rho_kgpm3": 1.2163833885246715,
+    "qbar_pa": 294.3647800229705,
+    "lift_coefficient": 0.8745087047435229,
+    "alpha_deg": 7.951491789107894,
+    "drag_coefficient": 0.08088592848033166,
+    "lift_n": 1029.69825,
+    "drag_n": 95.23987417626621,
+    "required_forward_thrust_n": 95.23987417626621,
+    "lift_to_drag": 10.811629676182424,
+    "elevator_trim_deg": -2.2607568059794563,
+    "vtol_thrust_n": 0.0
+  },
+  "scenarios": {
+    "hover_hold": {
+      "duration_s": 30.0,
+      "final_altitude_m": 50.0,
+      "min_altitude_m": 50.0,
+      "max_altitude_m": 50.0,
+      "max_altitude_deviation_from_target_m": 0.0,
+      "final_forward_speed_mps": 0.0,
+      "max_forward_speed_mps": 0.0,
+      "max_abs_pitch_deg": 0.0,
+      "max_abs_roll_deg": 0.0,
+      "final_vtol_thrust_n": 1029.69825,
+      "final_forward_thrust_n": 0.0,
+      "final_mass_kg": 105.0,
+      "released": false,
+      "release_time_applied_s": null,
+      "post_release_max_altitude_deviation_m": null,
+      "post_release_final_altitude_deviation_m": null,
+      "horizontal_drift_m": 0.0
+    },
+    "hover_cargo_release_10kg": {
+      "duration_s": 30.0,
+      "final_altitude_m": 50.00002459663693,
+      "min_altitude_m": 50.0,
+      "max_altitude_m": 50.108312894218834,
+      "max_altitude_deviation_from_target_m": 0.10831289421883383,
+      "final_forward_speed_mps": 1.872959262001747e-13,
+      "max_forward_speed_mps": 4.943860301169724e-09,
+      "max_abs_pitch_deg": 1.3701926195592418e-08,
+      "max_abs_roll_deg": 0.0,
+      "final_vtol_thrust_n": 931.6322094646331,
+      "final_forward_thrust_n": 2.4570705757736935e-28,
+      "final_mass_kg": 95.0,
+      "released": true,
+      "release_time_applied_s": 10.0,
+      "post_release_max_altitude_deviation_m": 0.10831289421883383,
+      "post_release_final_altitude_deviation_m": 2.4596636933438276e-05,
+      "horizontal_drift_m": 5.824703378347381e-09
+    },
+    "transition_to_wing": {
+      "duration_s": 45.0,
+      "final_altitude_m": 60.000000218554376,
+      "min_altitude_m": 59.88810681801501,
+      "max_altitude_m": 60.10115656022098,
+      "max_altitude_deviation_from_target_m": 0.1118931819849891,
+      "final_forward_speed_mps": 22.000000009732965,
+      "max_forward_speed_mps": 22.005868556790148,
+      "max_abs_pitch_deg": 3.374648481800636,
+      "max_abs_roll_deg": 0.0,
+      "final_vtol_thrust_n": 735.3334621782149,
+      "final_forward_thrust_n": 186.92163630517896,
+      "final_mass_kg": 105.0,
+      "released": false,
+      "release_time_applied_s": null,
+      "post_release_max_altitude_deviation_m": null,
+      "post_release_final_altitude_deviation_m": null,
+      "horizontal_drift_m": 771.6832769637177
+    },
+    "hover_release_wind_gust": {
+      "duration_s": 30.0,
+      "final_altitude_m": 49.999173517000166,
+      "min_altitude_m": 49.996775242844706,
+      "max_altitude_m": 50.10611283289817,
+      "max_altitude_deviation_from_target_m": 0.10611283289816953,
+      "final_forward_speed_mps": 0.13995591016004238,
+      "max_forward_speed_mps": 0.18058312528364723,
+      "max_abs_pitch_deg": 0.3202043275209639,
+      "max_abs_roll_deg": 0.0,
+      "final_vtol_thrust_n": 931.5769660040324,
+      "final_forward_thrust_n": 0.0,
+      "final_mass_kg": 95.0,
+      "released": true,
+      "release_time_applied_s": 10.0,
+      "post_release_max_altitude_deviation_m": 0.10689636429113136,
+      "post_release_final_altitude_deviation_m": -4.2951606872065895e-05,
+      "horizontal_drift_m": 4.240624058390239
+    }
+  },
+  "release_gate_matrix": [
+    {
+      "case_id": "nominal",
+      "description": "All friendly-zone, HITL, envelope, lock and health conditions valid",
+      "allow_release": true,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": []
+    },
+    {
+      "case_id": "site_unknown",
+      "description": "Site ID not in pre-briefed friendly list",
+      "allow_release": false,
+      "friendly_confidence": 0.738,
+      "zone_is_friendly": false,
+      "reasons": [
+        "site_id_unknown_or_mismatch",
+        "friendly_confidence_below_threshold"
+      ]
+    },
+    {
+      "case_id": "rtk_outside_flag",
+      "description": "RTK reports outside drop-zone boundary",
+      "allow_release": false,
+      "friendly_confidence": 0.738,
+      "zone_is_friendly": false,
+      "reasons": [
+        "rtk_outside_drop_zone",
+        "friendly_confidence_below_threshold"
+      ]
+    },
+    {
+      "case_id": "rtk_distance_far",
+      "description": "RTK distance exceeds configured zone radius",
+      "allow_release": false,
+      "friendly_confidence": 0.738,
+      "zone_is_friendly": false,
+      "reasons": [
+        "rtk_outside_drop_zone",
+        "friendly_confidence_below_threshold"
+      ]
+    },
+    {
+      "case_id": "marker_mismatch",
+      "description": "Visual marker ID does not match pre-briefed fiducial",
+      "allow_release": false,
+      "friendly_confidence": 0.7,
+      "zone_is_friendly": false,
+      "reasons": [
+        "marker_missing_or_mismatch",
+        "friendly_confidence_below_threshold"
+      ]
+    },
+    {
+      "case_id": "marker_quality_low",
+      "description": "Marker quality below threshold",
+      "allow_release": false,
+      "friendly_confidence": 0.85,
+      "zone_is_friendly": false,
+      "reasons": [
+        "marker_quality_below_threshold"
+      ]
+    },
+    {
+      "case_id": "zone_occupied",
+      "description": "Drop area observed occupied",
+      "allow_release": false,
+      "friendly_confidence": 0.888,
+      "zone_is_friendly": false,
+      "reasons": [
+        "drop_zone_occupancy_not_clear"
+      ]
+    },
+    {
+      "case_id": "zone_unknown",
+      "description": "Drop area occupancy unknown",
+      "allow_release": false,
+      "friendly_confidence": 0.888,
+      "zone_is_friendly": false,
+      "reasons": [
+        "drop_zone_occupancy_not_clear"
+      ]
+    },
+    {
+      "case_id": "zone_operator_no",
+      "description": "Operator has not confirmed zone identity",
+      "allow_release": false,
+      "friendly_confidence": 0.888,
+      "zone_is_friendly": false,
+      "reasons": [
+        "operator_zone_not_confirmed"
+      ]
+    },
+    {
+      "case_id": "operator_confirm_no",
+      "description": "Release operator confirmation absent",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "operator_zone_not_confirmed"
+      ]
+    },
+    {
+      "case_id": "safe_arm_safe",
+      "description": "Physical safe/arm interlock remains SAFE_LOCKED",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "safe_arm_not_armed"
+      ]
+    },
+    {
+      "case_id": "lock_unlocked",
+      "description": "Cargo latch reports UNLOCKED",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "cargo_lock_invalid"
+      ]
+    },
+    {
+      "case_id": "lock_invalid",
+      "description": "Cargo lock validity false",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "cargo_lock_invalid"
+      ]
+    },
+    {
+      "case_id": "mass_over",
+      "description": "Cargo mass above configured limit",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "cargo_mass_out_of_limits"
+      ]
+    },
+    {
+      "case_id": "cg_over",
+      "description": "Cargo CG offset above configured limit",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "cargo_cg_out_of_limits"
+      ]
+    },
+    {
+      "case_id": "hitl_not_requested",
+      "description": "HITL release request not asserted",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "hitl_release_not_requested"
+      ]
+    },
+    {
+      "case_id": "hitl_approval_invalid",
+      "description": "HITL approval authentication invalid",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "hitl_approval_invalid"
+      ]
+    },
+    {
+      "case_id": "hitl_approval_expired",
+      "description": "HITL approval older than validity window",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "hitl_approval_expired"
+      ]
+    },
+    {
+      "case_id": "hitl_two_step_missing",
+      "description": "HITL two-step confirmation incomplete",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "hitl_two_step_missing"
+      ]
+    },
+    {
+      "case_id": "hitl_id_missing",
+      "description": "HITL approval ID missing",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "hitl_approval_id_missing"
+      ]
+    },
+    {
+      "case_id": "phase_cruise",
+      "description": "Aircraft not in CARGO_RELEASE phase",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "flight_phase_not_release"
+      ]
+    },
+    {
+      "case_id": "altitude_low",
+      "description": "Altitude below release envelope",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "altitude_outside_release_envelope"
+      ]
+    },
+    {
+      "case_id": "altitude_high",
+      "description": "Altitude above release envelope",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "altitude_outside_release_envelope"
+      ]
+    },
+    {
+      "case_id": "speed_high",
+      "description": "Speed above release envelope",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "speed_outside_release_envelope"
+      ]
+    },
+    {
+      "case_id": "wind_high",
+      "description": "Wind above release envelope",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "wind_outside_release_envelope"
+      ]
+    },
+    {
+      "case_id": "health_critical",
+      "description": "Critical health fault active",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "critical_health_fault"
+      ]
+    },
+    {
+      "case_id": "authority_invalid",
+      "description": "Authority invalid",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "authority_invalid"
+      ]
+    },
+    {
+      "case_id": "datalink_invalid",
+      "description": "Datalink invalid",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "datalink_invalid"
+      ]
+    },
+    {
+      "case_id": "actuator_fault",
+      "description": "Release actuator reports FAULT",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "cargo_actuator_fault"
+      ]
+    },
+    {
+      "case_id": "already_released",
+      "description": "Release already latched for this flight",
+      "allow_release": false,
+      "friendly_confidence": 0.988,
+      "zone_is_friendly": true,
+      "reasons": [
+        "already_released_latched"
+      ]
+    }
+  ],
+  "state_machine_sequence": [
+    {
+      "step": 1,
+      "label": "request_arm_zone",
+      "state": "ARMED_WAIT_ZONE",
+      "allow_release": false,
+      "command": "INHIBIT",
+      "reasons": [
+        "awaiting_friendly_drop_zone"
+      ],
+      "release_count": 0
+    },
+    {
+      "step": 2,
+      "label": "zone_ready",
+      "state": "ZONE_VERIFIED",
+      "allow_release": false,
+      "command": "INHIBIT",
+      "reasons": [
+        "awaiting_operator_confirmation_and_hitl_request"
+      ],
+      "release_count": 0
+    },
+    {
+      "step": 3,
+      "label": "operator_and_hitl_request",
+      "state": "APPROVAL_PENDING",
+      "allow_release": false,
+      "command": "INHIBIT",
+      "reasons": [
+        "awaiting_authenticated_release_approval"
+      ],
+      "release_count": 0
+    },
+    {
+      "step": 4,
+      "label": "authenticated_approval",
+      "state": "RELEASE_READY",
+      "allow_release": true,
+      "command": "RELEASE",
+      "reasons": [
+        "awaiting_actuator_feedback"
+      ],
+      "release_count": 0
+    },
+    {
+      "step": 5,
+      "label": "actuator_feedback_released",
+      "state": "RELEASED",
+      "allow_release": true,
+      "command": "RELEASE_CONFIRMED",
+      "reasons": [],
+      "release_count": 1
+    },
+    {
+      "step": 6,
+      "label": "second_release_attempt",
+      "state": "RELEASED",
+      "allow_release": false,
+      "command": "INHIBIT",
+      "reasons": [
+        "already_released_latched"
+      ],
+      "release_count": 1
+    }
+  ],
+  "all_non_nominal_release_cases_inhibited": true,
+  "notes": [
+    "P3 reference model uses virtual body moments; control-surface allocation is deferred to P6.",
+    "Trim and simulation values are engineering baseline results, not certified aircraft data.",
+    "Simulink model generation/execution requires MATLAB+Simulink and is tracked separately."
+  ]
+}
