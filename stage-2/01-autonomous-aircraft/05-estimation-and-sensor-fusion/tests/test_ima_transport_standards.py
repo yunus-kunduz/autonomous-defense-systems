@@ -216,10 +216,15 @@ def test_face_component_register_is_traceable_and_boundary_safe() -> None:
     partition_names = {spec.name for spec in schedule.partitions}
     uops = register["uops"]
     ids = [item["id"] for item in uops]
-    assert len(ids) == len(set(ids)) == 11
+    assert len(ids) == len(set(ids)) == 16
     assert "UoP-EST-NAV" in ids
     assert "UoP-FLIGHT-MGR" in ids
     assert "UoP-AUTONOMY" in ids
+    assert "UoP-CONFIG" in ids
+    assert "UoP-IMA-SCHED" in ids
+    assert "UoP-HSS" in ids
+    assert "UoP-IO-ACT" in ids
+    assert "UoP-SECURITY" in ids
     assert "UoP-HEALTH" in ids
     assert "UoP-CARGO" in ids
     all_requirements = ""
@@ -254,6 +259,7 @@ def test_do178c_evidence_matrix_has_expected_rows_and_honest_status() -> None:
     assert len(ids) == len(set(ids))
     assert "DO178C-VER-03" in ids
     assert "DO178C-COV-01" in ids
+    assert "DO178C-COV-02" in ids
     for row in rows:
         assert row["do178c_activity"]
         assert row["requirement_ids"]
@@ -263,8 +269,14 @@ def test_do178c_evidence_matrix_has_expected_rows_and_honest_status() -> None:
     by_id = {row["objective_id"]: row for row in rows}
     assert by_id["DO178C-VER-03"]["status"] == "Executed (P5 reference)"
     assert "p5_results.md" in by_id["DO178C-VER-03"]["evidence_path"]
-    assert by_id["DO178C-COV-01"]["status"].startswith("Planned")
-    assert "Not executed" in by_id["DO178C-COV-01"]["evidence_path"]
+    assert by_id["DO178C-COV-01"]["status"] == "Executed (P8 host gcov reference)"
+    assert "p8_coverage.md" in by_id["DO178C-COV-01"]["evidence_path"]
+    assert by_id["DO178C-COV-02"]["status"].startswith("Planned")
+    assert "Not executed" in by_id["DO178C-COV-02"]["evidence_path"]
+    assert by_id["DO178C-SEC-01"]["status"] == "Executed (P8 host reference)"
+    assert "p8_results.md" in by_id["DO178C-SEC-01"]["evidence_path"]
+    assert by_id["DO178C-VER-12"]["status"] == "Executed (P8 host reference)"
+    assert by_id["DO178C-CFG-04"]["status"].startswith("Executed")
     assert "certification" not in by_id["DO178C-PLAN-01"]["status"].lower()
     for row in rows:
         if "Executed" in row["status"]:

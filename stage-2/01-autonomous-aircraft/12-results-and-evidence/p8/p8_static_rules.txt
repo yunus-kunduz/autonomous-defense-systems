@@ -1,0 +1,9 @@
+P8 embedded C static-rule scan (host MISRA-oriented rule check; not certified MISRA)
+Script: scripts/check_c_rules.py
+Result: PASS
+C static-rule check: PASS
+files_scanned=18 functions_scanned=55
+rules=no-dynamic-allocation,no-unbounded-string-functions,no-stdio-in-flight-code,
+      no-goto-or-setjmp,no-direct-recursion,no-cargo-release-or-effector-interface
+Compiler flags: -std=c11 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wundef -Wformat=2 -Werror=implicit-function-declaration -O2 -g -fanalyzer
+Forbidden boundary token hits: 0

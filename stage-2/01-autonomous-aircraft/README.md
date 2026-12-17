@@ -20,7 +20,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 | P5 | Probabilistic estimation and sensor fusion | Complete (reference baseline; 10 scenarios x 3 filters, 8-seed Monte Carlo, 36 tests, Octave cross-check, FACE/IMA/MAVLink/ROS 2/DO-178C profiles; tool limitations recorded) |
 | P6 | Guidance, navigation, control, flight management, envelope protection | Complete (reference baseline; 13 closed-loop scenarios, 33 tests, four plots, Octave cross-check, read-only P4/P5 adapters; tool/actuator-dynamics limitations recorded) |
 | P7 | Mission autonomy, human-machine teaming, operator interface, civil multi-platform coordination | Complete (reference baseline; 14 deterministic scenarios, 28 tests, four plots, Octave cross-check, read-only P6 status adapter; HMI benchmark and tool limitations recorded) |
-| P8 | Embedded C/C++ software, HAL, FACE/IMA and DO-178C-aligned realisation, static analysis | Planned |
+| P8 | Embedded C/C++ software, HAL, FACE/IMA and DO-178C-aligned realisation, static analysis | Complete (host/reference C11 baseline; 9 modules, 20-key config schema, 909 C checks, 12 scenarios, 9 pytest tests, 18-file static scan, gcov 97.60% lines/91.16% branches taken; target/certified toolchain and HIL limitations recorded) |
 | P9 | MIL/SIL/HIL verification, Monte Carlo campaigns, Iron Bird procedures | Planned |
 | P10 | V&V, safety/security evidence, ICD and flight-test cards, product baseline | Planned |
 
@@ -43,7 +43,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 ├── 05-estimation-and-sensor-fusion/       # P5: EKF/UKF/particle filter, consistency, Monte Carlo
 ├── 06-guidance-navigation-control/        # P6: GNC, flight management, envelope protection, landing
 ├── 07-mission-autonomy-and-failsafe/      # P7: mission autonomy, HMI, authority, failsafe
-├── 08-embedded-software/                  # P8: C/C++, HAL, FACE/IMA and DO-178C-aligned artefacts
+├── 08-embedded-software/                  # P8: C11 FCC library, HAL, scheduler, config, security, log, static analysis
 ├── 09-verification-and-validation/        # P9: MIL/SIL/HIL, Monte Carlo, Iron Bird procedures
 ├── 10-safety-and-security/                # P10: FMEA/FTA, threat model, safety/security case
 ├── 11-configuration-and-toolchain/        # Toolchain checks, configs, scripts, tests
@@ -52,7 +52,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 
 ## Quick checks
 
-From this directory, using the project virtual environment for the P3–P7 scientific stack:
+From this directory, using the project virtual environment for the P3–P8 verification/evidence stack:
 
 ```bash
 # P3 Python tests and reproducible evidence
@@ -91,12 +91,17 @@ octave --no-gui --quiet 06-guidance-navigation-control/matlab/run_p6_octave.m > 
 .venv/bin/python -m pytest 07-mission-autonomy-and-failsafe/tests -q
 .venv/bin/python 07-mission-autonomy-and-failsafe/scripts/run_p7_analysis.py
 octave --no-gui --quiet 07-mission-autonomy-and-failsafe/matlab/run_p7_octave.m > 12-results-and-evidence/p7/p7_octave_results.md
+
+# P8 C11 strict build, C unit tests, scenarios, static scan, host coverage, pytest wrapper, and evidence
+make PYTHON=.venv/bin/python p8-check
+.venv/bin/python -m pytest 08-embedded-software/tests -q
+make PYTHON=.venv/bin/python p8-evidence
 ```
 
 The toolchain report is a point-in-time capability probe. In the current environment:
 
-- **Available:** Python 3.12, project `.venv` with NumPy/SciPy/Matplotlib/pytest/Hypothesis/mypy/Ruff/pymavlink, GCC/G++, Make, Git, GNU Octave 8.4.0.
-- **Missing:** MATLAB/Simulink and licence; CMake/Ninja; ROS 2/rclpy/colcon; certified ARINC 653 RTOS/IMA and DO-178C coverage tools. MATLAB-compatible `.m` scripts are provided and executed in GNU Octave 8.4.0; the Simulink model builder/runner is provided but **not executed**, and no Simulink, ROS 2 runtime, or certified-tool result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md).
+- **Available:** Python 3.12, project `.venv` with NumPy/SciPy/Matplotlib/pytest/Hypothesis/mypy/Ruff/pymavlink, GCC/G++ 13.3.0, GNU Make 4.3, gcov 13.3.0, Git, GNU Octave 8.4.0.
+- **Missing:** MATLAB/Simulink and licence; CMake/Ninja; clang/clang-tidy, cppcheck, valgrind; ROS 2/rclpy/colcon; certified ARINC 653 RTOS/IMA and DO-178C coverage tools; target embedded hardware. MATLAB-compatible `.m` scripts are provided and executed in GNU Octave 8.4.0; the Simulink model builder/runner is provided but **not executed**, and no Simulink, ROS 2 runtime, target-hardware, or certified-tool result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md) and [P8 results](12-results-and-evidence/p8/p8_results.md).
 - Scientific Python packages are installed in the ignored project `.venv` (`.venv/bin/python`); the system `python3` toolchain probe may still report them missing unless CI has installed them.
 
 P3 evidence: [p3_results.md](12-results-and-evidence/p3/p3_results.md), [p3_summary.json](12-results-and-evidence/p3/p3_summary.json), [p3_octave_results.md](12-results-and-evidence/p3/p3_octave_results.md).
@@ -108,6 +113,8 @@ P5 evidence: [p5_results.md](12-results-and-evidence/p5/p5_results.md), [p5_summ
 P6 evidence: [p6_results.md](12-results-and-evidence/p6/p6_results.md), [p6_summary.json](12-results-and-evidence/p6/p6_summary.json), [p6_scenario_matrix.csv](12-results-and-evidence/p6/p6_scenario_matrix.csv), [p6_events.jsonl](12-results-and-evidence/p6/p6_events.jsonl), [p6_octave_results.md](12-results-and-evidence/p6/p6_octave_results.md), [p6_route_tracking.png](12-results-and-evidence/p6/p6_route_tracking.png), [p6_safety_managers.png](12-results-and-evidence/p6/p6_safety_managers.png), [p6_transition_landing.png](12-results-and-evidence/p6/p6_transition_landing.png), [p6_control_allocation.png](12-results-and-evidence/p6/p6_control_allocation.png).
 
 P7 evidence: [p7_results.md](12-results-and-evidence/p7/p7_results.md), [p7_summary.json](12-results-and-evidence/p7/p7_summary.json), [p7_scenario_matrix.csv](12-results-and-evidence/p7/p7_scenario_matrix.csv), [p7_events.jsonl](12-results-and-evidence/p7/p7_events.jsonl), [p7_octave_results.md](12-results-and-evidence/p7/p7_octave_results.md), [p7_authority_timeline.png](12-results-and-evidence/p7/p7_authority_timeline.png), [p7_failsafe_arbitration.png](12-results-and-evidence/p7/p7_failsafe_arbitration.png), [p7_mission_fleet.png](12-results-and-evidence/p7/p7_mission_fleet.png), [p7_hmi_benchmark.png](12-results-and-evidence/p7/p7_hmi_benchmark.png).
+
+P8 evidence: [p8_results.md](12-results-and-evidence/p8/p8_results.md), [p8_summary.json](12-results-and-evidence/p8/p8_summary.json), [p8_scenario_matrix.csv](12-results-and-evidence/p8/p8_scenario_matrix.csv), [p8_static_rules.txt](12-results-and-evidence/p8/p8_static_rules.txt), [p8_coverage.md](12-results-and-evidence/p8/p8_coverage.md), [p8_coverage.json](12-results-and-evidence/p8/p8_coverage.json), [p8_schedule_watchdog.png](12-results-and-evidence/p8/p8_schedule_watchdog.png), [p8_coverage.png](12-results-and-evidence/p8/p8_coverage.png), [p8_scenario_summary.png](12-results-and-evidence/p8/p8_scenario_summary.png).
 
 ## Key entry points
 
@@ -137,5 +144,8 @@ P7 evidence: [p7_results.md](12-results-and-evidence/p7/p7_results.md), [p7_summ
 - [P7 mission autonomy/failsafe README](07-mission-autonomy-and-failsafe/README.md)
 - [P7 results and evidence](12-results-and-evidence/p7/p7_results.md)
 - [P7 Octave numeric cross-check](12-results-and-evidence/p7/p7_octave_results.md)
+- [P8 embedded software/HAL/scheduler README](08-embedded-software/README.md)
+- [P8 results and evidence](12-results-and-evidence/p8/p8_results.md)
+- [P8 structural coverage (host gcov reference)](12-results-and-evidence/p8/p8_coverage.md)
 - [FACE/IMA/MAVLink/ROS 2/DO-178C standards profiles](02-architecture/standards/README.md)
 - [Toolchain verification report](11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)

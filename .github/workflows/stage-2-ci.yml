@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: Stage 2 P0-P7 checks / Python ${{ matrix.python-version }}
+    name: Stage 2 P0-P8 checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -61,7 +61,7 @@ jobs:
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P7 tests
+      - name: P0-P8 tests (including P8 C build and C/pytest checks)
         run: make test
 
   p3-evidence:
@@ -251,3 +251,65 @@ jobs:
           test -s 12-results-and-evidence/p7/p7_hmi_benchmark.png
           test -s 12-results-and-evidence/p7/p7_octave_results.md
           test -s 12-results-and-evidence/p7/p7_octave_results.json
+
+  p8-embedded:
+    name: P8 C11 strict build, tests, static rules, coverage / GCC + gcov
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show embedded toolchain
+        run: |
+          gcc --version
+          make --version
+          gcov --version
+
+      - name: Build, strict static analysis, C tests, static rules, and host coverage
+        run: make p8-check
+
+      - name: Verify C build and coverage outputs exist
+        run: |
+          test -x 08-embedded-software/build/fcc_tests
+          test -x 08-embedded-software/build/fcc_p8_scenarios
+          test -s 08-embedded-software/build/coverage/p8_scenarios.json
+          test -s 08-embedded-software/build/coverage/gcov_stdout.txt
+
+  p8-evidence:
+    name: P8 host/reference evidence regeneration / Python 3.12
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install P8 evidence stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install matplotlib
+
+      - name: Regenerate P8 embedded software evidence
+        run: make p8-evidence
+
+      - name: Verify P8 evidence outputs exist
+        run: |
+          test -s 12-results-and-evidence/p8/p8_results.md
+          test -s 12-results-and-evidence/p8/p8_summary.json
+          test -s 12-results-and-evidence/p8/p8_scenario_matrix.csv
+          test -s 12-results-and-evidence/p8/p8_static_rules.txt
+          test -s 12-results-and-evidence/p8/p8_coverage.md
+          test -s 12-results-and-evidence/p8/p8_coverage.json
+          test -s 12-results-and-evidence/p8/p8_c_tests.txt
+          test -s 12-results-and-evidence/p8/p8_schedule_watchdog.png
+          test -s 12-results-and-evidence/p8/p8_coverage.png
+          test -s 12-results-and-evidence/p8/p8_scenario_summary.png

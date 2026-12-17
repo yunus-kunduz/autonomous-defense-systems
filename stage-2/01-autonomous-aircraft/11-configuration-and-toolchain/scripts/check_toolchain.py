@@ -88,12 +88,20 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         required=True,
     ),
     ToolSpec(
+        name="gcov",
+        executable=("gcov",),
+        version_args=("--version",),
+        category="covered",
+        purpose="Host/reference structural coverage for P8 C11 tests",
+        notes="P8 host gcov reference only; not DO-178C-qualified coverage or MC/DC.",
+    ),
+    ToolSpec(
         name="cmake",
         executable=("cmake",),
         version_args=("--version",),
         category="build",
         purpose="Cross-platform C/C++ builds",
-        notes="Optional at P0; planned for the embedded build baseline.",
+        notes="Optional; P8 host baseline uses GNU Make because CMake/Ninja are absent locally.",
     ),
     ToolSpec(
         name="ninja",
@@ -102,6 +110,46 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         category="build",
         purpose="Fast C/C++ build backend",
         notes="Optional build backend.",
+    ),
+    ToolSpec(
+        name="clang",
+        executable=("clang",),
+        version_args=("--version",),
+        category="analysis",
+        purpose="Alternative C/C++ compiler and sanitizer/static-analysis front end",
+        notes="Optional; not installed/executed for P8 host baseline.",
+    ),
+    ToolSpec(
+        name="clang-tidy",
+        executable=("clang-tidy",),
+        version_args=("--version",),
+        category="analysis",
+        purpose="C/C++ static analysis and MISRA-oriented checks",
+        notes="Optional; host P8 baseline uses GCC -fanalyzer and custom rule scan because clang-tidy is absent.",
+    ),
+    ToolSpec(
+        name="cppcheck",
+        executable=("cppcheck",),
+        version_args=("--version",),
+        category="analysis",
+        purpose="C/C++ defect and undefined-behavior static analysis",
+        notes="Optional; not installed/executed for P8 host baseline.",
+    ),
+    ToolSpec(
+        name="valgrind",
+        executable=("valgrind",),
+        version_args=("--version",),
+        category="analysis",
+        purpose="Runtime memory/thread error detection for host tests",
+        notes="Optional; not installed/executed for P8 host baseline.",
+    ),
+    ToolSpec(
+        name="ros2",
+        executable=("ros2",),
+        version_args=("--help",),
+        category="middleware",
+        purpose="ROS 2 runtime/CLI for status bridge execution",
+        notes="Optional; ROS 2 messages/bridges are schema/JSON tested only when runtime is absent.",
     ),
     ToolSpec(
         name="pytest",
@@ -391,9 +439,9 @@ def render_markdown(report: dict[str, Any]) -> str:
                 "",
                 *[f"- `{name}`" for name in optional_missing],
                 "",
-                "These gaps are recorded as environment limitations. They do not block the current P0–P3 "
-                "reference baseline, but they must be resolved or explicitly waived before the "
-                "relevant MIL, scientific-Python, or model-based verification evidence is claimed.",
+                "These gaps are recorded as environment limitations. They do not block the current P0–P8 "
+                "host/reference baseline, but they must be resolved or explicitly waived before the "
+                "relevant MIL, scientific-Python, middleware, target embedded, or model-based verification evidence is claimed.",
             ]
         )
     else:

@@ -2,6 +2,40 @@
 
 All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
 
+## [Unreleased] — P8 embedded software, HAL, deterministic scheduler, and static-analysis baseline — 2026-12-17
+
+### Added
+
+- P8 C11 embedded/reference library `fcc_embedded` (`08-embedded-software`, 9 headers + 9 sources): `fcc_types`, `fcc_config`, `fcc_scheduler`, `fcc_health`, `fcc_watchdog`, `fcc_security`, `fcc_log`, `fcc_hal`, and `fcc_system`; statically linked with GCC 13.3.0 and GNU Make 4.3, no dynamic allocation, no stdio/string use in flight code, no `goto`/setjmp/longjmp, and no direct recursion.
+- Strict 20-key `config/fcc_config.ini` parser/validator with schema/version compatibility, unknown/duplicate/missing-key rejection, finite/range checks, and FNV-1a config hash (`4289100197`); invalid config blocks arming.
+- Deterministic microsecond scheduler mirroring the P5 ARINC 653 project-profile XML: 100 ms major frame, 6 partitions, 30 windows, 75% default execution per window, per-window deadline misses, per-frame partition budget violations, overrun totals, and timing-fault status; exported C schedule matches XML exactly.
+- Health/watchdog/output gate with latched scheduler timing (bit 0), frame timeout (bit 1), heartbeat misses per partition mask (bit 2), health (bit 3), config (bit 4), and HAL (bit 5) faults; reset requires on-ground + authorised operator and gate reopens only after a subsequent healthy step.
+- SHA-256 and HMAC-SHA256 implementation tested against NIST SHA-256 vectors and RFC 4231 HMAC cases 1/2/6 (including 131-byte key pre-hash); canonical authenticated command tag over action/role/timestamp/nonce with role/timestamp/future/age/nonce replay checks and constant-time tag comparison; actuator output frame has no cargo-release field and there are no weapon/effector/targeting/engagement identifiers.
+- Fixed 128-record event log (no dynamic allocation) with UTC/monotonic timestamps, config hash/run ID/sequence, source/severity/event metadata; critical events replace non-critical entries when full and increment `critical_dropped` if all entries are critical.
+- Simulated HAL with six-channel envelope clamping and flags, non-finite rejection to safe invalid output, gate-closed safe state, and write-failure injection; integrated `fcc_system` nominal arm/step, termination latch, reset/re-arm, authenticated override/RTB, and latched-fault step orchestration.
+- P8 C unit tests `tests/test_fcc_embedded.c`: **909 checks, 0 failures**; deterministic scenario runner `tests/fcc_p8_scenarios.c`: **12 scenarios all pass** (config, nominal frame, scheduler overrun, heartbeat miss, watchdog timeout, health supervisor, invalid config, command auth, termination/reset, log priority, envelope clamp, schedule export); Python wrapper `tests/test_p8_embedded.py`: **9 pytest tests pass**; host MISRA-oriented static rule scan `scripts/check_c_rules.py`: **PASS on 18 files / 55 functions**.
+- P8 evidence generator `scripts/run_p8_analysis.py` and artefacts under `12-results-and-evidence/p8/`: `p8_results.md`, `p8_summary.json` (source SHA-256, tool/config provenance, worked calculations, checks), `p8_scenario_matrix.csv`, `p8_static_rules.txt`, `p8_c_tests.txt`, `p8_coverage.md/json`, and three plots (`p8_schedule_watchdog.png`, `p8_coverage.png`, `p8_scenario_summary.png`).
+- FACE register extended with five platform UoPs: `UoP-CONFIG`, `UoP-IMA-SCHED`, `UoP-HSS`, `UoP-IO-ACT`, `UoP-SECURITY` (total **16 UoPs**); DO-178C evidence matrix extended with `DO178C-VER-12`, `DO178C-VER-13`, `DO178C-CFG-04`; `DO178C-COV-01` records P8 host gcov reference coverage while new `DO178C-COV-02` keeps target/qualified MC/DC coverage planned for P9/P10; `DO178C-SEC-01` records P8 host command-auth/static-boundary evidence.
+- Root Makefile targets `p8-build`, `p8-static`, `p8-test-c`, `p8-coverage`, `p8-check`, `p8-evidence`; `check` now includes `p8-check`; Stage 2 CI baseline runs P0–P8 tests and two new P8 jobs execute GCC build/static/tests/coverage and evidence regeneration. Toolchain probe records `gcov` plus optional missing clang/clang-tidy/cppcheck/valgrind/ROS 2 tools.
+- New `RISK-024` for host-only/simulated-HAL/target-toolchain limitations; updates to `RISK-010`, `RISK-014`, `RISK-018`, `RISK-021`; roadmap/acceptance/README/evidence index/standards docs updated.
+
+### Changed
+
+- FACE register test expectations updated from 11 to 16 UoPs; DO-178C matrix test updated for P8 host gcov `DO178C-COV-01`, planned target coverage `DO178C-COV-02`, P8 host security evidence, and P8 provenance rows.
+- P8 `fcc_system` propagates scheduler/timing errors unless a HAL error occurred, matching fail-closed gate semantics.
+
+### Verification
+
+- Executed locally with GCC/G++ 13.3.0, GNU Make 4.3, gcov 13.3.0, Python 3.12.3: strict build with `-std=c11 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wundef -Wformat=2 -Werror=implicit-function-declaration -O2 -g -fanalyzer` clean.
+- Host gcov reference coverage: **lines 97.60% (893/915), branches taken 91.16% (567/622)**, calls 100.00% (138/138); thresholds lines >= 90%, branches taken >= 80% met. Not DO-178C-qualified coverage, not MC/DC, and not target coverage.
+- Scenario highlights: nominal 10 frames -> 300 dispatches, 0 deadline misses, 0 budget violations, 1000 ms elapsed, gate open, output valid, 10 HAL writes; `P_NAV=5000 us` override over 10 frames -> 50 deadline misses, 10 budget violations, 1.0 ms max overrun, 50.0 ms total NAV overrun, scheduler fault flag 1, gate closed; heartbeat mask `0x37` missing `P_GNC` mask 8 -> third consecutive miss latches heartbeat flag 4; elapsed 151 ms > timeout 150 ms -> timeout flag 2; actuator-invalid health CRITICAL -> flag 8 while sensor-invalid remains DEGRADED/valid; invalid config version -> parse `VERSION`, arm/step `STATE`, fault mask 24; command auth null/valid/replay/wrong-role/stale/future/tampered = `ARGUMENT/OK/REPLAY/AUTH/STALE/STALE/AUTH` with last nonce 1; termination latch rejects bad resets and clears only on authorised on-ground reset with re-arm/post-reset valid output; mixed log overflow 2 with first critical seq 130, all-critical overflow increments `critical_dropped=1` first seq 129; all six envelope clamp flags 63 and NaN rejected `RANGE` with invalid safe output.
+- Native MATLAB/Simulink, CMake/Ninja, clang/clang-tidy, cppcheck, valgrind, ROS 2 runtime, certified ARINC 653 RTOS/IMA, target embedded hardware, HIL/Iron Bird, and qualified DO-178C coverage tools remain unexecuted. No certification, hardware, HIL/Iron Bird, flight-test, or release-authorization claim.
+
+### Safety
+
+- P8 adds no cargo-release command/path, no second release path, and no weapon/effector/targeting/engagement interface. The actuator output frame contains only flight-control/propulsion/VTOL/tilt channels and has no cargo-release field. Civil cargo release remains the single FCC-local fail-closed ADR-0002 gate in P3.
+- Named limitations recorded as `RISK-024` and `RISK-021`: host/reference C11 baseline with simulated HAL, synthetic health/command inputs, no full P3–P7-to-C MIL/SIL integration, host-only gcov (not MC/DC/qualified/target coverage), and unexecuted target/certified toolchains.
+
 ## [Unreleased] — P7 mission autonomy, authority, failsafe, and operator HMI baseline — 2026-12-17
 
 ### Added

@@ -105,7 +105,9 @@ Reproduction commands from `stage-2/01-autonomous-aircraft/`:
 octave --no-gui --quiet 06-guidance-navigation-control/matlab/run_p6_octave.m > 12-results-and-evidence/p6/p6_octave_results.md
 ```
 
-P6 limitations: reference simulation only; P3 6-DOF plant with simplified actuator dynamics/rate limits and rigid-body assumptions, deterministic wind/gust/intruder scripts, P5-style navigation status adapters rather than full filter-in-the-loop; nominal surface saturation frequent (1674 steps, RISK-022); P6 consumes P4/P5 status read-only and adds no cargo-release command, weapon/effector path, or targeting interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021); no hardware/HIL/Iron Bird/flight-test/certification claim. ## P7 evidence (executed 2026-12-17)
+P6 limitations: reference simulation only; P3 6-DOF plant with simplified actuator dynamics/rate limits and rigid-body assumptions, deterministic wind/gust/intruder scripts, P5-style navigation status adapters rather than full filter-in-the-loop; nominal surface saturation frequent (1674 steps, RISK-022); P6 consumes P4/P5 status read-only and adds no cargo-release command, weapon/effector path, or targeting interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021); no hardware/HIL/Iron Bird/flight-test/certification claim.
+
+## P7 evidence (executed 2026-12-17)
 
 | Artefact | Content | Status |
 | :--- | :--- | :--- |
@@ -127,6 +129,36 @@ octave --no-gui --quiet 07-mission-autonomy-and-failsafe/matlab/run_p7_octave.m 
 .venv/bin/python 07-mission-autonomy-and-failsafe/scripts/run_p7_analysis.py
 ```
 
-P7 limitations: deterministic supervision/state-machine reference simulation only; P6 consumed through a fail-closed read-only adapter (no full P6-in-the-loop mission simulation); scripted HMI benchmark, not a human-factors trial or measured avionics latency; external MAVLink/ROS 2 bridges not integrated in P7 evidence; P7 adds no cargo-release command, second release path, weapon/effector path, or targeting/engagement interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021/RISK-023); no hardware/HIL/Iron Bird/flight-test/certification claim. **P8–P10 have no numerical results yet.**
+P7 limitations: deterministic supervision/state-machine reference simulation only; P6 consumed through a fail-closed read-only adapter (no full P6-in-the-loop mission simulation); scripted HMI benchmark, not a human-factors trial or measured avionics latency; external MAVLink/ROS 2 bridges not integrated in P7 evidence; P7 adds no cargo-release command, second release path, weapon/effector path, or targeting/engagement interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021/RISK-023); no hardware/HIL/Iron Bird/flight-test/certification claim.
+
+## P8 evidence (executed 2026-12-17)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p8_results.md](p8/p8_results.md) | P8 report: scope/safety boundary, GCC/Make/gcov provenance, 12-scenario results, worked scheduler/watchdog/security/log/clamp calculations, coverage, standards mapping, limits | Executed (host/reference C11; GCC 13.3.0, GNU Make 4.3, gcov 13.3.0, Python 3.12.3; source SHA-256 and config hash `4289100197` recorded) |
+| [p8_summary.json](p8/p8_summary.json) | Machine-readable toolchain, compiler flags, config hash, source digest, C-test/static results, scenario payload, coverage, boundary check, checks | Executed; `all_passed=true` |
+| [p8_scenario_matrix.csv](p8/p8_scenario_matrix.csv) | Scenario matrix (12 rows): pass/fail, status, key metric/value, notes | Executed; 12/12 pass |
+| [p8_static_rules.txt](p8/p8_static_rules.txt) | Host MISRA-oriented rule scan + compiler flags + forbidden-boundary-token check | Executed; PASS (18 files / 55 functions, 0 violations, 0 forbidden tokens) |
+| [p8_coverage.md](p8/p8_coverage.md) / [p8_coverage.json](p8/p8_coverage.json) | Host gcov per-file and total line/branch/call coverage + thresholds | Executed; lines 97.60% (893/915), branches taken 91.16% (567/622); **not DO-178C qualified, not MC/DC, not target coverage** |
+| [p8_c_tests.txt](p8/p8_c_tests.txt) | Captured C unit-test summary | Executed; 909 checks / 0 failures |
+| [p8_schedule_watchdog.png](p8/p8_schedule_watchdog.png) | 100 ms static schedule windows and watchdog/output gate response | Executed plot |
+| [p8_coverage.png](p8/p8_coverage.png) | Per-module host gcov line/branch-taken coverage | Executed plot |
+| [p8_scenario_summary.png](p8/p8_scenario_summary.png) | P_NAV 5000 us overrun counters and watchdog fault masks | Executed plot |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+make -C 08-embedded-software all
+make -C 08-embedded-software test
+make -C 08-embedded-software static
+make -C 08-embedded-software coverage
+make PYTHON=.venv/bin/python p8-check
+.venv/bin/python -m pytest 08-embedded-software/tests -q
+make PYTHON=.venv/bin/python p8-evidence
+```
+
+P8 limitations: host/reference C11 build only (GCC 13.3.0/GNU Make 4.3/gcov 13.3.0) with a simulated HAL and synthetic health/command inputs; no target compiler/embedded hardware/RTOS-IMA execution, hardware watchdog, full P3–P7-to-C MIL/SIL loop, or target timing/memory/ABI evidence; CMake/Ninja, clang/clang-tidy, cppcheck, valgrind, ROS 2, native MATLAB/Simulink, certified ARINC 653 RTOS/IMA, and DO-178C qualification/coverage tools are not executed (RISK-024/RISK-021); host gcov is not DO-178C-qualified coverage, not MC/DC, and not target coverage (`DO178C-COV-02` remains planned); no crypto/TEE/secure-boot/update or penetration test; P8 adds no cargo-release field/path, second release path, or weapon/effector/targeting/engagement interface (actuator frame contains flight-control/propulsion/VTOL/tilt channels only; static boundary scan reports 0 hits); single FCC-local ADR-0002 cargo-release gate remains in P3. **No certification, FACE conformity, ARINC 653 RTOS compatibility, HIL/Iron Bird, or flight-test result is claimed.**
+
+**P9–P10 have no numerical results yet.**
 
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).
