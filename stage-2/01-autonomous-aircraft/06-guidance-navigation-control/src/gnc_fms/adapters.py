@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from estimation_fusion import ScenarioResult
+from numpy.typing import NDArray
 from sensor_health import DropZoneCueResult, HealthReport, PayloadStatus
 
 from .models import LandingSiteStatus, NavSolution
@@ -56,8 +57,8 @@ def nav_from_p5(result: ScenarioResult, index: int) -> NavSolution:
 
 
 def nav_from_truth(
-    position_ned_m: np.ndarray,
-    velocity_ned_mps: np.ndarray,
+    position_ned_m: NDArray[np.float64],
+    velocity_ned_mps: NDArray[np.float64],
     heading_rad: float,
     timestamp_s: float,
     *,

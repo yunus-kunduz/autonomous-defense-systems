@@ -7,11 +7,11 @@ cargo-release gate remains the FCC-local fail-closed ADR-0002 gate in P3.
 
 ## Tooling and reproducibility
 
-- Generated (UTC): `2026-12-17T10:09:00.292684+00:00`
+- Generated (UTC): `2026-12-17T10:14:56.931211+00:00`
 - Python: `3.12.3`; platform: `Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39`
 - numpy `2.5.5`, matplotlib `3.11.2`, pytest `9.2.0`, mypy `2.5.0`, ruff `0.17.7`
 - GNU Octave: `GNU Octave, version 8.4.0`; native MATLAB/Simulink was not executed locally
-- Source digest (SHA-256): `6488dab6e6a32a75fd83ca4c1d8f633e94623707de4582efa9d0c72e7e482ca3`
+- Source digest (SHA-256): `bfe450fc4b3ebf336b3765a966ba6b0e5d6e64a60ef92c56cbe5d50bd0e8c664`
 - Installable package: `hybrid-vtol-p6 0.1.0`, import package `gnc_fms`
 - Reproduce: `make p6-octave` then `make p6-evidence`; tests: `.venv/bin/python -m pytest 06-guidance-navigation-control/tests -q`
 
