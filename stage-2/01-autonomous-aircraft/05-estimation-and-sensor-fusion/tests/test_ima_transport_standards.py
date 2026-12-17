@@ -216,9 +216,10 @@ def test_face_component_register_is_traceable_and_boundary_safe() -> None:
     partition_names = {spec.name for spec in schedule.partitions}
     uops = register["uops"]
     ids = [item["id"] for item in uops]
-    assert len(ids) == len(set(ids)) == 10
+    assert len(ids) == len(set(ids)) == 11
     assert "UoP-EST-NAV" in ids
     assert "UoP-FLIGHT-MGR" in ids
+    assert "UoP-AUTONOMY" in ids
     assert "UoP-HEALTH" in ids
     assert "UoP-CARGO" in ids
     all_requirements = ""

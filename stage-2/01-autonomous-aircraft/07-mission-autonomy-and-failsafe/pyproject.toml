@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hybrid-vtol-p7"
+version = "0.1.0"
+description = "P7 mission autonomy, authority/HITL/HOTL, failsafe arbitration, operator HMI, and civil multi-platform sharing baseline"
+requires-python = ">=3.10"
+dependencies = [
+  "matplotlib>=3.9,<4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

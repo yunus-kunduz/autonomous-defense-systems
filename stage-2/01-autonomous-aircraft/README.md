@@ -19,7 +19,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 | P4 | Sensor models, health monitoring, fault injection, friendly-zone sensor cues, payload/actuator/structural monitoring | Complete (reference baseline; 21-scenario matrix, 96 tests, Octave cross-check; MATLAB/Simulink limitation recorded) |
 | P5 | Probabilistic estimation and sensor fusion | Complete (reference baseline; 10 scenarios x 3 filters, 8-seed Monte Carlo, 36 tests, Octave cross-check, FACE/IMA/MAVLink/ROS 2/DO-178C profiles; tool limitations recorded) |
 | P6 | Guidance, navigation, control, flight management, envelope protection | Complete (reference baseline; 13 closed-loop scenarios, 33 tests, four plots, Octave cross-check, read-only P4/P5 adapters; tool/actuator-dynamics limitations recorded) |
-| P7 | Mission autonomy, human-machine teaming, operator interface, civil multi-platform coordination | Planned |
+| P7 | Mission autonomy, human-machine teaming, operator interface, civil multi-platform coordination | Complete (reference baseline; 14 deterministic scenarios, 28 tests, four plots, Octave cross-check, read-only P6 status adapter; HMI benchmark and tool limitations recorded) |
 | P8 | Embedded C/C++ software, HAL, FACE/IMA and DO-178C-aligned realisation, static analysis | Planned |
 | P9 | MIL/SIL/HIL verification, Monte Carlo campaigns, Iron Bird procedures | Planned |
 | P10 | V&V, safety/security evidence, ICD and flight-test cards, product baseline | Planned |
@@ -52,7 +52,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 
 ## Quick checks
 
-From this directory, using the project virtual environment for the P3–P6 scientific stack:
+From this directory, using the project virtual environment for the P3–P7 scientific stack:
 
 ```bash
 # P3 Python tests and reproducible evidence
@@ -86,6 +86,11 @@ From this directory, using the project virtual environment for the P3–P6 scien
 .venv/bin/python -m pytest 06-guidance-navigation-control/tests -q
 .venv/bin/python 06-guidance-navigation-control/scripts/run_p6_analysis.py
 octave --no-gui --quiet 06-guidance-navigation-control/matlab/run_p6_octave.m > 12-results-and-evidence/p6/p6_octave_results.md
+
+# P7 Python tests, mission/authority/failsafe/HMI evidence, and MATLAB-compatible Octave cross-check
+.venv/bin/python -m pytest 07-mission-autonomy-and-failsafe/tests -q
+.venv/bin/python 07-mission-autonomy-and-failsafe/scripts/run_p7_analysis.py
+octave --no-gui --quiet 07-mission-autonomy-and-failsafe/matlab/run_p7_octave.m > 12-results-and-evidence/p7/p7_octave_results.md
 ```
 
 The toolchain report is a point-in-time capability probe. In the current environment:
@@ -101,6 +106,8 @@ P4 evidence: [p4_results.md](12-results-and-evidence/p4/p4_results.md), [p4_summ
 P5 evidence: [p5_results.md](12-results-and-evidence/p5/p5_results.md), [p5_summary.json](12-results-and-evidence/p5/p5_summary.json), [p5_scenario_matrix.csv](12-results-and-evidence/p5/p5_scenario_matrix.csv), [p5_fault_gate_events.jsonl](12-results-and-evidence/p5/p5_fault_gate_events.jsonl), [p5_monte_carlo.csv](12-results-and-evidence/p5/p5_monte_carlo.csv), [p5_octave_results.md](12-results-and-evidence/p5/p5_octave_results.md).
 
 P6 evidence: [p6_results.md](12-results-and-evidence/p6/p6_results.md), [p6_summary.json](12-results-and-evidence/p6/p6_summary.json), [p6_scenario_matrix.csv](12-results-and-evidence/p6/p6_scenario_matrix.csv), [p6_events.jsonl](12-results-and-evidence/p6/p6_events.jsonl), [p6_octave_results.md](12-results-and-evidence/p6/p6_octave_results.md), [p6_route_tracking.png](12-results-and-evidence/p6/p6_route_tracking.png), [p6_safety_managers.png](12-results-and-evidence/p6/p6_safety_managers.png), [p6_transition_landing.png](12-results-and-evidence/p6/p6_transition_landing.png), [p6_control_allocation.png](12-results-and-evidence/p6/p6_control_allocation.png).
+
+P7 evidence: [p7_results.md](12-results-and-evidence/p7/p7_results.md), [p7_summary.json](12-results-and-evidence/p7/p7_summary.json), [p7_scenario_matrix.csv](12-results-and-evidence/p7/p7_scenario_matrix.csv), [p7_events.jsonl](12-results-and-evidence/p7/p7_events.jsonl), [p7_octave_results.md](12-results-and-evidence/p7/p7_octave_results.md), [p7_authority_timeline.png](12-results-and-evidence/p7/p7_authority_timeline.png), [p7_failsafe_arbitration.png](12-results-and-evidence/p7/p7_failsafe_arbitration.png), [p7_mission_fleet.png](12-results-and-evidence/p7/p7_mission_fleet.png), [p7_hmi_benchmark.png](12-results-and-evidence/p7/p7_hmi_benchmark.png).
 
 ## Key entry points
 
@@ -127,5 +134,8 @@ P6 evidence: [p6_results.md](12-results-and-evidence/p6/p6_results.md), [p6_summ
 - [P6 GNC/FMS README](06-guidance-navigation-control/README.md)
 - [P6 results and evidence](12-results-and-evidence/p6/p6_results.md)
 - [P6 Octave numeric cross-check](12-results-and-evidence/p6/p6_octave_results.md)
+- [P7 mission autonomy/failsafe README](07-mission-autonomy-and-failsafe/README.md)
+- [P7 results and evidence](12-results-and-evidence/p7/p7_results.md)
+- [P7 Octave numeric cross-check](12-results-and-evidence/p7/p7_octave_results.md)
 - [FACE/IMA/MAVLink/ROS 2/DO-178C standards profiles](02-architecture/standards/README.md)
 - [Toolchain verification report](11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)

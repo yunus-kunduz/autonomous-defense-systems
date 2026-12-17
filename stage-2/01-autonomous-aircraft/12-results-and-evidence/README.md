@@ -105,6 +105,28 @@ Reproduction commands from `stage-2/01-autonomous-aircraft/`:
 octave --no-gui --quiet 06-guidance-navigation-control/matlab/run_p6_octave.m > 12-results-and-evidence/p6/p6_octave_results.md
 ```
 
-P6 limitations: reference simulation only; P3 6-DOF plant with simplified actuator dynamics/rate limits and rigid-body assumptions, deterministic wind/gust/intruder scripts, P5-style navigation status adapters rather than full filter-in-the-loop; nominal surface saturation frequent (1674 steps, RISK-022); P6 consumes P4/P5 status read-only and adds no cargo-release command, weapon/effector path, or targeting interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021); no hardware/HIL/Iron Bird/flight-test/certification claim. **P7–P10 have no numerical results yet.**
+P6 limitations: reference simulation only; P3 6-DOF plant with simplified actuator dynamics/rate limits and rigid-body assumptions, deterministic wind/gust/intruder scripts, P5-style navigation status adapters rather than full filter-in-the-loop; nominal surface saturation frequent (1674 steps, RISK-022); P6 consumes P4/P5 status read-only and adds no cargo-release command, weapon/effector path, or targeting interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021); no hardware/HIL/Iron Bird/flight-test/certification claim. ## P7 evidence (executed 2026-12-17)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p7_results.md](p7/p7_results.md) | P7 report: link-health/failsafe/countdown/HMI/mission equations, worked numeric checks, 14-scenario deterministic matrix, authority/failsafe/HMI/fleet/termination highlights, Octave cross-check, limitations | Executed (Python 3.12.3, Matplotlib 3.11.2, `dt` per scenario, no randomness; source SHA-256 recorded) |
+| [p7_summary.json](p7/p7_summary.json) | Source SHA-256, tool versions, configuration/equations, safety boundary, scenario metrics/checks, Octave reference | Executed; 14/14 scenarios pass checks |
+| [p7_scenario_matrix.csv](p7/p7_scenario_matrix.csv) | Scenario matrix (14 rows): kind, steps, events, failsafe steps, final authority/failsafe/phase/source, backup site, checks | Executed; 176 steps total, 216 events |
+| [p7_events.jsonl](p7/p7_events.jsonl) | Time-stamped authority, approval, takeover/reclaim, failsafe, termination, HMI, fleet, and mission events | Executed |
+| [p7_authority_timeline.png](p7/p7_authority_timeline.png) | Authority states, approval countdown, takeover/reclaim, invalid-safe latch, termination latch timelines | Executed simulation plot |
+| [p7_failsafe_arbitration.png](p7/p7_failsafe_arbitration.png) | Failsafe priority map, link-health decay, geofence/weather and energy arbitration, dual-trigger timeline | Executed simulation plot |
+| [p7_mission_fleet.png](p7/p7_mission_fleet.png) | Mission phases, civil fleet sharing transitions, task rotation, and sensor allocation | Executed simulation plot |
+| [p7_hmi_benchmark.png](p7/p7_hmi_benchmark.png) | Alert prioritisation/suppression, latency cap, burst severity/acknowledgement, command timing limits | Executed simulation plot |
+| [p7_octave_results.md](p7/p7_octave_results.md) / [p7_octave_results.json](p7/p7_octave_results.json) | GNU Octave 8.4.0 execution of MATLAB-compatible `.m` numeric cross-check (link health, priority arbitration, countdown/default fallback, HMI latency, mission priorities/allocation, energy thresholds) | Executed in GNU Octave 8.4.0; compared with Python in `tests/test_p7_matlab_crosscheck.py` |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+.venv/bin/python -m pytest 07-mission-autonomy-and-failsafe/tests -q
+octave --no-gui --quiet 07-mission-autonomy-and-failsafe/matlab/run_p7_octave.m > 12-results-and-evidence/p7/p7_octave_results.md
+.venv/bin/python 07-mission-autonomy-and-failsafe/scripts/run_p7_analysis.py
+```
+
+P7 limitations: deterministic supervision/state-machine reference simulation only; P6 consumed through a fail-closed read-only adapter (no full P6-in-the-loop mission simulation); scripted HMI benchmark, not a human-factors trial or measured avionics latency; external MAVLink/ROS 2 bridges not integrated in P7 evidence; P7 adds no cargo-release command, second release path, weapon/effector path, or targeting/engagement interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021/RISK-023); no hardware/HIL/Iron Bird/flight-test/certification claim. **P8–P10 have no numerical results yet.**
 
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).
