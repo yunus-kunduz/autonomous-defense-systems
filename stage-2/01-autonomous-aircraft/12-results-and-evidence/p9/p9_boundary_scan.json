@@ -1,0 +1,18 @@
+{
+  "source_root": "09-verification-and-validation/src",
+  "files_scanned": 7,
+  "identifiers_scanned": 2228,
+  "findings": [],
+  "passed": true,
+  "forbidden_executable_identifiers": [
+    "cargo_release",
+    "release_command",
+    "release_actuator",
+    "weapon",
+    "effector",
+    "targeting",
+    "engagement",
+    "fire_control"
+  ],
+  "limitation": "Executable identifiers only; prose/comments may describe the safety boundary."
+}

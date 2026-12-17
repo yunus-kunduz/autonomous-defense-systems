@@ -21,7 +21,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 | P6 | Guidance, navigation, control, flight management, envelope protection | Complete (reference baseline; 13 closed-loop scenarios, 33 tests, four plots, Octave cross-check, read-only P4/P5 adapters; tool/actuator-dynamics limitations recorded) |
 | P7 | Mission autonomy, human-machine teaming, operator interface, civil multi-platform coordination | Complete (reference baseline; 14 deterministic scenarios, 28 tests, four plots, Octave cross-check, read-only P6 status adapter; HMI benchmark and tool limitations recorded) |
 | P8 | Embedded C/C++ software, HAL, FACE/IMA and DO-178C-aligned realisation, static analysis | Complete (host/reference C11 baseline; 9 modules, 20-key config schema, 909 C checks, 12 scenarios, 9 pytest tests, 18-file static scan, gcov 97.60% lines/91.16% branches taken; target/certified toolchain and HIL limitations recorded) |
-| P9 | MIL/SIL/HIL verification, Monte Carlo campaigns, Iron Bird procedures | Planned |
+| P9 | MIL/SIL/HIL verification, Monte Carlo campaigns, Iron Bird procedures | Complete (host/reference baseline; 45 test cards, 27/27 P6/P7 MIL scenarios, P8 host SIL pass, 2000/2000 reduced-order Monte Carlo trials, 48/48 P9-tracked requirements, boundary AST scan 0 findings; HIL/Iron Bird/flight cards NOT_EXECUTED and toolchain limitations recorded) |
 | P10 | V&V, safety/security evidence, ICD and flight-test cards, product baseline | Planned |
 
 ## Product definition
@@ -52,7 +52,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 
 ## Quick checks
 
-From this directory, using the project virtual environment for the P3–P8 verification/evidence stack:
+From this directory, using the project virtual environment for the P3–P9 verification/evidence stack:
 
 ```bash
 # P3 Python tests and reproducible evidence
@@ -96,12 +96,18 @@ octave --no-gui --quiet 07-mission-autonomy-and-failsafe/matlab/run_p7_octave.m 
 make PYTHON=.venv/bin/python p8-check
 .venv/bin/python -m pytest 08-embedded-software/tests -q
 make PYTHON=.venv/bin/python p8-evidence
+
+# P9 MIL/SIL verification package, test cards, reduced-order Monte Carlo, boundary audit, and evidence
+.venv/bin/pip install --no-deps -e ./09-verification-and-validation
+make PYTHON=.venv/bin/python p9-check
+.venv/bin/python -m pytest 09-verification-and-validation/tests -q
+make PYTHON=.venv/bin/python p9-evidence
 ```
 
 The toolchain report is a point-in-time capability probe. In the current environment:
 
 - **Available:** Python 3.12, project `.venv` with NumPy/SciPy/Matplotlib/pytest/Hypothesis/mypy/Ruff/pymavlink, GCC/G++ 13.3.0, GNU Make 4.3, gcov 13.3.0, Git, GNU Octave 8.4.0.
-- **Missing:** MATLAB/Simulink and licence; CMake/Ninja; clang/clang-tidy, cppcheck, valgrind; ROS 2/rclpy/colcon; certified ARINC 653 RTOS/IMA and DO-178C coverage tools; target embedded hardware. MATLAB-compatible `.m` scripts are provided and executed in GNU Octave 8.4.0; the Simulink model builder/runner is provided but **not executed**, and no Simulink, ROS 2 runtime, target-hardware, or certified-tool result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md) and [P8 results](12-results-and-evidence/p8/p8_results.md).
+- **Missing:** MATLAB/Simulink and licence; CMake/Ninja; clang/clang-tidy, cppcheck, valgrind; ROS 2/rclpy/colcon; certified ARINC 653 RTOS/IMA and DO-178C coverage tools; target embedded hardware. MATLAB-compatible `.m` scripts are provided and executed in GNU Octave 8.4.0; the Simulink model builder/runner is provided but **not executed**, and no Simulink, ROS 2 runtime, target-hardware, or certified-tool result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md), [P8 results](12-results-and-evidence/p8/p8_results.md), and [P9 results](12-results-and-evidence/p9/p9_results.md). HIL, Iron Bird, and flight-test cards in P9 are **NOT_EXECUTED** procedures requiring bench/hardware/approvals; the P9 Monte Carlo is reduced-order kinematic screening, not P3 6-DOF Monte Carlo.
 - Scientific Python packages are installed in the ignored project `.venv` (`.venv/bin/python`); the system `python3` toolchain probe may still report them missing unless CI has installed them.
 
 P3 evidence: [p3_results.md](12-results-and-evidence/p3/p3_results.md), [p3_summary.json](12-results-and-evidence/p3/p3_summary.json), [p3_octave_results.md](12-results-and-evidence/p3/p3_octave_results.md).
@@ -115,6 +121,8 @@ P6 evidence: [p6_results.md](12-results-and-evidence/p6/p6_results.md), [p6_summ
 P7 evidence: [p7_results.md](12-results-and-evidence/p7/p7_results.md), [p7_summary.json](12-results-and-evidence/p7/p7_summary.json), [p7_scenario_matrix.csv](12-results-and-evidence/p7/p7_scenario_matrix.csv), [p7_events.jsonl](12-results-and-evidence/p7/p7_events.jsonl), [p7_octave_results.md](12-results-and-evidence/p7/p7_octave_results.md), [p7_authority_timeline.png](12-results-and-evidence/p7/p7_authority_timeline.png), [p7_failsafe_arbitration.png](12-results-and-evidence/p7/p7_failsafe_arbitration.png), [p7_mission_fleet.png](12-results-and-evidence/p7/p7_mission_fleet.png), [p7_hmi_benchmark.png](12-results-and-evidence/p7/p7_hmi_benchmark.png).
 
 P8 evidence: [p8_results.md](12-results-and-evidence/p8/p8_results.md), [p8_summary.json](12-results-and-evidence/p8/p8_summary.json), [p8_scenario_matrix.csv](12-results-and-evidence/p8/p8_scenario_matrix.csv), [p8_static_rules.txt](12-results-and-evidence/p8/p8_static_rules.txt), [p8_coverage.md](12-results-and-evidence/p8/p8_coverage.md), [p8_coverage.json](12-results-and-evidence/p8/p8_coverage.json), [p8_schedule_watchdog.png](12-results-and-evidence/p8/p8_schedule_watchdog.png), [p8_coverage.png](12-results-and-evidence/p8/p8_coverage.png), [p8_scenario_summary.png](12-results-and-evidence/p8/p8_scenario_summary.png).
+
+P9 evidence: [p9_results.md](12-results-and-evidence/p9/p9_results.md), [p9_summary.json](12-results-and-evidence/p9/p9_summary.json), [p9_provenance.json](12-results-and-evidence/p9/p9_provenance.json), [p9_test_cards.csv](12-results-and-evidence/p9/p9_test_cards.csv), [p9_mil_results.csv](12-results-and-evidence/p9/p9_mil_results.csv), [p9_monte_carlo_summary.csv](12-results-and-evidence/p9/p9_monte_carlo_summary.csv), [p9_monte_carlo_trials.csv](12-results-and-evidence/p9/p9_monte_carlo_trials.csv), [p9_requirement_coverage.csv](12-results-and-evidence/p9/p9_requirement_coverage.csv), [p9_boundary_scan.json](12-results-and-evidence/p9/p9_boundary_scan.json), [p9_hil_iron_bird_procedures.md](12-results-and-evidence/p9/p9_hil_iron_bird_procedures.md), [p9_monte_carlo_rates.png](12-results-and-evidence/p9/p9_monte_carlo_rates.png), [p9_energy_margin.png](12-results-and-evidence/p9/p9_energy_margin.png), [p9_cross_track.png](12-results-and-evidence/p9/p9_cross_track.png).
 
 ## Key entry points
 
@@ -147,5 +155,8 @@ P8 evidence: [p8_results.md](12-results-and-evidence/p8/p8_results.md), [p8_summ
 - [P8 embedded software/HAL/scheduler README](08-embedded-software/README.md)
 - [P8 results and evidence](12-results-and-evidence/p8/p8_results.md)
 - [P8 structural coverage (host gcov reference)](12-results-and-evidence/p8/p8_coverage.md)
+- [P9 verification and validation README](09-verification-and-validation/README.md)
+- [P9 results and evidence](12-results-and-evidence/p9/p9_results.md)
+- [P9 HIL/Iron Bird/flight procedures (NOT_EXECUTED)](12-results-and-evidence/p9/p9_hil_iron_bird_procedures.md)
 - [FACE/IMA/MAVLink/ROS 2/DO-178C standards profiles](02-architecture/standards/README.md)
 - [Toolchain verification report](11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)

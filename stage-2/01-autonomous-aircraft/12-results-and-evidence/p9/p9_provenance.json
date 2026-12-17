@@ -1,0 +1,54 @@
+{
+  "generated_utc": "2026-12-17T13:35:56Z",
+  "phase": "P9",
+  "p9_package": "hybrid-vtol-p9",
+  "p9_version": "0.1.0",
+  "seed": 20261217,
+  "monte_carlo_trials": 2000,
+  "monte_carlo_dt_s": 2.0,
+  "monte_carlo_max_time_s": 180.0,
+  "monte_carlo_categories": [
+    "nominal",
+    "wind",
+    "low_energy",
+    "gnss_outage",
+    "geofence_intrusion",
+    "traffic_conflict"
+  ],
+  "source_digest_sha256": "fbb0dfd4464442768e1f819e23c2ce042fd574ee9b620f0c8e1c2d6484459fe3",
+  "p8_config_sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c",
+  "tool_versions": {
+    "python": "3.12.3",
+    "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "make": "GNU Make 4.3",
+    "gcov": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "octave": "GNU Octave, version 8.4.0"
+  },
+  "evidence_files": [
+    "p9_results.md",
+    "p9_summary.json",
+    "p9_mil_results.json",
+    "p9_test_cards.csv",
+    "p9_mil_results.csv",
+    "p9_monte_carlo_summary.csv",
+    "p9_monte_carlo_trials.csv",
+    "p9_requirement_coverage.csv",
+    "p9_boundary_scan.json",
+    "p9_provenance.json",
+    "p9_hil_iron_bird_procedures.md",
+    "p9_monte_carlo_rates.png",
+    "p9_energy_margin.png",
+    "p9_cross_track.png"
+  ],
+  "limitations": [
+    "Monte Carlo uses a reduced-order kinematic plant with P6 managers; it is not P3 6-DOF or a flight test.",
+    "Host SIL component harness executes P8 C11 code with a simulated HAL; no target RTOS/IMA or hardware.",
+    "HIL, Iron Bird, and flight-test cards are NOT EXECUTED and require bench/hardware/approvals.",
+    "Coverage and traceability here are engineering evidence, not DO-178C qualification or certification.",
+    "P9 adds no second cargo-release path and no weapon/effector/targeting interface."
+  ]
+}

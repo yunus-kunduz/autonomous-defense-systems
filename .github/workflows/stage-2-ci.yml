@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: Stage 2 P0-P8 checks / Python ${{ matrix.python-version }}
+    name: Stage 2 P0-P9 checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install verification tools and P3/P4/P5/P6/P7 scientific stack
+      - name: Install verification tools and P3-P9 scientific stack
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest hypothesis mypy ruff numpy scipy matplotlib pymavlink
@@ -48,6 +48,7 @@ jobs:
           python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
           python -m pip install --no-deps -e ./06-guidance-navigation-control
           python -m pip install --no-deps -e ./07-mission-autonomy-and-failsafe
+          python -m pip install --no-deps -e ./09-verification-and-validation
 
       - name: Lint
         run: make lint
@@ -61,7 +62,7 @@ jobs:
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P8 tests (including P8 C build and C/pytest checks)
+      - name: P0-P9 tests (including P8 C build and P8/P9 pytest checks)
         run: make test
 
   p3-evidence:
@@ -313,3 +314,54 @@ jobs:
           test -s 12-results-and-evidence/p8/p8_schedule_watchdog.png
           test -s 12-results-and-evidence/p8/p8_coverage.png
           test -s 12-results-and-evidence/p8/p8_scenario_summary.png
+
+  p9-evidence:
+    name: P9 MIL/SIL campaign and evidence regeneration / Python 3.12 + GCC
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Show GCC/Make toolchain for P8 SIL component harness
+        run: |
+          gcc --version
+          make --version
+
+      - name: Install P9 verification stack and P3-P9 packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy matplotlib
+          python -m pip install --no-deps -e ./03-flight-dynamics-and-aerodynamics
+          python -m pip install --no-deps -e ./04-environment-and-sensors
+          python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
+          python -m pip install --no-deps -e ./06-guidance-navigation-control
+          python -m pip install --no-deps -e ./07-mission-autonomy-and-failsafe
+          python -m pip install --no-deps -e ./09-verification-and-validation
+
+      - name: Regenerate P9 MIL/SIL/Monte Carlo evidence
+        run: make p9-evidence
+
+      - name: Verify P9 evidence outputs exist
+        run: |
+          test -s 12-results-and-evidence/p9/p9_results.md
+          test -s 12-results-and-evidence/p9/p9_summary.json
+          test -s 12-results-and-evidence/p9/p9_mil_results.json
+          test -s 12-results-and-evidence/p9/p9_test_cards.csv
+          test -s 12-results-and-evidence/p9/p9_mil_results.csv
+          test -s 12-results-and-evidence/p9/p9_monte_carlo_summary.csv
+          test -s 12-results-and-evidence/p9/p9_monte_carlo_trials.csv
+          test -s 12-results-and-evidence/p9/p9_requirement_coverage.csv
+          test -s 12-results-and-evidence/p9/p9_boundary_scan.json
+          test -s 12-results-and-evidence/p9/p9_provenance.json
+          test -s 12-results-and-evidence/p9/p9_hil_iron_bird_procedures.md
+          test -s 12-results-and-evidence/p9/p9_monte_carlo_rates.png
+          test -s 12-results-and-evidence/p9/p9_energy_margin.png
+          test -s 12-results-and-evidence/p9/p9_cross_track.png
