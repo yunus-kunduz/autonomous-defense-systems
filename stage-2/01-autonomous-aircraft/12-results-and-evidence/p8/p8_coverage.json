@@ -1,0 +1,140 @@
+{
+  "tool": "gcov 13.3.0 / GCC 13.3.0 (host reference)",
+  "scope": "Host structural coverage only; not DO-178C qualified, not MC/DC, not target coverage",
+  "files": [
+    {
+      "file": "src/fcc_config.c",
+      "lines_executed": 259,
+      "lines_total": 271,
+      "line_pct": 95.57,
+      "branches_executed": 240,
+      "branch_taken": 212,
+      "branches_total": 240,
+      "branch_taken_pct": 88.33,
+      "calls_executed": 52,
+      "calls_total": 52,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_hal.c",
+      "lines_executed": 77,
+      "lines_total": 77,
+      "line_pct": 100.0,
+      "branches_executed": 34,
+      "branch_taken": 34,
+      "branches_total": 34,
+      "branch_taken_pct": 100.0,
+      "calls_executed": 15,
+      "calls_total": 15,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_health.c",
+      "lines_executed": 11,
+      "lines_total": 11,
+      "line_pct": 100.0,
+      "branches_executed": 14,
+      "branch_taken": 14,
+      "branches_total": 14,
+      "branch_taken_pct": 100.0,
+      "calls_executed": 0,
+      "calls_total": 0,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_log.c",
+      "lines_executed": 66,
+      "lines_total": 67,
+      "line_pct": 98.51,
+      "branches_executed": 38,
+      "branch_taken": 36,
+      "branches_total": 38,
+      "branch_taken_pct": 94.74,
+      "calls_executed": 3,
+      "calls_total": 3,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_scheduler.c",
+      "lines_executed": 65,
+      "lines_total": 65,
+      "line_pct": 100.0,
+      "branches_executed": 40,
+      "branch_taken": 40,
+      "branches_total": 40,
+      "branch_taken_pct": 100.0,
+      "calls_executed": 0,
+      "calls_total": 0,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_security.c",
+      "lines_executed": 177,
+      "lines_total": 184,
+      "line_pct": 96.2,
+      "branches_executed": 104,
+      "branch_taken": 93,
+      "branches_total": 104,
+      "branch_taken_pct": 89.42,
+      "calls_executed": 32,
+      "calls_total": 32,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_system.c",
+      "lines_executed": 129,
+      "lines_total": 131,
+      "line_pct": 98.47,
+      "branches_executed": 87,
+      "branch_taken": 74,
+      "branches_total": 87,
+      "branch_taken_pct": 85.06,
+      "calls_executed": 36,
+      "calls_total": 36,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_types.c",
+      "lines_executed": 44,
+      "lines_total": 44,
+      "line_pct": 100.0,
+      "branches_executed": 25,
+      "branch_taken": 25,
+      "branches_total": 25,
+      "branch_taken_pct": 100.0,
+      "calls_executed": 0,
+      "calls_total": 0,
+      "calls_pct": 100.0
+    },
+    {
+      "file": "src/fcc_watchdog.c",
+      "lines_executed": 65,
+      "lines_total": 65,
+      "line_pct": 100.0,
+      "branches_executed": 40,
+      "branch_taken": 39,
+      "branches_total": 40,
+      "branch_taken_pct": 97.5,
+      "calls_executed": 0,
+      "calls_total": 0,
+      "calls_pct": 100.0
+    }
+  ],
+  "totals": {
+    "lines_executed": 893,
+    "lines_total": 915,
+    "line_pct": 97.6,
+    "branches_executed": 622,
+    "branch_taken": 567,
+    "branches_total": 622,
+    "branch_taken_pct": 91.16,
+    "calls_executed": 138,
+    "calls_total": 138,
+    "calls_pct": 100.0
+  },
+  "thresholds": {
+    "line_min_pct": 90.0,
+    "branch_taken_min_pct": 80.0
+  },
+  "threshold_met": true
+}

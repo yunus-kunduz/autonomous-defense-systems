@@ -56,10 +56,21 @@
       "version": "GNU Make 4.3"
     },
     {
+      "available": true,
+      "category": "covered",
+      "name": "gcov",
+      "notes": "P8 host gcov reference only; not DO-178C-qualified coverage or MC/DC.",
+      "path": "/usr/bin/gcov",
+      "purpose": "Host/reference structural coverage for P8 C11 tests",
+      "required": false,
+      "status": "AVAILABLE",
+      "version": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    },
+    {
       "available": false,
       "category": "build",
       "name": "cmake",
-      "notes": "Optional at P0; planned for the embedded build baseline.",
+      "notes": "Optional; P8 host baseline uses GNU Make because CMake/Ninja are absent locally.",
       "path": null,
       "purpose": "Cross-platform C/C++ builds",
       "required": false,
@@ -73,6 +84,61 @@
       "notes": "Optional build backend.",
       "path": null,
       "purpose": "Fast C/C++ build backend",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "analysis",
+      "name": "clang",
+      "notes": "Optional; not installed/executed for P8 host baseline.",
+      "path": null,
+      "purpose": "Alternative C/C++ compiler and sanitizer/static-analysis front end",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "analysis",
+      "name": "clang-tidy",
+      "notes": "Optional; host P8 baseline uses GCC -fanalyzer and custom rule scan because clang-tidy is absent.",
+      "path": null,
+      "purpose": "C/C++ static analysis and MISRA-oriented checks",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "analysis",
+      "name": "cppcheck",
+      "notes": "Optional; not installed/executed for P8 host baseline.",
+      "path": null,
+      "purpose": "C/C++ defect and undefined-behavior static analysis",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "analysis",
+      "name": "valgrind",
+      "notes": "Optional; not installed/executed for P8 host baseline.",
+      "path": null,
+      "purpose": "Runtime memory/thread error detection for host tests",
+      "required": false,
+      "status": "MISSING",
+      "version": null
+    },
+    {
+      "available": false,
+      "category": "middleware",
+      "name": "ros2",
+      "notes": "Optional; ROS 2 messages/bridges are schema/JSON tested only when runtime is absent.",
+      "path": null,
+      "purpose": "ROS 2 runtime/CLI for status bridge execution",
       "required": false,
       "status": "MISSING",
       "version": null
@@ -144,11 +210,16 @@
       "version": "GNU Octave, version 8.4.0"
     }
   ],
-  "generated_utc": "2026-12-17T08:15:23+00:00",
+  "generated_utc": "2026-12-17T12:44:13+00:00",
   "host": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
   "optional_missing": [
     "cmake",
     "ninja",
+    "clang",
+    "clang-tidy",
+    "cppcheck",
+    "valgrind",
+    "ros2",
     "matlab",
     "simulink",
     "control"

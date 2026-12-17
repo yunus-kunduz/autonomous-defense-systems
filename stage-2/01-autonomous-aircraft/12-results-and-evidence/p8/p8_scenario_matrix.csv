@@ -1,0 +1,13 @@
+scenario,passed,status,key_metric,key_value,notes
+config,true,valid,config_hash,4289100197,schema=1 version=1 major_frame_ms=100.0 watchdog_timeout_ms=150
+nominal_frame,true,OK,dispatches / deadline_misses / budget_violations,300 / 0 / 0,frames=10 output_valid=True hal_writes=10 gate_ok=True
+scheduler_overrun,true,TIMING,deadline_misses / budget_violations / max_overrun_ms,50 / 10 / 1.0,P_NAV 5000 us override; system_step_status=TIMING fault_flags=1 output_valid=False
+heartbeat_miss,true,HEARTBEAT_LATCHED,consecutive_missed_frames / max_missed_frames / fault_flags,3 / 2 / 4,"step_statuses=[0, 0, -8] last_missed_mask=8 output_valid=False"
+watchdog_timeout,true,STATE,frame_elapsed_ms / timeout_ms / fault_flags,151 / 150 / 2,gate_ok=False output_valid=False
+health_supervisor,true,CRITICAL+OK_DEGRADED,critical_fault_flags / degraded_fault_flags,8 / 0,critical: status=STATE health=CRITICAL output_valid=False; degraded: status=OK health=DEGRADED output_valid=True
+invalid_config,true,VERSION,arm_status / step_status / fault_flags,STATE / STATE / 24,valid=False gate_ok=False output_valid=False
+command_auth,true,MIXED_AUTH_CASES,valid / replay / wrong_role / stale / tampered,OK / REPLAY / AUTH / STALE / AUTH,future=STALE last_nonce=1
+termination_reset,true,LATCHED_RESET_REARMED,apply / reset_ok / rearm / post_reset_step,OK / OK / OK / OK,latched=True output_valid_while_latched=False reset_air=STATE reset_unauth=AUTH output_valid_after_reset=True
+log_priority,true,OVERFLOW_HANDLED,mixed_overflow / mixed_first_seq / all_critical_dropped,2 / 130 / 1,mixed_first_severity=3 all_critical_first_seq=129 capacity=128
+envelope_clamp,true,OK,clamp_flags / tilt_rad / nan_status,63 / 1.570796 / RANGE,aileron=0.500 elevator=-0.450 rudder=0.500 prop=1.0 vtol=0.0 nan_output_valid=False
+schedule,true,MATCHES_XML,windows / partitions / major_frame_ms,30 / 6 / 100.0,Cross-checked against 02-architecture/standards/arinc653/partition_schedule.xml

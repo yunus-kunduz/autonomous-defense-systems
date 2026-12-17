@@ -5,7 +5,8 @@
     "This register uses FACE Unit of Portability (UoP) and typed-port concepts as the project architecture baseline.",
     "FACE profile assignment and FACE conformance testing are supplier/industry-partner decisions and are not claimed here.",
     "No weapon/effector/SMS/LAR/targeting/firing interface exists; the only release output is the dedicated civil cargo-release gate under ADR-0002.",
-    "P7 UoP-AUTONOMY consumes P6 FMS/landing/transition/failsafe status read-only and emits no cargo-release command."
+    "P7 UoP-AUTONOMY consumes P6 FMS/landing/transition/failsafe status read-only and emits no cargo-release command.",
+    "P8 UoPs cover configuration validation, deterministic 100 ms scheduler, health/watchdog/output gate, actuator HAL, and authenticated command security; the P8 actuator output frame has no cargo-release field and P8 adds no weapon/effector/targeting interface."
   ],
   "profiles": {
     "safety_critical": "FACE safety-critical profile target for FCC UoPs (placeholder, not certified)",
@@ -65,6 +66,51 @@
       "inputs": ["fms.* (read-only)", "land.* (read-only)", "failsafe.p6_status (read-only)", "nav.*", "health.*", "datalink.*", "mission plan", "operator commands", "civil fleet status"],
       "outputs": ["mission.*", "aut.*", "failsafe.* requests", "manual_safety.*", "hmi.frame"],
       "requirements": ["SWR-AUT-001", "SWR-AUT-002", "SWR-MAN-001", "SWR-HMI-001", "SWR-HMI-002", "SWR-FMS-005", "SYS-AUT-001", "SYS-AUT-002", "SYS-AUT-003", "SYS-AUT-004", "SAF-005", "SAF-006"]
+    },
+    {
+      "id": "UoP-CONFIG",
+      "partition": "P_HEALTH",
+      "profile": "safety_critical",
+      "responsibility": "P8 embedded configuration parsing and validation: schema/version compatibility, finite/range checks, 20-key strict schema, config hash; invalid configuration blocks arming",
+      "inputs": ["config file/text", "expected schema/version", "config limits"],
+      "outputs": ["config.valid", "config.hash", "config.fault"],
+      "requirements": ["SWR-ARC-003", "SWR-OPS-001", "SAF-013"]
+    },
+    {
+      "id": "UoP-IMA-SCHED",
+      "partition": "P_HEALTH",
+      "profile": "safety_critical",
+      "responsibility": "P8 deterministic 100 ms major-frame scheduler mirroring the ARINC 653 project profile: 6 partitions, 30 windows, per-window deadline and per-frame budget monitoring; timing faults feed supervisor; emits no cargo-release or actuator command",
+      "inputs": ["ima.major_frame", "partition execution_us", "project-profile window table"],
+      "outputs": ["ima.window_trace", "ima.dispatches", "ima.deadline_misses", "ima.budget_violations", "ima.timing_fault"],
+      "requirements": ["SWR-ARC-002", "SWR-EMB-001"]
+    },
+    {
+      "id": "UoP-HSS",
+      "partition": "P_HEALTH",
+      "profile": "safety_critical",
+      "responsibility": "P8 health evaluation, watchdog supervision, latched fault/output gate, safe-state command enforcement, termination latch and authorised on-ground reset supervision",
+      "inputs": ["health.inputs", "ima.timing_fault", "partition.heartbeat", "watchdog.fault", "operator.command", "ground/authorisation status"],
+      "outputs": ["health.state", "watchdog.fault_flags", "watchdog.gate_ok", "actuator.safe_command", "reset.status"],
+      "requirements": ["SWR-ARC-002", "SWR-EMB-001", "SWR-MAN-001", "SAF-011"]
+    },
+    {
+      "id": "UoP-IO-ACT",
+      "partition": "P_GNC",
+      "profile": "safety_critical",
+      "responsibility": "P8 actuator HAL abstraction and simulated HAL: finite-value checks, per-channel envelope clamping and flags, fail-safe zero/invalid output; output frame contains flight-control/propulsion/VTOL/tilt channels only and no cargo-release field",
+      "inputs": ["actuator.command", "config surface/tilt/thrust limits", "watchdog.gate_ok"],
+      "outputs": ["IF-ACT (flight-control/propulsion/VTOL/tilt only)", "hal.write_status"],
+      "requirements": ["SWR-ARC-001", "SWR-MAN-001", "SAF-011"]
+    },
+    {
+      "id": "UoP-SECURITY",
+      "partition": "P_GNC",
+      "profile": "safety_critical",
+      "responsibility": "P8 authenticated command verification: SHA-256/HMAC-SHA256 canonical command tag, action/role/timestamp/nonce checks, replay/stale/future rejection, security event publication; validates override/RTB/termination/reset-latch commands only",
+      "inputs": ["operator.command", "security.key", "monotonic clock", "expected role"],
+      "outputs": ["command.verified/rejected status", "security.event"],
+      "requirements": ["SWR-SEC-001", "SAF-018"]
     },
     {
       "id": "UoP-PAYLOAD",
