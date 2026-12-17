@@ -39,11 +39,20 @@
       "requirements": ["SWR-SEN-002", "SAF-002"]
     },
     {
+      "id": "UoP-FLIGHT-MGR",
+      "partition": "P_GNC",
+      "profile": "safety_critical",
+      "responsibility": "P6 guidance/flight management: leg/4D guidance, envelope-protected altitude/speed/heading commands, energy/RTB, geofence containment, DAA resolution, transition supervision, precision landing and safety-priority overrides; consumes P4/P5 status read-only and emits no cargo-release command",
+      "inputs": ["nav.*", "health.*", "dropzone.* (read-only)", "payload.* (monitor only)", "sit.*", "route/4D plan", "energy"],
+      "outputs": ["fms.*", "guidance.*", "land.*", "failsafe.* requests"],
+      "requirements": ["SWR-FMS-001", "SWR-FMS-002", "SWR-FMS-003", "SWR-FMS-004", "SWR-GNC-001", "SWR-GNC-002", "SWR-GNC-003", "SYS-FMS-001", "SYS-FMS-007", "SAF-003", "SAF-004", "SAF-008", "SAF-009"]
+    },
+    {
       "id": "UoP-GNC",
       "partition": "P_GNC",
       "profile": "safety_critical",
-      "responsibility": "Guidance/control, envelope protection and actuator output within the FCC safety gate",
-      "inputs": ["nav.*", "fms.*", "aut.*", "failsafe.*", "health.*"],
+      "responsibility": "Control laws, hybrid transition, envelope protection, control allocation and actuator command within the FCC safety gate; consumes flight-manager commands read-only",
+      "inputs": ["nav.*", "fms.*", "guidance.*", "aut.*", "failsafe.*", "health.*"],
       "outputs": ["gnc.*", "IF-ACT"],
       "requirements": ["SWR-GNC-001", "SWR-GNC-002", "SWR-FMS-002"]
     },

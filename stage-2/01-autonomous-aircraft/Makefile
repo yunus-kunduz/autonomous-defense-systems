@@ -1,5 +1,5 @@
 # Stage 2 / Project 01 — Autonomous Hybrid VTOL Aircraft
-# Entry points for the P0-P5 baseline; expanded as phases are added.
+# Entry points for the P0-P6 baseline; expanded as phases are added.
 
 PYTHON ?= python3
 RUFF ?= ruff
@@ -9,8 +9,9 @@ TOOLCHAIN_DIR := 11-configuration-and-toolchain
 P3_DIR := 03-flight-dynamics-and-aerodynamics
 P4_DIR := 04-environment-and-sensors
 P5_DIR := 05-estimation-and-sensor-fusion
+P6_DIR := 06-guidance-navigation-control
 
-.PHONY: check-toolchain validate lint typecheck test check p3-evidence p4-evidence p5-evidence p5-octave p5-dialect
+.PHONY: check-toolchain validate lint typecheck test check p3-evidence p4-evidence p5-evidence p5-octave p5-dialect p6-evidence p6-octave
 
 check-toolchain:
 	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/check_toolchain.py \
@@ -22,17 +23,18 @@ validate:
 	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/validate_architecture.py
 
 lint:
-	$(RUFF) check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR)
-	$(RUFF) format --check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR)
+	$(RUFF) check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR) $(P6_DIR)
+	$(RUFF) format --check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR) $(P6_DIR)
 
 typecheck:
 	$(MYPY) --strict $(TOOLCHAIN_DIR)/scripts $(TOOLCHAIN_DIR)/tests
 	$(MYPY) --strict $(P3_DIR)/src $(P3_DIR)/tests $(P3_DIR)/scripts
 	$(MYPY) --strict $(P4_DIR)/src $(P4_DIR)/tests $(P4_DIR)/scripts
 	$(MYPY) --strict $(P5_DIR)/src $(P5_DIR)/tests $(P5_DIR)/scripts
+	$(MYPY) --strict $(P6_DIR)/src $(P6_DIR)/tests $(P6_DIR)/scripts
 
 test:
-	$(PYTHON) -m pytest $(TOOLCHAIN_DIR)/tests $(P3_DIR)/tests $(P4_DIR)/tests $(P5_DIR)/tests -q
+	$(PYTHON) -m pytest $(TOOLCHAIN_DIR)/tests $(P3_DIR)/tests $(P4_DIR)/tests $(P5_DIR)/tests $(P6_DIR)/tests -q
 
 p3-evidence:
 	$(PYTHON) $(P3_DIR)/scripts/run_p3_analysis.py
@@ -48,5 +50,11 @@ p5-octave:
 
 p5-dialect:
 	$(PYTHON) $(P5_DIR)/scripts/generate_mavlink_dialect.py
+
+p6-evidence:
+	$(PYTHON) $(P6_DIR)/scripts/run_p6_analysis.py
+
+p6-octave:
+	$(OCTAVE) --no-gui --quiet $(P6_DIR)/matlab/run_p6_octave.m > 12-results-and-evidence/p6/p6_octave_results.md
 
 check: lint typecheck validate test

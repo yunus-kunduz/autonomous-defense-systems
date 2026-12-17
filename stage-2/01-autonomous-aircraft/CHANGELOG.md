@@ -2,6 +2,27 @@
 
 All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
 
+## [Unreleased] — P6 GNC/FMS closed-loop, safety, transition, and landing baseline — 2026-12-17
+
+### Added
+
+- P6 Python package `gnc_fms` (`06-guidance-navigation-control`, distribution `hybrid-vtol-p6 0.1.0`): `RouteGuidance` with leg/cross-track/heading/ETA calculations and latched mission completion; `FlightEnvelope`/`EnvelopeProtector` clamps and corridor flags; `WingController`/`HoverController`/`ControlAllocator` with surface/virtual-moment split and saturation flags; `EnergyManager` reserve/wind/density/RTB/divert policy; `GeofenceMonitor` predictive containment; `DAAManager` CPA/alert/resolution/terrain-clearance logic; `TransitionManager` nominal/abort/safe-recovery; `LandingManager` alignment/glide-slope/precision-lock/go-around/divert/touchdown telemetry; and `FlightManager` safety-priority composition.
+- P6 read-only P4/P5 adapters (`health_gate`, `nav_from_p5`, `landing_site_from_p4`, `payload_monitor_view`) with explicit `monitor_only=True`; P6 exports no cargo-release command and contains no weapon/effector/targeting path.
+- P6 closed-loop simulation reusing the P3 nonlinear 6-DOF plant/`rk4_step`, deterministic wind/gust/intruder scripts, 13-scenario catalogue and metrics/events; 51,367 total steps, all configured checks pass, 0 geofence breaches, nominal/crosswind/traffic routes complete.
+- P6 evidence under `12-results-and-evidence/p6/`: `p6_results.md`, `p6_summary.json` (source SHA-256, tool versions, worked calculations), `p6_scenario_matrix.csv`, `p6_events.jsonl`, four plots (`p6_route_tracking.png`, `p6_safety_managers.png`, `p6_transition_landing.png`, `p6_control_allocation.png`), and GNU Octave 8.4.0 execution of MATLAB-compatible `matlab/run_p6_octave.m` (`p6_octave_results.md/json`).
+- P6 tests (`06-guidance-navigation-control/tests`): guidance/envelope, control/allocation, safety/transition/landing, adapters/safety-boundary, closed-loop scenario checks, and Octave/Python cross-check; 33 pytest tests pass, Ruff/strict mypy clean.
+- FACE register extended with `UoP-FLIGHT-MGR` and updated `UoP-GNC` guidance/control responsibilities; DO-178C evidence matrix extended with P6 closed-loop/test/Octave/provenance rows; Makefile `p6-evidence`/`p6-octave`, Stage 2 CI P6 evidence job, README/roadmap/acceptance/risk/evidence index updates; new RISK-022 for reference-model actuator/rate-limit/saturation limitations.
+
+### Changed
+
+- P6 resumes mission completion latch, wind crab compensation, 0.5 m/s transition airspeed-high tolerance, 120 m waypoint radius, `eta > 0.60` transition corridor checks, and 25 m DAA vertical separation baseline; safety/health/navigation overrides take priority over mission tracking.
+- P5 FACE register test updated to 10 UoPs to cover the P6 `UoP-FLIGHT-MGR` extension.
+
+### Safety
+
+- P6 consumes P4/P5 health, drop-zone, payload-monitor, and navigation status read-only; it adds no second cargo-release path and preserves the single FCC-local ADR-0002 fail-closed cargo-release gate.
+- Named limitations recorded: native MATLAB/Simulink not executed locally (Octave `.m` cross-check only), ROS 2 runtime and certified ARINC 653/DO-178C toolchains not executed, simplified actuator dynamics/rate limits and frequent reference surface saturation (RISK-022), P5 PF/IMU-bias and simulation-only assumptions (RISK-020/RISK-021); no hardware/HIL/flight-test/certification claim.
+
 ## [Unreleased] — P5 estimation, standards profiles, and toolchain evidence — 2026-12-17
 
 ### Added
