@@ -4,7 +4,8 @@
   "notes": [
     "This register uses FACE Unit of Portability (UoP) and typed-port concepts as the project architecture baseline.",
     "FACE profile assignment and FACE conformance testing are supplier/industry-partner decisions and are not claimed here.",
-    "No weapon/effector/SMS/LAR/targeting/firing interface exists; the only release output is the dedicated civil cargo-release gate under ADR-0002."
+    "No weapon/effector/SMS/LAR/targeting/firing interface exists; the only release output is the dedicated civil cargo-release gate under ADR-0002.",
+    "P7 UoP-AUTONOMY consumes P6 FMS/landing/transition/failsafe status read-only and emits no cargo-release command."
   ],
   "profiles": {
     "safety_critical": "FACE safety-critical profile target for FCC UoPs (placeholder, not certified)",
@@ -55,6 +56,15 @@
       "inputs": ["nav.*", "fms.*", "guidance.*", "aut.*", "failsafe.*", "health.*"],
       "outputs": ["gnc.*", "IF-ACT"],
       "requirements": ["SWR-GNC-001", "SWR-GNC-002", "SWR-FMS-002"]
+    },
+    {
+      "id": "UoP-AUTONOMY",
+      "partition": "P_GNC",
+      "profile": "safety_critical",
+      "responsibility": "P7 mission/authority/failsafe/manual-safety/HMI supervision: phase and civil task priority, HITL/HOTL approvals/countdown/takeover/reclaim, invalid-safe latch, deterministic failsafe arbitration and datalink-loss backup plan, command validation, termination latch/ground reset, critical-preserving HMI alerts; consumes P6 FMS/landing/transition/failsafe status read-only and emits no cargo-release command",
+      "inputs": ["fms.* (read-only)", "land.* (read-only)", "failsafe.p6_status (read-only)", "nav.*", "health.*", "datalink.*", "mission plan", "operator commands", "civil fleet status"],
+      "outputs": ["mission.*", "aut.*", "failsafe.* requests", "manual_safety.*", "hmi.frame"],
+      "requirements": ["SWR-AUT-001", "SWR-AUT-002", "SWR-MAN-001", "SWR-HMI-001", "SWR-HMI-002", "SWR-FMS-005", "SYS-AUT-001", "SYS-AUT-002", "SYS-AUT-003", "SYS-AUT-004", "SAF-005", "SAF-006"]
     },
     {
       "id": "UoP-PAYLOAD",

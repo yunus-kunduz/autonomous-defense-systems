@@ -2,6 +2,34 @@
 
 All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
 
+## [Unreleased] — P7 mission autonomy, authority, failsafe, and operator HMI baseline — 2026-12-17
+
+### Added
+
+- P7 Python package `mission_autonomy` (`07-mission-autonomy-and-failsafe`, distribution `hybrid-vtol-p7 0.1.0`): `MissionManager`, `AuthorityManager`, `FailsafeManager`, `ManualSafetyManager`, `HmiManager`, `MissionAutonomySystem`, and shared models/events.
+- P7 fail-closed read-only `p6_status_view` adapter consuming P6 `FmsCommand`/landing/transition/energy/geofence/DAA/failsafe status; missing/malformed/non-finite status becomes `valid=False` and never produces a command. P7 exports no cargo-release command and contains no weapon/effector/targeting path.
+- P7 deterministic policies: link-health score (`0.6*age_score + 0.25*packet_ok + 0.15*auth_ok`), all-trigger failsafe arbitration (`TERMINATE 1` ... `HOLD 7`, unknown trigger conservatively `EMERGENCY_LAND`), phase-dependent datalink-loss backup plan with safe target fallback, HITL/HOTL approval/countdown/default action, takeover/reclaim, invalid-safe latch, command authentication/freshness/role/nonce/timestamp and two-action/three-second limits, deterministic termination actuator safing with authorised on-ground reset, critical-preserving alert prioritisation, noncritical cap (8) and display-latency model (`120 + 8 ms/alert`, max `200 ms`), and civil-only mission task rotation/allocation plus civil fleet sharing.
+- P7 14-scenario deterministic catalogue and simulator: `mission_nominal`, `hitl_approval_approved`, `hitl_countdown_expired`, `authority_transfer_reclaim`, `authority_invalid_failsafe`, `datalink_loss_rtb`, `datalink_loss_energy_low`, `energy_emergency_land`, `weather_geofence_priority`, `daa_avoid_bvlos`, `landing_go_around`, `manual_takeover_termination`, `fleet_sharing_civil_standalone`, `hmi_benchmark_alerts`; **14/14 pass**, **176 steps**, **216 events**.
+- P7 evidence under `12-results-and-evidence/p7/`: `p7_results.md`, `p7_summary.json` (source SHA-256, tool versions, worked calculations, checks), `p7_scenario_matrix.csv`, `p7_events.jsonl`, four plots (`p7_authority_timeline.png`, `p7_failsafe_arbitration.png`, `p7_mission_fleet.png`, `p7_hmi_benchmark.png`), and GNU Octave 8.4.0 execution of MATLAB-compatible `matlab/run_p7_octave.m` (`p7_octave_results.md/json`).
+- P7 tests (`07-mission-autonomy-and-failsafe/tests`): mission/authority/adapters/core, failsafe/manual safety, HMI/command boundary, deterministic scenarios, and Octave/Python cross-check; **28 pytest tests pass**, Ruff check clean, strict mypy clean (17 source files).
+- FACE register extended with `UoP-AUTONOMY` (read-only P6 status, authority/failsafe/manual-safety/HMI supervision, no cargo-release command); DO-178C evidence matrix extended with P7 simulation/test/Octave/provenance rows; Makefile `p7-evidence`/`p7-octave`, Stage 2 CI P7 evidence job, README/roadmap/acceptance/risk/evidence indices updates; new RISK-023 for scripted HMI/external-bridge/non-integrated-adapter limitations.
+
+### Changed
+
+- P7 mission task priority selection and approved rotation/re-ranking filter to `CIVIL_TASK_KINDS`, so non-civil task kinds cannot enter active civil task priority lists.
+- FACE register test updated to 11 UoPs to cover the P7 `UoP-AUTONOMY` extension.
+
+### Verification
+
+- Deterministic scenario highlights: datalink loss at 3.5 s selects RTB to `HOME-PAD`; geofence `CONTAINMENT` priority 4 outranks weather RTB priority 6; `EMERGENCY_LAND` priority 2 outranks RTB; expired 4 s countdown executes RTB; BVLOS DAA executes `DAA_AVOID` priority 3; invalid authority enters `INVALID_SAFE`/HOLD and recovers only by explicit takeover; termination latch rejects bad reset and clears only on authorised on-ground reset; HMI benchmark max 2 actions / 2.9 s and latency 120–200 ms with critical alerts preserved.
+- GNU Octave numeric cross-check: link sample score `0.695` (`age_score 0.6`), lost score `0.1925`; arbitration selects `DAA_AVOID` priority `3` among 4 triggers; countdown remaining `0.5 s`, expiry action RTB, invalid-site fallback HOLD; latency `120, 144, 184, 200 ms`; energy critical `EMERGENCY_LAND`; matches Python reference in automated test.
+- Native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains remain unexecuted; HMI benchmark is scripted (not a human-factors trial); external bridges are not integrated into P7 evidence. No certification, hardware, HIL/Iron Bird, flight-test, or release-authorization claim.
+
+### Safety
+
+- P7 consumes P6 status read-only through a fail-closed adapter; it adds no cargo-release command, second release path, weapon/effector path, or autonomous targeting/engagement interface; the single FCC-local ADR-0002 cargo-release gate remains in P3.
+- Named limitations recorded as RISK-023 and RISK-021: deterministic supervision reference only, scripted HMI workload/latency, non-integrated MAVLink/ROS 2 bridges, no human-factors or avionics-display measurement, and unexecuted native/certified toolchains.
+
 ## [Unreleased] — P6 GNC/FMS closed-loop, safety, transition, and landing baseline — 2026-12-17
 
 ### Added

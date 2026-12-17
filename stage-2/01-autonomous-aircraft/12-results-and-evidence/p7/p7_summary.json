@@ -1,0 +1,932 @@
+{
+  "phase": "P7",
+  "schema": "p7-evidence-v1",
+  "generated_utc": "2026-12-17T12:00:54.798061+00:00",
+  "source_sha256": "1194d862515312cd3a8de6dfac64bc2f03cde7411741c1c33494e4a67a4d661b",
+  "versions": {
+    "python": "3.12.3",
+    "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+    "package": "0.1.0",
+    "matplotlib": "3.11.2",
+    "pytest": "9.2.0",
+    "mypy": "2.5.0",
+    "ruff": "0.17.7",
+    "octave": "GNU Octave, version 8.4.0"
+  },
+  "safety_boundary": {
+    "read_only_inputs": [
+      "P6 FMS/landing/transition/safety status via fail-closed adapter"
+    ],
+    "single_cargo_release_gate": "P3 FCC-local ADR-0002 fail-closed gate",
+    "cargo_release_command_in_p7": false,
+    "weapon_effector_targeting_path": false,
+    "payload_display_monitor_only": true,
+    "human_supervision_required": true,
+    "conformity_claim": false
+  },
+  "configuration": {
+    "authority": {
+      "initial_mode": "HITL",
+      "approval_list": [
+        "DIVERT",
+        "LAND_PREAPPROVED",
+        "MISSION_TASK_CHANGE",
+        "RTB"
+      ],
+      "countdown_s": 12.0,
+      "default_action": "HOLD",
+      "policy": {
+        "max_actions": 2,
+        "max_elapsed_s": 3.0,
+        "max_age_s": 2.0,
+        "require_nonce": true,
+        "operator_roles": [
+          "OPERATOR",
+          "TEST_CONDUCTOR"
+        ],
+        "reset_roles": [
+          "OPERATOR",
+          "TEST_CONDUCTOR",
+          "MAINTENANCE"
+        ]
+      }
+    },
+    "failsafe": {
+      "grace_s": 0.5,
+      "age_limit_s": 3.0,
+      "score_limit": 0.35,
+      "age_weight": 0.6,
+      "packet_weight": 0.25,
+      "auth_weight": 0.15,
+      "early_return_margin_m": 500.0,
+      "critical_energy_fraction": 0.1,
+      "min_nav_confidence": 0.6,
+      "max_nav_uncertainty_m": 3.0
+    },
+    "hmi": {
+      "max_latency_ms": 200.0,
+      "base_latency_ms": 120.0,
+      "per_alert_ms": 8.0,
+      "max_noncritical_alerts": 8
+    },
+    "manual_policy": {
+      "max_actions": 2,
+      "max_elapsed_s": 3.0,
+      "max_age_s": 2.0,
+      "require_nonce": true,
+      "operator_roles": [
+        "OPERATOR",
+        "TEST_CONDUCTOR"
+      ],
+      "reset_roles": [
+        "OPERATOR",
+        "TEST_CONDUCTOR",
+        "MAINTENANCE"
+      ]
+    }
+  },
+  "calculations": {
+    "link_health_formula": "age_score=clamp(1-max(age-grace,0)/(age_limit-grace),0,1); score=0.6*age_score+0.25*packet_ok+0.15*auth_ok; link_ok=valid and age<=age_limit and score>=score_limit",
+    "link_health_parameters": {
+      "grace_s": 0.5,
+      "age_limit_s": 3.0,
+      "score_limit": 0.35,
+      "age_weight": 0.6,
+      "packet_weight": 0.25,
+      "auth_weight": 0.15,
+      "early_return_margin_m": 500.0,
+      "critical_energy_fraction": 0.1,
+      "min_nav_confidence": 0.6,
+      "max_nav_uncertainty_m": 3.0
+    },
+    "link_health_sample": {
+      "age_s": 1.5,
+      "packet_ok_rate": 0.8,
+      "auth_ok_rate": 0.9,
+      "valid": true,
+      "age_score": 0.6,
+      "score": 0.695,
+      "link_ok": true
+    },
+    "link_health_lost_sample": {
+      "age_s": 3.6,
+      "packet_ok_rate": 0.2,
+      "auth_ok_rate": 0.95,
+      "valid": true,
+      "age_score": 0.0,
+      "score": 0.1925,
+      "link_ok": false
+    },
+    "link_health_invalid_sample": {
+      "age_s": 0.0,
+      "packet_ok_rate": 1.0,
+      "auth_ok_rate": 1.0,
+      "valid": false,
+      "age_score": 0.0,
+      "score": 0.0,
+      "link_ok": false
+    },
+    "failsafe_priority_map": {
+      "NONE": 9,
+      "HOLD": 7,
+      "RTB": 6,
+      "DIVERT": 5,
+      "LAND_PREAPPROVED": 5,
+      "GO_AROUND": 5,
+      "CONTAINMENT": 4,
+      "DAA_AVOID": 3,
+      "EMERGENCY_LAND": 2,
+      "TERMINATE": 1
+    },
+    "failsafe_arbitration": {
+      "formula": "selected = min(active triggers by (priority, source order, action, reason))",
+      "active_triggers": [
+        {
+          "action": "CONTAINMENT",
+          "priority": 4,
+          "source": "GEOFENCE",
+          "reason": "GEOFENCE_WARNING",
+          "site_id": ""
+        },
+        {
+          "action": "RTB",
+          "priority": 6,
+          "source": "WEATHER",
+          "reason": "WEATHER_LIMIT",
+          "site_id": ""
+        }
+      ],
+      "selected_action": "CONTAINMENT",
+      "selected_priority": 4,
+      "selected_source": "GEOFENCE"
+    },
+    "approval_countdown": {
+      "formula": "deadline = request_time + countdown; remaining = max(deadline - t,0); at t >= deadline execute default_action; invalid site target falls back to HOLD",
+      "countdown_s": 2.0,
+      "deadline_s": 2.5,
+      "state_after_request": "APPROVAL_PENDING",
+      "countdown_at_request_s": 2.0,
+      "expired_at_s": 2.5,
+      "expired_action": "LAND_PREAPPROVED",
+      "site_fallback_flags": [
+        "COUNTDOWN_EXPIRED",
+        "DEFAULT_ACTION_EXECUTED"
+      ],
+      "four_second_remaining_at_5_5_s": 0.5,
+      "four_second_expired_at_6_s": {
+        "executed_action": "RTB",
+        "state": "HITL_READY",
+        "flags": [
+          "COUNTDOWN_EXPIRED",
+          "DEFAULT_ACTION_EXECUTED"
+        ]
+      }
+    },
+    "hmi_latency_formula": "min(200, 120 + 8 * visible_alerts); critical alerts never suppressed; noncritical visible <= 8",
+    "hmi_latency_ms_by_visible_count": {
+      "0": 120.0,
+      "3": 144.0,
+      "8": 184.0,
+      "12": 200.0,
+      "16": 200.0
+    },
+    "hmi_config": {
+      "max_latency_ms": 200.0,
+      "base_latency_ms": 120.0,
+      "per_alert_ms": 8.0,
+      "max_noncritical_alerts": 8
+    },
+    "mission_priority": {
+      "formula": "enabled tasks for phase sorted by (priority, task_id); resources allocated to active task required sensors first",
+      "final_active_task": "RELAY-1",
+      "priority_list": [
+        "RELAY-1",
+        "SURVEY-HIGH",
+        "IMAGERY-1"
+      ],
+      "sensor_allocation": [
+        [
+          "CAM-1",
+          "RELAY-1"
+        ],
+        [
+          "LID-1",
+          "UNALLOCATED"
+        ],
+        [
+          "RAD-1",
+          "RELAY-1"
+        ],
+        [
+          "CAM-2",
+          "UNALLOCATED"
+        ]
+      ],
+      "allocation_valid": true,
+      "rotate_formula": "approved task change cyclically rotates active-phase task order and re-ranks priorities 1..n"
+    },
+    "energy_thresholds": {
+      "formula": "critical if fraction<=0.10 or margin<=0; early RTB if p6 action RTB/status RTB_REQUIRED or margin<=500 m",
+      "critical_fraction": 0.1,
+      "early_return_margin_m": 500.0,
+      "emergency_scenario_action": "EMERGENCY_LAND",
+      "emergency_scenario_site": "EMERG-SAFE-1"
+    },
+    "daa_authority": {
+      "vlos_clear": "MONITOR",
+      "vlos_conflict": "OPERATOR_APPROVAL_REQUIRED_VLOS",
+      "bvlos_conflict_scenario": "AUTONOMOUS_AVOID_BVLOS",
+      "note": "separation recommendation/manoeuvre authority only; no targeting or engagement path"
+    },
+    "authority_defaults": {
+      "initial_mode": "HITL",
+      "approval_list": [
+        "DIVERT",
+        "LAND_PREAPPROVED",
+        "MISSION_TASK_CHANGE",
+        "RTB"
+      ],
+      "countdown_s": 12.0,
+      "default_action": "HOLD",
+      "policy": {
+        "max_actions": 2,
+        "max_elapsed_s": 3.0,
+        "max_age_s": 2.0,
+        "require_nonce": true,
+        "operator_roles": [
+          "OPERATOR",
+          "TEST_CONDUCTOR"
+        ],
+        "reset_roles": [
+          "OPERATOR",
+          "TEST_CONDUCTOR",
+          "MAINTENANCE"
+        ]
+      }
+    },
+    "failsafe_config": {
+      "grace_s": 0.5,
+      "age_limit_s": 3.0,
+      "score_limit": 0.35,
+      "age_weight": 0.6,
+      "packet_weight": 0.25,
+      "auth_weight": 0.15,
+      "early_return_margin_m": 500.0,
+      "critical_energy_fraction": 0.1,
+      "min_nav_confidence": 0.6,
+      "max_nav_uncertainty_m": 3.0
+    },
+    "manual_policy": {
+      "max_actions": 2,
+      "max_elapsed_s": 3.0,
+      "max_age_s": 2.0,
+      "require_nonce": true,
+      "operator_roles": [
+        "OPERATOR",
+        "TEST_CONDUCTOR"
+      ],
+      "reset_roles": [
+        "OPERATOR",
+        "TEST_CONDUCTOR",
+        "MAINTENANCE"
+      ]
+    }
+  },
+  "scenario_count": 14,
+  "scenario_table": [
+    {
+      "scenario": "mission_nominal",
+      "kind": "mission",
+      "steps": 13,
+      "events": 10,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "hitl_approval_approved",
+      "kind": "authority",
+      "steps": 11,
+      "events": 17,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "hitl_countdown_expired",
+      "kind": "authority",
+      "steps": 15,
+      "events": 16,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "authority_transfer_reclaim",
+      "kind": "authority",
+      "steps": 11,
+      "events": 22,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "authority_invalid_failsafe",
+      "kind": "authority",
+      "steps": 13,
+      "events": 24,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "datalink_loss_rtb",
+      "kind": "failsafe",
+      "steps": 13,
+      "events": 13,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "datalink_loss_energy_low",
+      "kind": "failsafe",
+      "steps": 11,
+      "events": 7,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "energy_emergency_land",
+      "kind": "failsafe",
+      "steps": 9,
+      "events": 6,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "weather_geofence_priority",
+      "kind": "failsafe",
+      "steps": 9,
+      "events": 6,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "daa_avoid_bvlos",
+      "kind": "failsafe",
+      "steps": 7,
+      "events": 6,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "landing_go_around",
+      "kind": "failsafe",
+      "steps": 9,
+      "events": 6,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "manual_takeover_termination",
+      "kind": "manual",
+      "steps": 13,
+      "events": 26,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "fleet_sharing_civil_standalone",
+      "kind": "fleet",
+      "steps": 13,
+      "events": 14,
+      "all_checks_pass": true
+    },
+    {
+      "scenario": "hmi_benchmark_alerts",
+      "kind": "hmi",
+      "steps": 29,
+      "events": 43,
+      "all_checks_pass": true
+    }
+  ],
+  "scenarios": {
+    "mission_nominal": {
+      "name": "mission_nominal",
+      "description": "Nominal phase progression, priority task ordering, sensor allocation, and civil fleet sharing.",
+      "kind": "mission",
+      "seed": 20261217,
+      "duration_s": 6.0,
+      "dt_s": 0.5,
+      "steps": 13,
+      "events": 10,
+      "metrics": {
+        "phase_sequence": "[\"PREFLIGHT\", \"TAKEOFF\", \"CRUISE\", \"MISSION\"]",
+        "authority_states": "[\"HOTL_ACTIVE\"]",
+        "fleet_status_sequence": "[\"NOMINAL\"]",
+        "final_active_task": "RELAY-1",
+        "priority_list": "[\"RELAY-1\", \"SURVEY-HIGH\", \"IMAGERY-1\"]",
+        "sensor_allocation": "CAM-1:RELAY-1,LID-1:UNALLOCATED,RAD-1:RELAY-1,CAM-2:UNALLOCATED",
+        "allocation_valid": true,
+        "final_fleet_status": "NOMINAL",
+        "final_standalone": false,
+        "failsafe_active_steps": 0,
+        "final_alert_count": 0,
+        "checks.phase_sequence_present": true,
+        "checks.hotl_initialized": true,
+        "checks.no_failsafe": true,
+        "checks.final_phase_mission": true,
+        "checks.active_task_relay": true,
+        "checks.priority_order_ok": true,
+        "checks.sensor_allocation_ok": true,
+        "checks.allocation_valid": true,
+        "checks.fleet_nominal": true,
+        "checks.not_standalone": true,
+        "checks.no_operator_alerts": true,
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 10
+      }
+    },
+    "hitl_approval_approved": {
+      "name": "hitl_approval_approved",
+      "description": "HITL RTB request enters APPROVAL_PENDING and executes on authenticated approval within countdown.",
+      "kind": "authority",
+      "seed": 20261217,
+      "duration_s": 5.0,
+      "dt_s": 0.5,
+      "steps": 11,
+      "events": 17,
+      "metrics": {
+        "pending_steps": 2,
+        "countdown_at_2_5_s": 11.5,
+        "request_display_confirmation": "CONFIRMED:REQUEST_ACTION:APPROVAL_PENDING:APR-0001",
+        "approve_display_confirmation": "CONFIRMED:APPROVE:RTB",
+        "final_authority_state": "HITL_READY",
+        "final_executed_action": "RTB",
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "OPERATOR",
+        "final_phase": "RTB",
+        "checks.request_pending": true,
+        "checks.approval_id_assigned": true,
+        "checks.request_confirmation_shown": true,
+        "checks.countdown_decreases": true,
+        "checks.approve_accepted": true,
+        "checks.approve_confirmation_shown": true,
+        "checks.approved_once": true,
+        "checks.final_hitl_ready": true,
+        "checks.rtb_failsafe_active": true,
+        "checks.final_phase_rtb": true,
+        "checks.approval_cleared": true,
+        "all_checks_pass": true,
+        "steps": 11,
+        "event_count": 17
+      }
+    },
+    "hitl_countdown_expired": {
+      "name": "hitl_countdown_expired",
+      "description": "Unanswered HITL approval countdown expires and executes the declared RTB default action.",
+      "kind": "authority",
+      "seed": 20261217,
+      "duration_s": 7.0,
+      "dt_s": 0.5,
+      "steps": 15,
+      "events": 16,
+      "metrics": {
+        "pending_steps": 8,
+        "countdown_at_request_s": 4.0,
+        "countdown_before_expiry_s": 0.5,
+        "expiry_time_s": 6.0,
+        "expired_default_action": "RTB",
+        "final_executed_action": "RTB",
+        "final_authority_state": "HITL_READY",
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "OPERATOR",
+        "final_phase": "RTB",
+        "checks.request_pending": true,
+        "checks.full_countdown_at_request": true,
+        "checks.half_second_before_expiry": true,
+        "checks.expiry_flag": true,
+        "checks.expiry_default_action_executed": true,
+        "checks.expiry_returns_hitl_ready": true,
+        "checks.operator_directive_rtb": true,
+        "checks.final_phase_rtb": true,
+        "checks.approval_cleared": true,
+        "all_checks_pass": true,
+        "steps": 15,
+        "event_count": 16
+      }
+    },
+    "authority_transfer_reclaim": {
+      "name": "authority_transfer_reclaim",
+      "description": "Operator takeover cancels approval, blocks commands, and explicit HOTL reclaim restores autonomous task change.",
+      "kind": "authority",
+      "seed": 20261217,
+      "duration_s": 5.0,
+      "dt_s": 0.5,
+      "steps": 11,
+      "events": 22,
+      "metrics": {
+        "initial_approval_id": "APR-0001",
+        "takeover_state": "MANUAL_TAKEOVER",
+        "takeover_display_confirmation": "CONFIRMED:TAKEOVER:TAKEOVER",
+        "rtb_while_manual_reason": "INVALID_STATE_FOR_COMMAND",
+        "reclaim_state": "HOTL_ACTIVE",
+        "reclaim_transfer_state": "GRANTED",
+        "reclaim_display_confirmation": "CONFIRMED:RECLAIM:RECLAIM",
+        "task_change_display_confirmation": "CONFIRMED:REQUEST_ACTION:MISSION_TASK_CHANGE",
+        "final_active_task": "TASK-B",
+        "final_authority_state": "HOTL_ACTIVE",
+        "final_manual_active": false,
+        "checks.initial_pending": true,
+        "checks.takeover_manual": true,
+        "checks.takeover_cancelled_pending": true,
+        "checks.manual_blocks_rtb": true,
+        "checks.reclaim_granted": true,
+        "checks.hotl_executes_without_approval": true,
+        "checks.task_rotated": true,
+        "checks.final_hotl_active": true,
+        "checks.final_manual_released": true,
+        "checks.no_failsafe": true,
+        "all_checks_pass": true,
+        "steps": 11,
+        "event_count": 22
+      }
+    },
+    "authority_invalid_failsafe": {
+      "name": "authority_invalid_failsafe",
+      "description": "Invalid authority enters INVALID_SAFE, blocks commands, triggers HOLD, and requires explicit takeover.",
+      "kind": "authority",
+      "seed": 20261217,
+      "duration_s": 6.0,
+      "dt_s": 0.5,
+      "steps": 13,
+      "events": 24,
+      "metrics": {
+        "invalid_state_steps": 6,
+        "hold_during_invalid_steps": 6,
+        "invalid_state_entered_at_s": 2.0,
+        "rejected_command_reason": "INVALID_STATE_FOR_COMMAND",
+        "final_authority_state": "MANUAL_TAKEOVER",
+        "final_authority_holder": "FCC_MANUAL",
+        "final_failsafe_action": "NONE",
+        "final_phase": "MISSION",
+        "checks.pending_before_invalid": true,
+        "checks.invalid_safe_entered": true,
+        "checks.approval_cancelled": true,
+        "checks.failsafe_hold_during_invalid": true,
+        "checks.mission_hold_override": true,
+        "checks.rtb_request_rejected_while_invalid": true,
+        "checks.stays_invalid_until_explicit_takeover": true,
+        "checks.takeover_recovers": true,
+        "checks.final_authority_manual": true,
+        "checks.no_failsafe_after_takeover": true,
+        "checks.final_phase_mission": true,
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 24
+      }
+    },
+    "datalink_loss_rtb": {
+      "name": "datalink_loss_rtb",
+      "description": "Freshness/packet/auth link-health score decays across thresholds and triggers RTB to HOME-PAD.",
+      "kind": "failsafe",
+      "seed": 20261217,
+      "duration_s": 6.0,
+      "dt_s": 0.5,
+      "steps": 13,
+      "events": 13,
+      "metrics": {
+        "first_link_loss_time_s": 3.5,
+        "link_score_at_loss": 0.2675,
+        "final_link_score": 0.1925,
+        "final_link_age_s": 3.6,
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "DATALINK",
+        "backup_site": "HOME-PAD",
+        "final_phase": "RTB",
+        "checks.link_healthy_initially": true,
+        "checks.link_lost": true,
+        "checks.age_limit_exceeded_final": true,
+        "checks.first_loss_at_3_5": true,
+        "checks.failsafe_rtb": true,
+        "checks.trigger_datalink": true,
+        "checks.trigger_reason_age": true,
+        "checks.backup_site_home": true,
+        "checks.final_phase_rtb": true,
+        "checks.alerts_include_link_loss": true,
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 13
+      }
+    },
+    "datalink_loss_energy_low": {
+      "name": "datalink_loss_energy_low",
+      "description": "Energy early-return and datalink-loss RTB triggers coexist; all triggers logged and energy source selected.",
+      "kind": "failsafe",
+      "seed": 20261217,
+      "duration_s": 5.0,
+      "dt_s": 0.5,
+      "steps": 11,
+      "events": 7,
+      "metrics": {
+        "dual_trigger_steps": 7,
+        "final_energy_margin_m": 300.0,
+        "final_trigger_sources": "[\"ENERGY\", \"DATALINK\"]",
+        "final_trigger_actions": "[\"RTB\", \"RTB\"]",
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "ENERGY",
+        "backup_site": "HOME-PAD",
+        "final_phase": "RTB",
+        "checks.energy_early_return_active": true,
+        "checks.datalink_loss_active": true,
+        "checks.dual_trigger_steps": true,
+        "checks.selected_energy_source": true,
+        "checks.selected_rtb_action": true,
+        "checks.backup_site_home": true,
+        "checks.not_emergency_land": true,
+        "checks.final_phase_rtb": true,
+        "checks.final_link_lost": true,
+        "all_checks_pass": true,
+        "steps": 11,
+        "event_count": 7
+      }
+    },
+    "energy_emergency_land": {
+      "name": "energy_emergency_land",
+      "description": "Critical energy reserve outranks early return and executes lowest-risk EMERGENCY_LAND at the emergency site.",
+      "kind": "failsafe",
+      "seed": 20261217,
+      "duration_s": 4.0,
+      "dt_s": 0.5,
+      "steps": 9,
+      "events": 6,
+      "metrics": {
+        "final_failsafe_action": "EMERGENCY_LAND",
+        "final_priority": 2,
+        "final_trigger_source": "ENERGY",
+        "backup_site": "EMERG-SAFE-1",
+        "trigger_actions": "[\"EMERGENCY_LAND\", \"RTB\"]",
+        "trigger_reasons": "[\"ENERGY_RESERVE_CRITICAL\", \"ENERGY_EARLY_RETURN\"]",
+        "final_phase": "EMERGENCY_LAND",
+        "critical_alert_count": 3,
+        "checks.priority_two_selected": true,
+        "checks.emergency_land_selected": true,
+        "checks.source_energy": true,
+        "checks.all_triggers_logged": true,
+        "checks.emergency_site_selected": true,
+        "checks.final_phase_emergency": true,
+        "checks.critical_alert_retained": true,
+        "checks.failed_safe_activated": true,
+        "all_checks_pass": true,
+        "steps": 9,
+        "event_count": 6
+      }
+    },
+    "weather_geofence_priority": {
+      "name": "weather_geofence_priority",
+      "description": "Geofence containment (priority 4) outranks weather RTB (priority 6); both triggers logged and mission suspended.",
+      "kind": "failsafe",
+      "seed": 20261217,
+      "duration_s": 4.0,
+      "dt_s": 0.5,
+      "steps": 9,
+      "events": 6,
+      "metrics": {
+        "final_failsafe_action": "CONTAINMENT",
+        "final_priority": 4,
+        "final_trigger_source": "GEOFENCE",
+        "trigger_count": 2,
+        "trigger_actions": "[\"CONTAINMENT\", \"RTB\"]",
+        "trigger_sources": "[\"GEOFENCE\", \"WEATHER\"]",
+        "backup_site": "HOME-PAD",
+        "final_mission_phase": "MISSION",
+        "final_active_task": "",
+        "checks.two_triggers_active": true,
+        "checks.geofence_and_weather_logged": true,
+        "checks.containment_wins": true,
+        "checks.weather_rtb_priority_six": true,
+        "checks.mission_suspended": true,
+        "checks.backup_site_home": true,
+        "checks.final_failsafe_active": true,
+        "all_checks_pass": true,
+        "steps": 9,
+        "event_count": 6
+      }
+    },
+    "daa_avoid_bvlos": {
+      "name": "daa_avoid_bvlos",
+      "description": "BVLOS traffic conflict executes DAA_AVOID with autonomous authority and separation recommendation only.",
+      "kind": "failsafe",
+      "seed": 20261217,
+      "duration_s": 3.0,
+      "dt_s": 0.5,
+      "steps": 7,
+      "events": 6,
+      "metrics": {
+        "final_failsafe_action": "DAA_AVOID",
+        "final_priority": 3,
+        "final_trigger_source": "DAA",
+        "daa_authority": "AUTONOMOUS_AVOID_BVLOS",
+        "daa_min_separation_m": 18.0,
+        "backup_site": "HOME-PAD",
+        "final_mission_phase": "MISSION",
+        "final_active_task": "",
+        "checks.daa_avoid_selected": true,
+        "checks.priority_three": true,
+        "checks.source_daa": true,
+        "checks.bvlos_autonomous_authority": true,
+        "checks.hmi_authority_matches": true,
+        "checks.min_separation_displayed": true,
+        "checks.mission_suspended": true,
+        "checks.backup_site_home": true,
+        "checks.alert_daa_warning": true,
+        "all_checks_pass": true,
+        "steps": 7,
+        "event_count": 6
+      }
+    },
+    "landing_go_around": {
+      "name": "landing_go_around",
+      "description": "Landing go-around criterion triggers GO_AROUND with recovery backup site and HMI landing status.",
+      "kind": "failsafe",
+      "seed": 20261217,
+      "duration_s": 4.0,
+      "dt_s": 0.5,
+      "steps": 9,
+      "events": 6,
+      "metrics": {
+        "final_failsafe_action": "GO_AROUND",
+        "final_priority": 5,
+        "final_trigger_source": "LANDING",
+        "backup_site": "HOME-PAD",
+        "final_mission_phase": "GO_AROUND",
+        "hmi_landing_status": "GO_AROUND",
+        "checks.go_around_selected": true,
+        "checks.priority_five": true,
+        "checks.source_landing": true,
+        "checks.landing_trigger_logged": true,
+        "checks.final_phase_go_around": true,
+        "checks.hmi_landing_status": true,
+        "checks.backup_site_home": true,
+        "all_checks_pass": true,
+        "steps": 9,
+        "event_count": 6
+      }
+    },
+    "manual_takeover_termination": {
+      "name": "manual_takeover_termination",
+      "description": "Physical takeover, validated termination with deterministic actuator safing, rejected bad reset, and authorised ground reset.",
+      "kind": "manual",
+      "seed": 20261217,
+      "duration_s": 6.0,
+      "dt_s": 0.5,
+      "steps": 13,
+      "events": 26,
+      "metrics": {
+        "latched_steps": 4,
+        "termination_safing_feedback": "TERMINATION_FEEDBACK_OK",
+        "bad_reset_flags": "[\"GROUND_RESET_REJECTED\", \"NOT_ON_GROUND\"]",
+        "good_reset_flags": "[\"GROUND_RESET_AUTHORIZED\"]",
+        "final_authority_state": "HITL_READY",
+        "final_manual_latched": false,
+        "final_failsafe_action": "NONE",
+        "final_phase": "MISSION",
+        "checks.physical_takeover": true,
+        "checks.takeover_holder_fcc_manual": true,
+        "checks.takeover_persists_after_switch_release": true,
+        "checks.termination_latched": true,
+        "checks.actuator_safing_deterministic": true,
+        "checks.termination_feedback": true,
+        "checks.termination_confirmation": true,
+        "checks.failsafe_terminate_active": true,
+        "checks.bad_reset_rejected": true,
+        "checks.good_reset_authorized": true,
+        "checks.termination_alert_was_critical": true,
+        "checks.final_authority_hitl": true,
+        "checks.final_failsafe_clear": true,
+        "checks.final_phase_mission": true,
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 26
+      }
+    },
+    "fleet_sharing_civil_standalone": {
+      "name": "fleet_sharing_civil_standalone",
+      "description": "Civil fleet sharing transitions NOMINAL -> DEGRADED with non-civil kind rejected -> UNAVAILABLE standalone without safety impact.",
+      "kind": "fleet",
+      "seed": 20261217,
+      "duration_s": 6.0,
+      "dt_s": 0.5,
+      "steps": 13,
+      "events": 14,
+      "metrics": {
+        "fleet_status_sequence": "[\"NOMINAL\", \"DEGRADED\", \"UNAVAILABLE\"]",
+        "rejected_kind_steps": 4,
+        "final_fleet_status": "UNAVAILABLE",
+        "final_standalone": true,
+        "final_peer_ids": "[]",
+        "final_active_task": "RELAY-1",
+        "final_phase": "MISSION",
+        "checks.status_sequence": true,
+        "checks.noncivil_kind_rejected": true,
+        "checks.final_standalone": true,
+        "checks.final_fleet_unavailable": true,
+        "checks.final_peers_empty": true,
+        "checks.mission_continues": true,
+        "checks.allocation_still_valid": true,
+        "checks.no_failsafe": true,
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 14
+      }
+    },
+    "hmi_benchmark_alerts": {
+      "name": "hmi_benchmark_alerts",
+      "description": "Scripted alert burst benchmark: critical preservation, noncritical cap, latency <=200 ms, and two-action/three-second commands.",
+      "kind": "hmi",
+      "seed": 20261217,
+      "duration_s": 2.8,
+      "dt_s": 0.1,
+      "steps": 29,
+      "events": 43,
+      "metrics": {
+        "max_display_latency_ms": 200.0,
+        "min_display_latency_ms": 120.0,
+        "max_alert_count": 24,
+        "max_visible_alerts": 13,
+        "max_dropped_alerts": 11,
+        "burst_peak_alert_count": 24,
+        "burst_peak_visible": 13,
+        "burst_peak_critical": 5,
+        "burst_peak_dropped": 11,
+        "acknowledged_critical_alert_count": 2,
+        "accepted_command_kinds": "REQUEST_ACTION,DENY,TAKEOVER,RECLAIM,TAKEOVER,RECLAIM,TERMINATE",
+        "max_command_actions": 2,
+        "max_command_elapsed_s": 2.9,
+        "final_display_confirmation": "",
+        "final_display_latency_ms": 144.0,
+        "final_alert_count": 3,
+        "checks.latency_bounded": true,
+        "checks.latency_formula_peak": true,
+        "checks.noncritical_suppressed_in_burst": true,
+        "checks.critical_alerts_never_suppressed": true,
+        "checks.burst_retains_max_noncritical": true,
+        "checks.all_burst_alerts_visible_within_frame": true,
+        "checks.operator_acknowledgement_applied": true,
+        "checks.corrected_command_sequence": true,
+        "checks.all_command_attempts_accepted": true,
+        "checks.two_action_limit": true,
+        "checks.three_second_limit": true,
+        "checks.final_terminated_latched": true,
+        "checks.final_critical_alert_present": true,
+        "all_checks_pass": true,
+        "steps": 29,
+        "event_count": 43
+      }
+    }
+  },
+  "totals": {
+    "scenarios": 14,
+    "steps": 176,
+    "events": 216
+  },
+  "octave_crosscheck": {
+    "link_age_score_sample": 0.6,
+    "link_score_sample": 0.6950000000000001,
+    "link_ok_sample": 1,
+    "link_age_score_lost": 0,
+    "link_score_lost": 0.1925,
+    "link_ok_lost": 0,
+    "link_invalid_score": 0,
+    "link_invalid_ok": 0,
+    "failsafe_selected_priority": 3,
+    "failsafe_selected_action": "DAA_AVOID",
+    "failsafe_selected_source": "DAA",
+    "failsafe_active_trigger_count": 4,
+    "failsafe_energy_outranks_datalink": 1,
+    "countdown_remaining_before_s": 0.5,
+    "countdown_expired_at_deadline": 1,
+    "countdown_default_action": "RTB",
+    "countdown_default_site_invalid": 1,
+    "countdown_fallback_action": "HOLD",
+    "hmi_latency_ms": [
+      120,
+      144,
+      184,
+      200
+    ],
+    "hmi_latency_with_critical_ms": 200,
+    "mission_priority_sorted": [
+      1,
+      2,
+      3
+    ],
+    "mission_active_task_rank": 1,
+    "mission_active_task_token": 3,
+    "mission_allocation_valid": 1,
+    "mission_priority_rank_88": 4,
+    "mission_priority_rank_66": 6,
+    "mission_priority_rank_22": 2,
+    "energy_warning_early_return": 1,
+    "energy_warning_critical": 0,
+    "energy_critical_emergency": 1,
+    "energy_critical_early_return": 1
+  },
+  "all_scenarios_pass": true,
+  "evidence_files": {
+    "results_md": "p7_results.md",
+    "summary_json": "p7_summary.json",
+    "scenario_matrix_csv": "p7_scenario_matrix.csv",
+    "events_jsonl": "p7_events.jsonl",
+    "authority_timeline_png": "p7_authority_timeline.png",
+    "failsafe_arbitration_png": "p7_failsafe_arbitration.png",
+    "mission_fleet_png": "p7_mission_fleet.png",
+    "hmi_benchmark_png": "p7_hmi_benchmark.png",
+    "octave_results_md": "p7_octave_results.md",
+    "octave_results_json": "p7_octave_results.json"
+  }
+}
