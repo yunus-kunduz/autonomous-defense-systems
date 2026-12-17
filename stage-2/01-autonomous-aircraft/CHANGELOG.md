@@ -2,6 +2,38 @@
 
 All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
 
+## [Unreleased] — P9 integration, MIL/SIL verification, and reduced-order Monte Carlo baseline — 2026-12-17
+
+### Added
+
+- P9 Python package `verification_validation` (`09-verification-and-validation`, distribution `hybrid-vtol-p9 0.1.0`): requirement-traceable test-card catalogue, P6/P7 MIL wrappers, P8 host SIL component harness, reduced-order Monte Carlo screening, AST boundary audit, and evidence generator.
+- **45 test cards** covering 48/48 P9-tracked requirement IDs: 28 MIL (13 P6 scenarios + 14 P7 scenarios + 1 Monte Carlo campaign), 4 SIL, 4 HIL, 5 Iron Bird, and 4 flight-test cards. HIL/Iron Bird/flight cards are explicitly `NOT_EXECUTED` with preconditions, steps, pass criteria, and abort criteria; executed MIL/SIL cards require evidence references and host/bench/flight validation prevents non-executed cards from claiming `EXECUTED`.
+- P6/P7 MIL integration wrappers (`mil.py`) consuming P6 `gnc_fms` and P7 `mission_autonomy` catalogues through exact scenario names; **27/27 deterministic MIL scenarios pass** (13/13 P6 + 14/14 P7, all `all_checks_pass`).
+- P8 host SIL component harness (`sil.py`): builds and runs P8 C11 tests/scenarios with simulated HAL; validates P8 build, 909 C checks/0 failures, 12 scenario payload keys, nominal 300 dispatches/0 deadline misses/0 budget violations, injected overrun 50 misses/10 budget violations, watchdog/health/config/auth/reset/log/clamp/schedule checks; **PASS**.
+- Deterministic reduced-order Monte Carlo screening (`monte_carlo.py`): seed `20261217`, **2000 trials**, `dt_s=2.0`, `max_time_s=180.0`, stratified into six categories by `trial_id % 6` (`nominal`, `wind`, `low_energy`, `gnss_outage`, `geofence_intrusion`, `traffic_conflict`) with per-trial seed `20261217 + 7919*trial_id`; kinematic point-mass plant reusing P6 `RouteGuidance`, `EnvelopeProtector`, `EnergyManager`, `GeofenceMonitor`, and `DAAManager`; **2000/2000** screening pass, zero geofence/reserve breaches, GNSS faults detected 333/333, DAA triggered 333/333 traffic trials with minimum separation >= 20 m, geofence containment triggered 333/333, low-energy RTB/divert in 269/333 with remainder safe completion.
+- Executable-identifier boundary scan (`boundary.py`): AST scan of P9 source finds **zero forbidden** weapon/effector/targeting/engagement/release-command identifiers across 7 files; prose/comments may describe the safety boundary.
+- P9 evidence generator `scripts/run_p9_analysis.py` and artefacts under `12-results-and-evidence/p9/`: `p9_results.md`, `p9_summary.json`, `p9_mil_results.json`, `p9_test_cards.csv`, `p9_mil_results.csv`, `p9_monte_carlo_summary.csv`, `p9_monte_carlo_trials.csv`, `p9_requirement_coverage.csv`, `p9_boundary_scan.json`, `p9_provenance.json` (source digest SHA-256, seed/config/tool versions), `p9_hil_iron_bird_procedures.md`, and three plots (`p9_monte_carlo_rates.png`, `p9_energy_margin.png`, `p9_cross_track.png`).
+- P9 pytest suite (`tests/test_verification_validation.py`, **9 tests**): catalogue/traceability, card model validation, boundary scan positive/negative detection, Monte Carlo determinism/categories/rules/config validation, selected P6/P7 MIL scenarios, P8 host SIL integration, and evidence/provenance checks.
+- Root Makefile targets `p9-check` and `p9-evidence`; `check` now includes `p9-check`; Stage 2 CI baseline installs/checks P0–P9 and a new `p9-evidence` job regenerates MIL/SIL/Monte Carlo evidence.
+- FACE design references P9 verification rows without adding a UoP (16 UoPs unchanged) or executable external interface; DO-178C matrix adds `DO178C-VER-14` (MIL), `DO178C-VER-15` (host SIL + boundary audit), `DO178C-VER-16` (reduced-order Monte Carlo), `DO178C-CFG-05` (P9 provenance), and `DO178C-VER-17` (HIL/Iron Bird/flight procedures **NOT_EXECUTED**); `DO178C-COV-02` remains planned P10.
+- New `RISK-025` for P9 verification-scope limitations plus updates to P9-related risk statuses; roadmap, acceptance criteria, README, evidence index, standards docs, and changelog updated.
+
+### Changed
+
+- `09-verification-and-validation/README.md` replaced placeholder with implemented P9 baseline, reproduction commands, evidence links, and explicit limitations.
+- P9 SIL nominal scheduler metric records `nominal_budget_violations`; P9 report reads nominal/overrun budget violations from SIL metrics; Monte Carlo `geofence_triggered` is set only when containment action is triggered rather than on any WARNING status.
+
+### Verification
+
+- Executed locally with Python 3.12.3 / NumPy 2.5.5 / Matplotlib 3.11.2, GCC/G++ 13.3.0, GNU Make 4.3: **27/27 MIL**, **P8 host SIL PASS**, **2000/2000 reduced-order Monte Carlo screening pass**, **48/48 P9-tracked requirements**, **boundary scan 0 findings**. Deterministic category counts: 334 nominal, 334 wind, 333 low_energy, 333 gnss_outage, 333 geofence_intrusion, 333 traffic_conflict.
+- P9 Ruff format/check and strict mypy pass; full P0–P9 pytest suite **281 passed** (272 P0–P8 + 9 P9) and `make PYTHON=.venv/bin/python RUFF=.venv/bin/ruff MYPY=.venv/bin/mypy check` passed locally, including P8 strict C build/static/C tests/host coverage and P9 checks.
+- HIL (4), Iron Bird (5), and flight-test (4) cards are procedures only and **NOT_EXECUTED**; no hardware, target RTOS/IMA, HIL, Iron Bird, flight-test, certification, or release-authorization claim. Monte Carlo is reduced-order kinematic screening with P6 managers, **not P3 6-DOF Monte Carlo**, and 100% screening pass rate is not an operational reliability or airworthiness claim.
+
+### Safety
+
+- P9 consumes P3–P8 baselines read-only and adds no second cargo-release path and no weapon/effector/targeting/engagement interface; the single FCC-local ADR-0002 fail-closed cargo-release gate remains in P3. P9 adds no cargo-release command or executable release interface.
+- Named limitations recorded as `RISK-025` (verification scope: host/reference MIL, host component SIL, reduced-order Monte Carlo, 13 NOT_EXECUTED cards, P9 coverage not full DO-178C objective coverage) alongside `RISK-024` and `RISK-021`; target/qualified coverage, full P3–P7-to-C SIL, bench/HIL/Iron Bird/flight execution, and safety/security case remain P10/future work.
+
 ## [Unreleased] — P8 embedded software, HAL, deterministic scheduler, and static-analysis baseline — 2026-12-17
 
 ### Added

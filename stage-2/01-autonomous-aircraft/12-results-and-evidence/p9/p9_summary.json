@@ -1,0 +1,237 @@
+{
+  "phase": "P9",
+  "generated_utc": "2026-12-17T13:35:56Z",
+  "seed": 20261217,
+  "checks": {
+    "mil_all_pass": true,
+    "sil_pass": true,
+    "monte_carlo_all_pass": true,
+    "requirement_coverage_complete": true,
+    "boundary_scan_pass": true,
+    "test_cards_present": true,
+    "all_passed": true
+  },
+  "mil_scenarios": {
+    "p6": 13,
+    "p7": 14,
+    "total": 27
+  },
+  "mil_passed": 27,
+  "mil_steps": {
+    "p6": 51367,
+    "p7": 176,
+    "total": 51543
+  },
+  "sil": {
+    "build_ok": true,
+    "c_checks": 909,
+    "c_failures": 0,
+    "scenario_count": 12,
+    "scenario_checks": {
+      "expected_keys": true,
+      "nominal": true,
+      "scheduler_overrun": true,
+      "heartbeat_miss": true,
+      "watchdog_timeout": true,
+      "health_supervisor": true,
+      "invalid_config": true,
+      "command_auth": true,
+      "termination_reset": true,
+      "log_priority": true,
+      "envelope_clamp": true,
+      "schedule": true
+    },
+    "all_scenario_checks_pass": true,
+    "metrics": {
+      "c_test_returncode": 0,
+      "scenario_returncode": 0,
+      "keys": [
+        "config",
+        "nominal_frame",
+        "scheduler_overrun",
+        "heartbeat_miss",
+        "watchdog_timeout",
+        "health_supervisor",
+        "invalid_config",
+        "command_auth",
+        "termination_reset",
+        "log_priority",
+        "envelope_clamp",
+        "schedule"
+      ],
+      "nominal_dispatches": 300,
+      "nominal_deadline_misses": 0,
+      "nominal_budget_violations": 0,
+      "overrun_deadline_misses": 50,
+      "overrun_budget_violations": 10,
+      "command_auth_last_nonce": 1
+    },
+    "notes": "Host software-component integration with simulated HAL; not target RTOS execution, not HIL, and not DO-178C qualified."
+  },
+  "monte_carlo": {
+    "seed": 20261217,
+    "trials": 2000,
+    "passed": 2000,
+    "failed": 0,
+    "success_rate": 1.0,
+    "dt_s": 2.0,
+    "max_time_s": 180.0,
+    "categories": [
+      {
+        "category": "nominal",
+        "trials": 334,
+        "passed": 334,
+        "success_rate": 1.0,
+        "mean_final_energy_wh": 1374.9,
+        "worst_energy_margin_m": 10462.513,
+        "mean_max_cross_track_m": 102.49,
+        "geofence_breaches": 0,
+        "geofence_triggered": 0,
+        "rtb_triggered": 0,
+        "gnss_detected": 0,
+        "daa_triggered": 0,
+        "min_intruder_separation_m": null
+      },
+      {
+        "category": "wind",
+        "trials": 334,
+        "passed": 334,
+        "success_rate": 1.0,
+        "mean_final_energy_wh": 1264.112,
+        "worst_energy_margin_m": 5485.96,
+        "mean_max_cross_track_m": 130.974,
+        "geofence_breaches": 0,
+        "geofence_triggered": 14,
+        "rtb_triggered": 0,
+        "gnss_detected": 0,
+        "daa_triggered": 0,
+        "min_intruder_separation_m": null
+      },
+      {
+        "category": "low_energy",
+        "trials": 333,
+        "passed": 333,
+        "success_rate": 1.0,
+        "mean_final_energy_wh": 296.398,
+        "worst_energy_margin_m": 220.595,
+        "mean_max_cross_track_m": 283.039,
+        "geofence_breaches": 0,
+        "geofence_triggered": 17,
+        "rtb_triggered": 269,
+        "gnss_detected": 0,
+        "daa_triggered": 0,
+        "min_intruder_separation_m": null
+      },
+      {
+        "category": "gnss_outage",
+        "trials": 333,
+        "passed": 333,
+        "success_rate": 1.0,
+        "mean_final_energy_wh": 1328.57,
+        "worst_energy_margin_m": 8912.195,
+        "mean_max_cross_track_m": 103.106,
+        "geofence_breaches": 0,
+        "geofence_triggered": 0,
+        "rtb_triggered": 0,
+        "gnss_detected": 333,
+        "daa_triggered": 0,
+        "min_intruder_separation_m": null
+      },
+      {
+        "category": "geofence_intrusion",
+        "trials": 333,
+        "passed": 333,
+        "success_rate": 1.0,
+        "mean_final_energy_wh": 1160.104,
+        "worst_energy_margin_m": 7430.835,
+        "mean_max_cross_track_m": 357.041,
+        "geofence_breaches": 0,
+        "geofence_triggered": 333,
+        "rtb_triggered": 0,
+        "gnss_detected": 0,
+        "daa_triggered": 0,
+        "min_intruder_separation_m": null
+      },
+      {
+        "category": "traffic_conflict",
+        "trials": 333,
+        "passed": 333,
+        "success_rate": 1.0,
+        "mean_final_energy_wh": 1297.388,
+        "worst_energy_margin_m": 8601.444,
+        "mean_max_cross_track_m": 113.425,
+        "geofence_breaches": 0,
+        "geofence_triggered": 297,
+        "rtb_triggered": 0,
+        "gnss_detected": 0,
+        "daa_triggered": 333,
+        "min_intruder_separation_m": 51.445
+      }
+    ]
+  },
+  "requirement_coverage": {
+    "requirements": 48,
+    "covered": 48,
+    "coverage_rate": 1.0
+  },
+  "test_cards": {
+    "total": 45,
+    "executed": 32,
+    "not_executed": 13,
+    "by_level": {
+      "MIL": 28,
+      "SIL": 4,
+      "HIL": 4,
+      "IRON_BIRD": 5,
+      "FLIGHT": 4
+    },
+    "by_status": {
+      "EXECUTED": 32,
+      "NOT_EXECUTED": 13
+    }
+  },
+  "boundary_scan": {
+    "files_scanned": 7,
+    "identifiers_scanned": 2228,
+    "finding_count": 0,
+    "passed": true
+  },
+  "provenance": {
+    "source_digest_sha256": "fbb0dfd4464442768e1f819e23c2ce042fd574ee9b620f0c8e1c2d6484459fe3",
+    "p8_config_sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c",
+    "tool_versions": {
+      "python": "3.12.3",
+      "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+      "numpy": "2.5.5",
+      "matplotlib": "3.11.2",
+      "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "make": "GNU Make 4.3",
+      "gcov": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "octave": "GNU Octave, version 8.4.0"
+    }
+  },
+  "evidence_files": [
+    "p9_results.md",
+    "p9_summary.json",
+    "p9_mil_results.json",
+    "p9_test_cards.csv",
+    "p9_mil_results.csv",
+    "p9_monte_carlo_summary.csv",
+    "p9_monte_carlo_trials.csv",
+    "p9_requirement_coverage.csv",
+    "p9_boundary_scan.json",
+    "p9_provenance.json",
+    "p9_hil_iron_bird_procedures.md",
+    "p9_monte_carlo_rates.png",
+    "p9_energy_margin.png",
+    "p9_cross_track.png"
+  ],
+  "limitations": [
+    "Monte Carlo uses a reduced-order kinematic plant with P6 managers; it is not P3 6-DOF or a flight test.",
+    "Host SIL component harness executes P8 C11 code with a simulated HAL; no target RTOS/IMA or hardware.",
+    "HIL, Iron Bird, and flight-test cards are NOT EXECUTED and require bench/hardware/approvals.",
+    "Coverage and traceability here are engineering evidence, not DO-178C qualification or certification.",
+    "P9 adds no second cargo-release path and no weapon/effector/targeting interface."
+  ]
+}

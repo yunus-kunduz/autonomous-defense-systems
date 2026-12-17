@@ -1,5 +1,5 @@
 # Stage 2 / Project 01 — Autonomous Hybrid VTOL Aircraft
-# Entry points for the P0-P8 baseline; expanded as phases are added.
+# Entry points for the P0-P9 baseline; expanded as phases are added.
 
 PYTHON ?= python3
 RUFF ?= ruff
@@ -12,10 +12,11 @@ P5_DIR := 05-estimation-and-sensor-fusion
 P6_DIR := 06-guidance-navigation-control
 P7_DIR := 07-mission-autonomy-and-failsafe
 P8_DIR := 08-embedded-software
+P9_DIR := 09-verification-and-validation
 # Resolve a relative interpreter path before invoking make in the P8 subdirectory.
 P8_PYTHON := $(if $(findstring /,$(PYTHON)),$(abspath $(PYTHON)),$(PYTHON))
 
-.PHONY: check-toolchain validate lint typecheck test check p3-evidence p4-evidence p5-evidence p5-octave p5-dialect p6-evidence p6-octave p7-evidence p7-octave p8-build p8-static p8-test-c p8-coverage p8-check p8-evidence
+.PHONY: check-toolchain validate lint typecheck test check p3-evidence p4-evidence p5-evidence p5-octave p5-dialect p6-evidence p6-octave p7-evidence p7-octave p8-build p8-static p8-test-c p8-coverage p8-check p8-evidence p9-check p9-evidence
 
 check-toolchain:
 	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/check_toolchain.py \
@@ -27,8 +28,8 @@ validate:
 	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/validate_architecture.py
 
 lint:
-	$(RUFF) check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR) $(P6_DIR) $(P7_DIR) $(P8_DIR)
-	$(RUFF) format --check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR) $(P6_DIR) $(P7_DIR) $(P8_DIR)
+	$(RUFF) check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR) $(P6_DIR) $(P7_DIR) $(P8_DIR) $(P9_DIR)
+	$(RUFF) format --check $(TOOLCHAIN_DIR) $(P3_DIR) $(P4_DIR) $(P5_DIR) $(P6_DIR) $(P7_DIR) $(P8_DIR) $(P9_DIR)
 
 typecheck:
 	$(MYPY) --strict $(TOOLCHAIN_DIR)/scripts $(TOOLCHAIN_DIR)/tests
@@ -38,9 +39,10 @@ typecheck:
 	$(MYPY) --strict $(P6_DIR)/src $(P6_DIR)/tests $(P6_DIR)/scripts
 	$(MYPY) --strict $(P7_DIR)/src $(P7_DIR)/tests $(P7_DIR)/scripts
 	$(MYPY) --strict $(P8_DIR)/scripts $(P8_DIR)/tests
+	$(MYPY) --strict $(P9_DIR)/src $(P9_DIR)/tests $(P9_DIR)/scripts
 
 test:
-	$(PYTHON) -m pytest $(TOOLCHAIN_DIR)/tests $(P3_DIR)/tests $(P4_DIR)/tests $(P5_DIR)/tests $(P6_DIR)/tests $(P7_DIR)/tests $(P8_DIR)/tests -q
+	$(PYTHON) -m pytest $(TOOLCHAIN_DIR)/tests $(P3_DIR)/tests $(P4_DIR)/tests $(P5_DIR)/tests $(P6_DIR)/tests $(P7_DIR)/tests $(P8_DIR)/tests $(P9_DIR)/tests -q
 
 p3-evidence:
 	$(PYTHON) $(P3_DIR)/scripts/run_p3_analysis.py
@@ -86,4 +88,10 @@ p8-check: p8-build p8-static p8-test-c p8-coverage
 p8-evidence:
 	$(PYTHON) $(P8_DIR)/scripts/run_p8_analysis.py
 
-check: lint typecheck validate test p8-check
+p9-check:
+	$(PYTHON) -m pytest $(P9_DIR)/tests -q
+
+p9-evidence:
+	$(PYTHON) $(P9_DIR)/scripts/run_p9_analysis.py
+
+check: lint typecheck validate test p8-check p9-check

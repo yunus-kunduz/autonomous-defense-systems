@@ -159,6 +159,30 @@ make PYTHON=.venv/bin/python p8-evidence
 
 P8 limitations: host/reference C11 build only (GCC 13.3.0/GNU Make 4.3/gcov 13.3.0) with a simulated HAL and synthetic health/command inputs; no target compiler/embedded hardware/RTOS-IMA execution, hardware watchdog, full P3–P7-to-C MIL/SIL loop, or target timing/memory/ABI evidence; CMake/Ninja, clang/clang-tidy, cppcheck, valgrind, ROS 2, native MATLAB/Simulink, certified ARINC 653 RTOS/IMA, and DO-178C qualification/coverage tools are not executed (RISK-024/RISK-021); host gcov is not DO-178C-qualified coverage, not MC/DC, and not target coverage (`DO178C-COV-02` remains planned); no crypto/TEE/secure-boot/update or penetration test; P8 adds no cargo-release field/path, second release path, or weapon/effector/targeting/engagement interface (actuator frame contains flight-control/propulsion/VTOL/tilt channels only; static boundary scan reports 0 hits); single FCC-local ADR-0002 cargo-release gate remains in P3. **No certification, FACE conformity, ARINC 653 RTOS compatibility, HIL/Iron Bird, or flight-test result is claimed.**
 
-**P9–P10 have no numerical results yet.**
+## P9 evidence (executed 2026-12-17)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p9_results.md](p9/p9_results.md) | P9 report: scope/safety boundary, provenance, MIL 27/27, P8 host SIL, 2000-trial reduced-order Monte Carlo with worked calculations, 48/48 requirement coverage, boundary scan, limitations | Executed (host/reference MIL + host SIL + reduced-order screening; Python 3.12.3/NumPy 2.5.5/Matplotlib 3.11.2, GCC 13.3.0/GNU Make 4.3) |
+| [p9_summary.json](p9/p9_summary.json) / [p9_provenance.json](p9/p9_provenance.json) | Machine-readable checks, counts, seed/config/source SHA-256, tool versions, evidence list | Executed; `all_passed=true`; seed `20261217` |
+| [p9_test_cards.csv](p9/p9_test_cards.csv) | 45 requirement-traceable cards (MIL 28, SIL 4, HIL 4, Iron Bird 5, Flight 4) with status/evidence and pass/abort criteria | Executed: 32 MIL/SIL executed, 13 HIL/Iron Bird/flight NOT_EXECUTED |
+| [p9_mil_results.csv](p9/p9_mil_results.csv) / [p9_mil_results.json](p9/p9_mil_results.json) | P6 (13) and P7 (14) deterministic scenario results and metrics | Executed; 27/27 pass |
+| [p9_monte_carlo_summary.csv](p9/p9_monte_carlo_summary.csv) / [p9_monte_carlo_trials.csv](p9/p9_monte_carlo_trials.csv) | Six-category summary and 2000 individual trial records (seed, metrics, failure reasons) | Executed; 2000/2000 screening pass; zero geofence/reserve breaches |
+| [p9_requirement_coverage.csv](p9/p9_requirement_coverage.csv) / [p9_boundary_scan.json](p9/p9_boundary_scan.json) | P9-tracked requirement-to-card coverage and AST executable-identifier boundary scan | Executed; 48/48 requirements; 0 forbidden identifiers |
+| [p9_hil_iron_bird_procedures.md](p9/p9_hil_iron_bird_procedures.md) | Planned HIL (4), Iron Bird (5), and flight-test (4) procedures | **NOT_EXECUTED** procedural baseline |
+| [p9_monte_carlo_rates.png](p9/p9_monte_carlo_rates.png), [p9_energy_margin.png](p9/p9_energy_margin.png), [p9_cross_track.png](p9/p9_cross_track.png) | Per-category pass rates, worst remaining energy margin, and cross-track distribution/mean | Executed plots |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+.venv/bin/pip install --no-deps -e ./09-verification-and-validation
+make PYTHON=.venv/bin/python p9-check
+.venv/bin/python -m pytest 09-verification-and-validation/tests -q
+make PYTHON=.venv/bin/python p9-evidence
+```
+
+P9 limitations: host/reference MIL and host component SIL only; no full P3–P7-to-C closed-loop SIL, target RTOS/IMA execution, HIL, Iron Bird, flight test, certification, or release authorization; 2000-trial Monte Carlo is reduced-order kinematic screening with P6 managers (bounded weather/fault categories), **not P3 6-DOF Monte Carlo** and not an operational reliability claim; 100% screening pass rate does not imply airworthiness; HIL/Iron Bird/flight cards are procedures only (`RISK-025`); P9 adds no second cargo-release path and no weapon/effector/targeting/engagement interface (AST boundary scan 0 findings); the single FCC-local ADR-0002 cargo-release gate remains in P3.
+
+**P10 has no numerical results yet.**
 
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).

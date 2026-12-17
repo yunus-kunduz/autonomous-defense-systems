@@ -6,7 +6,7 @@ Stage 2 holds new, standalone industrial product baselines. Numbering restarts a
 
 | Project | Status | Scope |
 | :--- | :--- | :--- |
-| [01 — Autonomous Hybrid VTOL Aircraft](01-autonomous-aircraft/) | P0–P6 reference baseline | Unarmed civil/industrial hybrid fixed-wing/VTOL autonomous aircraft, sensor fusion, GNC/FMS, envelope protection, hybrid transition, precision landing, human-machine teaming, SIL/HIL/Iron Bird readiness |
+| [01 — Autonomous Hybrid VTOL Aircraft](01-autonomous-aircraft/) | P0–P9 reference baseline | Unarmed civil/industrial hybrid fixed-wing/VTOL autonomous aircraft, sensor fusion, GNC/FMS, envelope protection, hybrid transition, precision landing, human-machine teaming, host embedded C11 baseline, MIL/SIL/reduced-order Monte Carlo verification; HIL/Iron Bird/flight execution remains planned/authorised future work |
 
 ## Engineering rules
 

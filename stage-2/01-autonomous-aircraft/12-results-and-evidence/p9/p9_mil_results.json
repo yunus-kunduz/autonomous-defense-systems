@@ -1,0 +1,1662 @@
+{
+  "results": [
+    {
+      "test_id": "MIL-P6-NOMINAL-ROUTE",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "nominal_route",
+      "steps": 6001,
+      "metrics": {
+        "max_altitude_m": 60.595151,
+        "min_altitude_m": 59.482402,
+        "max_horizontal_speed_mps": 22.144307,
+        "max_bank_rad": 0.461442138,
+        "max_pitch_rad": 0.243416487,
+        "max_cross_track_error_m": 120.598863,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 1674,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          507.921199,
+          878.717567,
+          -59.999999
+        ],
+        "final_altitude_m": 59.999999,
+        "final_horizontal_speed_mps": 0.004277,
+        "route_complete": true,
+        "actions": [
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "INSIDE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1462.476013,
+        "max_altitude_loss_m": 0.517598,
+        "event_count": 9,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Hover-to-wing transition and 4D waypoint route inside geofence.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-CROSSWIND-ROUTE",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "crosswind_route",
+      "steps": 7001,
+      "metrics": {
+        "max_altitude_m": 61.917968,
+        "min_altitude_m": 59.049181,
+        "max_horizontal_speed_mps": 22.689337,
+        "max_bank_rad": 0.457361033,
+        "max_pitch_rad": 0.243864033,
+        "max_cross_track_error_m": 117.275653,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 751,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          650.4776,
+          1093.075673,
+          -59.977832
+        ],
+        "final_altitude_m": 59.977832,
+        "final_horizontal_speed_mps": 4.881894,
+        "route_complete": true,
+        "actions": [
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "INSIDE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1434.865056,
+        "max_altitude_loss_m": 0.950819,
+        "event_count": 9,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Route tracking with 6 m/s base wind and 2 m/s deterministic gust.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-GEOFENCE-CONTAINMENT",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "geofence_containment",
+      "steps": 6001,
+      "metrics": {
+        "max_altitude_m": 60.810056,
+        "min_altitude_m": 57.029969,
+        "max_horizontal_speed_mps": 22.876863,
+        "max_bank_rad": 0.53398811,
+        "max_pitch_rad": 0.261951461,
+        "max_cross_track_error_m": 841.513262,
+        "final_cross_track_error_m": 584.276149,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 476,
+        "envelope_active_steps": 948,
+        "geofence_warning_steps": 1767,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          792.675259,
+          584.276149,
+          -59.966964
+        ],
+        "final_altitude_m": 59.966964,
+        "final_horizontal_speed_mps": 18.229525,
+        "route_complete": false,
+        "actions": [
+          "CONTAINMENT",
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "INSIDE",
+          "WARNING"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1417.784539,
+        "max_altitude_loss_m": 2.970031,
+        "event_count": 78,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Waypoint outside geofence triggers prediction warning and containment.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-LOW-ENERGY-RTB",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "low_energy_rtb",
+      "steps": 5001,
+      "metrics": {
+        "max_altitude_m": 60.267428,
+        "min_altitude_m": 59.764641,
+        "max_horizontal_speed_mps": 22.363228,
+        "max_bank_rad": 0.47836262,
+        "max_pitch_rad": 0.076020955,
+        "max_cross_track_error_m": 656.300952,
+        "final_cross_track_error_m": 603.53098,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 180,
+        "envelope_active_steps": 2748,
+        "geofence_warning_steps": 16,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 3509,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          -97.07554,
+          11.260803,
+          -60.01489
+        ],
+        "final_altitude_m": 60.01489,
+        "final_horizontal_speed_mps": 22.132034,
+        "route_complete": false,
+        "actions": [
+          "CONTAINMENT",
+          "RTB",
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "INSIDE",
+          "WARNING"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL",
+          "RESERVE_LOW",
+          "RTB_REQUIRED"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 186.925736,
+        "max_altitude_loss_m": 0.235359,
+        "event_count": 17,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Low initial energy triggers reserve floor/RTB before mission completion.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-TRAFFIC-DAA-AVOID",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "traffic_daa_avoid",
+      "steps": 4001,
+      "metrics": {
+        "max_altitude_m": 68.472708,
+        "min_altitude_m": 59.482437,
+        "max_horizontal_speed_mps": 22.150078,
+        "max_bank_rad": 0.493461372,
+        "max_pitch_rad": 0.243414641,
+        "max_cross_track_error_m": 167.664421,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 573,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 1180,
+        "daa_corrective_steps": 373,
+        "daa_warning_steps": 52,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": 22.108016,
+        "final_position_ned_m": [
+          815.236711,
+          577.978189,
+          -59.982703
+        ],
+        "final_altitude_m": 59.982703,
+        "final_horizontal_speed_mps": 0.367832,
+        "route_complete": true,
+        "actions": [
+          "DAA_AVOID",
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "INSIDE"
+        ],
+        "daa_alerts": [
+          "ADVISORY",
+          "CORRECTIVE",
+          "NONE",
+          "WARNING"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1493.284655,
+        "max_altitude_loss_m": 0.517563,
+        "event_count": 24,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Crossing intruder triggers DAA alert and separation-vector override.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-ENVELOPE-LIMITS",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "envelope_limits",
+      "steps": 3001,
+      "metrics": {
+        "max_altitude_m": 124.220649,
+        "min_altitude_m": 119.027527,
+        "max_horizontal_speed_mps": 30.009143,
+        "max_bank_rad": 0.0,
+        "max_pitch_rad": 0.243447689,
+        "max_cross_track_error_m": 0.0,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 1318,
+        "envelope_active_steps": 3001,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          622.722882,
+          0.0,
+          -119.999994
+        ],
+        "final_altitude_m": 119.999994,
+        "final_horizontal_speed_mps": 0.005766,
+        "route_complete": true,
+        "actions": [
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "INSIDE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1548.216488,
+        "max_altitude_loss_m": 0.972473,
+        "event_count": 10,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Out-of-envelope altitude/speed waypoint is limited by envelope protection.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-NAV-INVALID-FAILSAFE",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "nav_invalid_failsafe",
+      "steps": 4001,
+      "metrics": {
+        "max_altitude_m": 60.508221,
+        "min_altitude_m": 59.170143,
+        "max_horizontal_speed_mps": 22.00965,
+        "max_bank_rad": 0.0,
+        "max_pitch_rad": 0.243405856,
+        "max_cross_track_error_m": 102.776667,
+        "final_cross_track_error_m": 70.478486,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 574,
+        "envelope_active_steps": 2501,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 2501,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 2501,
+        "transition_abort_steps": 2501,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          517.808667,
+          0.0,
+          -59.170541
+        ],
+        "final_altitude_m": 59.170541,
+        "final_horizontal_speed_mps": 5e-06,
+        "route_complete": false,
+        "actions": [
+          "HOLD",
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "ABORT_TO_HOVER",
+          "HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "INSIDE",
+          "INVALID"
+        ],
+        "daa_alerts": [
+          "NONE",
+          "WARNING"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1556.894957,
+        "max_altitude_loss_m": 0.829857,
+        "event_count": 15,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Invalid P5-style navigation input triggers hold/abort and envelope flags.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-TRANSITION-NOMINAL",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "transition_nominal",
+      "steps": 3751,
+      "metrics": {
+        "max_altitude_m": 60.249225,
+        "min_altitude_m": 59.818201,
+        "max_horizontal_speed_mps": 22.00965,
+        "max_bank_rad": 0.0,
+        "max_pitch_rad": 0.169922941,
+        "max_cross_track_error_m": 0.0,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 192,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          901.627221,
+          0.0,
+          -59.999991
+        ],
+        "final_altitude_m": 59.999991,
+        "final_horizontal_speed_mps": 0.009462,
+        "route_complete": false,
+        "actions": [
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "HOVER",
+          "TRANSITION_TO_HOVER",
+          "TRANSITION_TO_WING",
+          "WING"
+        ],
+        "geofence_statuses": [
+          "NONE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1524.943982,
+        "max_altitude_loss_m": 0.181799,
+        "event_count": 12,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Hover-to-wing at 5 s and wing-to-hover at 40 s within transition corridor.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-TRANSITION-ABORT",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "transition_abort",
+      "steps": 2751,
+      "metrics": {
+        "max_altitude_m": 60.014645,
+        "min_altitude_m": 59.817378,
+        "max_horizontal_speed_mps": 13.083379,
+        "max_bank_rad": 0.0,
+        "max_pitch_rad": 0.264165548,
+        "max_cross_track_error_m": 0.0,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.35,
+        "surface_saturation_steps": 494,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 336,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "NONE",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          94.627563,
+          0.0,
+          -59.820774
+        ],
+        "final_altitude_m": 59.820774,
+        "final_horizontal_speed_mps": 2.2e-05,
+        "route_complete": false,
+        "actions": [
+          "HOLD",
+          "TRACK_ROUTE"
+        ],
+        "transition_states": [
+          "ABORT_TO_HOVER",
+          "HOVER",
+          "TRANSITION_TO_WING"
+        ],
+        "geofence_statuses": [
+          "NONE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "NONE"
+        ],
+        "min_energy_wh": 1592.122702,
+        "max_altitude_loss_m": 0.182622,
+        "event_count": 12,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Injected health fault during hover-to-wing triggers abort-to-hover.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-LANDING-NOMINAL",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "landing_nominal",
+      "steps": 2355,
+      "metrics": {
+        "max_altitude_m": 40.0,
+        "min_altitude_m": 0.796082,
+        "max_horizontal_speed_mps": 9.797225,
+        "max_bank_rad": 0.234169406,
+        "max_pitch_rad": 0.238664564,
+        "max_cross_track_error_m": 0.0,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.0,
+        "surface_saturation_steps": 0,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 2355,
+        "final_landing_decision": "LAND",
+        "touchdown": true,
+        "touchdown_events": 1,
+        "touchdown_vertical_mps": 0.20204087175239605,
+        "touchdown_horizontal_mps": 0.0030579428111878987,
+        "touchdown_position_error_m": 0.019101321235976965,
+        "touchdown_confidence": 0.99,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          60.017594,
+          30.007437,
+          -0.796082
+        ],
+        "final_altitude_m": 0.796082,
+        "final_horizontal_speed_mps": 0.003058,
+        "route_complete": false,
+        "actions": [
+          "LAND",
+          "LAND_APPROACH"
+        ],
+        "transition_states": [
+          "HOVER"
+        ],
+        "geofence_statuses": [
+          "NONE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "CONTINUE",
+          "LAND"
+        ],
+        "min_energy_wh": 1593.68219,
+        "max_altitude_loss_m": 39.203918,
+        "event_count": 8,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "RTK/marker/occupancy/wind-clear hover approach, descent and touchdown telemetry.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-LANDING-GO-AROUND-OCCUPIED",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "landing_go_around_occupied",
+      "steps": 2501,
+      "metrics": {
+        "max_altitude_m": 49.999916,
+        "min_altitude_m": 40.0,
+        "max_horizontal_speed_mps": 0.015594,
+        "max_bank_rad": 0.000526479,
+        "max_pitch_rad": 0.00137158,
+        "max_cross_track_error_m": 0.0,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.0,
+        "surface_saturation_steps": 0,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 2501,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "GO_AROUND",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          0.235522,
+          0.106803,
+          -49.999916
+        ],
+        "final_altitude_m": 49.999916,
+        "final_horizontal_speed_mps": 0.003317,
+        "route_complete": false,
+        "actions": [
+          "GO_AROUND"
+        ],
+        "transition_states": [
+          "HOVER"
+        ],
+        "geofence_statuses": [
+          "NONE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "GO_AROUND"
+        ],
+        "min_energy_wh": 1599.9784,
+        "max_altitude_loss_m": 0.0,
+        "event_count": 6,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Occupied pad cue prevents precision lock and triggers go-around before commit.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-LANDING-GO-AROUND-WIND",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "landing_go_around_wind",
+      "steps": 2501,
+      "metrics": {
+        "max_altitude_m": 49.994384,
+        "min_altitude_m": 40.0,
+        "max_horizontal_speed_mps": 0.544641,
+        "max_bank_rad": 0.008093417,
+        "max_pitch_rad": 0.050606382,
+        "max_cross_track_error_m": 0.0,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.0,
+        "surface_saturation_steps": 0,
+        "envelope_active_steps": 0,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 2501,
+        "landing_divert_steps": 0,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "GO_AROUND",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          15.518584,
+          3.012838,
+          -49.994381
+        ],
+        "final_altitude_m": 49.994381,
+        "final_horizontal_speed_mps": 0.199955,
+        "route_complete": false,
+        "actions": [
+          "GO_AROUND"
+        ],
+        "transition_states": [
+          "HOVER"
+        ],
+        "geofence_statuses": [
+          "NONE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "GO_AROUND"
+        ],
+        "min_energy_wh": 1598.682599,
+        "max_altitude_loss_m": 0.0,
+        "event_count": 6,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Wind/gust limit exceedance prevents precision lock and triggers go-around.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P6-LANDING-DIVERT-UNAVAILABLE",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "landing_divert_unavailable",
+      "steps": 2501,
+      "metrics": {
+        "max_altitude_m": 50.0091,
+        "min_altitude_m": 40.0,
+        "max_horizontal_speed_mps": 17.661372,
+        "max_bank_rad": 0.157285964,
+        "max_pitch_rad": 0.250763988,
+        "max_cross_track_error_m": 0.0,
+        "final_cross_track_error_m": 0.0,
+        "max_surface_deflection_rad": 0.0,
+        "surface_saturation_steps": 0,
+        "envelope_active_steps": 535,
+        "geofence_warning_steps": 0,
+        "geofence_breach_steps": 0,
+        "daa_advisory_steps": 0,
+        "daa_corrective_steps": 0,
+        "daa_warning_steps": 0,
+        "energy_rtb_steps": 0,
+        "nav_invalid_steps": 0,
+        "transition_abort_steps": 0,
+        "transition_safe_recovery_steps": 0,
+        "landing_go_around_steps": 0,
+        "landing_divert_steps": 2501,
+        "precision_lock_steps": 0,
+        "final_landing_decision": "DIVERT",
+        "touchdown": false,
+        "touchdown_events": 0,
+        "touchdown_vertical_mps": null,
+        "touchdown_horizontal_mps": null,
+        "touchdown_position_error_m": null,
+        "touchdown_confidence": null,
+        "min_daa_separation_m": null,
+        "final_position_ned_m": [
+          200.175469,
+          -0.245882,
+          -50.003146
+        ],
+        "final_altitude_m": 50.003146,
+        "final_horizontal_speed_mps": 0.260859,
+        "route_complete": false,
+        "actions": [
+          "DIVERT"
+        ],
+        "transition_states": [
+          "HOVER"
+        ],
+        "geofence_statuses": [
+          "NONE"
+        ],
+        "daa_alerts": [
+          "NONE"
+        ],
+        "energy_statuses": [
+          "NOMINAL"
+        ],
+        "landing_decisions": [
+          "DIVERT"
+        ],
+        "min_energy_wh": 1577.150895,
+        "max_altitude_loss_m": 0.0,
+        "event_count": 12,
+        "checks": {
+          "altitude_within_envelope": true,
+          "speed_within_envelope": true,
+          "bank_within_limit": true,
+          "pitch_within_limit": true,
+          "geofence_contained": true,
+          "abort_expected": true,
+          "go_around_expected": true,
+          "divert_expected": true,
+          "touchdown_expected": true
+        },
+        "all_checks_pass": true
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Non-friendly/unavailable pad with alternate available triggers divert.",
+      "suite": "P6"
+    },
+    {
+      "test_id": "MIL-P7-MISSION-NOMINAL",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "mission_nominal",
+      "steps": 13,
+      "metrics": {
+        "phase_sequence": [
+          "PREFLIGHT",
+          "TAKEOFF",
+          "CRUISE",
+          "MISSION"
+        ],
+        "authority_states": [
+          "HOTL_ACTIVE"
+        ],
+        "fleet_status_sequence": [
+          "NOMINAL"
+        ],
+        "final_active_task": "RELAY-1",
+        "priority_list": [
+          "RELAY-1",
+          "SURVEY-HIGH",
+          "IMAGERY-1"
+        ],
+        "sensor_allocation": "CAM-1:RELAY-1,LID-1:UNALLOCATED,RAD-1:RELAY-1,CAM-2:UNALLOCATED",
+        "allocation_valid": true,
+        "final_fleet_status": "NOMINAL",
+        "final_standalone": false,
+        "failsafe_active_steps": 0,
+        "final_alert_count": 0,
+        "checks": {
+          "phase_sequence_present": true,
+          "hotl_initialized": true,
+          "no_failsafe": true,
+          "final_phase_mission": true,
+          "active_task_relay": true,
+          "priority_order_ok": true,
+          "sensor_allocation_ok": true,
+          "allocation_valid": true,
+          "fleet_nominal": true,
+          "not_standalone": true,
+          "no_operator_alerts": true
+        },
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 10
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Nominal phase progression, priority task ordering, sensor allocation, and civil fleet sharing.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-HITL-APPROVAL-APPROVED",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "hitl_approval_approved",
+      "steps": 11,
+      "metrics": {
+        "pending_steps": 2,
+        "countdown_at_2_5_s": 11.5,
+        "request_display_confirmation": "CONFIRMED:REQUEST_ACTION:APPROVAL_PENDING:APR-0001",
+        "approve_display_confirmation": "CONFIRMED:APPROVE:RTB",
+        "final_authority_state": "HITL_READY",
+        "final_executed_action": "RTB",
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "OPERATOR",
+        "final_phase": "RTB",
+        "checks": {
+          "request_pending": true,
+          "approval_id_assigned": true,
+          "request_confirmation_shown": true,
+          "countdown_decreases": true,
+          "approve_accepted": true,
+          "approve_confirmation_shown": true,
+          "approved_once": true,
+          "final_hitl_ready": true,
+          "rtb_failsafe_active": true,
+          "final_phase_rtb": true,
+          "approval_cleared": true
+        },
+        "all_checks_pass": true,
+        "steps": 11,
+        "event_count": 17
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "HITL RTB request enters APPROVAL_PENDING and executes on authenticated approval within countdown.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-HITL-COUNTDOWN-EXPIRED",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "hitl_countdown_expired",
+      "steps": 15,
+      "metrics": {
+        "pending_steps": 8,
+        "countdown_at_request_s": 4.0,
+        "countdown_before_expiry_s": 0.5,
+        "expiry_time_s": 6.0,
+        "expired_default_action": "RTB",
+        "final_executed_action": "RTB",
+        "final_authority_state": "HITL_READY",
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "OPERATOR",
+        "final_phase": "RTB",
+        "checks": {
+          "request_pending": true,
+          "full_countdown_at_request": true,
+          "half_second_before_expiry": true,
+          "expiry_flag": true,
+          "expiry_default_action_executed": true,
+          "expiry_returns_hitl_ready": true,
+          "operator_directive_rtb": true,
+          "final_phase_rtb": true,
+          "approval_cleared": true
+        },
+        "all_checks_pass": true,
+        "steps": 15,
+        "event_count": 16
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Unanswered HITL approval countdown expires and executes the declared RTB default action.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-AUTHORITY-TRANSFER-RECLAIM",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "authority_transfer_reclaim",
+      "steps": 11,
+      "metrics": {
+        "initial_approval_id": "APR-0001",
+        "takeover_state": "MANUAL_TAKEOVER",
+        "takeover_display_confirmation": "CONFIRMED:TAKEOVER:TAKEOVER",
+        "rtb_while_manual_reason": "INVALID_STATE_FOR_COMMAND",
+        "reclaim_state": "HOTL_ACTIVE",
+        "reclaim_transfer_state": "GRANTED",
+        "reclaim_display_confirmation": "CONFIRMED:RECLAIM:RECLAIM",
+        "task_change_display_confirmation": "CONFIRMED:REQUEST_ACTION:MISSION_TASK_CHANGE",
+        "final_active_task": "TASK-B",
+        "final_authority_state": "HOTL_ACTIVE",
+        "final_manual_active": false,
+        "checks": {
+          "initial_pending": true,
+          "takeover_manual": true,
+          "takeover_cancelled_pending": true,
+          "manual_blocks_rtb": true,
+          "reclaim_granted": true,
+          "hotl_executes_without_approval": true,
+          "task_rotated": true,
+          "final_hotl_active": true,
+          "final_manual_released": true,
+          "no_failsafe": true
+        },
+        "all_checks_pass": true,
+        "steps": 11,
+        "event_count": 22
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Operator takeover cancels approval, blocks commands, and explicit HOTL reclaim restores autonomous task change.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-AUTHORITY-INVALID-FAILSAFE",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "authority_invalid_failsafe",
+      "steps": 13,
+      "metrics": {
+        "invalid_state_steps": 6,
+        "hold_during_invalid_steps": 6,
+        "invalid_state_entered_at_s": 2.0,
+        "rejected_command_reason": "INVALID_STATE_FOR_COMMAND",
+        "final_authority_state": "MANUAL_TAKEOVER",
+        "final_authority_holder": "FCC_MANUAL",
+        "final_failsafe_action": "NONE",
+        "final_phase": "MISSION",
+        "checks": {
+          "pending_before_invalid": true,
+          "invalid_safe_entered": true,
+          "approval_cancelled": true,
+          "failsafe_hold_during_invalid": true,
+          "mission_hold_override": true,
+          "rtb_request_rejected_while_invalid": true,
+          "stays_invalid_until_explicit_takeover": true,
+          "takeover_recovers": true,
+          "final_authority_manual": true,
+          "no_failsafe_after_takeover": true,
+          "final_phase_mission": true
+        },
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 24
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Invalid authority enters INVALID_SAFE, blocks commands, triggers HOLD, and requires explicit takeover.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-DATALINK-LOSS-RTB",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "datalink_loss_rtb",
+      "steps": 13,
+      "metrics": {
+        "first_link_loss_time_s": 3.5,
+        "link_score_at_loss": 0.2675,
+        "final_link_score": 0.1925,
+        "final_link_age_s": 3.6,
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "DATALINK",
+        "backup_site": "HOME-PAD",
+        "final_phase": "RTB",
+        "checks": {
+          "link_healthy_initially": true,
+          "link_lost": true,
+          "age_limit_exceeded_final": true,
+          "first_loss_at_3_5": true,
+          "failsafe_rtb": true,
+          "trigger_datalink": true,
+          "trigger_reason_age": true,
+          "backup_site_home": true,
+          "final_phase_rtb": true,
+          "alerts_include_link_loss": true
+        },
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 13
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Freshness/packet/auth link-health score decays across thresholds and triggers RTB to HOME-PAD.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-DATALINK-LOSS-ENERGY-LOW",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "datalink_loss_energy_low",
+      "steps": 11,
+      "metrics": {
+        "dual_trigger_steps": 7,
+        "final_energy_margin_m": 300.0,
+        "final_trigger_sources": [
+          "ENERGY",
+          "DATALINK"
+        ],
+        "final_trigger_actions": [
+          "RTB",
+          "RTB"
+        ],
+        "final_failsafe_action": "RTB",
+        "final_trigger_source": "ENERGY",
+        "backup_site": "HOME-PAD",
+        "final_phase": "RTB",
+        "checks": {
+          "energy_early_return_active": true,
+          "datalink_loss_active": true,
+          "dual_trigger_steps": true,
+          "selected_energy_source": true,
+          "selected_rtb_action": true,
+          "backup_site_home": true,
+          "not_emergency_land": true,
+          "final_phase_rtb": true,
+          "final_link_lost": true
+        },
+        "all_checks_pass": true,
+        "steps": 11,
+        "event_count": 7
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Energy early-return and datalink-loss RTB triggers coexist; all triggers logged and energy source selected.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-ENERGY-EMERGENCY-LAND",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "energy_emergency_land",
+      "steps": 9,
+      "metrics": {
+        "final_failsafe_action": "EMERGENCY_LAND",
+        "final_priority": 2,
+        "final_trigger_source": "ENERGY",
+        "backup_site": "EMERG-SAFE-1",
+        "trigger_actions": [
+          "EMERGENCY_LAND",
+          "RTB"
+        ],
+        "trigger_reasons": [
+          "ENERGY_RESERVE_CRITICAL",
+          "ENERGY_EARLY_RETURN"
+        ],
+        "final_phase": "EMERGENCY_LAND",
+        "critical_alert_count": 3,
+        "checks": {
+          "priority_two_selected": true,
+          "emergency_land_selected": true,
+          "source_energy": true,
+          "all_triggers_logged": true,
+          "emergency_site_selected": true,
+          "final_phase_emergency": true,
+          "critical_alert_retained": true,
+          "failed_safe_activated": true
+        },
+        "all_checks_pass": true,
+        "steps": 9,
+        "event_count": 6
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Critical energy reserve outranks early return and executes lowest-risk EMERGENCY_LAND at the emergency site.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-WEATHER-GEOFENCE-PRIORITY",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "weather_geofence_priority",
+      "steps": 9,
+      "metrics": {
+        "final_failsafe_action": "CONTAINMENT",
+        "final_priority": 4,
+        "final_trigger_source": "GEOFENCE",
+        "trigger_count": 2,
+        "trigger_actions": [
+          "CONTAINMENT",
+          "RTB"
+        ],
+        "trigger_sources": [
+          "GEOFENCE",
+          "WEATHER"
+        ],
+        "backup_site": "HOME-PAD",
+        "final_mission_phase": "MISSION",
+        "final_active_task": "",
+        "checks": {
+          "two_triggers_active": true,
+          "geofence_and_weather_logged": true,
+          "containment_wins": true,
+          "weather_rtb_priority_six": true,
+          "mission_suspended": true,
+          "backup_site_home": true,
+          "final_failsafe_active": true
+        },
+        "all_checks_pass": true,
+        "steps": 9,
+        "event_count": 6
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Geofence containment (priority 4) outranks weather RTB (priority 6); both triggers logged and mission suspended.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-DAA-AVOID-BVLOS",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "daa_avoid_bvlos",
+      "steps": 7,
+      "metrics": {
+        "final_failsafe_action": "DAA_AVOID",
+        "final_priority": 3,
+        "final_trigger_source": "DAA",
+        "daa_authority": "AUTONOMOUS_AVOID_BVLOS",
+        "daa_min_separation_m": 18.0,
+        "backup_site": "HOME-PAD",
+        "final_mission_phase": "MISSION",
+        "final_active_task": "",
+        "checks": {
+          "daa_avoid_selected": true,
+          "priority_three": true,
+          "source_daa": true,
+          "bvlos_autonomous_authority": true,
+          "hmi_authority_matches": true,
+          "min_separation_displayed": true,
+          "mission_suspended": true,
+          "backup_site_home": true,
+          "alert_daa_warning": true
+        },
+        "all_checks_pass": true,
+        "steps": 7,
+        "event_count": 6
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "BVLOS traffic conflict executes DAA_AVOID with autonomous authority and separation recommendation only.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-LANDING-GO-AROUND",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "landing_go_around",
+      "steps": 9,
+      "metrics": {
+        "final_failsafe_action": "GO_AROUND",
+        "final_priority": 5,
+        "final_trigger_source": "LANDING",
+        "backup_site": "HOME-PAD",
+        "final_mission_phase": "GO_AROUND",
+        "hmi_landing_status": "GO_AROUND",
+        "checks": {
+          "go_around_selected": true,
+          "priority_five": true,
+          "source_landing": true,
+          "landing_trigger_logged": true,
+          "final_phase_go_around": true,
+          "hmi_landing_status": true,
+          "backup_site_home": true
+        },
+        "all_checks_pass": true,
+        "steps": 9,
+        "event_count": 6
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Landing go-around criterion triggers GO_AROUND with recovery backup site and HMI landing status.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-MANUAL-TAKEOVER-TERMINATION",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "manual_takeover_termination",
+      "steps": 13,
+      "metrics": {
+        "latched_steps": 4,
+        "termination_safing_feedback": "TERMINATION_FEEDBACK_OK",
+        "bad_reset_flags": [
+          "GROUND_RESET_REJECTED",
+          "NOT_ON_GROUND"
+        ],
+        "good_reset_flags": [
+          "GROUND_RESET_AUTHORIZED"
+        ],
+        "final_authority_state": "HITL_READY",
+        "final_manual_latched": false,
+        "final_failsafe_action": "NONE",
+        "final_phase": "MISSION",
+        "checks": {
+          "physical_takeover": true,
+          "takeover_holder_fcc_manual": true,
+          "takeover_persists_after_switch_release": true,
+          "termination_latched": true,
+          "actuator_safing_deterministic": true,
+          "termination_feedback": true,
+          "termination_confirmation": true,
+          "failsafe_terminate_active": true,
+          "bad_reset_rejected": true,
+          "good_reset_authorized": true,
+          "termination_alert_was_critical": true,
+          "final_authority_hitl": true,
+          "final_failsafe_clear": true,
+          "final_phase_mission": true
+        },
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 26
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Physical takeover, validated termination with deterministic actuator safing, rejected bad reset, and authorised ground reset.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-FLEET-SHARING-CIVIL-STANDALONE",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "fleet_sharing_civil_standalone",
+      "steps": 13,
+      "metrics": {
+        "fleet_status_sequence": [
+          "NOMINAL",
+          "DEGRADED",
+          "UNAVAILABLE"
+        ],
+        "rejected_kind_steps": 4,
+        "final_fleet_status": "UNAVAILABLE",
+        "final_standalone": true,
+        "final_peer_ids": [],
+        "final_active_task": "RELAY-1",
+        "final_phase": "MISSION",
+        "checks": {
+          "status_sequence": true,
+          "noncivil_kind_rejected": true,
+          "final_standalone": true,
+          "final_fleet_unavailable": true,
+          "final_peers_empty": true,
+          "mission_continues": true,
+          "allocation_still_valid": true,
+          "no_failsafe": true
+        },
+        "all_checks_pass": true,
+        "steps": 13,
+        "event_count": 14
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Civil fleet sharing transitions NOMINAL -> DEGRADED with non-civil kind rejected -> UNAVAILABLE standalone without safety impact.",
+      "suite": "P7"
+    },
+    {
+      "test_id": "MIL-P7-HMI-BENCHMARK-ALERTS",
+      "level": "MIL",
+      "status": "PASS",
+      "scenario": "hmi_benchmark_alerts",
+      "steps": 29,
+      "metrics": {
+        "max_display_latency_ms": 200.0,
+        "min_display_latency_ms": 120.0,
+        "max_alert_count": 24,
+        "max_visible_alerts": 13,
+        "max_dropped_alerts": 11,
+        "burst_peak_alert_count": 24,
+        "burst_peak_visible": 13,
+        "burst_peak_critical": 5,
+        "burst_peak_dropped": 11,
+        "acknowledged_critical_alert_count": 2,
+        "accepted_command_kinds": "REQUEST_ACTION,DENY,TAKEOVER,RECLAIM,TAKEOVER,RECLAIM,TERMINATE",
+        "max_command_actions": 2,
+        "max_command_elapsed_s": 2.9,
+        "final_display_confirmation": "",
+        "final_display_latency_ms": 144.0,
+        "final_alert_count": 3,
+        "checks": {
+          "latency_bounded": true,
+          "latency_formula_peak": true,
+          "noncritical_suppressed_in_burst": true,
+          "critical_alerts_never_suppressed": true,
+          "burst_retains_max_noncritical": true,
+          "all_burst_alerts_visible_within_frame": true,
+          "operator_acknowledgement_applied": true,
+          "corrected_command_sequence": true,
+          "all_command_attempts_accepted": true,
+          "two_action_limit": true,
+          "three_second_limit": true,
+          "final_terminated_latched": true,
+          "final_critical_alert_present": true
+        },
+        "all_checks_pass": true,
+        "steps": 29,
+        "event_count": 43
+      },
+      "evidence": "12-results-and-evidence/p9/p9_mil_results.csv",
+      "notes": "Scripted alert burst benchmark: critical preservation, noncritical cap, latency <=200 ms, and two-action/three-second commands.",
+      "suite": "P7"
+    }
+  ]
+}
