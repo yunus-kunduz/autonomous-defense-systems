@@ -2,6 +2,30 @@
 
 All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
 
+## [Unreleased] — P4 sensors, fault injection, and health monitoring — 2026-12-17
+
+### Added
+
+- P4 Python package `sensor_health` (`04-environment-and-sensors`, distribution `hybrid-vtol-p4 0.1.0`): deterministic seeded sensor models (IMU, GNSS/RTK, barometer, pitot, magnetometer, camera/fiducial, LiDAR, weather/obstacle radar, ADS-B/Remote ID, civil payload), 19 `FaultKind` transformations, and geodetic helpers.
+- Acquisition validation: sample-and-hold freshness/timeout, stale/future timestamp checks, name/range/rate checks, freeze detection, GNSS position-jump plausibility, magnetometer norm/interference, ADS-B duplicate track, and camera `frame_counter` validation.
+- Health monitoring: immediate critical/degraded classification, fault latching, 3-sample recovery debounce, degraded-mode reporting, and event logging.
+- Friendly drop-zone sensor verifier (`dropzone.py`): mandatory site ID, RTK `FIXED`/radius, marker quality, LiDAR occupancy clear, operator confirmation, and weighted confidence; fail-closed with no release command.
+- Civil payload monitor (`payload.py`): lock/actuator/safe-arm/mass/CG/quality monitoring; emits `warnings` and `release_inhibit_flags` only.
+- Actuator and structural monitoring (`actuation.py`): first-order actuator model with jam/saturation/slow/bias/feedback-mismatch faults; overcurrent, saturation, tracking fault, and vibration warning/critical detection.
+- 21-scenario deterministic test catalogue (`scenario.py`) and 96 pytest tests under `04-environment-and-sensors/tests/`.
+- Evidence script `04-environment-and-sensors/scripts/run_p4_analysis.py` and artefacts under `12-results-and-evidence/p4/`: results report, summary JSON, scenario CSV, fault-event JSONL, five plots, and GNU Octave cross-check report.
+- MATLAB-compatible `.m` numeric cross-check `04-environment-and-sensors/matlab/run_p4_octave.m` executed with GNU Octave 8.4.0.
+- Risk register RISK-019 (slow IMU bias/drift deferred to P5/P9 estimation/redundancy) and P4 status updates on related risks; acceptance criteria P4 gate marked complete.
+
+### Verification
+
+- P4 tests: **96 passed**; Ruff format/check and strict mypy clean for P4 source, tests, and evidence script.
+- Scenario matrix: **21 scenarios**, **10,521 steps** at `dt = 0.02 s` (50 Hz), **235** logged events; all 21 scenarios end `NOMINAL`; nominal friendly 501/501 steps, min confidence 0.9727, zero payload flags.
+- Representative results: IMU dropout 73 invalid steps / recovered 4.54 s; GNSS spoof 100 invalid steps / friendly 401/501 / min conf 0.7268; GNSS RTK degraded friendly 401/501 with health `NOMINAL`; baro/pitot stuck 113 invalid steps / `CRITICAL`; camera low light health `NOMINAL` but friendly 301/501; LiDAR occupied/dropout friendly 333/501 with min conf 0.8821 (mandatory occupancy cue); operator absent/wrong site friendly 0/501; cargo lock/actuator/overcurrent/structural `CRITICAL` and mass/CG/quality `DEGRADED` with correct inhibit/fault flags and recovery.
+- GNU Octave 8.4.0 numeric `.m` execution: freshness/freeze and recovery 4.54 s match Python; spoof distance `84.023806 m > 20 m`; actuator jam `7.2000 A`; nominal friendly confidence `0.983051`; operator-absent `0.883051` and LiDAR-occupied `0.889881` both `friendly = 0` (mandatory cues override confidence).
+- MATLAB/Simulink: not installed/licensed; P4 has no Simulink model and **no MATLAB/Simulink execution is claimed** (P3 Simulink gap remains RISK-009).
+- P4 boundary: health/inhibit flags only; no cargo-release command API and no weapon/effector/targeting path.
+
 ## [Unreleased] — P3 + civil relief cargo release — 2026-12-17
 
 ### Added

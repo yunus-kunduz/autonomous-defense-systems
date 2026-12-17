@@ -1,0 +1,22 @@
+scenario,description,seed,duration_s,total_steps,worst_health,final_health,final_health_ok_for_release,recovered_to_nominal_s,sensor_invalid_steps,dropzone_friendly_steps,min_dropzone_confidence,final_dropzone_friendly,payload_health_seen,payload_inhibit_seen,actuator_faults_seen,structural_faults_seen,max_actuator_current_a,max_actuator_tracking_error_rad,max_vibration_rms_mps2,event_count
+nominal_mission,"Nominal 10-sensor suite, friendly zone cues, and cargo lock",20261217,10.0,501,NOMINAL,NOMINAL,True,,,501,0.972704,True,NOMINAL,,,,1.7,0.15576,0.549971,4
+imu_dropout,IMU packet dropout 3.0-4.5 s,20261217,10.0,501,CRITICAL,NOMINAL,True,4.54,imu:73,501,0.972704,True,NOMINAL,,,,1.7,0.15576,0.549971,10
+gnss_spoof_jump,GNSS/RTK spoof jump of 80 m 3.0-5.0 s,20261217,10.0,501,DEGRADED,NOMINAL,True,5.04,gnss:100,401,0.726811,True,NOMINAL,,,,1.7,0.15576,0.549971,12
+gnss_dropout,GNSS/RTK dropout 3.0-5.0 s,20261217,10.0,501,DEGRADED,NOMINAL,True,5.04,gnss:91,410,0.726811,True,NOMINAL,,,,1.7,0.15576,0.549971,12
+gnss_rtk_degraded,GNSS valid but RTK fix degrades to FLOAT 3.0-5.0 s,20261217,10.0,501,NOMINAL,NOMINAL,True,,,401,0.726811,True,NOMINAL,,,,1.7,0.15576,0.549971,8
+baro_stuck_pitot_blocked,Barometer and pitot frozen 2.0-4.5 s (air-data fault),20261217,10.0,501,CRITICAL,NOMINAL,True,4.54,baro:113; pitot:113,501,0.972704,True,NOMINAL,,,,1.7,0.15576,0.549971,12
+mag_interference,Magnetometer interference of 200 uT 2.0-4.0 s,20261217,10.0,501,DEGRADED,NOMINAL,True,4.04,mag:100,501,0.972704,True,NOMINAL,,,,1.7,0.15576,0.549971,10
+camera_low_light,Camera fiducial quality degrades to 0.35 2.0-6.0 s,20261217,10.0,501,NOMINAL,NOMINAL,True,,,301,0.69175,True,NOMINAL,,,,1.7,0.15576,0.549971,8
+camera_wrong_marker_dropout,Wrong fiducial 2.0-3.5 s then camera dropout 4.0-5.5 s,20261217,10.0,501,DEGRADED,NOMINAL,True,5.54,camera:68,358,0.69175,True,NOMINAL,,,,1.7,0.15576,0.549971,16
+lidar_occupied_dropout,Drop area occupied 2.0-4.0 s then LiDAR dropout 4.5-6.0 s,20261217,10.0,501,DEGRADED,NOMINAL,True,6.04,lidar:68,333,0.882136,True,NOMINAL,,,,1.7,0.15576,0.549971,16
+operator_not_confirmed,All sensors nominal but operator zone confirmation absent,20261217,10.0,501,NOMINAL,NOMINAL,True,,,0,0.872704,False,NOMINAL,,,,1.7,0.15576,0.549971,4
+wrong_site_id,Pre-briefed site ID mismatch (RELIEF-CHARLIE),20261217,10.0,501,NOMINAL,NOMINAL,True,,,0,0.722704,False,NOMINAL,,,,1.7,0.15576,0.549971,4
+cargo_lock_fault,Cargo lock/latch reports FAULT 2.0-5.0 s,20261217,10.0,501,CRITICAL,NOMINAL,True,5.0,,501,0.972704,True,CRITICAL; NOMINAL,cargo_lock_invalid,,,1.7,0.15576,0.549971,14
+cargo_actuator_fault,Cargo release-actuator feedback reports FAULT 2.0-5.0 s,20261217,10.0,501,CRITICAL,NOMINAL,True,5.0,,501,0.972704,True,CRITICAL; NOMINAL,cargo_actuator_fault,,,1.7,0.15576,0.549971,14
+cargo_mass_cg_limits,Cargo mass 30 kg 2.0-4.0 s then CG offset 0.40 m 4.5-6.0 s,20261217,10.0,501,DEGRADED,NOMINAL,True,6.0,,501,0.972704,True,DEGRADED; NOMINAL,cargo_cg_out_of_limits; cargo_mass_out_of_limits,,,1.7,0.15576,0.549971,24
+payload_quality_low,Civil payload data quality degrades to 0.30 2.0-5.0 s,20261217,10.0,501,DEGRADED,NOMINAL,True,5.0,,501,0.972704,True,DEGRADED; NOMINAL,payload_quality_low,,,1.7,0.15576,0.549971,14
+actuator_jam,Elevator actuator jam/overcurrent 3.0-5.0 s,20261217,10.0,501,CRITICAL,NOMINAL,True,5.0,,501,0.972704,True,NOMINAL,,ACTUATOR_OVERCURRENT_JAM,,7.199996,0.15576,0.549971,10
+actuator_saturation,Elevator actuator forced to +limit (internal saturation) 3.0-5.0 s,20261217,10.0,501,CRITICAL,NOMINAL,True,5.12,,501,0.972704,True,NOMINAL,,ACTUATOR_SATURATION; ACTUATOR_TRACKING_FAULT,,3.673501,0.25,0.549971,13
+actuator_feedback_mismatch,Elevator feedback bias of +0.08 rad 3.0-5.0 s,20261217,10.0,501,CRITICAL,NOMINAL,True,5.0,,501,0.972704,True,NOMINAL,,ACTUATOR_TRACKING_FAULT,,1.7,0.15576,0.549971,10
+actuator_slow_response,Elevator response slows 10x during command step 2.0-4.5 s,20261217,10.0,501,CRITICAL,NOMINAL,True,3.1,,501,0.972704,True,NOMINAL,,ACTUATOR_TRACKING_FAULT,,1.7,0.195062,0.549971,10
+structural_vibration_high,Airframe vibration anomaly 7.5 m/s2 RMS 3.0-5.0 s,20261217,10.0,501,CRITICAL,NOMINAL,True,5.0,,501,0.972704,True,NOMINAL,,,STRUCTURAL_VIBRATION_HIGH,1.7,0.15576,8.026783,10

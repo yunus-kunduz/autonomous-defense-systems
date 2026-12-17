@@ -1,0 +1,235 @@
+{"scenario": "nominal_mission", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "nominal_mission", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "nominal_mission", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "nominal_mission", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "imu_dropout", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "imu_dropout", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "imu_dropout", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "imu_dropout", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "imu_dropout", "time_s": 3.0, "type": "fault_injection_started", "sensor": "imu", "kind": "DROPOUT", "magnitude": 0.0, "text_value": "", "fault_id": "IMU-DROP-1"}
+{"scenario": "imu_dropout", "time_s": 3.04, "type": "health_fault_raised", "faults": ["imu:STALE_TIMEOUT"], "overall": "CRITICAL"}
+{"scenario": "imu_dropout", "time_s": 3.04, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["IMU_DEGRADED"]}
+{"scenario": "imu_dropout", "time_s": 4.5, "type": "fault_injection_ended", "sensor": "imu", "kind": "DROPOUT", "fault_id": "IMU-DROP-1"}
+{"scenario": "imu_dropout", "time_s": 4.54, "type": "health_fault_cleared", "faults": ["imu:STALE_TIMEOUT"], "overall": "NOMINAL"}
+{"scenario": "imu_dropout", "time_s": 4.54, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "gnss_spoof_jump", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "gnss_spoof_jump", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "gnss_spoof_jump", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "gnss_spoof_jump", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "gnss_spoof_jump", "time_s": 3.0, "type": "fault_injection_started", "sensor": "gnss", "kind": "SPOOF", "magnitude": 80.0, "text_value": "", "fault_id": "GNSS-SPOOF-1"}
+{"scenario": "gnss_spoof_jump", "time_s": 3.0, "type": "dropzone_status", "friendly": false, "confidence": 0.736091, "reasons": ["rtk_invalid", "friendly_confidence_below_threshold"]}
+{"scenario": "gnss_spoof_jump", "time_s": 3.0, "type": "health_fault_raised", "faults": ["gnss:GNSS_POSITION_JUMP"], "overall": "DEGRADED"}
+{"scenario": "gnss_spoof_jump", "time_s": 3.0, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["GNSS_DENIED"]}
+{"scenario": "gnss_spoof_jump", "time_s": 5.0, "type": "fault_injection_ended", "sensor": "gnss", "kind": "SPOOF", "fault_id": "GNSS-SPOOF-1"}
+{"scenario": "gnss_spoof_jump", "time_s": 5.0, "type": "dropzone_status", "friendly": true, "confidence": 0.983871, "reasons": []}
+{"scenario": "gnss_spoof_jump", "time_s": 5.04, "type": "health_fault_cleared", "faults": ["gnss:GNSS_POSITION_JUMP"], "overall": "NOMINAL"}
+{"scenario": "gnss_spoof_jump", "time_s": 5.04, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "gnss_dropout", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "gnss_dropout", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "gnss_dropout", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "gnss_dropout", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "gnss_dropout", "time_s": 3.0, "type": "fault_injection_started", "sensor": "gnss", "kind": "DROPOUT", "magnitude": 0.0, "text_value": "", "fault_id": "GNSS-DROP-1"}
+{"scenario": "gnss_dropout", "time_s": 3.18, "type": "dropzone_status", "friendly": false, "confidence": 0.726811, "reasons": ["rtk_invalid", "friendly_confidence_below_threshold"]}
+{"scenario": "gnss_dropout", "time_s": 3.18, "type": "health_fault_raised", "faults": ["gnss:STALE_TIMEOUT"], "overall": "DEGRADED"}
+{"scenario": "gnss_dropout", "time_s": 3.18, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["GNSS_DENIED"]}
+{"scenario": "gnss_dropout", "time_s": 5.0, "type": "fault_injection_ended", "sensor": "gnss", "kind": "DROPOUT", "fault_id": "GNSS-DROP-1"}
+{"scenario": "gnss_dropout", "time_s": 5.0, "type": "dropzone_status", "friendly": true, "confidence": 0.983871, "reasons": []}
+{"scenario": "gnss_dropout", "time_s": 5.04, "type": "health_fault_cleared", "faults": ["gnss:STALE_TIMEOUT"], "overall": "NOMINAL"}
+{"scenario": "gnss_dropout", "time_s": 5.04, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "gnss_rtk_degraded", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "gnss_rtk_degraded", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "gnss_rtk_degraded", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "gnss_rtk_degraded", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "gnss_rtk_degraded", "time_s": 3.0, "type": "fault_injection_started", "sensor": "gnss", "kind": "RTK_DEGRADED", "magnitude": 0.0, "text_value": "FLOAT", "fault_id": "GNSS-RTK-1"}
+{"scenario": "gnss_rtk_degraded", "time_s": 3.0, "type": "dropzone_status", "friendly": false, "confidence": 0.736091, "reasons": ["rtk_not_fixed", "friendly_confidence_below_threshold"]}
+{"scenario": "gnss_rtk_degraded", "time_s": 5.0, "type": "fault_injection_ended", "sensor": "gnss", "kind": "RTK_DEGRADED", "fault_id": "GNSS-RTK-1"}
+{"scenario": "gnss_rtk_degraded", "time_s": 5.0, "type": "dropzone_status", "friendly": true, "confidence": 0.983871, "reasons": []}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 2.0, "type": "fault_injection_started", "sensor": "baro", "kind": "STUCK", "magnitude": 0.0, "text_value": "", "fault_id": "BARO-STUCK-1"}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 2.0, "type": "fault_injection_started", "sensor": "pitot", "kind": "STUCK", "magnitude": 0.0, "text_value": "", "fault_id": "PITOT-STUCK-1"}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 2.24, "type": "health_fault_raised", "faults": ["baro:STUCK", "pitot:STUCK"], "overall": "CRITICAL"}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 2.24, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["AIRDATA_DEGRADED"]}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 4.5, "type": "fault_injection_ended", "sensor": "baro", "kind": "STUCK", "fault_id": "BARO-STUCK-1"}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 4.5, "type": "fault_injection_ended", "sensor": "pitot", "kind": "STUCK", "fault_id": "PITOT-STUCK-1"}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 4.54, "type": "health_fault_cleared", "faults": ["baro:STUCK", "pitot:STUCK"], "overall": "NOMINAL"}
+{"scenario": "baro_stuck_pitot_blocked", "time_s": 4.54, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "mag_interference", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "mag_interference", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "mag_interference", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "mag_interference", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "mag_interference", "time_s": 2.0, "type": "fault_injection_started", "sensor": "mag", "kind": "INTERFERENCE", "magnitude": 200.0, "text_value": "", "fault_id": "MAG-INT-1"}
+{"scenario": "mag_interference", "time_s": 2.0, "type": "health_fault_raised", "faults": ["mag:INTERFERENCE", "mag:MAG_INTERFERENCE"], "overall": "DEGRADED"}
+{"scenario": "mag_interference", "time_s": 2.0, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["HEADING_DEGRADED"]}
+{"scenario": "mag_interference", "time_s": 4.0, "type": "fault_injection_ended", "sensor": "mag", "kind": "INTERFERENCE", "fault_id": "MAG-INT-1"}
+{"scenario": "mag_interference", "time_s": 4.04, "type": "health_fault_cleared", "faults": ["mag:INTERFERENCE", "mag:MAG_INTERFERENCE"], "overall": "NOMINAL"}
+{"scenario": "mag_interference", "time_s": 4.04, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "camera_low_light", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "camera_low_light", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "camera_low_light", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "camera_low_light", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "camera_low_light", "time_s": 2.0, "type": "fault_injection_started", "sensor": "camera", "kind": "LOW_QUALITY", "magnitude": 0.35, "text_value": "", "fault_id": "CAM-QUAL-1"}
+{"scenario": "camera_low_light", "time_s": 2.0, "type": "dropzone_status", "friendly": false, "confidence": 0.695021, "reasons": ["marker_quality_low", "friendly_confidence_below_threshold"]}
+{"scenario": "camera_low_light", "time_s": 6.0, "type": "fault_injection_ended", "sensor": "camera", "kind": "LOW_QUALITY", "fault_id": "CAM-QUAL-1"}
+{"scenario": "camera_low_light", "time_s": 6.0, "type": "dropzone_status", "friendly": true, "confidence": 0.980087, "reasons": []}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 2.0, "type": "fault_injection_started", "sensor": "camera", "kind": "WRONG_MARKER", "magnitude": 0.0, "text_value": "FIDUCIAL-99", "fault_id": "CAM-MARKER-1"}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 2.0, "type": "dropzone_status", "friendly": false, "confidence": 0.695021, "reasons": ["marker_mismatch", "friendly_confidence_below_threshold"]}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 3.5, "type": "fault_injection_ended", "sensor": "camera", "kind": "WRONG_MARKER", "fault_id": "CAM-MARKER-1"}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 3.5, "type": "dropzone_status", "friendly": true, "confidence": 0.981487, "reasons": []}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 4.0, "type": "fault_injection_started", "sensor": "camera", "kind": "DROPOUT", "magnitude": 0.0, "text_value": "", "fault_id": "CAM-DROP-1"}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 4.14, "type": "dropzone_status", "friendly": false, "confidence": 0.694754, "reasons": ["camera_invalid", "friendly_confidence_below_threshold"]}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 4.14, "type": "health_fault_raised", "faults": ["camera:STALE_TIMEOUT"], "overall": "DEGRADED"}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 4.14, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["VISUAL_DEGRADED"]}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 5.5, "type": "fault_injection_ended", "sensor": "camera", "kind": "DROPOUT", "fault_id": "CAM-DROP-1"}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 5.5, "type": "dropzone_status", "friendly": true, "confidence": 0.986876, "reasons": []}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 5.54, "type": "health_fault_cleared", "faults": ["camera:STALE_TIMEOUT"], "overall": "NOMINAL"}
+{"scenario": "camera_wrong_marker_dropout", "time_s": 5.54, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "lidar_occupied_dropout", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "lidar_occupied_dropout", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "lidar_occupied_dropout", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "lidar_occupied_dropout", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "lidar_occupied_dropout", "time_s": 2.0, "type": "fault_injection_started", "sensor": "lidar", "kind": "OCCUPIED", "magnitude": 0.0, "text_value": "", "fault_id": "LIDAR-OCC-1"}
+{"scenario": "lidar_occupied_dropout", "time_s": 2.0, "type": "dropzone_status", "friendly": false, "confidence": 0.886396, "reasons": ["drop_zone_occupancy_not_clear"]}
+{"scenario": "lidar_occupied_dropout", "time_s": 4.0, "type": "fault_injection_ended", "sensor": "lidar", "kind": "OCCUPIED", "fault_id": "LIDAR-OCC-1"}
+{"scenario": "lidar_occupied_dropout", "time_s": 4.0, "type": "dropzone_status", "friendly": true, "confidence": 0.984707, "reasons": []}
+{"scenario": "lidar_occupied_dropout", "time_s": 4.5, "type": "fault_injection_started", "sensor": "lidar", "kind": "DROPOUT", "magnitude": 0.0, "text_value": "", "fault_id": "LIDAR-DROP-1"}
+{"scenario": "lidar_occupied_dropout", "time_s": 4.64, "type": "dropzone_status", "friendly": false, "confidence": 0.888583, "reasons": ["lidar_invalid"]}
+{"scenario": "lidar_occupied_dropout", "time_s": 4.64, "type": "health_fault_raised", "faults": ["lidar:STALE_TIMEOUT"], "overall": "DEGRADED"}
+{"scenario": "lidar_occupied_dropout", "time_s": 4.64, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["OCCUPANCY_DEGRADED"]}
+{"scenario": "lidar_occupied_dropout", "time_s": 6.0, "type": "fault_injection_ended", "sensor": "lidar", "kind": "DROPOUT", "fault_id": "LIDAR-DROP-1"}
+{"scenario": "lidar_occupied_dropout", "time_s": 6.0, "type": "dropzone_status", "friendly": true, "confidence": 0.979008, "reasons": []}
+{"scenario": "lidar_occupied_dropout", "time_s": 6.04, "type": "health_fault_cleared", "faults": ["lidar:STALE_TIMEOUT"], "overall": "NOMINAL"}
+{"scenario": "lidar_occupied_dropout", "time_s": 6.04, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "operator_not_confirmed", "time_s": 0.0, "type": "dropzone_status", "friendly": false, "confidence": 0.882833, "reasons": ["operator_zone_not_confirmed"]}
+{"scenario": "operator_not_confirmed", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "operator_not_confirmed", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "operator_not_confirmed", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "wrong_site_id", "time_s": 0.0, "type": "dropzone_status", "friendly": false, "confidence": 0.732833, "reasons": ["site_id_unknown_or_mismatch", "friendly_confidence_below_threshold"]}
+{"scenario": "wrong_site_id", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "wrong_site_id", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "wrong_site_id", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "cargo_lock_fault", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "cargo_lock_fault", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "cargo_lock_fault", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "cargo_lock_fault", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "cargo_lock_fault", "time_s": 2.0, "type": "fault_injection_started", "sensor": "payload", "kind": "LOCK_FAULT", "magnitude": 0.0, "text_value": "", "fault_id": "CARGO-LOCK-1"}
+{"scenario": "cargo_lock_fault", "time_s": 2.0, "type": "payload_inhibit_changed", "health": "CRITICAL", "flags": ["cargo_lock_invalid"]}
+{"scenario": "cargo_lock_fault", "time_s": 2.0, "type": "payload_health_changed", "health": "CRITICAL"}
+{"scenario": "cargo_lock_fault", "time_s": 2.0, "type": "health_fault_raised", "faults": ["payload:cargo_lock_invalid"], "overall": "CRITICAL"}
+{"scenario": "cargo_lock_fault", "time_s": 2.0, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["PAYLOAD_DEGRADED"]}
+{"scenario": "cargo_lock_fault", "time_s": 5.0, "type": "fault_injection_ended", "sensor": "payload", "kind": "LOCK_FAULT", "fault_id": "CARGO-LOCK-1"}
+{"scenario": "cargo_lock_fault", "time_s": 5.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "cargo_lock_fault", "time_s": 5.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "cargo_lock_fault", "time_s": 5.0, "type": "health_fault_cleared", "faults": ["payload:cargo_lock_invalid"], "overall": "NOMINAL"}
+{"scenario": "cargo_lock_fault", "time_s": 5.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "cargo_actuator_fault", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "cargo_actuator_fault", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "cargo_actuator_fault", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "cargo_actuator_fault", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "cargo_actuator_fault", "time_s": 2.0, "type": "fault_injection_started", "sensor": "payload", "kind": "ACTUATOR_FAULT", "magnitude": 0.0, "text_value": "", "fault_id": "CARGO-ACT-1"}
+{"scenario": "cargo_actuator_fault", "time_s": 2.0, "type": "payload_inhibit_changed", "health": "CRITICAL", "flags": ["cargo_actuator_fault"]}
+{"scenario": "cargo_actuator_fault", "time_s": 2.0, "type": "payload_health_changed", "health": "CRITICAL"}
+{"scenario": "cargo_actuator_fault", "time_s": 2.0, "type": "health_fault_raised", "faults": ["payload:cargo_actuator_fault"], "overall": "CRITICAL"}
+{"scenario": "cargo_actuator_fault", "time_s": 2.0, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["PAYLOAD_DEGRADED"]}
+{"scenario": "cargo_actuator_fault", "time_s": 5.0, "type": "fault_injection_ended", "sensor": "payload", "kind": "ACTUATOR_FAULT", "fault_id": "CARGO-ACT-1"}
+{"scenario": "cargo_actuator_fault", "time_s": 5.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "cargo_actuator_fault", "time_s": 5.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "cargo_actuator_fault", "time_s": 5.0, "type": "health_fault_cleared", "faults": ["payload:cargo_actuator_fault"], "overall": "NOMINAL"}
+{"scenario": "cargo_actuator_fault", "time_s": 5.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "cargo_mass_cg_limits", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "cargo_mass_cg_limits", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "cargo_mass_cg_limits", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "cargo_mass_cg_limits", "time_s": 2.0, "type": "fault_injection_started", "sensor": "payload", "kind": "MASS_OUT_OF_LIMITS", "magnitude": 30.0, "text_value": "", "fault_id": "CARGO-MASS-1"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 2.0, "type": "payload_inhibit_changed", "health": "DEGRADED", "flags": ["cargo_mass_out_of_limits"]}
+{"scenario": "cargo_mass_cg_limits", "time_s": 2.0, "type": "payload_health_changed", "health": "DEGRADED"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 2.0, "type": "health_fault_raised", "faults": ["payload:cargo_mass_out_of_limits"], "overall": "DEGRADED"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 2.0, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["PAYLOAD_DEGRADED"]}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.0, "type": "fault_injection_ended", "sensor": "payload", "kind": "MASS_OUT_OF_LIMITS", "fault_id": "CARGO-MASS-1"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.0, "type": "health_fault_cleared", "faults": ["payload:cargo_mass_out_of_limits"], "overall": "NOMINAL"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.5, "type": "fault_injection_started", "sensor": "payload", "kind": "CG_OUT_OF_LIMITS", "magnitude": 0.4, "text_value": "", "fault_id": "CARGO-CG-1"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.5, "type": "payload_inhibit_changed", "health": "DEGRADED", "flags": ["cargo_cg_out_of_limits"]}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.5, "type": "payload_health_changed", "health": "DEGRADED"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.5, "type": "health_fault_raised", "faults": ["payload:cargo_cg_out_of_limits"], "overall": "DEGRADED"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 4.5, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["PAYLOAD_DEGRADED"]}
+{"scenario": "cargo_mass_cg_limits", "time_s": 6.0, "type": "fault_injection_ended", "sensor": "payload", "kind": "CG_OUT_OF_LIMITS", "fault_id": "CARGO-CG-1"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 6.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "cargo_mass_cg_limits", "time_s": 6.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 6.0, "type": "health_fault_cleared", "faults": ["payload:cargo_cg_out_of_limits"], "overall": "NOMINAL"}
+{"scenario": "cargo_mass_cg_limits", "time_s": 6.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "payload_quality_low", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "payload_quality_low", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "payload_quality_low", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "payload_quality_low", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "payload_quality_low", "time_s": 2.0, "type": "fault_injection_started", "sensor": "payload", "kind": "LOW_QUALITY", "magnitude": 0.3, "text_value": "", "fault_id": "PAYLOAD-QUAL-1"}
+{"scenario": "payload_quality_low", "time_s": 2.0, "type": "payload_inhibit_changed", "health": "DEGRADED", "flags": ["payload_quality_low"]}
+{"scenario": "payload_quality_low", "time_s": 2.0, "type": "payload_health_changed", "health": "DEGRADED"}
+{"scenario": "payload_quality_low", "time_s": 2.0, "type": "health_fault_raised", "faults": ["payload:payload_quality_low"], "overall": "DEGRADED"}
+{"scenario": "payload_quality_low", "time_s": 2.0, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["PAYLOAD_DEGRADED"]}
+{"scenario": "payload_quality_low", "time_s": 5.0, "type": "fault_injection_ended", "sensor": "payload", "kind": "LOW_QUALITY", "fault_id": "PAYLOAD-QUAL-1"}
+{"scenario": "payload_quality_low", "time_s": 5.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "payload_quality_low", "time_s": 5.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "payload_quality_low", "time_s": 5.0, "type": "health_fault_cleared", "faults": ["payload:payload_quality_low"], "overall": "NOMINAL"}
+{"scenario": "payload_quality_low", "time_s": 5.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_jam", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "actuator_jam", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "actuator_jam", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "actuator_jam", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_jam", "time_s": 3.0, "type": "actuator_fault_started", "kind": "JAM", "magnitude": 0.0}
+{"scenario": "actuator_jam", "time_s": 3.02, "type": "health_fault_raised", "faults": ["actuator:ACTUATOR_OVERCURRENT_JAM"], "overall": "CRITICAL"}
+{"scenario": "actuator_jam", "time_s": 3.02, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["ACTUATOR_DEGRADED"]}
+{"scenario": "actuator_jam", "time_s": 5.0, "type": "actuator_fault_ended", "kind": "JAM"}
+{"scenario": "actuator_jam", "time_s": 5.0, "type": "health_fault_cleared", "faults": ["actuator:ACTUATOR_OVERCURRENT_JAM"], "overall": "NOMINAL"}
+{"scenario": "actuator_jam", "time_s": 5.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_saturation", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "actuator_saturation", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "actuator_saturation", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "actuator_saturation", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_saturation", "time_s": 3.0, "type": "actuator_fault_started", "kind": "SATURATION", "magnitude": 1.0}
+{"scenario": "actuator_saturation", "time_s": 3.02, "type": "health_fault_raised", "faults": ["actuator:ACTUATOR_SATURATION"], "overall": "DEGRADED"}
+{"scenario": "actuator_saturation", "time_s": 3.02, "type": "health_status_changed", "overall": "DEGRADED", "degraded_modes": ["ACTUATOR_DEGRADED"]}
+{"scenario": "actuator_saturation", "time_s": 3.14, "type": "health_fault_raised", "faults": ["actuator:ACTUATOR_TRACKING_FAULT"], "overall": "CRITICAL"}
+{"scenario": "actuator_saturation", "time_s": 3.14, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["ACTUATOR_DEGRADED"]}
+{"scenario": "actuator_saturation", "time_s": 5.0, "type": "actuator_fault_ended", "kind": "SATURATION"}
+{"scenario": "actuator_saturation", "time_s": 5.0, "type": "health_fault_cleared", "faults": ["actuator:ACTUATOR_SATURATION"], "overall": "CRITICAL"}
+{"scenario": "actuator_saturation", "time_s": 5.12, "type": "health_fault_cleared", "faults": ["actuator:ACTUATOR_TRACKING_FAULT"], "overall": "NOMINAL"}
+{"scenario": "actuator_saturation", "time_s": 5.12, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_feedback_mismatch", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "actuator_feedback_mismatch", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "actuator_feedback_mismatch", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "actuator_feedback_mismatch", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_feedback_mismatch", "time_s": 3.0, "type": "actuator_fault_started", "kind": "FEEDBACK_MISMATCH", "magnitude": 0.08}
+{"scenario": "actuator_feedback_mismatch", "time_s": 3.14, "type": "health_fault_raised", "faults": ["actuator:ACTUATOR_TRACKING_FAULT"], "overall": "CRITICAL"}
+{"scenario": "actuator_feedback_mismatch", "time_s": 3.14, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["ACTUATOR_DEGRADED"]}
+{"scenario": "actuator_feedback_mismatch", "time_s": 5.0, "type": "actuator_fault_ended", "kind": "FEEDBACK_MISMATCH"}
+{"scenario": "actuator_feedback_mismatch", "time_s": 5.0, "type": "health_fault_cleared", "faults": ["actuator:ACTUATOR_TRACKING_FAULT"], "overall": "NOMINAL"}
+{"scenario": "actuator_feedback_mismatch", "time_s": 5.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_slow_response", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "actuator_slow_response", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "actuator_slow_response", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "actuator_slow_response", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_slow_response", "time_s": 2.0, "type": "actuator_fault_started", "kind": "SLOW", "magnitude": 9.0}
+{"scenario": "actuator_slow_response", "time_s": 2.14, "type": "health_fault_raised", "faults": ["actuator:ACTUATOR_TRACKING_FAULT"], "overall": "CRITICAL"}
+{"scenario": "actuator_slow_response", "time_s": 2.14, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["ACTUATOR_DEGRADED"]}
+{"scenario": "actuator_slow_response", "time_s": 3.1, "type": "health_fault_cleared", "faults": ["actuator:ACTUATOR_TRACKING_FAULT"], "overall": "NOMINAL"}
+{"scenario": "actuator_slow_response", "time_s": 3.1, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "actuator_slow_response", "time_s": 4.5, "type": "actuator_fault_ended", "kind": "SLOW"}
+{"scenario": "structural_vibration_high", "time_s": 0.0, "type": "dropzone_status", "friendly": true, "confidence": 0.982833, "reasons": []}
+{"scenario": "structural_vibration_high", "time_s": 0.0, "type": "payload_inhibit_changed", "health": "NOMINAL", "flags": []}
+{"scenario": "structural_vibration_high", "time_s": 0.0, "type": "payload_health_changed", "health": "NOMINAL"}
+{"scenario": "structural_vibration_high", "time_s": 0.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}
+{"scenario": "structural_vibration_high", "time_s": 3.0, "type": "vibration_fault_started", "magnitude": 7.5}
+{"scenario": "structural_vibration_high", "time_s": 3.0, "type": "health_fault_raised", "faults": ["structural:STRUCTURAL_VIBRATION_HIGH"], "overall": "CRITICAL"}
+{"scenario": "structural_vibration_high", "time_s": 3.0, "type": "health_status_changed", "overall": "CRITICAL", "degraded_modes": ["STRUCTURAL_DEGRADED"]}
+{"scenario": "structural_vibration_high", "time_s": 5.0, "type": "vibration_fault_ended", "magnitude": 7.5}
+{"scenario": "structural_vibration_high", "time_s": 5.0, "type": "health_fault_cleared", "faults": ["structural:STRUCTURAL_VIBRATION_HIGH"], "overall": "NOMINAL"}
+{"scenario": "structural_vibration_high", "time_s": 5.0, "type": "health_status_changed", "overall": "NOMINAL", "degraded_modes": []}

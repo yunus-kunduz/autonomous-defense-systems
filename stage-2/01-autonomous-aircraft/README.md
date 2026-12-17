@@ -16,7 +16,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 | P1 | CONOPS, system/software/safety requirements, acceptance criteria, traceability | Complete |
 | P2 | System/software architecture, AUTOSAR-like component design, ICD, state machines | Complete |
 | P3 | Hybrid VTOL flight dynamics, aerodynamics, environment, trim, friendly drop-zone/cargo-release gate and simulation evidence | Complete (reference baseline; MATLAB/Simulink limitation recorded) |
-| P4 | Sensor models, health monitoring, fault injection | Planned |
+| P4 | Sensor models, health monitoring, fault injection, friendly-zone sensor cues, payload/actuator/structural monitoring | Complete (reference baseline; 21-scenario matrix, 96 tests, Octave cross-check; MATLAB/Simulink limitation recorded) |
 | P5 | Probabilistic estimation and sensor fusion | Planned |
 | P6 | Guidance, navigation, control, flight management, envelope protection | Planned |
 | P7 | Mission autonomy, human-machine teaming, operator interface, civil multi-platform coordination | Planned |
@@ -52,12 +52,16 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 
 ## Quick checks
 
-From this directory, using the project virtual environment for the P3 scientific stack:
+From this directory, using the project virtual environment for the P3/P4 scientific stack:
 
 ```bash
 # P3 Python tests and reproducible evidence
 .venv/bin/python -m pytest 03-flight-dynamics-and-aerodynamics/tests -q
 .venv/bin/python 03-flight-dynamics-and-aerodynamics/scripts/run_p3_analysis.py
+
+# P4 Python tests and reproducible evidence
+.venv/bin/python -m pytest 04-environment-and-sensors/tests -q
+.venv/bin/python 04-environment-and-sensors/scripts/run_p4_analysis.py
 
 # Toolchain probe (use .venv Python to see the installed scientific stack)
 .venv/bin/python 11-configuration-and-toolchain/scripts/check_toolchain.py \
@@ -71,6 +75,7 @@ From this directory, using the project virtual environment for the P3 scientific
 
 # MATLAB-compatible numeric scripts (GNU Octave installed in this environment)
 (cd 03-flight-dynamics-and-aerodynamics/matlab && octave --no-gui --quiet run_p3_octave.m)
+(cd 04-environment-and-sensors/matlab && octave --no-gui --quiet run_p4_octave.m)
 ```
 
 The toolchain report is a point-in-time capability probe. In the current environment:
@@ -80,6 +85,8 @@ The toolchain report is a point-in-time capability probe. In the current environ
 - Scientific Python packages are installed in the ignored project `.venv` (`.venv/bin/python`); the system `python3` toolchain probe may still report them missing unless CI has installed them.
 
 P3 evidence: [p3_results.md](12-results-and-evidence/p3/p3_results.md), [p3_summary.json](12-results-and-evidence/p3/p3_summary.json), [p3_octave_results.md](12-results-and-evidence/p3/p3_octave_results.md).
+
+P4 evidence: [p4_results.md](12-results-and-evidence/p4/p4_results.md), [p4_summary.json](12-results-and-evidence/p4/p4_summary.json), [p4_scenario_matrix.csv](12-results-and-evidence/p4/p4_scenario_matrix.csv), [p4_fault_events.jsonl](12-results-and-evidence/p4/p4_fault_events.jsonl), [p4_octave_results.md](12-results-and-evidence/p4/p4_octave_results.md).
 
 ## Key entry points
 
@@ -97,4 +104,7 @@ P3 evidence: [p3_results.md](12-results-and-evidence/p3/p3_results.md), [p3_summ
 - [P3 flight dynamics model and README](03-flight-dynamics-and-aerodynamics/README.md)
 - [P3 results and evidence](12-results-and-evidence/p3/p3_results.md)
 - [P3 MATLAB/Simulink/Octave status](12-results-and-evidence/p3/p3_matlab_simulink_status.md)
+- [P4 environment and sensors README](04-environment-and-sensors/README.md)
+- [P4 results and evidence](12-results-and-evidence/p4/p4_results.md)
+- [P4 Octave numeric cross-check](12-results-and-evidence/p4/p4_octave_results.md)
 - [Toolchain verification report](11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)
