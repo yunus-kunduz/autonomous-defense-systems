@@ -1,12 +1,12 @@
-# Architecture Standards Baseline (P5)
+# Architecture Standards Baseline (P5, extended in P6)
 
 This directory materialises the standards/styles used by the project baseline, and are the basis for the active architecture artefacts. These are **project profiles and engineering mappings**, not certification/conformity claims.
 
 | Standard / style | Project use | Artefacts |
 | :--- | :--- | :--- |
 | **ARINC 653 (IMA)** | Time-partitioned FCC schedule with major time frame, partition windows/budgets, sampling/queuing ports, deadline/budget monitoring | [arinc653/partition_schedule.xml](arinc653/partition_schedule.xml), [arinc653/README.md](arinc653/README.md), Python prototype `estimation_fusion.ima` |
-| **DO-178C** | Airworthiness-software lifecycle/evidence mapping: requirements trace, verification evidence, configuration/seed provenance, coverage gap tracking | [do178c/README.md](do178c/README.md), [do178c/verification_evidence_matrix.csv](do178c/verification_evidence_matrix.csv) |
-| **FACE** | Unit of Portability (UoP) component/port register and FACE-aligned profiles (safety-critical/general-purpose placeholders) | [face/face_component_register.json](face/face_component_register.json) |
+| **DO-178C** | Airworthiness-software lifecycle/evidence mapping: requirements trace, verification evidence (P3–P6 executed reference rows), configuration/seed provenance, coverage gap tracking | [do178c/README.md](do178c/README.md), [do178c/verification_evidence_matrix.csv](do178c/verification_evidence_matrix.csv) |
+| **FACE** | Unit of Portability (UoP) component/port register (including P6 `UoP-FLIGHT-MGR` and `UoP-GNC` mapping) and FACE-aligned profiles (safety-critical/general-purpose placeholders) | [face/face_component_register.json](face/face_component_register.json) |
 | **MAVLink** | MAVLink v2 custom dialect with navigation/health/drop-zone/cargo status messages; generated Python dialect codec and real MAVLink v2 framing tests | [mavlink/hybrid_vtol.xml](mavlink/hybrid_vtol.xml) |
 | **ROS 2** | ROS 2 `.msg` definitions and `rclpy` bridge skeleton mirroring the MAVLink/ICD status fields; JSON transport tested without a ROS 2 runtime | [ros2/hybrid_vtol_msgs](ros2/hybrid_vtol_msgs), [ros2/hybrid_vtol_bridge](ros2/hybrid_vtol_bridge) |
 
@@ -18,5 +18,5 @@ This directory materialises the standards/styles used by the project baseline, a
 
 ## Tool status in this environment
 
-- **Executed locally:** GNU Octave 8.4.0 (MATLAB-compatible `.m` scripts), Python scientific stack, `pymavlink` 2.4.50 (dialect generation/MAVLink v2 encode/decode).
+- **Executed locally:** GNU Octave 8.4.0 (MATLAB-compatible `.m` scripts through P6), Python scientific stack, P6 closed-loop GNC/FMS pytest/evidence, `pymavlink` 2.4.50 (dialect generation/MAVLink v2 encode/decode).
 - **Not installed:** native MATLAB/Simulink (user has MATLAB; `.m` files are provided and Octave-tested), ROS 2/rclpy/colcon, certified ARINC 653 RTOS/IMA toolchain, DO-178C qualification/coverage tools. No execution/certification is claimed for those.

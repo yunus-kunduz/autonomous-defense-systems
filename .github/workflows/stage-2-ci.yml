@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: Stage 2 P0-P5 checks / Python ${{ matrix.python-version }}
+    name: Stage 2 P0-P6 checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,13 +39,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install verification tools and P3/P4/P5 scientific stack
+      - name: Install verification tools and P3/P4/P5/P6 scientific stack
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest hypothesis mypy ruff numpy scipy matplotlib pymavlink
           python -m pip install --no-deps -e ./03-flight-dynamics-and-aerodynamics
           python -m pip install --no-deps -e ./04-environment-and-sensors
           python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
+          python -m pip install --no-deps -e ./06-guidance-navigation-control
 
       - name: Lint
         run: make lint
@@ -59,7 +60,7 @@ jobs:
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P5 tests
+      - name: P0-P6 tests
         run: make test
 
   p3-evidence:
@@ -172,3 +173,43 @@ jobs:
           test -s 12-results-and-evidence/p5/p5_ima_schedule.png
           test -s 12-results-and-evidence/p5/p5_octave_results.md
           test -s 12-results-and-evidence/p5/p5_octave_results.json
+
+  p6-evidence:
+    name: P6 reference evidence regeneration / Python 3.12
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install P6 scientific and P4/P5 stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy matplotlib pymavlink
+          python -m pip install --no-deps -e ./03-flight-dynamics-and-aerodynamics
+          python -m pip install --no-deps -e ./04-environment-and-sensors
+          python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
+          python -m pip install --no-deps -e ./06-guidance-navigation-control
+
+      - name: Regenerate P6 analysis evidence
+        run: make p6-evidence
+
+      - name: Verify evidence outputs exist
+        run: |
+          test -s 12-results-and-evidence/p6/p6_results.md
+          test -s 12-results-and-evidence/p6/p6_summary.json
+          test -s 12-results-and-evidence/p6/p6_scenario_matrix.csv
+          test -s 12-results-and-evidence/p6/p6_events.jsonl
+          test -s 12-results-and-evidence/p6/p6_route_tracking.png
+          test -s 12-results-and-evidence/p6/p6_safety_managers.png
+          test -s 12-results-and-evidence/p6/p6_transition_landing.png
+          test -s 12-results-and-evidence/p6/p6_control_allocation.png
+          test -s 12-results-and-evidence/p6/p6_octave_results.md
+          test -s 12-results-and-evidence/p6/p6_octave_results.json

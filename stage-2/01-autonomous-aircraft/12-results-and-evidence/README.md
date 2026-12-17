@@ -81,6 +81,30 @@ Reproduction commands from `stage-2/01-autonomous-aircraft/`:
 (cd 05-estimation-and-sensor-fusion/matlab && octave --no-gui --quiet run_p5_octave.m > ../../12-results-and-evidence/p5/p5_octave_results.md)
 ```
 
-P5 limitations: reference simulation only; 8-state model without wind/attitude/IMU-bias states; PF finite-sample NEES inflation and IMU accelerometer bias sensitivity (RISK-020); native MATLAB/Simulink not installed/licensed (`.m` scripts Octave-tested; RISK-009); ROS 2/colcon/rclpy not installed (schema/JSON tests only); ARINC 653/FACE/DO-178C artefacts are project profiles/engineering mappings, not RTOS/certification claims; no hardware/HIL/Iron Bird/flight-test claim; no cargo-release command or weapon/effector path in P5. **P6–P10 have no numerical results yet.**
+P5 limitations: reference simulation only; 8-state model without wind/attitude/IMU-bias states; PF finite-sample NEES inflation and IMU accelerometer bias sensitivity (RISK-020); native MATLAB/Simulink not installed/licensed (`.m` scripts Octave-tested; RISK-009); ROS 2/colcon/rclpy not installed (schema/JSON tests only); ARINC 653/FACE/DO-178C artefacts are project profiles/engineering mappings, not RTOS/certification claims; no hardware/HIL/Iron Bird/flight-test claim; no cargo-release command or weapon/effector path in P5.
+
+## P6 evidence (executed 2026-12-17)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p6_results.md](p6/p6_results.md) | P6 report: configuration/equations, worked checks, 13-scenario closed-loop matrix, guidance/control/allocation, geofence/energy/DAA, transition, precision landing, Octave cross-check, limitations | Executed (Python 3.12.3, NumPy 2.5.5, Matplotlib 3.11.2, P3 6-DOF plant, `dt = 0.02 s`, seed `20261217`) |
+| [p6_summary.json](p6/p6_summary.json) | Source SHA-256, tool versions, safety boundary, worked calculations, scenario metrics/checks, Octave reference | Executed; all 13 scenarios pass checks |
+| [p6_scenario_matrix.csv](p6/p6_scenario_matrix.csv) | Scenario matrix (13 rows): steps, events, envelope/geofence/DAA/transition/landing/energy/control-allocation metrics and checks | Executed; 51,367 steps total, 0 geofence breaches |
+| [p6_events.jsonl](p6/p6_events.jsonl) | Time-stamped scenario events (FMS actions, transitions, landing decisions, etc.) | Executed |
+| [p6_route_tracking.png](p6/p6_route_tracking.png) | Nominal/crosswind ground tracks, waypoints/geofence, altitude tracking, cross-track histories | Executed simulation plot |
+| [p6_safety_managers.png](p6/p6_safety_managers.png) | Geofence containment, low-energy RTB distance/status timeline, traffic DAA altitude and intruder range | Executed simulation plot |
+| [p6_transition_landing.png](p6/p6_transition_landing.png) | Hybrid transition eta/altitude nominal vs abort; landing descent, vertical speed, pad distance | Executed simulation plot |
+| [p6_control_allocation.png](p6/p6_control_allocation.png) | Nominal surface deflections, forward/VTOL thrust, virtual-moment residual and eta | Executed simulation plot |
+| [p6_octave_results.md](p6/p6_octave_results.md) / [p6_octave_results.json](p6/p6_octave_results.json) | GNU Octave 8.4.0 execution of MATLAB-compatible `.m` numeric cross-check (leg geometry, guidance, envelope, energy, DAA CPA/resolution, landing deviations, transition corridor) | Executed in GNU Octave 8.4.0; compared with Python in `tests/test_gnc_matlab_crosscheck.py` |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+.venv/bin/python -m pytest 06-guidance-navigation-control/tests -q
+.venv/bin/python 06-guidance-navigation-control/scripts/run_p6_analysis.py
+octave --no-gui --quiet 06-guidance-navigation-control/matlab/run_p6_octave.m > 12-results-and-evidence/p6/p6_octave_results.md
+```
+
+P6 limitations: reference simulation only; P3 6-DOF plant with simplified actuator dynamics/rate limits and rigid-body assumptions, deterministic wind/gust/intruder scripts, P5-style navigation status adapters rather than full filter-in-the-loop; nominal surface saturation frequent (1674 steps, RISK-022); P6 consumes P4/P5 status read-only and adds no cargo-release command, weapon/effector path, or targeting interface; single FCC-local ADR-0002 cargo-release gate remains in P3; native MATLAB/Simulink, ROS 2 runtime, and certified ARINC 653/DO-178C toolchains are not executed (RISK-009/RISK-021); no hardware/HIL/Iron Bird/flight-test/certification claim. **P7–P10 have no numerical results yet.**
 
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).
