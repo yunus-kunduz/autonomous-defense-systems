@@ -464,8 +464,8 @@ def _safety_case_markdown(
             f"procedure-only **{safety['procedure_only_count']}** (SAF-015 Iron Bird).",
             f"- P9 explicit test-card coverage of SAF ids: **{safety['p9_explicit_card_covered_count']}/22 "
             f"({safety['p9_explicit_card_coverage_pct']:.2f}%)**; gap: "
-            f"{', '.join(_as_str_list(safety['p9_card_gap_ids'])) or 'none'} (P10 records the gap; P3 reference "
-            "gate matrix covers second-release inhibit; hardware card tagging remains open).",
+            f"{', '.join(_as_str_list(safety['p9_card_gap_ids'])) or 'none'} (SAF-022 is tagged by IB-04/FT-03, "
+            "both NOT_EXECUTED; physical release/latch/logging validation remains external).",
             f"- FMEA: initial total RPN **{fmea['total_initial_rpn']}**, residual total RPN "
             f"**{fmea['total_residual_rpn']}** (**{fmea['overall_rpn_reduction_pct']:.2f}%** reduction); "
             f"residual high/critical modes: {', '.join(_as_str_list(fmea['residual_high_or_critical']))} "
@@ -641,8 +641,8 @@ def _release_notes_markdown(
         "4. Obtain all regulatory/airspace/BVLOS/spectrum/EMC/registration/permit/insurance/drop-zone/"
         "privacy approvals and complete operator training/competence requirements.",
         "5. Validate aerodynamic/propulsion coupling, actuator dynamics/rate limits, sensor thermal/bias "
-        "behaviour, human factors, and physical cargo safe/arm/release/latch hardware; add explicit "
-        "SAF-022 tagging to the next test-card revision.",
+        "behaviour, human factors, and physical cargo safe/arm/release/latch hardware; SAF-022 is "
+        "tagged by NOT_EXECUTED IB-04/FT-03 and requires execution.",
         "",
         "## Boundary statement",
         "",
@@ -741,7 +741,7 @@ def _results_markdown(
             "### Worked check: coverage arithmetic",
             "",
             "`reference coverage = 21 / 22 = 0.954545... = 95.45%`; "
-            "`P9 explicit card coverage = 21 / 22 = 95.45%`; "
+            "`P9 explicit card coverage = 22 / 22 = 100.00%`; "
             "`procedure-only share = 1 / 22 = 4.55%`.",
             "",
         ]
@@ -977,9 +977,10 @@ def _results_markdown(
             f"{test_card_baseline['safety_requirement_card_coverage_pct']:.2f}%**; gap: "
             f"**{', '.join(_as_str_list(test_card_baseline['safety_requirement_card_gap_ids'])) or 'none'}**.",
             f"- Baseline bindings: `{test_card_baseline['card_count']}` card records and "
-            "`02-architecture/interfaces/ICD.md` are hashed in `p10_artifact_index.csv`; "
-            "P10 adds no test-card or ICD modification, so the baseline remains reproducible "
-            "through the release manifest.",
+            "`02-architecture/interfaces/ICD.md` are hashed in `p10_artifact_index.csv`; the P9 "
+            "card revision adds SAF-022/SYS-PLT-009 tags to existing IB-04/FT-03 cards (both "
+            "NOT_EXECUTED) and P10 adds no test-card or ICD modification, so the baseline remains "
+            "reproducible through the release manifest.",
             "",
             "## 7. Product boundary audit",
             "",
@@ -1060,9 +1061,9 @@ def _results_markdown(
             "- Safety/security evidence is host/reference only. No HIL, Iron Bird, flight, "
             "target RTOS/IMA, hardware watchdog, EMC, penetration test, or qualified DO-178C "
             "coverage evidence exists; 13 P9 cards remain NOT_EXECUTED.",
-            "- SAF-015 is procedure-only (Iron Bird NOT_EXECUTED). P9 cards do not explicitly tag "
-            "SAF-022; P10 records the gap and relies on P3 reference gate/mass-step evidence while "
-            "requiring hardware release/latch validation and a next-revision card tag.",
+            "- SAF-015 is procedure-only (Iron Bird NOT_EXECUTED). SAF-022 is explicitly tagged by "
+            "P9 cards IB-04/FT-03 (both NOT_EXECUTED); P3 reference gate/mass-step evidence is "
+            "recorded, while physical release/latch/logging hardware validation remains external.",
             "- 12 of 15 threats require external validation; TH-08 (secure boot/update) and TH-09 "
             "(key management/HSM/TEE) have CRITICAL residual score, and TH-13 (supply chain) HIGH, "
             "escalated as RISK-026. No target control is claimed.",
@@ -1351,9 +1352,9 @@ def main() -> int:
         and len(cards) == 45
         and executed_cards == 32
         and not_executed_cards == 13
-        and p9_requirement_count == 48
-        and p9_requirement_covered == 48
-        and p9_card_saf_coverage == 1,
+        and p9_requirement_count == 50
+        and p9_requirement_covered == 50
+        and p9_card_saf_coverage == 0,
         "boundary_audit_passed": bool(boundary_audit["passed"]),
         "release_manifest_complete": bool(artifact_rows) and len(checklist) == 16,
         "no_operational_or_certification_claim": True,

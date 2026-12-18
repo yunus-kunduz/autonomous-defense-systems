@@ -1,6 +1,6 @@
 # P10 Release Notes - Reference Engineering Baseline 0.1.0
 
-- **Generated (UTC):** 2026-12-18T05:19:08Z
+- **Generated (UTC):** 2026-12-18T05:31:52Z
 - **Release ID:** `P10-REF-0.1.0`
 - **Release status:** `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`
 - **Not claimed:** certification, airworthiness, operational release, flight readiness, hardware completion, executed HIL/Iron Bird/flight tests, or field reliability.
@@ -9,7 +9,7 @@
 
 - P10 package `hybrid-vtol-p10` / `safety_security`: FMEA/FTA, safety-requirement validation, GSN-style safety case, STRIDE threat model, regulatory-readiness notes, release checklist, product-boundary audit, artifact SHA-256 index, and provenance.
 - Baseline artifact index: **109** P0-P9 evidence/document/configuration entries hashed with SHA-256.
-- Safety requirements: **22/22** traced; **21/22** reference-evidenced; **1** procedure-only; P9 explicit card gap **1** (SAF-022).
+- Safety requirements: **22/22** traced; **21/22** reference-evidenced; **1** procedure-only; P9 explicit card gap **0** ().
 - FMEA: **22** modes, residual high/critical **2** (FM-12, FM-17), total RPN 3546 -> 1580 (55.44% reduction).
 - `TOP-LOC`: 9.800e-05/h, 11 minimal cut sets, min order 1
 - `TOP-UNINTENDED-RELEASE`: 6.800e-11/h, 4 minimal cut sets, min order 2
@@ -25,7 +25,7 @@
 2. Close target/qualified coverage, target compiler/RTOS-IMA timing and hardware-watchdog gaps, and the full P3-P7-to-C loop gap (`DO178C-COV-02` remains not executed).
 3. Implement and independently assess target crypto/TEE, key management, secure boot/update, signed SBOM/artifacts, and penetration testing (TH-08/TH-09/TH-13).
 4. Obtain all regulatory/airspace/BVLOS/spectrum/EMC/registration/permit/insurance/drop-zone/privacy approvals and complete operator training/competence requirements.
-5. Validate aerodynamic/propulsion coupling, actuator dynamics/rate limits, sensor thermal/bias behaviour, human factors, and physical cargo safe/arm/release/latch hardware; add explicit SAF-022 tagging to the next test-card revision.
+5. Validate aerodynamic/propulsion coupling, actuator dynamics/rate limits, sensor thermal/bias behaviour, human factors, and physical cargo safe/arm/release/latch hardware; SAF-022 is tagged by NOT_EXECUTED IB-04/FT-03 and requires execution.
 
 ## Boundary statement
 

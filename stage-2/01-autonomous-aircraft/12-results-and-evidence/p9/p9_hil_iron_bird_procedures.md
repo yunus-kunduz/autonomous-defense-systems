@@ -240,7 +240,7 @@ cargo-release path; the single ADR-0002 civil cargo-release gate remains in P3.
 
 - **Level:** IRON_BIRD
 - **Status:** NOT_EXECUTED
-- **Requirements:** SYS-PLT-006, SYS-PLT-008, SAF-019, SAF-021
+- **Requirements:** SYS-PLT-006, SYS-PLT-008, SYS-PLT-009, SAF-019, SAF-021, SAF-022
 - **Purpose:** Verify the single existing ADR-0002 gate and physical interlock; no P9 release path is added.
 - **Evidence:** none (not executed)
 - **Notes:** No release hardware or Iron Bird article is present; P9 deliberately adds no cargo-release interface.
@@ -370,7 +370,7 @@ cargo-release path; the single ADR-0002 civil cargo-release gate remains in P3.
 
 - **Level:** FLIGHT
 - **Status:** NOT_EXECUTED
-- **Requirements:** SYS-OPS-003, SYS-PLT-004, SYS-PLT-006, SYS-PLT-008, SAF-019, SAF-020, SAF-021
+- **Requirements:** SYS-OPS-003, SYS-PLT-004, SYS-PLT-006, SYS-PLT-008, SYS-PLT-009, SAF-019, SAF-020, SAF-021, SAF-022
 - **Purpose:** Verify friendly drop-zone recognition and non-weapon civil relief cargo release via the P3 gate.
 - **Evidence:** none (not executed)
 - **Notes:** No release hardware or flight approval exists here; card documents the required boundary and is not executed.

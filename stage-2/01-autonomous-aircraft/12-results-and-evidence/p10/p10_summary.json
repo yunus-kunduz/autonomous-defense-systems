@@ -1,6 +1,6 @@
 {
   "phase": "P10",
-  "generated_utc": "2026-12-18T05:19:08Z",
+  "generated_utc": "2026-12-18T05:31:52Z",
   "release_id": "P10-REF-0.1.0",
   "release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
   "operational_release_authorized": false,
@@ -27,11 +27,9 @@
     "reference_coverage_rate": 0.9545454545454546,
     "reference_coverage_pct": 95.45,
     "external_validation_tracked_count": 22,
-    "p9_explicit_card_covered_count": 21,
-    "p9_explicit_card_coverage_pct": 95.45,
-    "p9_card_gap_ids": [
-      "SAF-022"
-    ],
+    "p9_explicit_card_covered_count": 22,
+    "p9_explicit_card_coverage_pct": 100.0,
+    "p9_card_gap_ids": [],
     "safety_goal_count": 7,
     "safety_goals_supported": 7,
     "goal_requirement_union_count": 22,
@@ -148,7 +146,10 @@
         "FT-03",
         "IB-04"
       ],
-      "SAF-022": []
+      "SAF-022": [
+        "FT-03",
+        "IB-04"
+      ]
     }
   },
   "fmea": {
@@ -286,14 +287,12 @@
       "IRON_BIRD": 5,
       "FLIGHT": 4
     },
-    "p9_requirement_count": 48,
-    "p9_requirement_covered": 48,
+    "p9_requirement_count": 50,
+    "p9_requirement_covered": 50,
     "p9_requirement_coverage_pct": 100.0,
-    "safety_requirement_card_covered": 21,
-    "safety_requirement_card_coverage_pct": 95.45,
-    "safety_requirement_card_gap_ids": [
-      "SAF-022"
-    ],
+    "safety_requirement_card_covered": 22,
+    "safety_requirement_card_coverage_pct": 100.0,
+    "safety_requirement_card_gap_ids": [],
     "card_count": 45
   },
   "boundary_audit": {
@@ -362,10 +361,10 @@
   },
   "artifact_index": {
     "entries": 109,
-    "sha256": "f0639cca908d25ffc5129130636e2992123c95a1737035d9ca8b967807f1999b",
+    "sha256": "b93f6e363c701da9f6e165ca6fe868de3ed80dde67d82c648a0d807225056335",
     "path": "p10_artifact_index.csv"
   },
-  "source_digest_sha256": "0a140e93eae1a2dc4c268c66c844d8dbf698c4878fc4e8425ffc3c9ab64404fb",
+  "source_digest_sha256": "0d91e3ec0d407e295a6f6f457f00627ec7593e003b3c9cad0788e41a7e8dedcc",
   "evidence_files": [
     "p10_results.md",
     "p10_summary.json",

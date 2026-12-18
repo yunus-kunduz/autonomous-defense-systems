@@ -346,7 +346,7 @@ def main() -> int:
         "mil_all_pass": mil_all_pass,
         "sil_pass": sil.passed,
         "monte_carlo_all_pass": mc_all_pass,
-        "requirement_coverage_complete": coverage_complete and len(P9_REQUIREMENTS) == 48,
+        "requirement_coverage_complete": coverage_complete and len(P9_REQUIREMENTS) == 50,
         "boundary_scan_pass": bool(boundary["passed"]),
         "test_cards_present": len(executed_cards) == 45,
     }

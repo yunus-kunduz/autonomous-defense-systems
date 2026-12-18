@@ -482,7 +482,7 @@ FMEA_CATALOGUE: tuple[FailureMode, ...] = (
             "12-results-and-evidence/p9/p9_hil_iron_bird_procedures.md",
         ),
         verification_status="EXTERNAL_VALIDATION_REQUIRED",
-        residual_note="P9 cards do not explicitly tag SAF-022; hardware release/latch test pending.",
+        residual_note="P9 cards IB-04/FT-03 tag SAF-022 but are NOT_EXECUTED; hardware release/latch test pending.",
     ),
     FailureMode(
         id="FM-22",

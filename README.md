@@ -74,9 +74,9 @@ Stage 2 starts a new numbered product line under [`stage-2/`](stage-2/README.md)
 
 | Project | Status | Scope |
 | :--- | :--- | :--- |
-| [01 — Autonomous Hybrid VTOL Aircraft](stage-2/01-autonomous-aircraft/) | P0–P9 reference baseline | Unarmed civil/industrial hybrid fixed-wing/VTOL autonomous aircraft; CONOPS, requirements, architecture, flight dynamics, sensors, estimation, GNC/FMS, autonomy/failsafe/HMI, host embedded C11 baseline, MIL/SIL/reduced-order Monte Carlo verification and evidence (HIL/Iron Bird/flight cards planned NOT_EXECUTED) |
+| [01 — Autonomous Hybrid VTOL Aircraft](stage-2/01-autonomous-aircraft/) | P0–P10 reference baseline complete with external gaps | Unarmed civil/industrial hybrid fixed-wing/VTOL autonomous aircraft; CONOPS, requirements, architecture, flight dynamics, sensors, estimation, GNC/FMS, autonomy/failsafe/HMI, host embedded C11 baseline, MIL/SIL/reduced-order Monte Carlo verification, reference FMEA/FTA/safety case, STRIDE threat model, regulatory-readiness checklist, release manifest and evidence (HIL/Iron Bird/flight cards NOT_EXECUTED; certification, hardware, and regulatory approvals remain external actions) |
 
-Stage 2 / Project 01 is an unarmed civil/industrial baseline. It excludes weapon/effector integration, SMS target data, LAR/fire envelopes, autonomous targeting, combat MUM-T, and firing/activation outputs. No certification, hardware completion, or flight test is claimed.
+Stage 2 / Project 01 is an unarmed civil/industrial baseline. It excludes weapon/effector integration, SMS target data, LAR/fire envelopes, autonomous targeting, combat MUM-T, and firing/activation outputs. P10 release disposition is `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`; no certification, airworthiness, operational release, hardware completion, or flight test is claimed.
 
 ---
 

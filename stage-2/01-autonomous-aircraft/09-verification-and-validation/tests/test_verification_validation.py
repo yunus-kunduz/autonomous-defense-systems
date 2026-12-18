@@ -58,7 +58,7 @@ def test_test_card_catalogue_counts_and_traceability() -> None:
             assert card.requirements
             assert card.steps
             assert card.abort_criteria
-    assert len(P9_REQUIREMENTS) == 48
+    assert len(P9_REQUIREMENTS) == 50
     requirement_ids = _requirement_ids()
     assert set(P9_REQUIREMENTS) <= requirement_ids
     coverage = requirement_coverage(cards)

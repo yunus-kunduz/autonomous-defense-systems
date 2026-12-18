@@ -1,6 +1,6 @@
 {
   "phase": "P9",
-  "generated_utc": "2026-12-17T13:35:56Z",
+  "generated_utc": "2026-12-18T05:28:41Z",
   "seed": 20261217,
   "checks": {
     "mil_all_pass": true,
@@ -170,8 +170,8 @@
     ]
   },
   "requirement_coverage": {
-    "requirements": 48,
-    "covered": 48,
+    "requirements": 50,
+    "covered": 50,
     "coverage_rate": 1.0
   },
   "test_cards": {
@@ -197,7 +197,7 @@
     "passed": true
   },
   "provenance": {
-    "source_digest_sha256": "fbb0dfd4464442768e1f819e23c2ce042fd574ee9b620f0c8e1c2d6484459fe3",
+    "source_digest_sha256": "d9f3e9ab7991c5b4ab20f43cfb16e54d94f64035b27e5e0039dd7ba0567910c7",
     "p8_config_sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c",
     "tool_versions": {
       "python": "3.12.3",
