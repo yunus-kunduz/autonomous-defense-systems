@@ -1,0 +1,15 @@
+artifact_id,artifact,path,requirements,software_requirements,safety_requirements,verification_method,status
+P6-SENSOR-MODELS,Perception sensor model budget,data/sensor_model_budget.csv,"SYS-AUT-001, SYS-AVN-001",SWR-EST-001,SAF-023,S (host simulation),HOST_REFERENCE_ONLY
+P6-LOCALIZATION,GNSS-denied localization and pose-graph SLAM,data/p6_analysis_results.json,"SYS-AUT-001, SYS-AUT-006","SWR-EST-001, SWR-EST-002","SAF-006, SAF-023",S (host simulation),HOST_REFERENCE_ONLY
+P6-LOOP-CLOSURE,Loop-closure detection and pose-graph correction,data/p6_analysis_results.json,SYS-AUT-001,SWR-EST-002,SAF-023,S (host simulation),HOST_REFERENCE_ONLY
+P6-GNSS-SPOOF,GNSS spoofing innovation rejection,data/p6_analysis_results.json,SYS-AUT-001,SWR-EST-001,SAF-023,S (host simulation),HOST_REFERENCE_ONLY
+P6-LOCALIZATION-LOSS,Localization confidence decay and failsafe,data/p6_analysis_results.json,SYS-AUT-006,SWR-EST-002,"SAF-006, SAF-023",S (host simulation),HOST_REFERENCE_ONLY
+P6-OBSTACLE-DETECT,Static/dynamic obstacle detection 0.1-3.0 m,data/obstacle_events.csv,SYS-AUT-003,SWR-EST-003,SAF-010,S (host simulation),HOST_REFERENCE_ONLY
+P6-OBSTACLE-AVOID,Obstacle avoidance with >=0.20 m clearance,data/obstacle_events.csv,SYS-AUT-003,SWR-EST-003,SAF-010,S (host simulation),HOST_REFERENCE_ONLY
+P6-PERSON-ESTOP,Person emergency stop within 0.15 m,data/obstacle_events.csv,SYS-AUT-003,SWR-EST-003,SAF-010,S (host simulation),HOST_REFERENCE_ONLY
+P6-GAIT-ADAPT,Terrain-adaptive stride/lift/posture control,data/gait_adaptation_events.csv,SYS-AUT-002,SWR-CTL-003,SAF-021,S (host simulation),HOST_REFERENCE_ONLY
+P6-SLIP-STUCK,Foot-slip recovery and stuck-leg safe stop,data/gait_adaptation_events.csv,SYS-AUT-002,SWR-CTL-003,SAF-021,S (host simulation),HOST_REFERENCE_ONLY
+P6-SITE-VERIFY,Placement-site verification positive cases,data/site_verification_cases.csv,"SYS-AUT-004, SYS-PAY-002",SWR-AUT-002,SAF-002,S (host simulation),HOST_REFERENCE_ONLY
+P6-SITE-REJECT,Fail-closed site rejection negative cases,data/site_verification_cases.csv,SYS-AUT-004,SWR-AUT-002,SAF-002,S (host simulation),HOST_REFERENCE_ONLY
+P6-SCENARIO-MATRIX,Seeded scenario matrix and thresholds,data/p6_scenario_matrix.csv,"SYS-AUT-001, SYS-AUT-003, SYS-AUT-004","SWR-EST-002, SWR-AUT-002","SAF-010, SAF-023",S (host simulation),HOST_REFERENCE_ONLY
+P6-LIMITATIONS,Host simulation limitations and boundary audit,README.md,SYS-OPS-006,SWR-OPS-004,SAF-001,I,HOST_REFERENCE_ONLY

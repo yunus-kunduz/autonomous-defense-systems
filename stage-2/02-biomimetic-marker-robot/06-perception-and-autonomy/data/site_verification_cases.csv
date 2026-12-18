@@ -1,0 +1,16 @@
+case_id,description,planned_site_id,reported_site_id,position_error_m,slope_deg,clearance_m,clearance_known,pose_valid,pose_age_ms,localization_confidence,visual_confidence,operator_confirmed,site_confidence,expected_accept,actual_accept,reason_codes,reasons,passes
+SV-01,nominal surveyed site with visual and operator confirmation,SITE-001,SITE-001,0.04,3.0,0.8,True,True,120,0.95,0.95,True,0.95,True,True,NONE,all site interlocks satisfied,True
+SV-02,boundary case inside every gate,SITE-002,SITE-002,0.14,14.9,0.21,True,True,450,0.8,0.85,False,0.825,True,True,NONE,all site interlocks satisfied,True
+SV-03,operator confirmation substitutes for weak visual confidence,SITE-003,SITE-003,0.1,10.0,0.5,True,True,200,0.9,0.3,True,0.9,True,True,NONE,all site interlocks satisfied,True
+SV-N01,unknown site ID,SITE-001,SITE-999,0.04,3.0,0.8,True,True,120,0.95,0.95,True,0.95,False,False,SITE_UNKNOWN;SITE_MISMATCH,site ID is not in the versioned site list; reported site ID does not match the planned site ID,True
+SV-N02,planned and reported site mismatch,SITE-001,SITE-002,0.04,3.0,0.8,True,True,120,0.95,0.95,True,0.95,False,False,SITE_MISMATCH,reported site ID does not match the planned site ID,True
+SV-N03,position outside geofence,SITE-001,SITE-001,0.04,3.0,0.8,True,True,120,0.95,0.95,True,0.95,False,False,GEOFENCE_MISMATCH,pose is outside the planned geofence / no-go boundary,True
+SV-N04,position error exceeds 0.15 m,SITE-001,SITE-001,0.16,3.0,0.8,True,True,120,0.95,0.95,True,0.95,False,False,POSITION_TOLERANCE,position error 0.160 m exceeds 0.150 m,True
+SV-N05,terrain slope exceeds 15 degrees,SITE-001,SITE-001,0.04,16.0,0.8,True,True,120,0.95,0.95,True,0.95,False,False,SLOPE_LIMIT,terrain slope 16.00 deg exceeds 15.00 deg,True
+SV-N06,clearance zone below 0.20 m,SITE-001,SITE-001,0.04,3.0,0.15,True,True,120,0.95,0.95,True,0.95,False,False,CLEARANCE_LOW,clearance 0.15 m below 0.20 m,True
+SV-N07,clearance zone unknown,SITE-001,SITE-001,0.04,3.0,0.8,False,True,120,0.95,0.95,True,0.95,False,False,CLEARANCE_UNKNOWN,clearance zone status is unknown,True
+SV-N08,stale pose older than 500 ms,SITE-001,SITE-001,0.04,3.0,0.8,True,True,600,0.95,0.95,True,0.95,False,False,POSE_STALE,pose age 600 ms exceeds 500 ms,True
+SV-N09,localization confidence below 0.70,SITE-001,SITE-001,0.04,3.0,0.8,True,True,120,0.55,0.95,True,0.75,False,False,LOCALIZATION_CONFIDENCE_LOW,localization confidence 0.55 below 0.70,True
+SV-N10,pose marked invalid,SITE-001,SITE-001,0.04,3.0,0.8,True,False,120,0.95,0.95,True,0.95,False,False,POSE_INVALID,pose estimate is invalid,True
+SV-N11,neither visual nor operator confirmation,SITE-001,SITE-001,0.04,3.0,0.8,True,True,120,0.9,0.4,False,0.65,False,False,VISUAL_OR_OPERATOR_MISSING;SITE_CONFIDENCE_LOW,neither adequate visual confidence nor operator confirmation is present; site confidence 0.650 below 0.750,True
+SV-N12,visual confidence too low to meet site confidence,SITE-001,SITE-001,0.04,3.0,0.8,True,True,120,0.8,0.65,False,0.725,False,False,VISUAL_OR_OPERATOR_MISSING;SITE_CONFIDENCE_LOW,neither adequate visual confidence nor operator confirmation is present; site confidence 0.725 below 0.750,True

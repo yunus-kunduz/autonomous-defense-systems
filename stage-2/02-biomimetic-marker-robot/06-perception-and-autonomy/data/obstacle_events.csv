@@ -1,0 +1,7 @@
+scenario,event,time_s,target_type,range_m,clearance_m,speed_m_s,action,passes
+O1_static_obstacle_avoid,obstacle_detected_avoid_start,4.6,static_obstacle,2.958,2.987,0.333,AVOID_LATERAL,True
+O1_static_obstacle_avoid,closest_approach,15.0,static_obstacle,0.35,0.35,0.333,MAINTAIN_CLEARANCE,True
+O2_person_crossing_stop,person_detected_stop_start,15.3,person,2.994,3.011,0.333,STOP_FOR_PERSON,True
+O2_person_crossing_stop,minimum_clearance,19.4,person,0.567,0.567,0.0,STOP_FOR_PERSON,True
+O3_sudden_person_estop,emergency_stop_commanded,0.04,person,0.14,0.132,0.0,EMERGENCY_STOP,True
+O4_perception_loss_safe_stop,perception_invalid_safe_stop,1.707,sensor_fault,0.0,0.0,0.0,SAFE_STOP_PLACEMENT_INHIBITED,True

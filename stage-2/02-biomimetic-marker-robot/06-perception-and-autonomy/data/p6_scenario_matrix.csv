@@ -1,0 +1,16 @@
+phase,scenario_id,domain,metric,threshold,result,seed,passes,evidence
+P6,S1_gnss_denied_mapped_loop,localization,relative drift / loop closure error,<= 2.0 % / <= 0.10 m,0.022 % / 0.0133 m,601,True,data/p6_analysis_results.json
+P6,S2_gnss_spoofing_rejected,localization,spoof fixes accepted,0 accepted; pose unaffected,0 accepted / 132 rejected,602,True,data/p6_analysis_results.json
+P6,S3_sensor_dropout_failsafe,localization,localization loss detected -> safe stop,failsafe and placement inhibit,detected 3.50 s after dropout; SAFE_STOP,603,True,data/p6_analysis_results.json
+P6,O1_static_obstacle_avoid,obstacle,minimum clearance,>= 0.20 m,0.350 m at detected range 2.958 m,611,True,data/obstacle_events.csv
+P6,O2_person_crossing_stop,obstacle,minimum clearance,>= 0.20 m,0.567 m; stop complete 15.95 s,612,True,data/obstacle_events.csv
+P6,O3_sudden_person_estop,obstacle,emergency stop range and latency,<= 0.15 m; stop command issued,0.140 m -> E-stop 40 ms; final clearance 0.132 m,613,True,data/obstacle_events.csv
+P6,O4_perception_loss_safe_stop,obstacle,perception loss safe stop,safe stop and placement inhibited,safe stop at 1.71 s; placement inhibited,614,True,data/obstacle_events.csv
+P6,G1_flat_nominal,gait,static margin / speed,>= 30 mm; >= 0.3 m/s,36.699 mm; 0.333 m/s,621,True,data/gait_adaptation_events.csv
+P6,G2_slope_10deg,gait,static margin,>= 30 mm,37.473 mm at 70.0 mm stride,622,True,data/gait_adaptation_events.csv
+P6,G3_slope_20deg_adapted,gait,static margin / full-stride prohibition,>= 30 mm; full 100 mm stride prohibited,37.463 mm at 40 mm; full stride 11.482 mm prohibited; 0.133 m/s,623,True,data/gait_adaptation_events.csv
+P6,G4_mixed_slope,gait,minimum static margin across slope profile,>= 30 mm; adaptation within one cycle,36.699 mm,624,True,data/gait_adaptation_events.csv
+P6,G5_foot_slip_recovery,gait,slip recovery time,<= 2.0 s,detect 0.1 s + recovery 0.9 s; margin 45.359 mm,625,True,data/gait_adaptation_events.csv
+P6,G6_stuck_leg_safe_stop,gait,time to safe stop,<= 2.0 s; payload locked,0.80 s; 5 stance legs; margin 80.000 mm,626,True,data/gait_adaptation_events.csv
+P6,G7_step_posture_kinematic,gait,100 mm step static posture feasibility,kinematic posture only; dynamic test NOT_EXECUTED,body raise 150 mm; P3 reach 0.79139; dynamic step NOT_EXECUTED,627,True,data/gait_adaptation_events.csv
+P6,site_verification_matrix,site_verification,positive accepts / negative rejects,3 accepted; 12 rejected fail-closed,3/3 accepted; 12/12 rejected,0,True,data/site_verification_cases.csv

@@ -1,0 +1,9 @@
+sensor,interface_id,path,rate_hz,description,noise_model,timeout_ms,max_latency_ms,interface,fail_action,model_status
+imu,IMU_DATA,HW-SENSORS -> MCU,200,"angular rate, accel +/-16 g","0.0015 rad/s yaw noise, 0.0006 rad/s bias",100,5,SPI,stop motion if invalid > 100 ms; estimator degrades,HOST_REFERENCE_ONLY
+leg_odometry,LEG_ODOMETRY,MCU gait/estimator,200,body forward speed from stance feet,"0.012 m/s speed noise, 0.8 % scale bias, 0.08 m/s slip pulse",20,5,CAN-FD joint states + IMU,treat stance contact invalid; safe lower/stop,HOST_REFERENCE_ONLY
+vio,CAMERA_FRAME,HW-SOC -> estimator,20,6-DOF visual-inertial delta,"0.004 m position noise, 0.0008 rad yaw noise, 0.4 % scale bias",150,60,MIPI CSI-2 camera on SoC,drop VIO factor; confidence decays; stop on loss,HOST_REFERENCE_ONLY
+lidar,LIDAR_TOF_SCAN,HW-SOC -> map/obstacle,10,360 deg landmark and obstacle returns,"0.02 m range noise, 0.2 deg bearing noise, 3 % outliers",250,80,Ethernet on SoC,obstacle perception invalid -> stop motion in motion states,HOST_REFERENCE_ONLY
+tof,PROX_SAFETY,HW-SENSORS -> MCU/SOC,25,close-range obstacle/person zone,0.01 m range noise,100,30,SPI on MCU/SoC,treat zone occupied; emergency stop within 0.15 m,HOST_REFERENCE_ONLY
+gnss,GNSS_DATA,HW-SENSORS -> MCU,1,optional GNSS/RTK fix; disabled in reference scenarios,"1.5 m position noise, 0.5 m spoof innovation gate",2000,200,UART,GNSS loss -> VIO/SLAM only; invalid or spoofed fix not fused,HOST_REFERENCE_ONLY
+foot_force,FOOT_FORCE,HW-SENSORS -> MCU,200,0-50 N foot contact force,"0.15 N noise, 60 % slip force drop",20,5,CAN-FD leg controller,no swing without valid contact; safe lower on loss,HOST_REFERENCE_ONLY
+joint_encoder,JOINT_STATE,HW-ACTUATORS -> MCU,200,joint position/velocity feedback,"0.05 deg position noise, 0.2 deg/s velocity noise",10,5,CAN-FD leg controller,missing node -> gait fault / safe stop,HOST_REFERENCE_ONLY

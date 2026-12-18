@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400">
+<rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+<text x="360" y="24" text-anchor="middle" font-family="sans-serif" font-size="16">P6 static-margin vs stride by slope (host reference)</text>
+<line x1="70.0" y1="330.0" x2="680.0" y2="330.0" stroke="#dddddd"/>
+<text x="60.0" y="334.0" text-anchor="end" font-family="sans-serif" font-size="11">0 mm</text>
+<line x1="70.0" y1="214.3" x2="680.0" y2="214.3" stroke="#dddddd"/>
+<text x="60.0" y="218.3" text-anchor="end" font-family="sans-serif" font-size="11">30 mm</text>
+<line x1="70.0" y1="98.6" x2="680.0" y2="98.6" stroke="#dddddd"/>
+<text x="60.0" y="102.6" text-anchor="end" font-family="sans-serif" font-size="11">60 mm</text>
+<line x1="70.0" y1="60.0" x2="70.0" y2="330.0" stroke="#f0f0f0"/>
+<text x="70.0" y="348.0" text-anchor="middle" font-family="sans-serif" font-size="11">0 mm</text>
+<line x1="192.0" y1="60.0" x2="192.0" y2="330.0" stroke="#f0f0f0"/>
+<text x="192.0" y="348.0" text-anchor="middle" font-family="sans-serif" font-size="11">20 mm</text>
+<line x1="314.0" y1="60.0" x2="314.0" y2="330.0" stroke="#f0f0f0"/>
+<text x="314.0" y="348.0" text-anchor="middle" font-family="sans-serif" font-size="11">40 mm</text>
+<line x1="436.0" y1="60.0" x2="436.0" y2="330.0" stroke="#f0f0f0"/>
+<text x="436.0" y="348.0" text-anchor="middle" font-family="sans-serif" font-size="11">60 mm</text>
+<line x1="558.0" y1="60.0" x2="558.0" y2="330.0" stroke="#f0f0f0"/>
+<text x="558.0" y="348.0" text-anchor="middle" font-family="sans-serif" font-size="11">80 mm</text>
+<line x1="680.0" y1="60.0" x2="680.0" y2="330.0" stroke="#f0f0f0"/>
+<text x="680.0" y="348.0" text-anchor="middle" font-family="sans-serif" font-size="11">100 mm</text>
+<line x1="70.0" y1="214.3" x2="680.0" y2="214.3" stroke="#111111" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="676.0" y="208.3" text-anchor="end" font-family="sans-serif" font-size="11">30 mm static-margin target</text>
+<polyline points="314.0,88.2 436.0,121.6 497.0,138.3 558.0,155.0 680.0,188.4" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="580.0" y="80.0" font-family="sans-serif" font-size="12" fill="#2e7d32">0 deg slope</text>
+<polyline points="314.0,135.4 436.0,168.8 497.0,185.5 558.0,202.2 680.0,235.6" fill="none" stroke="#1f6fb2" stroke-width="2.5"/>
+<text x="580.0" y="100.0" font-family="sans-serif" font-size="12" fill="#1f6fb2">10 deg slope</text>
+<polyline points="314.0,185.5 436.0,218.9 497.0,235.6 558.0,252.3 680.0,285.7" fill="none" stroke="#d9534f" stroke-width="2.5"/>
+<text x="580.0" y="120.0" font-family="sans-serif" font-size="12" fill="#d9534f">20 deg slope</text>
+<circle cx="680.0" cy="188.4" r="5" fill="#111111"/>
+<text x="688.0" y="180.4" font-family="sans-serif" font-size="11">flat 100 mm: 36.70 mm</text>
+<circle cx="314.0" cy="185.5" r="5" fill="#111111"/>
+<text x="322.0" y="177.5" font-family="sans-serif" font-size="11">20 deg 40 mm: 37.46 mm</text>
+<text x="360" y="386" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#555555">stride (mm) on x; static margin (mm) on y; kinematic reference model only, no physics-engine or field data</text>
+</svg>
