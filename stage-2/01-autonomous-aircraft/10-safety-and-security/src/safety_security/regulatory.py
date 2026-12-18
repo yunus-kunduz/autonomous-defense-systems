@@ -287,7 +287,7 @@ def build_release_checklist(
             area="Verification",
             check=(
                 "P9 MIL 27/27, host SIL component pass (909 C checks), reduced-order Monte Carlo "
-                "2000/2000, 48/48 P9 requirement coverage."
+                "2000/2000, 50/50 P9 requirement coverage."
             ),
             status="PASS_WITH_LIMITATION",
             evidence=f"{P9_RESULTS}; 12-results-and-evidence/p9/p9_summary.json",
@@ -366,8 +366,8 @@ def build_release_checklist(
                 "12-results-and-evidence/p10/p10_artifact_index.csv"
             ),
             limitation=(
-                "P9 card set does not explicitly tag SAF-022 (P10 records the gap and P3 "
-                "reference evidence; planned hardware release/latch test remains open); 13 "
+                "P9 card revision tags SAF-022 via IB-04/FT-03 (both NOT_EXECUTED; P3 "
+                "reference evidence; hardware release/latch/logging test remains open); 13 "
                 "planned cards are NOT_EXECUTED."
             ),
         ),

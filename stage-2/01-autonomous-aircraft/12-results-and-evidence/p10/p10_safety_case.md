@@ -1,6 +1,6 @@
 # P10 Reference Safety and Security Case
 
-- **Generated (UTC):** 2026-12-18T05:19:08Z
+- **Generated (UTC):** 2026-12-18T05:31:52Z
 - **Document status:** Engineering reference safety/security case; **not** a certification, airworthiness, or operational-release claim.
 - **Product scope:** Unarmed civil/industrial hybrid fixed-wing/VTOL aircraft; single FCC-local ADR-0002 civil relief cargo-release gate; no weapon/effector/SMS/LAR/targeting/firing interface.
 - **Release disposition:** Reference baseline complete with external gaps; 22 safety requirements, 7 safety goals, 22 FMEA modes, 2 fault trees, 15 threats.
@@ -93,13 +93,13 @@ TopClaim: Reference civil UAS baseline safety/security case (not certified)
 - **Safety requirements:** SAF-017, SAF-019, SAF-020, SAF-021, SAF-022
 - **Linked FMEA modes:** FM-19, FM-20, FM-21
 - **Evidence:** 12-results-and-evidence/p3/p3_release_gate_matrix.csv, 12-results-and-evidence/p3/p3_results.md, 12-results-and-evidence/p4/p4_results.md, 12-results-and-evidence/p7/p7_results.md, 12-results-and-evidence/p9/p9_hil_iron_bird_procedures.md
-- **Residual gap / external action:** HITL/HIL/Iron Bird/field release and latch verification, human-factors trials, and SAF-022 test-card tagging remain external/open.
+- **Residual gap / external action:** HITL/HIL/Iron Bird/field release and latch verification, human-factors trials, and physical cargo-release hardware validation remain external/open (SAF-022 is tagged by NOT_EXECUTED IB-04/FT-03).
 - **Status:** Supported by reference evidence; external validation open.
 
 ## Validation summary
 
 - Safety requirement coverage: **22/22** traced to SYS/SWR/evidence; reference-evidenced **21/22 (95.45%)**; procedure-only **1** (SAF-015 Iron Bird).
-- P9 explicit test-card coverage of SAF ids: **21/22 (95.45%)**; gap: SAF-022 (P10 records the gap; P3 reference gate matrix covers second-release inhibit; hardware card tagging remains open).
+- P9 explicit test-card coverage of SAF ids: **22/22 (100.00%)**; gap: none (SAF-022 is tagged by IB-04/FT-03, both NOT_EXECUTED; physical release/latch/logging validation remains external).
 - FMEA: initial total RPN **3546**, residual total RPN **1580** (**55.44%** reduction); residual high/critical modes: FM-12, FM-17 (both external-validation-required).
 - FTA `TOP-LOC`: exact illustrative top-event probability **9.800e-05/h** (97.996 per million hours), 11 minimal cut sets, minimum order 1.
 - FTA `TOP-UNINTENDED-RELEASE`: exact illustrative top-event probability **6.800e-11/h** (0.000 per million hours), 4 minimal cut sets, minimum order 2.

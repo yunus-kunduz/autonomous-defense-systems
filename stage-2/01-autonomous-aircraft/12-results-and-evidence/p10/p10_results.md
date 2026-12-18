@@ -1,12 +1,12 @@
 # P10 Safety, Security, and Release Baseline Results
 
-- **Generated (UTC):** 2026-12-18T05:19:08Z
+- **Generated (UTC):** 2026-12-18T05:31:52Z
 - **Scope:** Unarmed civil/industrial hybrid VTOL reference baseline; engineering safety/security assessment and release package. **Not certification, airworthiness, HIL/Iron Bird/flight execution, or operational release.**
 - **Release disposition:** `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`
 - **Checks:** `all_passed=true`; failing checks: none
 - **Tool versions:** Python 3.12.3, Matplotlib 3.11.2
-- **P10 source/input digest (SHA-256):** `0a140e93eae1a2dc4c268c66c844d8dbf698c4878fc4e8425ffc3c9ab64404fb`
-- **Artifact index:** 109 entries, SHA-256 `f0639cca908d25ffc5129130636e2992123c95a1737035d9ca8b967807f1999b`
+- **P10 source/input digest (SHA-256):** `0d91e3ec0d407e295a6f6f457f00627ec7593e003b3c9cad0788e41a7e8dedcc`
+- **Artifact index:** 109 entries, SHA-256 `b93f6e363c701da9f6e165ca6fe868de3ed80dde67d82c648a0d807225056335`
 
 ## 1. Safety requirements validation
 
@@ -35,15 +35,15 @@ All 22 P1 safety requirements were validated against the P1 traceability matrix,
 | SAF-019 | SYS-PLT-004 (+2) | REFERENCE_EVIDENCE | 2 | Reference gate matrix/sensor/authority tests complete; IB-04 and FT-03 HIL/flight release-gate execution is NOT_EXECUTED. |
 | SAF-020 | SYS-PLT-004 (+2) | REFERENCE_EVIDENCE | 1 | P3 30-case matrix and P4 mandatory-cue tests show fail-closed reference behaviour; HIL/flight execution and spoof-field validation pending. |
 | SAF-021 | SYS-PLT-006 (+1) | REFERENCE_EVIDENCE | 2 | Reference release-gate states and planned IB-04/FT-03 procedures only; physical safe/arm hardware inspection/test is NOT_EXECUTED. |
-| SAF-022 | SYS-PLT-009 | REFERENCE_EVIDENCE | 0 | P3 mass-step and second-release inhibit reference cases exist, but P9 cards do not explicitly tag SAF-022; hardware latch/logging validation is NOT_EXECUTED. |
+| SAF-022 | SYS-PLT-009 | REFERENCE_EVIDENCE | 2 | P3 mass-step and second-release inhibit reference cases exist and P9 cards IB-04/FT-03 tag SAF-022 (both NOT_EXECUTED); hardware latch/logging validation remains external. |
 
 - Traceability coverage: **22/22 = 100.00%**; evidence paths checked: **13** (all exist); safety goals: **7/7** supported; goal requirement union: **22/22**.
 - Reference-evidenced: **21/22 (95.45%)**; procedure-only: **1** (SAF-015).
-- P9 explicit card coverage: **21/22 (95.45%)**; gap **SAF-022**.
+- P9 explicit card coverage: **22/22 (100.00%)**; gap **none**.
 
 ### Worked check: coverage arithmetic
 
-`reference coverage = 21 / 22 = 0.954545... = 95.45%`; `P9 explicit card coverage = 21 / 22 = 95.45%`; `procedure-only share = 1 / 22 = 4.55%`.
+`reference coverage = 21 / 22 = 0.954545... = 95.45%`; `P9 explicit card coverage = 22 / 22 = 100.00%`; `procedure-only share = 1 / 22 = 4.55%`.
 
 ## 2. FMEA (22 failure modes)
 
@@ -71,7 +71,7 @@ RPN formula: `RPN = Severity x Occurrence x Detection` (each 1-10). Bands: LOW <
 | FM-18 | Security | 9x5x5 = 225 | 9x2x2 = 36 | LOW | SAF-018, SAF-010 | Target crypto/TEE, key management, secure update and pen test pending. |
 | FM-19 | HMI | 8x4x4 = 128 | 8x3x3 = 72 | MEDIUM | SAF-017, SAF-005 | Human-factors trial with representative operators/displays pending. |
 | FM-20 | Civil cargo release | 10x4x5 = 200 | 10x2x3 = 60 | LOW | SAF-019, SAF-020 | IB-04/FT-03 field/HIL release evidence is NOT_EXECUTED. |
-| FM-21 | Civil cargo release | 9x3x4 = 108 | 9x2x2 = 36 | LOW | SAF-021, SAF-022 | P9 cards do not explicitly tag SAF-022; hardware release/latch test pending. |
+| FM-21 | Civil cargo release | 9x3x4 = 108 | 9x2x2 = 36 | LOW | SAF-021, SAF-022 | P9 cards IB-04/FT-03 tag SAF-022 but are NOT_EXECUTED; hardware release/latch test pending. |
 | FM-22 | Scope boundary | 10x2x4 = 80 | 10x1x1 = 10 | LOW | SAF-001 | Boundary checks are part of every phase gate; runtime/binary audit remains future. |
 
 - Initial total RPN **3546**, mean **161.18**; residual total RPN **1580**, mean **71.82**; overall reduction **55.44%**.
@@ -203,8 +203,8 @@ Risk score: `score = Likelihood (1-5) x Impact (1-5)`; bands LOW <= 4, MEDIUM <=
 
 - ICD interface groups: **16** (`IF-SENS` ... `IF-LOG`, including the single `IF-CARGO` group); no new ICD interface was added by P10.
 - P9 test cards: **45** total = **32** executed + **13** NOT_EXECUTED; by level: {'MIL': 28, 'SIL': 4, 'HIL': 4, 'IRON_BIRD': 5, 'FLIGHT': 4}.
-- P9 requirement coverage: **48/48 = 100.00%**; SAF ids explicitly in P9 cards: **21/22 = 95.45%**; gap: **SAF-022**.
-- Baseline bindings: `45` card records and `02-architecture/interfaces/ICD.md` are hashed in `p10_artifact_index.csv`; P10 adds no test-card or ICD modification, so the baseline remains reproducible through the release manifest.
+- P9 requirement coverage: **50/50 = 100.00%**; SAF ids explicitly in P9 cards: **22/22 = 100.00%**; gap: **none**.
+- Baseline bindings: `45` card records and `02-architecture/interfaces/ICD.md` are hashed in `p10_artifact_index.csv`; the P9 card revision adds SAF-022/SYS-PLT-009 tags to existing IB-04/FT-03 cards (both NOT_EXECUTED) and P10 adds no test-card or ICD modification, so the baseline remains reproducible through the release manifest.
 
 ## 7. Product boundary audit
 
@@ -218,8 +218,8 @@ Risk score: `score = Likelihood (1-5) x Impact (1-5)`; bands LOW <= 4, MEDIUM <=
 
 - Overall status: **`REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`**; operational release authorized: `false`; certification/airworthiness claimed: `false`.
 - Checklist dispositions: PASS **4**, PASS_WITH_LIMITATION **8**, EXTERNAL_ACTION_REQUIRED **4**.
-- Artifact index: **109** rows (P0-P9 evidence, baseline documents, configuration), SHA-256 `f0639cca908d25ffc5129130636e2992123c95a1737035d9ca8b967807f1999b`.
-- Phase source digests: 03-flight-dynamics-and-aerodynamics=28d64117c818..., 04-environment-and-sensors=a50e83377e70..., 05-estimation-and-sensor-fusion=3c90d28277b9..., 06-guidance-navigation-control=346aed6e71c2..., 07-mission-autonomy-and-failsafe=dab18befaa7b..., 08-embedded-software=1c781d8a39cf..., 09-verification-and-validation=07c19136ff43..., 10-safety-and-security=f68e74f4fdc4....
+- Artifact index: **109** rows (P0-P9 evidence, baseline documents, configuration), SHA-256 `b93f6e363c701da9f6e165ca6fe868de3ed80dde67d82c648a0d807225056335`.
+- Phase source digests: 03-flight-dynamics-and-aerodynamics=28d64117c818..., 04-environment-and-sensors=a50e83377e70..., 05-estimation-and-sensor-fusion=3c90d28277b9..., 06-guidance-navigation-control=346aed6e71c2..., 07-mission-autonomy-and-failsafe=dab18befaa7b..., 08-embedded-software=1c781d8a39cf..., 09-verification-and-validation=9ab84afc88b7..., 10-safety-and-security=67eb545d985a....
 
 | ID | Area | Status | Evidence | Limitation / open action |
 | :--- | :--- | :--- | :--- | :--- |
@@ -231,7 +231,7 @@ Risk score: `score = Likelihood (1-5) x Impact (1-5)`; bands LOW <= 4, MEDIUM <=
 | REL-06 | FMEA/FTA | PASS_WITH_LIMITATION | 12-results-and-evidence/p10/p10_fmea.csv; p10_fta_cut_sets.csv | Illustrative probabilities/RPNs are engineering allocations, not field reliability data; FTA independence and hardware failure rates need partner data. |
 | REL-07 | Security | PASS_WITH_LIMITATION | 12-results-and-evidence/p10/p10_threat_model.csv | Host/reference controls only; target crypto/TEE, secure boot/update, key management, signed supply chain, and penetration test remain open. |
 | REL-08 | Product boundary | PASS | 12-results-and-evidence/p10/p10_boundary_audit.json | Repository/doc/code audit only; runtime binary/supplier audit remains future. |
-| REL-09 | ICD/test-card baseline | PASS_WITH_LIMITATION | 02-architecture/interfaces/ICD.md; 12-results-and-evidence/p9/p9_test_cards.csv; 12-results-and-evidence/p10/p10_artifact_index.csv | P9 card set does not explicitly tag SAF-022 (P10 records the gap and P3 reference evidence; planned hardware release/latch test remains open); 13 planned cards are NOT_EXECUTED. |
+| REL-09 | ICD/test-card baseline | PASS_WITH_LIMITATION | 02-architecture/interfaces/ICD.md; 12-results-and-evidence/p9/p9_test_cards.csv; 12-results-and-evidence/p10/p10_artifact_index.csv | P9 card revision tags SAF-022 via IB-04/FT-03 (both NOT_EXECUTED; P3 reference evidence; hardware release/latch/logging test remains open); 13 planned cards are NOT_EXECUTED. |
 | REL-10 | Risk management | PASS_WITH_LIMITATION | 00-program-management/risk-register/risk_register.md | Risks remain open/controlled pending partner bench, HIL, Iron Bird, flight, target tooling, secure update/crypto, and regulatory approvals. |
 | REL-11 | Regulatory readiness | EXTERNAL_ACTION_REQUIRED | 12-results-and-evidence/p10/p10_regulatory_readiness.csv | No SORA/airspace/BVLOS, spectrum/EMC, registration/permit, insurance, drop-zone, privacy, cargo-drop, or operator-qualification approval is claimed. |
 | REL-12 | Target/qualified tools | EXTERNAL_ACTION_REQUIRED | 02-architecture/standards/do178c/verification_evidence_matrix.csv | DO178C-COV-02 remains not executed; requires target embedded compiler/hardware, qualified coverage tooling, target timing/memory/ABI and HIL evidence. |
@@ -253,7 +253,7 @@ Risk score: `score = Likelihood (1-5) x Impact (1-5)`; bands LOW <= 4, MEDIUM <=
 
 - FMEA RPNs, FTA basic-event probabilities, and risk reductions are engineering allocations for sensitivity/defense-in-depth reasoning, **not** measured field failure rates or quantitative reliability demonstrations.
 - Safety/security evidence is host/reference only. No HIL, Iron Bird, flight, target RTOS/IMA, hardware watchdog, EMC, penetration test, or qualified DO-178C coverage evidence exists; 13 P9 cards remain NOT_EXECUTED.
-- SAF-015 is procedure-only (Iron Bird NOT_EXECUTED). P9 cards do not explicitly tag SAF-022; P10 records the gap and relies on P3 reference gate/mass-step evidence while requiring hardware release/latch validation and a next-revision card tag.
+- SAF-015 is procedure-only (Iron Bird NOT_EXECUTED). SAF-022 is explicitly tagged by P9 cards IB-04/FT-03 (both NOT_EXECUTED); P3 reference gate/mass-step evidence is recorded, while physical release/latch/logging hardware validation remains external.
 - 12 of 15 threats require external validation; TH-08 (secure boot/update) and TH-09 (key management/HSM/TEE) have CRITICAL residual score, and TH-13 (supply chain) HIGH, escalated as RISK-026. No target control is claimed.
 - 8 of 13 regulatory-readiness items require external action; no SORA, airspace, spectrum/EMC, registration, permit, insurance, drop-zone, privacy, cargo-drop, or operator-qualification approval is claimed.
 - The release package is a **reference engineering baseline**; it does not authorize flight, certification, or operational use.

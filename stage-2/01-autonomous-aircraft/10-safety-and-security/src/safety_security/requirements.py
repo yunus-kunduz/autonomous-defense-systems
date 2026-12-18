@@ -389,8 +389,8 @@ SAFETY_REQUIREMENTS: tuple[SafetyRequirementRecord, ...] = (
         evidence=(P3_RESULTS, P3_MATRIX, P9_PROCEDURES),
         evidence_status="REFERENCE_EVIDENCE",
         external_validation_note=(
-            "P3 mass-step and second-release inhibit reference cases exist, but P9 cards do not "
-            "explicitly tag SAF-022; hardware latch/logging validation is NOT_EXECUTED."
+            "P3 mass-step and second-release inhibit reference cases exist and P9 cards IB-04/FT-03 "
+            "tag SAF-022 (both NOT_EXECUTED); hardware latch/logging validation remains external."
         ),
     ),
 )
@@ -527,7 +527,8 @@ SAFETY_GOALS: tuple[SafetyGoal, ...] = (
         evidence=(P3_MATRIX, P3_RESULTS, P4_RESULTS, P7_RESULTS, P9_PROCEDURES),
         residual_note=(
             "HITL/HIL/Iron Bird/field release and latch verification, human-factors trials, "
-            "and SAF-022 test-card tagging remain external/open."
+            "and physical cargo-release hardware validation remain external/open (SAF-022 is "
+            "tagged by NOT_EXECUTED IB-04/FT-03)."
         ),
     ),
 )

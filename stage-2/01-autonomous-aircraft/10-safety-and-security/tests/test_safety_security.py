@@ -123,9 +123,9 @@ def test_safety_requirements_validate_against_baseline() -> None:
     assert summary["procedure_only_count"] == 1
     assert summary["reference_coverage_pct"] == 95.45
     assert summary["external_validation_tracked_count"] == 22
-    assert summary["p9_explicit_card_covered_count"] == 21
-    assert summary["p9_explicit_card_coverage_pct"] == 95.45
-    assert summary["p9_card_gap_ids"] == ["SAF-022"]
+    assert summary["p9_explicit_card_covered_count"] == 22
+    assert summary["p9_explicit_card_coverage_pct"] == 100.0
+    assert summary["p9_card_gap_ids"] == []
     assert summary["safety_goal_count"] == 7
     assert summary["safety_goals_supported"] == 7
     assert summary["goal_requirement_union_count"] == 22
@@ -144,7 +144,7 @@ def test_safety_requirements_validate_against_baseline() -> None:
     assert all(record.external_validation_note for record in records.values())
     assert read_traceability_safety_ids(PROJECT_ROOT) == set(EXPECTED_SAFETY_IDS)
     p9_cards = read_p9_card_requirements(PROJECT_ROOT)
-    assert "SAF-022" not in p9_cards
+    assert p9_cards["SAF-022"] == ("FT-03", "IB-04")
     assert p9_cards["SAF-001"] == ("SIL-P9-BOUNDARY",)
     assert len(SAFETY_GOALS) == 7
     assert {req for goal in SAFETY_GOALS for req in goal.safety_requirements} == set(
@@ -595,7 +595,7 @@ def test_release_checklist_dispositions_and_fail_closed_guards() -> None:
         "test_cards_executed": 32,
         "test_cards_not_executed": 13,
         "p9_requirement_coverage_pct": 100.0,
-        "p9_card_safety_gap_count": 1,
+        "p9_card_safety_gap_count": 0,
         "artifact_index_count": 109,
         "risk_count": 27,
         "regulatory_ready_count": 5,
@@ -622,7 +622,11 @@ def test_icd_and_p9_test_card_baseline() -> None:
     assert levels == {"MIL": 28, "SIL": 4, "HIL": 4, "IRON_BIRD": 5, "FLIGHT": 4}
     assert sum(1 for row in cards if row["status"] == "EXECUTED") == 32
     assert sum(1 for row in cards if row["status"] == "NOT_EXECUTED") == 13
-    assert all("SAF-022" not in row["requirements"] for row in cards)
+    tagged = [row["test_id"] for row in cards if "SAF-022" in row["requirements"].split(";")]
+    assert tagged == ["IB-04", "FT-03"]
+    assert all(
+        "SYS-PLT-009" in row["requirements"].split(";") for row in cards if row["test_id"] in tagged
+    )
 
 
 def test_product_and_package_boundary_scans() -> None:

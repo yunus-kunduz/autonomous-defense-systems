@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-18T05:19:08Z",
+  "generated_utc": "2026-12-18T05:31:52Z",
   "phase": "P10",
   "p10_package": "hybrid-vtol-p10",
   "p10_version": "0.1.0",
-  "source_digest_sha256": "0a140e93eae1a2dc4c268c66c844d8dbf698c4878fc4e8425ffc3c9ab64404fb",
+  "source_digest_sha256": "0d91e3ec0d407e295a6f6f457f00627ec7593e003b3c9cad0788e41a7e8dedcc",
   "source_digest_scope": "P10 pyproject/README/src/tests/scripts plus P0-P9 baseline inputs listed below",
   "baseline_inputs": [
     {
@@ -32,7 +32,7 @@
     },
     {
       "path": "02-architecture/standards/do178c/verification_evidence_matrix.csv",
-      "sha256": "fc39ab07e780ec8845016a038469be67dce3f20d20fd34a6dc6da0a3513cbc6b"
+      "sha256": "d6359f82768665b24c66e278d69acb47481477d2c08ef1ca7caab0818684f960"
     },
     {
       "path": "08-embedded-software/config/fcc_config.ini",
@@ -48,7 +48,7 @@
     },
     {
       "path": "12-results-and-evidence/p9/p9_summary.json",
-      "sha256": "226983624ec0860f98fa5169e69fe7221b503f37acbe530a327ecc5e21fa60de"
+      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
     },
     {
       "path": "12-results-and-evidence/p9/p9_boundary_scan.json",
@@ -56,11 +56,11 @@
     },
     {
       "path": "12-results-and-evidence/p9/p9_test_cards.csv",
-      "sha256": "48ff6fb0c20f5349c5bbaffba97058c45cd0f11d725a163525cef6b2c6f84ca9"
+      "sha256": "498bc7c051aac13e454d6c0e7dcd1751c38f6d9329ee4661983b05004f1b2dce"
     },
     {
       "path": "12-results-and-evidence/p9/p9_provenance.json",
-      "sha256": "3e23ad7fff99266f1d2ddec2b38ddad36994abcfb1d7d694149adbd3d2dfb36c"
+      "sha256": "c9cb10b137b16914490ffaea5397e7ee3edffb0ceeb0bc5f7fbf5886027f5b2a"
     }
   ],
   "phase_source_digests": {
@@ -70,10 +70,10 @@
     "06-guidance-navigation-control": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
     "07-mission-autonomy-and-failsafe": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
     "08-embedded-software": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
-    "09-verification-and-validation": "07c19136ff4307e365a30df5b6e692e101c3251dc18ad50e9e00a097cfd9d1c6",
-    "10-safety-and-security": "f68e74f4fdc4ac4a908e9be7918a48adf32d2bb608987dff2992002723268f32"
+    "09-verification-and-validation": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
+    "10-safety-and-security": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
   },
-  "artifact_index_sha256": "f0639cca908d25ffc5129130636e2992123c95a1737035d9ca8b967807f1999b",
+  "artifact_index_sha256": "b93f6e363c701da9f6e165ca6fe868de3ed80dde67d82c648a0d807225056335",
   "tool_versions": {
     "python": "3.12.3",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",

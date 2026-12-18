@@ -1,6 +1,6 @@
 # P9 Integration and Verification Results
 
-Generated (UTC): 2026-12-17T13:35:56Z
+Generated (UTC): 2026-12-18T05:28:41Z
 
 ## 1. Scope and environment
 
@@ -13,7 +13,7 @@ ADR-0002 civil relief cargo-release gate remains in P3.
 - Python `3.12.3`; NumPy `2.5.5`; Matplotlib `3.11.2`
 - GCC: `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`
 - GNU Make: `GNU Make 4.3`; gcov: `gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`
-- Source digest (SHA-256): `fbb0dfd4464442768e1f819e23c2ce042fd574ee9b620f0c8e1c2d6484459fe3`
+- Source digest (SHA-256): `d9f3e9ab7991c5b4ab20f43cfb16e54d94f64035b27e5e0039dd7ba0567910c7`
 - P8 configuration SHA-256: `3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c`
 
 ## 2. Verification checks
@@ -111,7 +111,7 @@ does not establish operational reliability, airworthiness, or certification.
 
 ## 6. Requirement coverage and test cards
 
-- P9-tracked requirements: **48**; covered: **48**; coverage: **100.00%**
+- P9-tracked requirements: **50**; covered: **50**; coverage: **100.00%**
 - Test cards: **45** total; executed MIL/SIL: **32**; not executed HIL/Iron Bird/flight: **13**
 - Cards by level: {'MIL': 28, 'SIL': 4, 'HIL': 4, 'IRON_BIRD': 5, 'FLIGHT': 4}; by status: {'EXECUTED': 32, 'NOT_EXECUTED': 13}
 - Planned bench/flight procedures are in `p9_hil_iron_bird_procedures.md` and are

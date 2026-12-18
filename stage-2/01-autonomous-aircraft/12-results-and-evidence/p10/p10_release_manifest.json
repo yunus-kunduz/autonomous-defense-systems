@@ -1,6 +1,6 @@
 {
   "phase": "P10",
-  "generated_utc": "2026-12-18T05:19:08Z",
+  "generated_utc": "2026-12-18T05:31:52Z",
   "release_id": "P10-REF-0.1.0",
   "release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
   "operational_release_authorized": false,
@@ -10,7 +10,7 @@
     "name": "hybrid-vtol-p10",
     "version": "0.1.0"
   },
-  "source_digest_sha256": "0a140e93eae1a2dc4c268c66c844d8dbf698c4878fc4e8425ffc3c9ab64404fb",
+  "source_digest_sha256": "0d91e3ec0d407e295a6f6f457f00627ec7593e003b3c9cad0788e41a7e8dedcc",
   "phase_source_digests": {
     "03-flight-dynamics-and-aerodynamics": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114",
     "04-environment-and-sensors": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
@@ -18,13 +18,13 @@
     "06-guidance-navigation-control": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
     "07-mission-autonomy-and-failsafe": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
     "08-embedded-software": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
-    "09-verification-and-validation": "07c19136ff4307e365a30df5b6e692e101c3251dc18ad50e9e00a097cfd9d1c6",
-    "10-safety-and-security": "f68e74f4fdc4ac4a908e9be7918a48adf32d2bb608987dff2992002723268f32"
+    "09-verification-and-validation": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
+    "10-safety-and-security": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
   },
   "artifact_index": {
     "path": "p10_artifact_index.csv",
     "entry_count": 109,
-    "sha256": "f0639cca908d25ffc5129130636e2992123c95a1737035d9ca8b967807f1999b"
+    "sha256": "b93f6e363c701da9f6e165ca6fe868de3ed80dde67d82c648a0d807225056335"
   },
   "release_checklist": {
     "summary": {
@@ -71,11 +71,9 @@
     "reference_coverage_rate": 0.9545454545454546,
     "reference_coverage_pct": 95.45,
     "external_validation_tracked_count": 22,
-    "p9_explicit_card_covered_count": 21,
-    "p9_explicit_card_coverage_pct": 95.45,
-    "p9_card_gap_ids": [
-      "SAF-022"
-    ],
+    "p9_explicit_card_covered_count": 22,
+    "p9_explicit_card_coverage_pct": 100.0,
+    "p9_card_gap_ids": [],
     "safety_goal_count": 7,
     "safety_goals_supported": 7,
     "goal_requirement_union_count": 22,
@@ -192,7 +190,10 @@
         "FT-03",
         "IB-04"
       ],
-      "SAF-022": []
+      "SAF-022": [
+        "FT-03",
+        "IB-04"
+      ]
     }
   },
   "fmea": {
@@ -330,14 +331,12 @@
       "IRON_BIRD": 5,
       "FLIGHT": 4
     },
-    "p9_requirement_count": 48,
-    "p9_requirement_covered": 48,
+    "p9_requirement_count": 50,
+    "p9_requirement_covered": 50,
     "p9_requirement_coverage_pct": 100.0,
-    "safety_requirement_card_covered": 21,
-    "safety_requirement_card_coverage_pct": 95.45,
-    "safety_requirement_card_gap_ids": [
-      "SAF-022"
-    ],
+    "safety_requirement_card_covered": 22,
+    "safety_requirement_card_coverage_pct": 100.0,
+    "safety_requirement_card_gap_ids": [],
     "card_count": 45
   },
   "boundary_audit": {

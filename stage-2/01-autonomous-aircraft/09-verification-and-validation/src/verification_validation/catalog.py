@@ -22,6 +22,7 @@ P9_REQUIREMENTS: tuple[str, ...] = (
     "SYS-PLT-004",
     "SYS-PLT-006",
     "SYS-PLT-008",
+    "SYS-PLT-009",
     "SYS-NAV-002",
     "SYS-NAV-003",
     "SYS-NAV-005",
@@ -67,6 +68,7 @@ P9_REQUIREMENTS: tuple[str, ...] = (
     "SAF-018",
     "SAF-019",
     "SAF-021",
+    "SAF-022",
 )
 
 P6_META: dict[str, tuple[tuple[str, ...], str]] = {
@@ -589,7 +591,14 @@ def _planned_cards() -> tuple[TestCard, ...]:
             test_id="IB-04",
             title="Iron Bird civil cargo-release gate boundary and physical safe/arm interlock",
             level="IRON_BIRD",
-            requirements=("SYS-PLT-006", "SYS-PLT-008", "SAF-019", "SAF-021"),
+            requirements=(
+                "SYS-PLT-006",
+                "SYS-PLT-008",
+                "SYS-PLT-009",
+                "SAF-019",
+                "SAF-021",
+                "SAF-022",
+            ),
             purpose="Verify the single existing ADR-0002 gate and physical interlock; no P9 release path is added.",
             preconditions=(
                 "Release actuator isolated and mechanically restrained in test-isolation mode",
@@ -720,9 +729,11 @@ def _planned_cards() -> tuple[TestCard, ...]:
                 "SYS-PLT-004",
                 "SYS-PLT-006",
                 "SYS-PLT-008",
+                "SYS-PLT-009",
                 "SAF-019",
                 "SAF-020",
                 "SAF-021",
+                "SAF-022",
             ),
             purpose="Verify friendly drop-zone recognition and non-weapon civil relief cargo release via the P3 gate.",
             preconditions=(
