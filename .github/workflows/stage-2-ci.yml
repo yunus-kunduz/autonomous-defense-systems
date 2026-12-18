@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: Stage 2 P0-P9 checks / Python ${{ matrix.python-version }}
+    name: Stage 2 P0-P10 checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install verification tools and P3-P9 scientific stack
+      - name: Install verification tools and P3-P10 scientific stack
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest hypothesis mypy ruff numpy scipy matplotlib pymavlink
@@ -49,6 +49,7 @@ jobs:
           python -m pip install --no-deps -e ./06-guidance-navigation-control
           python -m pip install --no-deps -e ./07-mission-autonomy-and-failsafe
           python -m pip install --no-deps -e ./09-verification-and-validation
+          python -m pip install --no-deps -e ./10-safety-and-security
 
       - name: Lint
         run: make lint
@@ -62,7 +63,7 @@ jobs:
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P9 tests (including P8 C build and P8/P9 pytest checks)
+      - name: P0-P10 tests (including P8 C build and P8/P9/P10 pytest checks)
         run: make test
 
   p3-evidence:
@@ -365,3 +366,50 @@ jobs:
           test -s 12-results-and-evidence/p9/p9_monte_carlo_rates.png
           test -s 12-results-and-evidence/p9/p9_energy_margin.png
           test -s 12-results-and-evidence/p9/p9_cross_track.png
+
+  p10-evidence:
+    name: P10 safety/security/release evidence regeneration / Python 3.12
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install P10 evidence stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install matplotlib
+          python -m pip install --no-deps -e ./10-safety-and-security
+
+      - name: Regenerate P10 safety/security/release evidence
+        run: make p10-evidence
+
+      - name: Verify P10 evidence outputs exist
+        run: |
+          test -s 12-results-and-evidence/p10/p10_results.md
+          test -s 12-results-and-evidence/p10/p10_summary.json
+          test -s 12-results-and-evidence/p10/p10_safety_case.md
+          test -s 12-results-and-evidence/p10/p10_release_checklist.md
+          test -s 12-results-and-evidence/p10/p10_release_notes.md
+          test -s 12-results-and-evidence/p10/p10_safety_requirements.csv
+          test -s 12-results-and-evidence/p10/p10_fmea.csv
+          test -s 12-results-and-evidence/p10/p10_fta_cut_sets.csv
+          test -s 12-results-and-evidence/p10/p10_fta_importance.csv
+          test -s 12-results-and-evidence/p10/p10_threat_model.csv
+          test -s 12-results-and-evidence/p10/p10_regulatory_readiness.csv
+          test -s 12-results-and-evidence/p10/p10_release_checklist.csv
+          test -s 12-results-and-evidence/p10/p10_artifact_index.csv
+          test -s 12-results-and-evidence/p10/p10_boundary_audit.json
+          test -s 12-results-and-evidence/p10/p10_release_manifest.json
+          test -s 12-results-and-evidence/p10/p10_provenance.json
+          test -s 12-results-and-evidence/p10/p10_fmea_rpn.png
+          test -s 12-results-and-evidence/p10/p10_fta_cut_sets.png
+          test -s 12-results-and-evidence/p10/p10_security_risk_heatmap.png
+          test -s 12-results-and-evidence/p10/p10_readiness_summary.png

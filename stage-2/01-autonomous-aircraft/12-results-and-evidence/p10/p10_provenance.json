@@ -1,0 +1,113 @@
+{
+  "generated_utc": "2026-12-18T05:19:08Z",
+  "phase": "P10",
+  "p10_package": "hybrid-vtol-p10",
+  "p10_version": "0.1.0",
+  "source_digest_sha256": "0a140e93eae1a2dc4c268c66c844d8dbf698c4878fc4e8425ffc3c9ab64404fb",
+  "source_digest_scope": "P10 pyproject/README/src/tests/scripts plus P0-P9 baseline inputs listed below",
+  "baseline_inputs": [
+    {
+      "path": "00-program-management/traceability/traceability_matrix.csv",
+      "sha256": "8c44c2756cb160b7cb8cf369aa3fdbf6a0b3343e80d8da649bce5c8b516b5d94"
+    },
+    {
+      "path": "00-program-management/risk-register/risk_register.md",
+      "sha256": "b76d806c58eef9826bb20b800936410b6b915c1aee0295e2ef5d79667afacb65"
+    },
+    {
+      "path": "01-requirements/system-requirements/system_requirements.md",
+      "sha256": "e269b9ab3212b9ba08d766cc0ef62feda82686537fbaefcd944e6784f319c37f"
+    },
+    {
+      "path": "01-requirements/software-requirements/software_requirements.md",
+      "sha256": "24ef28aa415c3932c010e920e822d55f011fe0da0c92e22f3533dfd6de386076"
+    },
+    {
+      "path": "01-requirements/safety-requirements/safety_requirements.md",
+      "sha256": "04e29b1d6ac2c4ab08ead2573963ceca52d33cdf83251094ed4480258d48efd1"
+    },
+    {
+      "path": "02-architecture/interfaces/ICD.md",
+      "sha256": "38d36624d6fe7abc3e7cf2fd3aeea68cf9e7ed1eb0e7ad46c95182dfa77f0e13"
+    },
+    {
+      "path": "02-architecture/standards/do178c/verification_evidence_matrix.csv",
+      "sha256": "fc39ab07e780ec8845016a038469be67dce3f20d20fd34a6dc6da0a3513cbc6b"
+    },
+    {
+      "path": "08-embedded-software/config/fcc_config.ini",
+      "sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c"
+    },
+    {
+      "path": "12-results-and-evidence/p3/p3_release_gate_matrix.csv",
+      "sha256": "7da0cef603fdfc88e37f52aa1b389761a7ae7ec02d389fd38fb9ca68d1e955a6"
+    },
+    {
+      "path": "12-results-and-evidence/p8/p8_summary.json",
+      "sha256": "9082b25a4437ebd8e269e7f4acf1ef84647ff62926bc2774ddb6172d21bd1842"
+    },
+    {
+      "path": "12-results-and-evidence/p9/p9_summary.json",
+      "sha256": "226983624ec0860f98fa5169e69fe7221b503f37acbe530a327ecc5e21fa60de"
+    },
+    {
+      "path": "12-results-and-evidence/p9/p9_boundary_scan.json",
+      "sha256": "e4cb83bcae5c9fe7a428703eeab0125fabc2a4f719d320c641f479d8ed966ce4"
+    },
+    {
+      "path": "12-results-and-evidence/p9/p9_test_cards.csv",
+      "sha256": "48ff6fb0c20f5349c5bbaffba97058c45cd0f11d725a163525cef6b2c6f84ca9"
+    },
+    {
+      "path": "12-results-and-evidence/p9/p9_provenance.json",
+      "sha256": "3e23ad7fff99266f1d2ddec2b38ddad36994abcfb1d7d694149adbd3d2dfb36c"
+    }
+  ],
+  "phase_source_digests": {
+    "03-flight-dynamics-and-aerodynamics": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114",
+    "04-environment-and-sensors": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
+    "05-estimation-and-sensor-fusion": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72",
+    "06-guidance-navigation-control": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
+    "07-mission-autonomy-and-failsafe": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
+    "08-embedded-software": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
+    "09-verification-and-validation": "07c19136ff4307e365a30df5b6e692e101c3251dc18ad50e9e00a097cfd9d1c6",
+    "10-safety-and-security": "f68e74f4fdc4ac4a908e9be7918a48adf32d2bb608987dff2992002723268f32"
+  },
+  "artifact_index_sha256": "f0639cca908d25ffc5129130636e2992123c95a1737035d9ca8b967807f1999b",
+  "tool_versions": {
+    "python": "3.12.3",
+    "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+    "matplotlib": "3.11.2",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "make": "GNU Make 4.3"
+  },
+  "evidence_files": [
+    "p10_results.md",
+    "p10_summary.json",
+    "p10_safety_case.md",
+    "p10_release_checklist.md",
+    "p10_release_notes.md",
+    "p10_safety_requirements.csv",
+    "p10_fmea.csv",
+    "p10_fta_cut_sets.csv",
+    "p10_fta_importance.csv",
+    "p10_threat_model.csv",
+    "p10_regulatory_readiness.csv",
+    "p10_release_checklist.csv",
+    "p10_artifact_index.csv",
+    "p10_boundary_audit.json",
+    "p10_release_manifest.json",
+    "p10_provenance.json",
+    "p10_fmea_rpn.png",
+    "p10_fta_cut_sets.png",
+    "p10_security_risk_heatmap.png",
+    "p10_readiness_summary.png"
+  ],
+  "limitations": [
+    "Safety/security evidence is host/reference only; HIL, Iron Bird, and flight cards are NOT_EXECUTED.",
+    "FMEA RPNs and FTA probabilities are illustrative engineering allocations, not field reliability data.",
+    "Threat model controls are host/reference baseline; target crypto/TEE/secure boot/update/key management and pen test are absent.",
+    "Regulatory readiness records external actions; no certification, airworthiness, or operational approval is claimed.",
+    "P10 adds no second cargo-release path and no weapon/effector/targeting/engagement interface."
+  ]
+}

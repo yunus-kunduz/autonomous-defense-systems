@@ -1,0 +1,417 @@
+{
+  "phase": "P10",
+  "generated_utc": "2026-12-18T05:19:08Z",
+  "release_id": "P10-REF-0.1.0",
+  "release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
+  "operational_release_authorized": false,
+  "certification_claimed": false,
+  "airworthiness_claimed": false,
+  "package": {
+    "name": "hybrid-vtol-p10",
+    "version": "0.1.0"
+  },
+  "source_digest_sha256": "0a140e93eae1a2dc4c268c66c844d8dbf698c4878fc4e8425ffc3c9ab64404fb",
+  "phase_source_digests": {
+    "03-flight-dynamics-and-aerodynamics": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114",
+    "04-environment-and-sensors": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
+    "05-estimation-and-sensor-fusion": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72",
+    "06-guidance-navigation-control": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
+    "07-mission-autonomy-and-failsafe": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
+    "08-embedded-software": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
+    "09-verification-and-validation": "07c19136ff4307e365a30df5b6e692e101c3251dc18ad50e9e00a097cfd9d1c6",
+    "10-safety-and-security": "f68e74f4fdc4ac4a908e9be7918a48adf32d2bb608987dff2992002723268f32"
+  },
+  "artifact_index": {
+    "path": "p10_artifact_index.csv",
+    "entry_count": 109,
+    "sha256": "f0639cca908d25ffc5129130636e2992123c95a1737035d9ca8b967807f1999b"
+  },
+  "release_checklist": {
+    "summary": {
+      "item_count": 16,
+      "status_counts": {
+        "PASS": 4,
+        "PASS_WITH_LIMITATION": 8,
+        "EXTERNAL_ACTION_REQUIRED": 4
+      },
+      "p8_all_passed": true,
+      "p9_all_passed": true,
+      "boundary_passed": true,
+      "manifest_complete": true,
+      "safety_reference_coverage_pct": 95.45,
+      "security_high_critical_residual_count": 5,
+      "overall_release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
+      "operational_release_authorized": false,
+      "certification_claimed": false,
+      "airworthiness_claimed": false
+    },
+    "limitation_item_ids": [
+      "REL-02",
+      "REL-03",
+      "REL-04",
+      "REL-05",
+      "REL-06",
+      "REL-07",
+      "REL-09",
+      "REL-10"
+    ],
+    "external_action_item_ids": [
+      "REL-11",
+      "REL-12",
+      "REL-13",
+      "REL-14"
+    ]
+  },
+  "safety_requirements": {
+    "requirement_count": 22,
+    "traceability_coverage_rate": 1.0,
+    "evidence_paths_checked": 13,
+    "reference_evidenced_count": 21,
+    "procedure_only_count": 1,
+    "reference_coverage_rate": 0.9545454545454546,
+    "reference_coverage_pct": 95.45,
+    "external_validation_tracked_count": 22,
+    "p9_explicit_card_covered_count": 21,
+    "p9_explicit_card_coverage_pct": 95.45,
+    "p9_card_gap_ids": [
+      "SAF-022"
+    ],
+    "safety_goal_count": 7,
+    "safety_goals_supported": 7,
+    "goal_requirement_union_count": 22,
+    "p9_cards_by_safety_requirement": {
+      "SAF-001": [
+        "SIL-P9-BOUNDARY"
+      ],
+      "SAF-002": [
+        "MIL-P6-NAV-INVALID-FAILSAFE",
+        "MIL-P9-MONTE-CARLO"
+      ],
+      "SAF-003": [
+        "HIL-02",
+        "IB-02",
+        "MIL-P6-CROSSWIND-ROUTE",
+        "MIL-P6-ENVELOPE-LIMITS",
+        "MIL-P6-NOMINAL-ROUTE"
+      ],
+      "SAF-004": [
+        "FT-02",
+        "MIL-P6-GEOFENCE-CONTAINMENT",
+        "MIL-P7-WEATHER-GEOFENCE-PRIORITY",
+        "MIL-P9-MONTE-CARLO"
+      ],
+      "SAF-005": [
+        "FT-02",
+        "MIL-P6-TRAFFIC-DAA-AVOID",
+        "MIL-P7-DAA-AVOID-BVLOS",
+        "MIL-P9-MONTE-CARLO"
+      ],
+      "SAF-006": [
+        "FT-04",
+        "IB-03",
+        "IB-05",
+        "MIL-P7-DATALINK-LOSS-ENERGY-LOW",
+        "MIL-P7-DATALINK-LOSS-RTB"
+      ],
+      "SAF-007": [
+        "FT-04",
+        "MIL-P6-LOW-ENERGY-RTB",
+        "MIL-P7-DATALINK-LOSS-ENERGY-LOW",
+        "MIL-P9-MONTE-CARLO"
+      ],
+      "SAF-008": [
+        "MIL-P6-TRANSITION-ABORT",
+        "MIL-P6-TRANSITION-NOMINAL"
+      ],
+      "SAF-009": [
+        "FT-02",
+        "MIL-P6-LANDING-DIVERT-UNAVAILABLE",
+        "MIL-P6-LANDING-GO-AROUND-OCCUPIED",
+        "MIL-P6-LANDING-GO-AROUND-WIND",
+        "MIL-P6-LANDING-NOMINAL",
+        "MIL-P7-LANDING-GO-AROUND"
+      ],
+      "SAF-010": [
+        "MIL-P7-AUTHORITY-TRANSFER-RECLAIM",
+        "MIL-P7-HITL-APPROVAL-APPROVED",
+        "MIL-P7-HITL-COUNTDOWN-EXPIRED",
+        "MIL-P7-MANUAL-TAKEOVER-TERMINATION"
+      ],
+      "SAF-011": [
+        "HIL-01",
+        "HIL-03",
+        "IB-03",
+        "SIL-P8-SCENARIOS",
+        "SIL-P8-UNIT"
+      ],
+      "SAF-012": [
+        "FT-01",
+        "HIL-02",
+        "HIL-04",
+        "IB-02",
+        "IB-03",
+        "MIL-P7-MANUAL-TAKEOVER-TERMINATION",
+        "SIL-P8-AUTH-RESET"
+      ],
+      "SAF-013": [
+        "HIL-01",
+        "SIL-P8-UNIT"
+      ],
+      "SAF-014": [
+        "HIL-03",
+        "SIL-P8-SCENARIOS",
+        "SIL-P8-UNIT"
+      ],
+      "SAF-015": [
+        "IB-01",
+        "IB-02",
+        "IB-03",
+        "IB-05"
+      ],
+      "SAF-016": [
+        "MIL-P7-AUTHORITY-INVALID-FAILSAFE",
+        "MIL-P7-ENERGY-EMERGENCY-LAND"
+      ],
+      "SAF-017": [
+        "MIL-P7-HMI-BENCHMARK-ALERTS"
+      ],
+      "SAF-018": [
+        "HIL-03",
+        "HIL-04",
+        "SIL-P8-AUTH-RESET",
+        "SIL-P8-UNIT"
+      ],
+      "SAF-019": [
+        "FT-03",
+        "IB-04"
+      ],
+      "SAF-020": [
+        "FT-03"
+      ],
+      "SAF-021": [
+        "FT-03",
+        "IB-04"
+      ],
+      "SAF-022": []
+    }
+  },
+  "fmea": {
+    "failure_mode_count": 22,
+    "initial_band_counts": {
+      "LOW": 0,
+      "MEDIUM": 4,
+      "HIGH": 15,
+      "CRITICAL": 3
+    },
+    "residual_band_counts": {
+      "LOW": 8,
+      "MEDIUM": 12,
+      "HIGH": 2,
+      "CRITICAL": 0
+    },
+    "total_initial_rpn": 3546,
+    "total_residual_rpn": 1580,
+    "mean_initial_rpn": 161.18,
+    "mean_residual_rpn": 71.82,
+    "overall_rpn_reduction_pct": 55.44,
+    "worst_initial": {
+      "id": "FM-17",
+      "initial_rpn": 225
+    },
+    "worst_residual": {
+      "id": "FM-12",
+      "residual_rpn": 160
+    },
+    "residual_high_or_critical": [
+      "FM-12",
+      "FM-17"
+    ],
+    "residual_high_external_tracked": true
+  },
+  "fta": [
+    {
+      "tree_id": "TOP-LOC",
+      "top_event_probability_per_hour": 9.799630605538236e-05,
+      "minimal_cut_set_count": 11,
+      "minimum_cut_set_order": 1
+    },
+    {
+      "tree_id": "TOP-UNINTENDED-RELEASE",
+      "top_event_probability_per_hour": 6.800419997503966e-11,
+      "minimal_cut_set_count": 4,
+      "minimum_cut_set_order": 2
+    }
+  ],
+  "security": {
+    "threat_count": 15,
+    "stride_categories": [
+      "Denial of Service",
+      "Elevation of Privilege",
+      "Information Disclosure",
+      "Repudiation",
+      "Spoofing",
+      "Tampering"
+    ],
+    "initial_band_counts": {
+      "LOW": 0,
+      "MEDIUM": 0,
+      "HIGH": 6,
+      "CRITICAL": 9
+    },
+    "residual_band_counts": {
+      "LOW": 2,
+      "MEDIUM": 8,
+      "HIGH": 3,
+      "CRITICAL": 2
+    },
+    "mean_initial_score": 15.4,
+    "mean_residual_score": 9.13,
+    "total_initial_score": 231,
+    "total_residual_score": 137,
+    "overall_risk_reduction_pct": 40.69,
+    "external_validation_required_count": 12,
+    "high_critical_residual_count": 5,
+    "high_critical_residual_ids": [
+      "TH-03",
+      "TH-08",
+      "TH-09",
+      "TH-10",
+      "TH-13"
+    ],
+    "all_high_critical_residual_external_tracked": true
+  },
+  "regulatory": {
+    "summary": {
+      "item_count": 13,
+      "project_ready_count": 5,
+      "external_action_required_count": 8,
+      "project_ready_rate": 0.38461538461538464,
+      "project_ready_pct": 38.46,
+      "regulatory_approval_claimed": false
+    },
+    "external_action_ids": [
+      "REG-06",
+      "REG-07",
+      "REG-08",
+      "REG-09",
+      "REG-10",
+      "REG-11",
+      "REG-12",
+      "REG-13"
+    ]
+  },
+  "test_card_baseline": {
+    "icd_interface_group_count": 16,
+    "icd_interface_groups": [
+      "IF-ACT",
+      "IF-AUT",
+      "IF-CARGO",
+      "IF-DLINK",
+      "IF-FAILSAFE",
+      "IF-FMS",
+      "IF-GNC",
+      "IF-HEALTH",
+      "IF-HMI",
+      "IF-LAND",
+      "IF-LOG",
+      "IF-MAN",
+      "IF-MISSION",
+      "IF-NAV",
+      "IF-PAYLOAD",
+      "IF-SENS"
+    ],
+    "test_card_count": 45,
+    "test_cards_executed": 32,
+    "test_cards_not_executed": 13,
+    "by_level": {
+      "MIL": 28,
+      "SIL": 4,
+      "HIL": 4,
+      "IRON_BIRD": 5,
+      "FLIGHT": 4
+    },
+    "p9_requirement_count": 48,
+    "p9_requirement_covered": 48,
+    "p9_requirement_coverage_pct": 100.0,
+    "safety_requirement_card_covered": 21,
+    "safety_requirement_card_coverage_pct": 95.45,
+    "safety_requirement_card_gap_ids": [
+      "SAF-022"
+    ],
+    "card_count": 45
+  },
+  "boundary_audit": {
+    "passed": true,
+    "second_release_path_added": false,
+    "weapon_effector_targeting_interface_added": false,
+    "product_python_files_scanned": 71,
+    "product_python_identifiers_scanned": 48537
+  },
+  "p10_evidence_files": [
+    "p10_results.md",
+    "p10_summary.json",
+    "p10_safety_case.md",
+    "p10_release_checklist.md",
+    "p10_release_notes.md",
+    "p10_safety_requirements.csv",
+    "p10_fmea.csv",
+    "p10_fta_cut_sets.csv",
+    "p10_fta_importance.csv",
+    "p10_threat_model.csv",
+    "p10_regulatory_readiness.csv",
+    "p10_release_checklist.csv",
+    "p10_artifact_index.csv",
+    "p10_boundary_audit.json",
+    "p10_release_manifest.json",
+    "p10_provenance.json",
+    "p10_fmea_rpn.png",
+    "p10_fta_cut_sets.png",
+    "p10_security_risk_heatmap.png",
+    "p10_readiness_summary.png"
+  ],
+  "not_claimed": [
+    "DO-178C certification, DAL/IDAL assignment, or authority acceptance",
+    "airworthiness, type certification, permit-to-fly, SORA/airspace/spectrum approval",
+    "operational release, flight readiness, or insurance cover",
+    "executed HIL, Iron Bird, or flight tests",
+    "hardware completion or target RTOS/IMA execution",
+    "quantitative field reliability or probability of failure from illustrative FMEA/FTA inputs"
+  ],
+  "open_external_actions": {
+    "release_checklist_ids": [
+      "REL-11",
+      "REL-12",
+      "REL-13",
+      "REL-14"
+    ],
+    "regulatory_item_ids": [
+      "REG-06",
+      "REG-07",
+      "REG-08",
+      "REG-09",
+      "REG-10",
+      "REG-11",
+      "REG-12",
+      "REG-13"
+    ],
+    "notes": [
+      "Execute and document HIL/Iron Bird/flight cards (13 NOT_EXECUTED).",
+      "Close target/qualified coverage, target timing/hardware watchdog, and full P3-P7-to-C SIL gaps.",
+      "Implement target crypto/TEE, key management, secure boot/update, signed SBOM, and independent penetration test.",
+      "Obtain regulatory/airspace/spectrum/permit/insurance/drop-zone approvals and an authorised industry partner.",
+      "Validate aerodynamics/propulsion, actuator dynamics/rate limits, sensors/thermal, human factors, and physical release/latch hardware."
+    ]
+  },
+  "verification_checks": {
+    "safety_requirements_traceable": true,
+    "fmea_traceable_and_residual_high_tracked": true,
+    "fta_probabilities_valid": true,
+    "threat_model_complete": true,
+    "regulatory_disposition_complete": true,
+    "icd_test_card_baseline_valid": true,
+    "boundary_audit_passed": true,
+    "release_manifest_complete": true,
+    "no_operational_or_certification_claim": true,
+    "all_passed": true
+  }
+}

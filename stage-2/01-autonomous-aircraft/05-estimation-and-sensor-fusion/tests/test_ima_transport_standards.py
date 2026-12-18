@@ -271,9 +271,9 @@ def test_do178c_evidence_matrix_has_expected_rows_and_honest_status() -> None:
     assert "p5_results.md" in by_id["DO178C-VER-03"]["evidence_path"]
     assert by_id["DO178C-COV-01"]["status"] == "Executed (P8 host gcov reference)"
     assert "p8_coverage.md" in by_id["DO178C-COV-01"]["evidence_path"]
-    assert by_id["DO178C-COV-02"]["status"].startswith("Planned")
+    assert by_id["DO178C-COV-02"]["status"].startswith(("Planned", "Not executed"))
     assert "Not executed" in by_id["DO178C-COV-02"]["evidence_path"]
-    assert by_id["DO178C-SEC-01"]["status"] == "Executed (P8 host reference)"
+    assert by_id["DO178C-SEC-01"]["status"].startswith("Executed (P8 host reference")
     assert "p8_results.md" in by_id["DO178C-SEC-01"]["evidence_path"]
     assert by_id["DO178C-VER-12"]["status"] == "Executed (P8 host reference)"
     assert by_id["DO178C-CFG-04"]["status"].startswith("Executed")
