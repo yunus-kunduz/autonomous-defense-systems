@@ -1,0 +1,92 @@
+name: Stage 2 Project 02 CI
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+    paths:
+      - "stage-2/02-biomimetic-marker-robot/**"
+      - ".github/workflows/stage-2-02-ci.yml"
+  pull_request:
+    paths:
+      - "stage-2/02-biomimetic-marker-robot/**"
+      - ".github/workflows/stage-2-02-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage2-02-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: P0-P1 baseline checks / Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    defaults:
+      run:
+        working-directory: stage-2/02-biomimetic-marker-robot
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install verification tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest mypy ruff
+
+      - name: Lint
+        run: make lint
+
+      - name: Type check
+        run: make typecheck
+
+      - name: Traceability and baseline/boundary checks
+        run: make validate
+
+      - name: Toolchain probe
+        run: make check-toolchain
+
+      - name: P0/P1 tests
+        run: make test
+
+      - name: Verify generated toolchain evidence exists
+        run: |
+          test -s 11-configuration-and-toolchain/toolchain-verification/toolchain_report.md
+          test -s 11-configuration-and-toolchain/toolchain-verification/toolchain_report.json
+
+  boundary-audit:
+    name: Safety boundary audit / Python 3.12
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/02-biomimetic-marker-robot
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run boundary and traceability validators
+        run: |
+          python3 11-configuration-and-toolchain/scripts/validate_baseline.py
+          python3 11-configuration-and-toolchain/scripts/validate_traceability.py
+
+      - name: Confirm excluded-scope statements remain present
+        run: |
+          grep -qi "no mine" 01-requirements/conops/conops.md
+          grep -qi "no pyrotechnic" 01-requirements/conops/conops.md
+          grep -qi "no weapon" 01-requirements/conops/conops.md
+          grep -qi "single placement gate" 00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md

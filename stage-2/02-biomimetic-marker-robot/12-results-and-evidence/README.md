@@ -1,0 +1,20 @@
+# Results and Evidence
+
+Generated evidence for Project 02 is stored here by phase (`p0/`, `p1/`, …). Evidence files carry the source commit, configuration hash, tool version, seed (for simulation), and an explicit evidence level (`analysis`, `inspection`, `simulation`, `test`, `demonstration`).
+
+## P0/P1 evidence
+
+| Artefact | Path | Level | Status |
+| :--- | :--- | :--- | :--- |
+| Toolchain verification report (Markdown) | `../11-configuration-and-toolchain/toolchain-verification/toolchain_report.md` | Inspection | Generated |
+| Toolchain verification report (JSON) | `../11-configuration-and-toolchain/toolchain-verification/toolchain_report.json` | Inspection | Generated |
+| Traceability validation output | validator stdout (CI log) | Inspection | PASS |
+| Baseline/boundary validation output | validator stdout (CI log) | Inspection | PASS |
+| P0/P1 test results | `pytest` output (CI log) | Test (host) | PASS |
+
+## Rules
+
+- Simulation results are never labelled as bench, environmental, EMC, or field evidence.
+- Unavailable tools and unexecuted tests are recorded as limitations, not replaced by substitute claims.
+- Physical, environmental, EMC, drop, endurance, and field evidence remains `NOT_EXECUTED` until executed with a laboratory or partner.
+- No certification, MIL-STD compliance, or production-readiness claim is made by this baseline.
