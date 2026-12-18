@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700">
+<rect x="0" y="0" width="1000" height="700" fill="#ffffff"/>
+<rect x="20" y="20" width="960" height="660" fill="none" stroke="#111" stroke-width="2"/>
+<text x="40" y="52" font-family="monospace" font-size="20" font-weight="bold">PRT-MET-001 Chassis Lower Shear Plate</text>
+<text x="40" y="72" font-family="monospace" font-size="12" fill="#a00">REFERENCE DRAWING - P3 RevA - NOT RELEASED FOR PRODUCTION - VERIFY IN CAD/CAM BEFORE MACHINING</text>
+<g font-family="monospace" font-size="13" fill="#111">
+<rect x="-139.0" y="262.0" width="578.0" height="476.0" fill="none" stroke="#111" stroke-width="2"/>
+<text x="40" y="110" font-weight="bold">TOP VIEW - 2.0 mm CFRP quasi-isotropic plate</text>
+<circle cx="341.4" cy="389.5" r="30.6" fill="none" stroke="#111" stroke-dasharray="4,3"/>
+<circle cx="341.4" cy="389.5" r="10.2" fill="none" stroke="#111"/>
+<circle cx="368.6" cy="416.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="314.2" cy="416.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="368.6" cy="362.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="314.2" cy="362.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="150.0" cy="279.0" r="30.6" fill="none" stroke="#111" stroke-dasharray="4,3"/>
+<circle cx="150.0" cy="279.0" r="10.2" fill="none" stroke="#111"/>
+<circle cx="177.2" cy="306.2" r="4.8" fill="none" stroke="#111"/>
+<circle cx="122.8" cy="306.2" r="4.8" fill="none" stroke="#111"/>
+<circle cx="177.2" cy="251.8" r="4.8" fill="none" stroke="#111"/>
+<circle cx="122.8" cy="251.8" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-41.4" cy="389.5" r="30.6" fill="none" stroke="#111" stroke-dasharray="4,3"/>
+<circle cx="-41.4" cy="389.5" r="10.2" fill="none" stroke="#111"/>
+<circle cx="-14.2" cy="416.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-68.6" cy="416.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-14.2" cy="362.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-68.6" cy="362.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-41.4" cy="610.5" r="30.6" fill="none" stroke="#111" stroke-dasharray="4,3"/>
+<circle cx="-41.4" cy="610.5" r="10.2" fill="none" stroke="#111"/>
+<circle cx="-14.2" cy="637.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-68.6" cy="637.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-14.2" cy="583.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-68.6" cy="583.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="150.0" cy="721.0" r="30.6" fill="none" stroke="#111" stroke-dasharray="4,3"/>
+<circle cx="150.0" cy="721.0" r="10.2" fill="none" stroke="#111"/>
+<circle cx="177.2" cy="748.2" r="4.8" fill="none" stroke="#111"/>
+<circle cx="122.8" cy="748.2" r="4.8" fill="none" stroke="#111"/>
+<circle cx="177.2" cy="693.8" r="4.8" fill="none" stroke="#111"/>
+<circle cx="122.8" cy="693.8" r="4.8" fill="none" stroke="#111"/>
+<circle cx="341.4" cy="610.5" r="30.6" fill="none" stroke="#111" stroke-dasharray="4,3"/>
+<circle cx="341.4" cy="610.5" r="10.2" fill="none" stroke="#111"/>
+<circle cx="368.6" cy="637.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="314.2" cy="637.7" r="4.8" fill="none" stroke="#111"/>
+<circle cx="368.6" cy="583.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="314.2" cy="583.3" r="4.8" fill="none" stroke="#111"/>
+<circle cx="-37.0" cy="619.0" r="6.8" fill="none" stroke="#111"/>
+<text x="-32.0" y="614.0">H1</text>
+<circle cx="337.0" cy="619.0" r="6.8" fill="none" stroke="#111"/>
+<text x="342.0" y="614.0">H2</text>
+<circle cx="-37.0" cy="381.0" r="6.8" fill="none" stroke="#111"/>
+<text x="-32.0" y="376.0">H3</text>
+<circle cx="337.0" cy="381.0" r="6.8" fill="none" stroke="#111"/>
+<text x="342.0" y="376.0">H4</text>
+<circle cx="150.0" cy="500.0" r="27.2" fill="none" stroke="#111"/>
+<text x="155.0" y="495.0">C1</text>
+<line x1="-139.0" y1="120.0" x2="439.0" y2="120.0" stroke="#0055aa" stroke-width="1"/>
+<line x1="-139.0" y1="115.0" x2="-139.0" y2="125.0" stroke="#0055aa" stroke-width="1"/>
+<line x1="439.0" y1="115.0" x2="439.0" y2="125.0" stroke="#0055aa" stroke-width="1"/>
+<text x="150.0" y="112.0" text-anchor="middle" fill="#0055aa">170.0 +/-0.2</text>
+<line x1="-169.0" y1="262.0" x2="-169.0" y2="738.0" stroke="#0055aa" stroke-width="1"/>
+<line x1="-174.0" y1="262.0" x2="-164.0" y2="262.0" stroke="#0055aa" stroke-width="1"/>
+<line x1="-174.0" y1="738.0" x2="-164.0" y2="738.0" stroke="#0055aa" stroke-width="1"/>
+<text x="-177.0" y="500.0" text-anchor="end" fill="#0055aa">140.0 +/-0.2</text>
+<text x="560" y="120">NOTES:</text>
+<text x="560" y="142">1. Material: CFRP quasi-isotropic 2.0 mm, 55% fibre volume, sealed cut edges.</text>
+<text x="560" y="164">2. 6 coxa hardpoints on R65.0 +/-0.05 at 30/90/150/210/270/330 deg; 4x M3 clearance per hardpoint.</text>
+<text x="560" y="186">3. Datum A = top face; flatness 0.15 mm; hole position 0.15 mm MMC.</text>
+<text x="560" y="208">4. Bond/bolt 7075-T6 upper ring PRT-MET-003; no sharp edges.</text>
+<text x="560" y="230">5. Mass target 58 g; inspect by CMM/optical comparator first article.</text>
+</g>
+<rect x="650" y="540" width="320" height="130" fill="none" stroke="#111" stroke-width="1.5"/>
+<text x="660" y="562" font-family="monospace" font-size="13">PROJECT 02 - P3 MECHANICAL</text>
+<text x="660" y="582" font-family="monospace" font-size="13">UNITS: mm   THIRD ANGLE PROJECTION</text>
+<text x="660" y="602" font-family="monospace" font-size="13">GENERAL TOL: ISO 2768-m unless noted</text>
+<text x="660" y="622" font-family="monospace" font-size="13">SURFACE: Ra 1.6 um machined; deburr all edges</text>
+<text x="660" y="642" font-family="monospace" font-size="13">DATUM: A = primary mounting face</text>
+<text x="660" y="662" font-family="monospace" font-size="13">SHEET 1/1   REV P3-RevA</text>
+</svg>

@@ -1,0 +1,6 @@
+stack_id,stack_name,contributors,nominal_mm,worst_case_tol_mm,rss_tol_mm,worst_min_mm,worst_max_mm,rss_min_mm,rss_max_mm,spec_min_mm,spec_max_mm,passes
+TOL-001,Leg joint axial play,housing_depth; bearing_width; retaining_shim,0.06,0.05,0.03,0.01,0.11,0.03,0.09,0.0,0.12,True
+TOL-002,Foot position radial repeatability,leg_mount_position=0.050mm; femur_length=0.150mm; tibia_length=0.200mm; coxa_yaw_backlash=0.707mm; femur_backlash=0.759mm; tibia_backlash=0.105mm,0.0,1.9708,1.0733,-1.9708,1.9708,-1.0733,1.0733,-3.0,3.0,True
+TOL-003,Sensor-node cell bore diametral clearance,cell_diameter +/-0.1mm; bore_diameter +/-0.05mm (post-ream),0.2,0.15,0.1118,0.05,0.35,0.0882,0.3118,0.05,0.4,True
+TOL-004,Marker standing height,base=4.0+/-0.1; lower=100.0+/-0.3; upper=130.0+/-0.3; hinge=1.0+/-0.2,235.0,0.9,0.4796,234.1,235.9,234.5204,235.4796,200.0,240.0,True
+TOL-005,Payload latch pawl protrusion,pawl=+/-0.1; cell_slot=+/-0.15; lever_pivot=+/-0.05; bracket=+/-0.1,1.2,0.4,0.2121,0.8,1.6,0.9879,1.4121,0.6,1.7999999999999998,True

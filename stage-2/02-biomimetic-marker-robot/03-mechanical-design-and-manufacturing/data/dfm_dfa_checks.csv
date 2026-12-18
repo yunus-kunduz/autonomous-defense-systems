@@ -1,0 +1,17 @@
+check_id,area,check,rule,result,evidence_or_action
+DFM-001,Additive,Minimum printed wall >= 1.2 mm and feature >= 0.8 mm,"printer min_wall_mm_fdm=1.2, min_feature=0.8",PASS,All 18 printed part thicknesses >= 1.5 mm; hole diameters >= 2.2 mm; see print_profiles.csv
+DFM-002,Additive,All printed parts fit 220 x 220 x 250 mm build volume in selected orientation,bbox <= build volume,PASS,stl_manifest.json all_fit_build_volume=true
+DFM-003,Additive,"STL meshes watertight, manifold, outward normals, single shell",mesh validation,PASS,"stl_manifest.json all_watertight=true, all_manifold=true, shell_count=1"
+DFM-004,Additive,No unsupported overhangs >45 deg without support,print orientation,PASS,Extruded prismatic parts printed flat/axial; supports=none in print_profiles.csv
+DFM-005,Additive,"Sealing surfaces are moulded/compression-moulded, not FDM",IP67 gasket rule,PASS,PRT-007/018 prototype gaskets marked prototype fit only; production silicone/TPU moulded
+DFM-006,Metal,7075-T6 parts use 3-axis accessible features and standard tools,CNC DFM,PASS,"Chassis ring, bracket, cassette frame designed with open pockets and through holes"
+DFM-007,Metal,CFRP tubes use standard OD/ID and bonded end fittings with cross-pin,tube DFM,PASS,PRT-MET-006/007/008 specification and bond proof requirement
+DFM-008,Metal,Critical tolerances commensurate with function and standard fits,tolerance stack,PASS,5 stacks pass worst-case; see tolerance_stack.csv
+DFA-001,Assembly,Six leg modules identical; part count reduced,commonality,PASS,"Leg structure and actuator identical x6; 18 bearings, 6 brackets"
+DFA-002,Assembly,Positive-locked fasteners and defined torque/threadlocker,fastener retention,PASS,"M3 A2-70 + threadlocker/Nord-Lock, witness marks; metal_parts_specification.md"
+DFA-003,Assembly,No hidden or single-fault unsafe release path,single placement gate,PASS,Latch normally closed; latch rail hardware AND arm switch + MCU enable; one incoming RELEASED transition
+DFA-004,Assembly,"Service access to E-stop, arm switch, battery, payload without tools/with simple tool",serviceability,PASS,Guarded E-stop/arm switch on exterior; battery cassette replaceable; markers recoverable by hand tool
+DFA-005,Manufacturing,Injection-moulding draft/undercut review complete,production tooling DFM,OPEN,"OA-07: moulding draft, gate locations, and tooling review deferred to design freeze / pilot production; printed prototypes have no draft requirement"
+DFA-006,Manufacturing,"Supplier mass and load rating confirmation for actuators, bearings, battery",supplier data,OPEN,"OA-02: 25 g/unit actuator, avionics, battery, and bearing ratings require supplier/PCB data; RISK-003/RISK-026"
+DFA-007,Manufacturing,Sealing validation and lubricant compatibility for IP67 materials,environmental sealing,OPEN,OA-07: elastomer/fluid compatibility and IP67 test planned P9/external; printed gaskets are prototype only
+DFA-008,Manufacturing,Hot-ambient thermal derating closure for +55 C ambient,SYS-PWR-003 / SYS-ENV-001 conflict,OPEN,OA-01 continues from P2; P3 identified chassis as heat spreader but +55 C ambient cell limit conflict remains P4/ECR

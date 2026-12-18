@@ -29,8 +29,8 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 | P0 | Programme setup, toolchain probe, CI, roadmap, risk register, ADR-0001 | **Complete** (2026-12-18) |
 | P1 | CONOPS, SRS/SWR/SAF, acceptance criteria, V-model gates, ADR-0002, manufacturing strategy, traceability, validators | **Complete** (2026-12-18) |
 | P2 | System/mechanical/electrical/software architecture, ICD, state machines, EMC matrix, DFM/DFA plan (PDR) | **Complete** (2026-12-18) |
-| P3 | Hexapod kinematics/gait, structural analysis, BOM, CAD-as-code + STL/G-code for 3D-printed parts, metal drawings (CDR input) | Planned |
-| P4 | Power/energy/BMS/thermal design | Planned |
+| P3 | Hexapod kinematics/gait, structural analysis, BOM, CAD-as-code + STL for 3D-printed parts, print profiles, metal drawings/specs, tolerance, payload, DFM/DFA (CDR input) | **Complete** (2026-12-18; host analytical/CAD-as-code only; no FEA/slicer/prototype) |
+| P4 | Power/energy/BMS/thermal design | Planned (next) |
 | P5 | C11 real-time firmware, dual-processor partition, electronics design intent (CDR) | Planned |
 | P6 | VIO/LiDAR/ToF SLAM, terrain-adaptive gait, placement-site verification | Planned |
 | P7 | Mission autonomy, operator station, encrypted comms, failsafe/RTH | Planned |
@@ -41,6 +41,8 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 | P12 | External-validation readiness package (planning only; execution blocked) | Planned |
 
 **P1 baseline numbers:** 36 system requirements in 8 categories, 33 software requirements, 23 safety requirements, 79 SYS→SWR and 55 SYS→SAF links, 24 risks. Every SYS requirement is linked to at least one SWR and one SAF.
+
+**P3 baseline numbers:** 18 printed STL parts / 67 units per robot (all watertight, manifold, single shell, outward normals, fit 220 × 220 × 250 mm; total solid volume 114 693.538 mm³); 6 × 3-DOF hexapod with Rc = 65 mm, nominal stance radius 200 mm, T = 0.6 s, 100 mm stride; flat static margin 36.699 mm (20 mm CoM offset) ≥ 30 mm, reach utilisation 0.8174, joint limits OK, link clearance 65.0 mm, nominal speed 0.3333 m/s; peak gait torque 1.8346 N·m (exceeds 1.2 N·m continuous target → OA-05); 20° slope standing 54.783 mm, adapted 40 mm stride 37.463 mm at 0.133 m/s, full 100 mm stride 11.482 mm < 30 mm prohibited (OA-06); closed-form structure all pass (plate 0.4324 mm ≤ 0.5 mm, tibia impact SF 2.20, pin bending SF 2.57, drop residual 0.638 J; no FEA); 9 metal/CFRP/purchased part rows, 8 reference SVG drawings NOT RELEASED FOR PRODUCTION; 16 DFM/DFA checks (12 PASS / 4 OPEN); 5/5 tolerance stacks pass worst case; payload retention SF 13.48 at 30 g, 0.05 J stored energy, 0.40 N net latch force, inverted exit 0.269 m/s in 0.186 s ≤ 2.0 s timeout, recoil 0.0248 m/s; 48-line BOM 1.9816 kg (18.4 g headroom), payload 449.4 g = 22.68 %; 30 risks; 41 tests (14 P0/P1 + 12 P2 + 15 P3). No FEA solver, slicer, prototype print, bench, environmental, EMC, drop, release, or field evidence exists at P3.
 
 **P2 baseline numbers:** 36 architecture components (hardware + software) covering all 36 SYS / 33 SWR / 23 SAF; 1 ICD with 33 controlled signals; 3 validated state machines (`SM-PG-001` 8 states/13 transitions/3 globals; `SM-MA-001` 15/34/2; `SM-GAIT-001` 12/19/2; 11 release interlocks); 13-method MIL-STD-461-style EMC applicability matrix (all applicable tests `PLANNED_NOT_EXECUTED`; RS105 tailored out; no compliance claim); mass budget 2.0 kg total / 1.55 kg dry / 0.45 kg payload (22.5%); 6S1P 66.6 Wh pack; endurance 94.7/61.0/45.8 min eco/nominal/high; 72 h standby 8.64 Wh; preliminary thermal rise 8.5/13.1/17.5 K with hot-ambient conflict OA-01; 28 risks; 26 tests (14 P0/P1 + 12 P2).
 
@@ -73,10 +75,10 @@ cd stage-2/02-biomimetic-marker-robot
 # Toolchain probe (writes Markdown + JSON reports)
 make check-toolchain
 
-# Traceability, baseline/boundary, and P2 architecture/budget validators
+# Traceability, baseline/boundary, architecture/budget, and P3 mechanical validators
 make validate
 
-# Test suite (toolchain, traceability, baseline/boundary, architecture)
+# Test suite (toolchain, traceability, baseline/boundary, architecture, mechanical)
 make test
 
 # Everything above
@@ -91,8 +93,8 @@ The P0 probe records what is actually installed. At the P0–P2 baseline, Python
 
 Consequences recorded in the evidence:
 
-- P0–P2 requirements, traceability, architecture/budget/boundary checks, and tests are fully executable in this environment.
-- P3 CAD/STL generation, P4 thermal/energy analysis, P5 target firmware, P6/P9 robotics simulation, and P9/P12 external campaigns require additional tools and/or external facilities. They are planned, not executed.
+- P0–P3 requirements, traceability, architecture/budget/boundary checks, P3 stdlib CAD-as-code STL generation, closed-form mechanical analysis, and tests are fully executable in this environment.
+- P3 used Python stdlib 2.5D extrusion/closed-form analysis instead of a CAD kernel/FEA solver/slicer; full 3D CAD, FEA, slicing/G-code, P4 thermal/energy analysis, P5 target firmware, P6/P9 robotics simulation, and P9/P12 external campaigns require additional tools and/or external facilities. They are planned, not executed.
 - No physical prototype, HIL bench, environmental chamber, EMC chamber, drop rig, or field trial exists in this baseline. No certification, MIL-STD compliance, or production readiness is claimed.
 
 ## Documentation index
@@ -110,4 +112,5 @@ Consequences recorded in the evidence:
 - [ADR-0001 scope and safety boundary](00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md)
 - [ADR-0002 visible recoverable marker payload](00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md)
 - [ADR-0003 architecture baseline and safety partition](00-program-management/decisions/ADR-0003-architecture-baseline-and-safety-partition.md)
+- P3 mechanical/manufacturing package: [03-mechanical-design-and-manufacturing/README.md](03-mechanical-design-and-manufacturing/README.md) — design report, kinematics/gait, structural, tolerance, BOM, payload retention/release, print profiles, metal specification + 8 reference SVG drawings, DFM/DFA, CDR checklist, 18 STL exports, and [P3 verification summary](12-results-and-evidence/p3/p3_verification_summary.md)
 - P2 architecture package: [02-architecture/README.md](02-architecture/README.md) — system, mechanical, electrical, software architecture; [kinematic trade study](02-architecture/trade-studies/kinematic_trade_study.md); [ICD](02-architecture/icd/icd.md); [state machines](02-architecture/state-machines/state-machines.md); [EMC applicability matrix](02-architecture/emc/emc_applicability_matrix.md); [DFM/DFA plan](02-architecture/dfm-dfa/dfm_dfa_plan.md); [preliminary budgets](02-architecture/budgets/preliminary_budgets.md); [architecture traceability](02-architecture/traceability/architecture_traceability.md); [PDR checklist](02-architecture/pdr/pdr_checklist.md); [P2 verification summary](12-results-and-evidence/p2/p2_verification_summary.md)
