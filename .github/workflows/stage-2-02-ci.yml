@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: P0-P5 baseline checks / Python ${{ matrix.python-version }}
+    name: P0-P6 baseline checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,7 +50,7 @@ jobs:
       - name: Type check
         run: make typecheck
 
-      - name: Traceability, baseline/boundary, architecture, mechanical, power and embedded checks
+      - name: Traceability, baseline/boundary, architecture, mechanical, power, embedded and perception checks
         run: make validate
 
       - name: Regenerate P3 outputs and verify determinism
@@ -76,10 +76,15 @@ jobs:
           test -s 05-embedded-control-and-avionics/firmware/reports/host_verification.json
           test -s 05-embedded-control-and-avionics/firmware/reports/host_verification.md
 
+      - name: Regenerate P6 perception/autonomy outputs and verify determinism
+        run: |
+          python3 06-perception-and-autonomy/analysis/run_p6_analysis.py
+          git diff --exit-code -- 06-perception-and-autonomy/data 06-perception-and-autonomy/plots
+
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P5 tests
+      - name: P0-P6 tests
         run: make test
 
       - name: Verify generated toolchain evidence exists
@@ -102,7 +107,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run boundary, traceability, architecture, mechanical, power and embedded validators
+      - name: Run boundary, traceability, architecture, mechanical, power, embedded and perception validators
         run: |
           python3 11-configuration-and-toolchain/scripts/validate_baseline.py
           python3 11-configuration-and-toolchain/scripts/validate_traceability.py
@@ -110,6 +115,7 @@ jobs:
           python3 11-configuration-and-toolchain/scripts/validate_mechanical.py
           python3 11-configuration-and-toolchain/scripts/validate_power.py
           python3 11-configuration-and-toolchain/scripts/validate_embedded.py
+          python3 11-configuration-and-toolchain/scripts/validate_perception.py
 
       - name: Confirm excluded-scope statements remain present
         run: |
@@ -128,3 +134,9 @@ jobs:
           grep -qi "no payload authority" 05-embedded-control-and-avionics/architecture/firmware_architecture.md
           grep -qi "not implemented" 05-embedded-control-and-avionics/architecture/dual_processor_partition_and_ipc.md
           grep -qi "not released for production" 05-embedded-control-and-avionics/electronics/pcb_design_intent.md
+          grep -qi "host simulation" 06-perception-and-autonomy/README.md
+          grep -qi "advisory only" 06-perception-and-autonomy/autonomy/placement_site_verification.md
+          grep -qi "fail-closed" 06-perception-and-autonomy/autonomy/placement_site_verification.md
+          grep -qi "not executed" 06-perception-and-autonomy/autonomy/terrain_adaptive_gait.md
+          grep -qi "single placement gate" 06-perception-and-autonomy/README.md
+          grep -qi "NONE_ADVISORY_ONLY_TO_P5_PLACEMENT_GATE" 06-perception-and-autonomy/data/p6_analysis_results.json

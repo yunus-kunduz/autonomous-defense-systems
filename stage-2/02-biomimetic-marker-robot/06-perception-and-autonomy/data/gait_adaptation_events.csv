@@ -1,0 +1,17 @@
+scenario,event,time_s,slope_deg,stride_mm,static_margin_mm,speed_m_s,stance_legs,action,passes
+G1_flat_nominal,nominal_cycle,0.3,0.0,100.0,36.699,0.3333,3,WALK_NOMINAL,True
+G2_slope_10deg,slope_adapt,0.3,10.0,70.0,37.473,0.2333,3,ADAPT_STRIDE_LIFT_PITCH,True
+G3_slope_20deg_adapted,slope_adapt,0.3,20.0,40.0,37.463,0.1333,3,ADAPT_STRIDE_LIMIT_40MM,True
+G3_slope_20deg_adapted,full_stride_rejected,0.3,20.0,100.0,11.482,0.3333,3,PROHIBIT_FULL_STRIDE,True
+G4_mixed_slope,segment_0,0.0,0.0,100.0,36.699,0.3333,3,ADAPT_WITHIN_ONE_CYCLE,True
+G4_mixed_slope,segment_1,0.6,10.0,70.0,37.473,0.2333,3,ADAPT_WITHIN_ONE_CYCLE,True
+G4_mixed_slope,segment_2,1.2,20.0,40.0,37.463,0.1333,3,ADAPT_WITHIN_ONE_CYCLE,True
+G4_mixed_slope,segment_3,1.8,10.0,70.0,37.473,0.2333,3,ADAPT_WITHIN_ONE_CYCLE,True
+G4_mixed_slope,segment_4,2.4,0.0,100.0,36.699,0.3333,3,ADAPT_WITHIN_ONE_CYCLE,True
+G5_foot_slip_recovery,slip_injected,2.0,0.0,100.0,36.699,0.3333,3,DETECT_SLIP,True
+G5_foot_slip_recovery,slip_detected,2.1,0.0,100.0,36.699,0.3333,3,RESET_FOOTHOLD,True
+G5_foot_slip_recovery,recovery_complete,3.0,0.0,80.0,45.359,0.2667,3,RESTORE_NOMINAL_STRIDE,True
+G6_stuck_leg_safe_stop,stuck_leg_injected,2.0,0.0,100.0,36.699,0.3333,3,DETECT_STUCK_LEG,True
+G6_stuck_leg_safe_stop,stuck_leg_detected,2.2,0.0,100.0,36.699,0.3333,3,SAFE_LOWER_BODY,True
+G6_stuck_leg_safe_stop,safe_stop_complete,2.8,0.0,0.0,80.0,0.0,5,SAFE_STOP_LOCK_PAYLOAD,True
+G7_step_posture_kinematic,static_posture_check,0.0,0.0,100.0,36.699,0.0,6,STEP_POSTURE_KINEMATIC_ONLY,True

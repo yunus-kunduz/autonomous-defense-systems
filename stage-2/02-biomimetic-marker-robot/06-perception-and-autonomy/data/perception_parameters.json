@@ -1,0 +1,593 @@
+{
+  "schema_version": "1.0",
+  "phase": "P6",
+  "revision": "P6-RevA",
+  "baseline_date": "2026-12-18",
+  "status": "HOST_SIMULATION_REFERENCE_NOT_BENCH_VERIFIED",
+  "units": {
+    "length": "m",
+    "angle": "deg",
+    "speed": "m/s",
+    "time": "s",
+    "rate": "Hz",
+    "mass": "kg",
+    "force": "N"
+  },
+  "world": {
+    "width_m": 20.0,
+    "height_m": 20.0,
+    "center_x_m": 10.0,
+    "center_y_m": 10.0,
+    "loop_half_extent_m": 8.0,
+    "loop_corner_radius_m": 2.0,
+    "loop_start_x_m": 2.0,
+    "loop_start_y_m": 10.0,
+    "gravity_m_s2": 9.81,
+    "landmarks_m": [
+      [
+        4.0,
+        2.0
+      ],
+      [
+        10.0,
+        2.0
+      ],
+      [
+        16.0,
+        4.0
+      ],
+      [
+        18.0,
+        10.0
+      ],
+      [
+        16.0,
+        16.0
+      ],
+      [
+        10.0,
+        18.0
+      ],
+      [
+        4.0,
+        16.0
+      ],
+      [
+        2.0,
+        10.0
+      ],
+      [
+        7.0,
+        7.0
+      ],
+      [
+        13.0,
+        7.0
+      ],
+      [
+        13.0,
+        13.0
+      ],
+      [
+        7.0,
+        13.0
+      ]
+    ]
+  },
+  "sensors": {
+    "imu": {
+      "rate_hz": 200,
+      "yaw_rate_noise_rad_s": 0.0015,
+      "yaw_rate_bias_rad_s": 0.0006,
+      "accel_range_g": 16,
+      "gyro_range_dps": 2000,
+      "max_latency_ms": 5,
+      "timeout_ms": 100,
+      "interface": "SPI",
+      "fail_action": "stop motion if invalid > 100 ms; estimator degrades"
+    },
+    "leg_odometry": {
+      "rate_hz": 200,
+      "speed_noise_m_s": 0.012,
+      "scale_bias_fraction": 0.008,
+      "slip_pulse_m_s": 0.08,
+      "max_latency_ms": 5,
+      "timeout_ms": 20,
+      "interface": "CAN-FD joint states + IMU",
+      "fail_action": "treat stance contact invalid; safe lower/stop"
+    },
+    "vio": {
+      "rate_hz": 20,
+      "position_noise_m": 0.004,
+      "yaw_noise_rad": 0.0008,
+      "scale_bias_fraction": 0.004,
+      "max_latency_ms": 60,
+      "timeout_ms": 150,
+      "interface": "MIPI CSI-2 camera on SoC",
+      "fail_action": "drop VIO factor; confidence decays; stop on loss"
+    },
+    "lidar": {
+      "rate_hz": 10,
+      "range_min_m": 0.1,
+      "range_max_m": 10.0,
+      "obstacle_range_max_m": 3.0,
+      "fov_deg": 360.0,
+      "range_noise_m": 0.02,
+      "bearing_noise_deg": 0.2,
+      "outlier_fraction": 0.03,
+      "outlier_offset_m": 1.5,
+      "max_latency_ms": 80,
+      "timeout_ms": 250,
+      "interface": "Ethernet on SoC",
+      "fail_action": "obstacle perception invalid -> stop motion in motion states"
+    },
+    "tof": {
+      "rate_hz": 25,
+      "range_min_m": 0.1,
+      "range_max_m": 3.0,
+      "fov_deg": 25.0,
+      "range_noise_m": 0.01,
+      "max_latency_ms": 30,
+      "timeout_ms": 100,
+      "interface": "SPI on MCU/SoC",
+      "fail_action": "treat zone occupied; emergency stop within 0.15 m"
+    },
+    "gnss": {
+      "rate_hz": 1,
+      "enabled": false,
+      "position_noise_m": 1.5,
+      "spoof_innovation_gate_m": 0.5,
+      "max_latency_ms": 200,
+      "timeout_ms": 2000,
+      "interface": "UART",
+      "fail_action": "GNSS loss -> VIO/SLAM only; invalid or spoofed fix not fused"
+    },
+    "foot_force": {
+      "rate_hz": 200,
+      "range_n": 50.0,
+      "noise_n": 0.15,
+      "slip_force_drop_fraction": 0.6,
+      "max_latency_ms": 5,
+      "timeout_ms": 20,
+      "interface": "CAN-FD leg controller",
+      "fail_action": "no swing without valid contact; safe lower on loss"
+    },
+    "joint_encoder": {
+      "rate_hz": 200,
+      "position_noise_deg": 0.05,
+      "velocity_noise_deg_s": 0.2,
+      "max_latency_ms": 5,
+      "timeout_ms": 10,
+      "interface": "CAN-FD leg controller",
+      "fail_action": "missing node -> gait fault / safe stop"
+    }
+  },
+  "localization": {
+    "dt_s": 0.1,
+    "compass": false,
+    "keyframe_spacing_m": 1.0,
+    "fused_leg_weight": 0.5,
+    "fused_vio_weight": 0.5,
+    "landmark_observation_sigma_m": 0.04,
+    "loop_closure_sigma_m": 0.025,
+    "loop_closure_sigma_rad": 0.008,
+    "loop_closure_gate_m": 0.8,
+    "loop_closure_gate_deg": 20.0,
+    "landmark_gate_m": 0.6,
+    "odom_sigma_m": 0.03,
+    "odom_sigma_rad": 0.01,
+    "solver_iterations": 12,
+    "solver_damping": 0.001,
+    "max_relative_drift_percent": 2.0,
+    "max_loop_closure_error_m": 0.1,
+    "min_localization_confidence": 0.5,
+    "localization_confidence_initial": 0.95,
+    "dropout_hold_s": 0.5,
+    "dropout_decay_per_s": 0.15,
+    "gnss_spoof_start_s": 50.0,
+    "gnss_spoof_offset_x_m": 5.0,
+    "gnss_spoof_offset_y_m": -2.0,
+    "slip_pulses_s": [
+      [
+        70.0,
+        72.0
+      ],
+      [
+        121.0,
+        122.0
+      ]
+    ],
+    "scenario_seeds": {
+      "S1_gnss_denied_mapped_loop": 601,
+      "S2_gnss_spoofing_rejected": 602,
+      "S3_sensor_dropout_failsafe": 603
+    },
+    "sensor_dropout_time_s": 60.0
+  },
+  "obstacle": {
+    "dt_s": 0.05,
+    "robot_radius_m": 0.18,
+    "detect_range_m": 3.0,
+    "min_clearance_m": 0.2,
+    "avoid_clearance_target_m": 0.35,
+    "estop_range_m": 0.15,
+    "stopping_decel_m_s2": 0.5,
+    "obstacle_radius_m": 0.3,
+    "person_radius_m": 0.25,
+    "max_sensor_latency_ms": 80,
+    "estop_cycle_ms": 40,
+    "scenarios": {
+      "O1_static_obstacle_avoid": {
+        "seed": 611,
+        "speed_m_s": 0.3333333333333333,
+        "corridor_length_m": 8.0,
+        "obstacle_x_m": 5.0,
+        "obstacle_y_m": 0.0
+      },
+      "O2_person_crossing_stop": {
+        "seed": 612,
+        "speed_m_s": 0.3333333333333333,
+        "corridor_length_m": 8.0,
+        "person_x_m": 6.2,
+        "person_start_y_m": -3.5,
+        "person_speed_m_s": 0.8,
+        "person_cross_start_s": 15.0
+      },
+      "O3_sudden_person_estop": {
+        "seed": 613,
+        "speed_m_s": 0.2,
+        "initial_range_m": 0.14,
+        "person_radius_m": 0.2
+      },
+      "O4_perception_loss_safe_stop": {
+        "seed": 614,
+        "speed_m_s": 0.3333333333333333,
+        "loss_time_s": 1.0
+      }
+    }
+  },
+  "gait": {
+    "nominal_stance_radius_mm": 200.0,
+    "flat_stride_mm": 100.0,
+    "min_slope_stride_mm": 40.0,
+    "stride_reduction_mm_per_deg": 3.0,
+    "gait_period_s": 0.6,
+    "flat_lift_mm": 30.0,
+    "max_lift_mm": 40.0,
+    "com_offset_mm": 20.0,
+    "cg_height_mm": 80.0,
+    "min_static_margin_mm": 30.0,
+    "max_slope_deg": 20.0,
+    "max_step_height_mm": 100.0,
+    "min_stance_legs": 3,
+    "slip_detect_threshold_m_s": 0.05,
+    "slip_detection_time_s": 0.1,
+    "slip_recovery_time_s": 0.9,
+    "slip_recovery_stride_mm": 80.0,
+    "stuck_detection_time_s": 0.2,
+    "safe_stop_time_s": 0.6,
+    "recovery_time_limit_s": 2.0,
+    "sample_count": 240,
+    "com_offset_directions": 36,
+    "required_slope_adaptation_deg": 20.0,
+    "step_body_raise_mm": 150.0,
+    "step_clearance_margin_mm": 10.0,
+    "slope_scenarios_deg": [
+      0.0,
+      10.0,
+      20.0
+    ],
+    "mixed_slope_profile_deg": [
+      0.0,
+      10.0,
+      20.0,
+      10.0,
+      0.0
+    ],
+    "scenario_seeds": {
+      "G1_flat_nominal": 621,
+      "G2_slope_10deg": 622,
+      "G3_slope_20deg_adapted": 623,
+      "G4_mixed_slope": 624,
+      "G5_foot_slip_recovery": 625,
+      "G6_stuck_leg_safe_stop": 626,
+      "G7_step_posture_kinematic": 627
+    }
+  },
+  "site_verification": {
+    "position_tolerance_m": 0.15,
+    "slope_limit_deg": 15.0,
+    "clearance_min_m": 0.2,
+    "pose_age_max_ms": 500,
+    "min_localization_confidence": 0.7,
+    "min_site_confidence": 0.75,
+    "operator_confirm_floor": 0.9,
+    "min_visual_confidence": 0.8,
+    "confidence_weights": {
+      "localization": 0.5,
+      "visual_or_operator": 0.5
+    },
+    "direct_release_authority": false,
+    "cases": [
+      {
+        "case_id": "SV-01",
+        "description": "nominal surveyed site with visual and operator confirmation",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": true
+      },
+      {
+        "case_id": "SV-02",
+        "description": "boundary case inside every gate",
+        "planned_site_id": "SITE-002",
+        "reported_site_id": "SITE-002",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.14,
+        "slope_deg": 14.9,
+        "clearance_m": 0.21,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 450,
+        "localization_confidence": 0.8,
+        "visual_confidence": 0.85,
+        "operator_confirmed": false,
+        "expected_accept": true
+      },
+      {
+        "case_id": "SV-03",
+        "description": "operator confirmation substitutes for weak visual confidence",
+        "planned_site_id": "SITE-003",
+        "reported_site_id": "SITE-003",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.1,
+        "slope_deg": 10.0,
+        "clearance_m": 0.5,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 200,
+        "localization_confidence": 0.9,
+        "visual_confidence": 0.3,
+        "operator_confirmed": true,
+        "expected_accept": true
+      },
+      {
+        "case_id": "SV-N01",
+        "description": "unknown site ID",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-999",
+        "known_site": false,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N02",
+        "description": "planned and reported site mismatch",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-002",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N03",
+        "description": "position outside geofence",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": false,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N04",
+        "description": "position error exceeds 0.15 m",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.16,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N05",
+        "description": "terrain slope exceeds 15 degrees",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 16.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N06",
+        "description": "clearance zone below 0.20 m",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.15,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N07",
+        "description": "clearance zone unknown",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": false,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N08",
+        "description": "stale pose older than 500 ms",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 600,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N09",
+        "description": "localization confidence below 0.70",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.55,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N10",
+        "description": "pose marked invalid",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": false,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.95,
+        "visual_confidence": 0.95,
+        "operator_confirmed": true,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N11",
+        "description": "neither visual nor operator confirmation",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.9,
+        "visual_confidence": 0.4,
+        "operator_confirmed": false,
+        "expected_accept": false
+      },
+      {
+        "case_id": "SV-N12",
+        "description": "visual confidence too low to meet site confidence",
+        "planned_site_id": "SITE-001",
+        "reported_site_id": "SITE-001",
+        "known_site": true,
+        "geofence_match": true,
+        "position_error_m": 0.04,
+        "slope_deg": 3.0,
+        "clearance_m": 0.8,
+        "clearance_known": true,
+        "pose_valid": true,
+        "pose_age_ms": 120,
+        "localization_confidence": 0.8,
+        "visual_confidence": 0.65,
+        "operator_confirmed": false,
+        "expected_accept": false
+      }
+    ]
+  },
+  "safety": {
+    "no_payload_release_authority": true,
+    "single_placement_gate_remains_only_release_path": true,
+    "advisory_only_to_mcu": true,
+    "fail_closed_site_verification": true,
+    "perception_loss_stops_motion": true,
+    "person_or_obstacle_estop_within_0_15_m": true,
+    "no_excluded_functionality": true
+  }
+}

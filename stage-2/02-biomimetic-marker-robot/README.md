@@ -32,13 +32,15 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 | P3 | Hexapod kinematics/gait, structural analysis, BOM, CAD-as-code + STL for 3D-printed parts, print profiles, metal drawings/specs, tolerance, payload, DFM/DFA (CDR input) | **Complete** (2026-12-18; host analytical/CAD-as-code only; no FEA/slicer/prototype) |
 | P4 | Power/energy/BMS/thermal design, sensor-node sizing, charging/connectors/wiring, proposed ECR-0001 (CDR input) | **Complete** (2026-12-18; host analytical only; no bench/chamber/certification test) |
 | P5 | C11 real-time firmware, dual-processor partition, electronics design intent (CDR) | **Complete** (2026-12-18; host-reference only; target build `BLOCKED_NOT_EXECUTED`; no target/bench/HIL/EMC/chamber/field test) |
-| P6 | VIO/LiDAR/ToF SLAM, terrain-adaptive gait, placement-site verification | Planned (next) |
+| P6 | VIO/LiDAR/ToF SLAM, terrain-adaptive gait, placement-site verification | **Complete** (2026-12-18; host-simulation reference only; no physics engine/ROS 2/Gazebo/real-sensor/bench/HIL/field evidence) |
 | P7 | Mission autonomy, operator station, encrypted comms, failsafe/RTH | Planned |
 | P8 | Payload cassette, single placement gate, anti-tamper/secure boot reference | Planned |
 | P9 | MIL/SIL/digital-twin, Monte Carlo, HIL/environmental/EMC/field test cards (TRR) | Planned |
 | P10 | FMEA/FTA, STRIDE, safety/security case, compliance roadmap, release baseline | Planned |
 | P11 | Assurance hardening, SBOM, secure-update verifier, SIL bridge | Planned |
 | P12 | External-validation readiness package (planning only; execution blocked) | Planned |
+
+**P6 baseline numbers:** deterministic stdlib-only host-simulation reference (status `HOST_SIMULATION_REFERENCE_NOT_BENCH_VERIFIED`): 8 sensor models (IMU 200 Hz, leg odometry 200 Hz, VIO 20 Hz, LiDAR 10 Hz, ToF 25 Hz, GNSS 1 Hz disabled, foot force 200 Hz, joint encoder 200 Hz), all `HOST_REFERENCE_ONLY`; mapped 20 m × 20 m loop **60.566 m** with 12 landmarks, 62 keyframes, 306 landmark observations and 8 outliers → GNSS-denied 2-D pose-graph SLAM **0.022 % relative drift** (≤2 %) and **0.0133 m loop-closure error** (≤0.10 m; loop gate 0.192 m / 3.666°, residual 0.192 → 0.0137 m, ATE RMSE 0.0135 m), versus open-loop leg+IMU 1.308 %; spoofed GNSS (+5.0 m / −2.0 m) rejected on **132/132** post-spoof fixes (max innovation 5.5466 m vs 0.5 m gate), pose unaffected; 60 s sensor dropout detected at **63.5 s** → `SAFE_STOP` and placement inhibited; obstacle/person O1–O4: static avoidance min clearance **0.35 m**, crossing-person stop **0.567 m**, sudden 0.14 m person e-stop **40 ms** final clearance 0.132 m, perception-loss safe stop 1.707 s with placement inhibited; gait G1–G7: flat 100 mm stride **36.699 mm** @0.3333 m/s, 10° 70 mm stride 37.473 mm @0.2333 m/s, 20° 40 mm stride **37.463 mm** @0.1333 m/s with full 100 mm stride 11.482 mm prohibited (OA-06 speed gap open), mixed-slope min 36.699 mm within one cycle, slip detection 0.1 s + recovery 0.9 s = **1.0 s**, stuck-leg safe stop **0.80 s** / 5 stance legs / 80.000 mm standing margin / payload locked and no release command, 100 mm step static posture screen (150 mm raise, 10 mm clearance, P3 reach 0.79139) with **dynamic step traversal NOT_EXECUTED**; site verification **15 cases: 3/3 positive accepted, 12/12 negative rejected fail-closed** (0.15 m, 15°, 0.20 m, 500 ms, loc 0.70, visual 0.80 / operator floor 0.90, site confidence 0.75), **advisory only** with **no direct release authority** and the P5 **single placement gate** unchanged; 15-scenario matrix, 14 traceability rows, 6 CSVs, 3 SVG plots, parameter + generator SHA-256; 18 new tests, **93 tests** total; 33 risks; OA-15/OA-16 added; no physics engine, ROS 2/Gazebo, 3-D rigid-body/contact simulation, real-sensor replay, prototype, bench, HIL, chamber, EMC or field evidence; ECR-0001 still proposed, SRS baseline unchanged.
 
 **P5 baseline numbers:** host-reference C11 firmware (12 production sources, 14 headers, 10 test sources, 2 test headers; 30 tests, **4,449 checks / 0 failures**; strict C11 build clean; GCC `-fanalyzer` **0 warnings**; UBSan PASS, ASan unavailable; gcov **94.74 % lines / 80.99 % branch-taken**; host stack max 448 B; rule scan 40 files, 0 forbidden identifiers, 0 unauthorized protected-HAL calls — sole release path `payload_gate.c`). 8-task cyclic executive (200/200/200/50/50/10/20/200 Hz; 100 ms hyperperiod; **41.9 % budget, 58.1 % headroom**); 20 ms watchdog with **15 ms margin**; IPC ADVISORY 36 B / TELEMETRY 44 B at 50 Hz = **32.0 kbit/s (0.4 % of 8 Mbit/s SPI)**, 100 ms frame timeout, 300 ms heartbeat (2 edges, 100 ms margin), 300 ms BMS timeout, header 16 B + CRC 4 B, max payload 42 B / frame 64 B, `SITE_STATUS`/`ACK` reserved; host ABI state **4,624 B + 32,768 B stack = 37,392 B (3.57 % of 1 MiB SRAM, 0 heap)**; placement gate 8 states / 13 linear / 3 global transitions / 11 interlocks, 8 cells one-hot, pulse ≤ 1.0 s / 0.5 A / 5.0 V = **≤ 2.5 J**, `RELEASE_READY` entry does not energise a cell driver; BMS interface 10 states / 24 transitions, precharge 2.0 s / 18.0 V, discharge −20/50/55/60 °C, charge 0–45 °C, reserve 20 % / safe-stop 5 %, **no payload authority**; STM32H743/H747 target pin/HAL mapping host syntax-checked only; PCB/electronics design intent documented (no schematic/layout/EDA/BOM release; all boards NOT RELEASED FOR PRODUCTION); 16 traceability rows; **target build `BLOCKED_NOT_EXECUTED`** (ARM toolchain and STM32CubeH7 absent); **no target, bench, HIL, environmental, EMC or field evidence**; AES-256-GCM/secure boot/tamper backup not implemented; OA-11…OA-14 added, OA-01/OA-02/OA-04/OA-05/OA-07/OA-08/OA-09/OA-10 open; **75 tests** (14 P0/P1 + 12 P2 + 15 P3 + 21 P4 + 13 P5); 33 risks.
 
@@ -60,7 +62,7 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 ├── 03-mechanical-design-and-manufacturing/  # P3: kinematics, CAD-as-code, STL, metal specs, BOM
 ├── 04-power-and-energy/            # P4: battery/BMS, mission energy, thermal, wiring, ECR-0001
 ├── 05-embedded-control-and-avionics/  # P5: C11 firmware, target mapping, partition/IPC, electronics design intent
-├── 06-perception-and-autonomy/     # P6
+├── 06-perception-and-autonomy/     # P6: sensor models, GNSS-denied SLAM, obstacle safety, adaptive gait, site verification
 ├── 07-mission-comms-and-hmi/       # P7
 ├── 08-payload-and-cyber-security/  # P8
 ├── 09-verification-and-validation/ # P9
@@ -79,16 +81,20 @@ cd stage-2/02-biomimetic-marker-robot
 # Toolchain probe (writes Markdown + JSON reports)
 make check-toolchain
 
-# Traceability, baseline/boundary, architecture, P3 mechanical, P4 power/thermal and P5 embedded validators
+# Traceability, baseline/boundary, architecture, P3 mechanical, P4 power/thermal, P5 embedded and P6 perception/autonomy validators
 make validate
 
-# Test suite (toolchain, traceability, baseline/boundary, architecture, mechanical, power, embedded)
+# Test suite (toolchain, traceability, baseline/boundary, architecture, mechanical, power, embedded, perception/autonomy)
 
 # P5 host firmware checks (strict C11 build, tests, analyzer, UBSan, coverage, rule scan)
 python3 05-embedded-control-and-avionics/firmware/scripts/run_host_checks.py
 
 # P5 reference analysis regeneration
 python3 05-embedded-control-and-avionics/analysis/run_p5_analysis.py
+
+# P6 perception/autonomy reference simulation and determinism check
+python3 06-perception-and-autonomy/analysis/run_p6_analysis.py
+python3 11-configuration-and-toolchain/scripts/validate_perception.py
 make test
 
 # Everything above
@@ -104,7 +110,7 @@ The P0 probe records what is actually installed. At the P0–P2 baseline, Python
 Consequences recorded in the evidence:
 
 - P0–P3 requirements, traceability, architecture/budget/boundary checks, P3 stdlib CAD-as-code STL generation, closed-form mechanical analysis, and tests are fully executable in this environment.
-- P3 used Python stdlib 2.5D extrusion/closed-form analysis instead of a CAD kernel/FEA solver/slicer; P4 used Python stdlib lumped-parameter thermal and energy accounting instead of CFD/FEA/chamber instrumentation; P5 used host GCC 13.3.0 with a deterministic simulated HAL for the C11 firmware baseline, while the ARM cross-compiler/STM32CubeH7 target build, PCB/EDA tools, full 3D CAD, FEA/CFD, slicing/G-code, P6/P9 robotics simulation, and P9/P12 external campaigns require additional tools and/or external facilities. They are planned, not executed (P5 target build `BLOCKED_NOT_EXECUTED`).
+- P3 used Python stdlib 2.5D extrusion/closed-form analysis instead of a CAD kernel/FEA solver/slicer; P4 used Python stdlib lumped-parameter thermal and energy accounting instead of CFD/FEA/chamber instrumentation; P5 used host GCC 13.3.0 with a deterministic simulated HAL for the C11 firmware baseline, while the ARM cross-compiler/STM32CubeH7 target build, PCB/EDA tools, full 3D CAD, FEA/CFD, slicing/G-code, physics-engine/ROS 2/Gazebo robotics simulation, and P9/P12 external campaigns require additional tools and/or external facilities. P6 executed a deterministic stdlib Python host-simulation reference (2-D pose graph, closed-form geometry/static margins, synthetic sensor noise/dropout, scalar site policy) — **not** a physics engine or real-sensor dataset; P5 target build remains `BLOCKED_NOT_EXECUTED`.
 - No physical prototype, HIL bench, environmental chamber, EMC chamber, drop rig, or field trial exists in this baseline. No certification, MIL-STD compliance, or production readiness is claimed.
 
 ## Documentation index
@@ -122,6 +128,7 @@ Consequences recorded in the evidence:
 - [ADR-0001 scope and safety boundary](00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md)
 - [ADR-0002 visible recoverable marker payload](00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md)
 - [ADR-0003 architecture baseline and safety partition](00-program-management/decisions/ADR-0003-architecture-baseline-and-safety-partition.md)
+- P6 perception/autonomy package: [06-perception-and-autonomy/README.md](06-perception-and-autonomy/README.md) — [sensor models](06-perception-and-autonomy/perception/sensor_suite_and_models.md), [SLAM/localization](06-perception-and-autonomy/localization/slam_and_localization_report.md), [obstacle/person safety](06-perception-and-autonomy/autonomy/obstacle_and_person_safety.md), [terrain-adaptive gait](06-perception-and-autonomy/autonomy/terrain_adaptive_gait.md), [site verification](06-perception-and-autonomy/autonomy/placement_site_verification.md), [scenario matrix and limitations](06-perception-and-autonomy/simulation/scenario_matrix_and_limitations.md), [P6 exit checklist](06-perception-and-autonomy/verification/p6_exit_checklist.md), and [P6 verification summary](12-results-and-evidence/p6/p6_verification_summary.md)
 - P5 embedded control/avionics package: [05-embedded-control-and-avionics/README.md](05-embedded-control-and-avionics/README.md) — C11 firmware baseline, [firmware architecture](05-embedded-control-and-avionics/architecture/firmware_architecture.md), [dual-processor partition and IPC](05-embedded-control-and-avionics/architecture/dual_processor_partition_and_ipc.md), [electronics/PCB design intent](05-embedded-control-and-avionics/electronics/pcb_design_intent.md), [host verification report](05-embedded-control-and-avionics/firmware/reports/host_verification.md), [P5 CDR checklist](05-embedded-control-and-avionics/cdr_input/p5_cdr_checklist.md), and [P5 verification summary](12-results-and-evidence/p5/p5_verification_summary.md)
 - P4 power/energy/BMS/thermal package: [04-power-and-energy/README.md](04-power-and-energy/README.md) — power and energy report, battery/BMS design, BMS state machine (10 states/24 transitions), mission energy, thermal analysis, charging/connectors/wiring, [proposed ECR-0001](01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md), [P4 CDR checklist](04-power-and-energy/cdr_input/p4_cdr_checklist.md), and [P4 verification summary](12-results-and-evidence/p4/p4_verification_summary.md)
 - P3 mechanical/manufacturing package: [03-mechanical-design-and-manufacturing/README.md](03-mechanical-design-and-manufacturing/README.md) — design report, kinematics/gait, structural, tolerance, BOM, payload retention/release, print profiles, metal specification + 8 reference SVG drawings, DFM/DFA, CDR checklist, 18 STL exports, and [P3 verification summary](12-results-and-evidence/p3/p3_verification_summary.md)
