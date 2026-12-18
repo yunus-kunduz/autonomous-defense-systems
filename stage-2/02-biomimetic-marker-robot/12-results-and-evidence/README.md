@@ -12,6 +12,18 @@ Generated evidence for Project 02 is stored here by phase (`p0/`, `p1/`, …). E
 | Baseline/boundary validation output | validator stdout (CI log) | Inspection | PASS |
 | P0/P1 test results | `pytest` output (CI log) | Test (host) | PASS |
 
+## P2 evidence
+
+| Artefact | Path | Level | Status |
+| :--- | :--- | :--- | :--- |
+| P2 verification summary | `p2/p2_verification_summary.md` | Inspection/analysis (host) | Written from executed validator/test output |
+| Architecture validator output | validator stdout (CI log) | Inspection (host) | PASS |
+| Traceability validator output | validator stdout (CI log) | Inspection (host) | PASS |
+| Baseline/boundary validator output | validator stdout (CI log) | Inspection (host) | PASS |
+| P0–P2 test results | `pytest` output (CI log) | Test (host) | PASS (26 tests) |
+
+No CAD/STL/FEA, gait simulation, firmware build, target/HIL, bench, environmental chamber, EMC chamber, drop, payload-release, endurance, or field evidence exists at P2.
+
 ## Rules
 
 - Simulation results are never labelled as bench, environmental, EMC, or field evidence.

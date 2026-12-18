@@ -1,6 +1,6 @@
 # Acceptance Criteria and Phase Gates
 
-- **Baseline:** P1 (2026-12-18)
+- **Baseline:** P2 (2026-12-18)
 - **Purpose:** Define objective evidence required before a phase is marked complete and before any verification claim is made. This baseline is a civil/industrial design and planning baseline; it does not claim a certified, compliant, or field-qualified product.
 
 ## Verification levels
@@ -21,7 +21,7 @@ A simulation result is never labelled as a bench, environmental, or field result
 | :--- | :--- | :--- | :--- |
 | P0 | Skeleton exists for all phase directories; toolchain probe runs; required tools pass and missing optional tools are explicit; toolchain and baseline tests pass | `toolchain_report.md/json`, `pytest` result, CI workflow | Complete (2026-12-18) |
 | P1 | CONOPS, SRS/SWR/SAF requirements, risk register, ADR scope boundary and payload ADR, acceptance criteria, V-model gates, manufacturing strategy, and traceability CSV exist; traceability and boundary validators pass | Requirement documents, ADR-0001/ADR-0002, `traceability_matrix.csv`, validator outputs/tests | Complete (2026-12-18; 36 SYS, 33 SWR, 23 SAF; 79 SYS-SWR and 55 SYS-SAF links; every SYS linked to SWR and SAF; 24 risks; boundary validator PASS; 14 baseline/toolchain tests) |
-| P2 | System, mechanical, electrical, and software architecture, ICD, gait/mission/placement-gate state machines, EMC applicability matrix, kinematic concept/trade study, and preliminary DFM/DFA plan exist; interfaces, modes, failure behaviour, and safety boundary are traced to P1; PDR checklist passed | Architecture/ICD/state-machine docs, EMC applicability matrix, DFM/DFA plan, PDR checklist, boundary validation | Planned (entry: P1 complete) |
+| P2 | System, mechanical, electrical, and software architecture, ICD, gait/mission/placement-gate state machines, EMC applicability matrix, kinematic concept/trade study, and preliminary DFM/DFA plan exist; interfaces, modes, failure behaviour, and safety boundary are traced to P1; PDR checklist passed | Architecture/ICD/state-machine docs, EMC applicability matrix, DFM/DFA plan, PDR checklist, boundary validation | Complete (2026-12-18; 36 components trace 36 SYS/33 SWR/23 SAF; ICD 33 signals; 3 state machines validated; 13 EMC methods planned/tailored with no compliance claim; preliminary DFM/DFA plan; budgets 2.0 kg / 66.6 Wh with open actions OA-01/OA-02; 28 risks; PDR checklist PASS; boundary validator PASS; architecture validator PASS; 28 tests) |
 | P3 | Hexapod kinematics/gait and static-stability model executes; structural/load analysis reported with safety factors; CAD-as-code and generated STLs for all 3D-printed polymer parts are reproducible and mesh-valid; print profiles (material, layer height, infill, orientation, supports) and metal manufacturing specifications/drawings exist; tolerance stack and DFM/DFA review complete; payload retention/release analysis reported | Kinematics/gait report and seeds, FEA/analysis report, CAD source and STL exports, print-profile CSV, metal part specifications/drawings, BOM, DFM/DFA checklist | Planned (entry: P2 complete) |
 | P4 | Battery/BMS model, load profile, power budget, thermal analysis, endurance/standby calculation, sensor-node primary-cell sizing, and wiring/connector design reported; endurance and reserve supported by analysis/simulation with ≥20% margin | Power budget table, BMS model/tests, thermal report, energy/endurance evidence JSON/Markdown | Planned (entry: P2 complete) |
 | P5 | Real-time C11 firmware baseline builds with strict warnings; host unit tests, static analysis, rule scan, and coverage pass; scheduler/watchdog/motor/BMS/payload-gate logic verified on host; dual-processor partition and IPC design complete; CDR checklist passed | Build/test/coverage/static-analysis reports, host simulation results, partition/architecture update, CDR checklist | Planned (entry: P3/P4 baselines) |
@@ -54,6 +54,13 @@ The following thresholds are P1 acceptance targets. They may be refined only thr
 - **No prohibited functions:** zero mine/explosive/pyrotechnic actuator/hidden injury-causing debris/weapon/effector/targeting/engagement/covert-placement identifiers or interfaces; no second release path; boundary audit at every phase gate.
 
 ## P0/P1 executed verification summary (2026-12-18)
+
+## P2 executed verification summary (2026-12-18)
+
+- Architecture validator (`validate_architecture.py`) PASS: all 20 required P2 documents/data files and 12 architecture directories exist; required sections present; state machines valid (PG linear release chain with all 11 release interlocks, mission/authority handoff guard, gait ≥3 stance legs and tripod partition); 36 components cover every SYS/SWR/SAF and agree with P1 parent links; ICD 33 signals with known endpoints, timeouts, and fail-safe defaults; 13 EMC methods with allowed statuses only; budgets recomputed (mass, payload fraction, kinematics, endurance/reserve, standby, sensor-node, peak current, thermal rise); DFM/PDR content checks pass; forbidden backticked identifiers absent.
+- Baseline/traceability validators PASS; traceability matrix remains 36 SYS / 33 SWR / 23 SAF with 79 SYS→SWR and 55 SYS→SAF links.
+- P2 test suite: 12 new architecture/state-machine/ICD/EMC/budget/boundary tests; all execute on host Python 3.10–3.12 with stdlib tooling (plus pytest for the test runner).
+- P2 results are analysis/inspection only. No CAD/STL/FEA, gait simulation, firmware build, EMC chamber test, thermal chamber test, HIL, drop, payload-release, endurance, or field test was executed. The +55 °C thermal boundary conflict (OA-01) and aggressive mass allocation (OA-02) remain open for P3/P4.
 
 - Toolchain probe executed with Python 3.12.3: required tools PASS; optional CAD/additive/electronics/robotics-simulation/ARM/EMC tools recorded as missing where absent.
 - Traceability validator PASS: 36 SYS rows, 33 SWR and 23 SAF definitions, all parent columns match the matrix, every SYS linked to at least one SWR and one SAF, no orphan requirements.

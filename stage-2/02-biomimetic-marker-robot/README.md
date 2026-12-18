@@ -28,7 +28,7 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 | :--- | :--- | :--- |
 | P0 | Programme setup, toolchain probe, CI, roadmap, risk register, ADR-0001 | **Complete** (2026-12-18) |
 | P1 | CONOPS, SRS/SWR/SAF, acceptance criteria, V-model gates, ADR-0002, manufacturing strategy, traceability, validators | **Complete** (2026-12-18) |
-| P2 | System/mechanical/electrical/software architecture, ICD, state machines, EMC matrix, DFM/DFA plan (PDR) | Planned |
+| P2 | System/mechanical/electrical/software architecture, ICD, state machines, EMC matrix, DFM/DFA plan (PDR) | **Complete** (2026-12-18) |
 | P3 | Hexapod kinematics/gait, structural analysis, BOM, CAD-as-code + STL/G-code for 3D-printed parts, metal drawings (CDR input) | Planned |
 | P4 | Power/energy/BMS/thermal design | Planned |
 | P5 | C11 real-time firmware, dual-processor partition, electronics design intent (CDR) | Planned |
@@ -41,6 +41,8 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 | P12 | External-validation readiness package (planning only; execution blocked) | Planned |
 
 **P1 baseline numbers:** 36 system requirements in 8 categories, 33 software requirements, 23 safety requirements, 79 SYS→SWR and 55 SYS→SAF links, 24 risks. Every SYS requirement is linked to at least one SWR and one SAF.
+
+**P2 baseline numbers:** 36 architecture components (hardware + software) covering all 36 SYS / 33 SWR / 23 SAF; 1 ICD with 33 controlled signals; 3 validated state machines (`SM-PG-001` 8 states/13 transitions/3 globals; `SM-MA-001` 15/34/2; `SM-GAIT-001` 12/19/2; 11 release interlocks); 13-method MIL-STD-461-style EMC applicability matrix (all applicable tests `PLANNED_NOT_EXECUTED`; RS105 tailored out; no compliance claim); mass budget 2.0 kg total / 1.55 kg dry / 0.45 kg payload (22.5%); 6S1P 66.6 Wh pack; endurance 94.7/61.0/45.8 min eco/nominal/high; 72 h standby 8.64 Wh; preliminary thermal rise 8.5/13.1/17.5 K with hot-ambient conflict OA-01; 28 risks; 26 tests (14 P0/P1 + 12 P2).
 
 ## Repository layout
 
@@ -71,10 +73,10 @@ cd stage-2/02-biomimetic-marker-robot
 # Toolchain probe (writes Markdown + JSON reports)
 make check-toolchain
 
-# Traceability and baseline/boundary validators
+# Traceability, baseline/boundary, and P2 architecture/budget validators
 make validate
 
-# Test suite (toolchain, traceability, baseline/boundary)
+# Test suite (toolchain, traceability, baseline/boundary, architecture)
 make test
 
 # Everything above
@@ -85,12 +87,12 @@ The validators are dependency-free Python 3.10–3.12 standard-library tools. `m
 
 ## Toolchain and evidence honesty
 
-The P0 probe records what is actually installed. At the P0/P1 baseline, Python 3.12.3, Git, GCC/G++ 13.3.0, GNU Make 4.3, gcov, Octave, pytest, hypothesis, mypy, and ruff are available. CAD (OpenSCAD/FreeCAD), slicers (PrusaSlicer/OrcaSlicer), KiCad, ROS 2, Gazebo/Webots, MATLAB/Simulink, ARM cross-compiler, OpenOCD, and QEMU ARM are **not** installed and are recorded as missing. The scientific Python stack (numpy/scipy/matplotlib) is not installed in the system interpreter.
+The P0 probe records what is actually installed. At the P0–P2 baseline, Python 3.12.3, Git, GCC/G++ 13.3.0, GNU Make 4.3, gcov, Octave, pytest, hypothesis, mypy, and ruff are available. CAD (OpenSCAD/FreeCAD), slicers (PrusaSlicer/OrcaSlicer), KiCad, ROS 2, Gazebo/Webots, MATLAB/Simulink, ARM cross-compiler, OpenOCD, and QEMU ARM are **not** installed and are recorded as missing. The scientific Python stack (numpy/scipy/matplotlib) is not installed in the system interpreter.
 
 Consequences recorded in the evidence:
 
-- P0/P1 requirements, traceability, boundary checks, and tests are fully executable in this environment.
-- P3 CAD/STL generation, P5 target firmware, P6/P9 robotics simulation, P4/P6 numerical analysis, and P9/P12 external campaigns require additional tools and/or external facilities. They are planned, not executed.
+- P0–P2 requirements, traceability, architecture/budget/boundary checks, and tests are fully executable in this environment.
+- P3 CAD/STL generation, P4 thermal/energy analysis, P5 target firmware, P6/P9 robotics simulation, and P9/P12 external campaigns require additional tools and/or external facilities. They are planned, not executed.
 - No physical prototype, HIL bench, environmental chamber, EMC chamber, drop rig, or field trial exists in this baseline. No certification, MIL-STD compliance, or production readiness is claimed.
 
 ## Documentation index
@@ -107,3 +109,5 @@ Consequences recorded in the evidence:
 - [Industrial manufacturing and 3D-printing strategy](00-program-management/manufacturing/industrial_manufacturing_strategy.md)
 - [ADR-0001 scope and safety boundary](00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md)
 - [ADR-0002 visible recoverable marker payload](00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md)
+- [ADR-0003 architecture baseline and safety partition](00-program-management/decisions/ADR-0003-architecture-baseline-and-safety-partition.md)
+- P2 architecture package: [02-architecture/README.md](02-architecture/README.md) — system, mechanical, electrical, software architecture; [kinematic trade study](02-architecture/trade-studies/kinematic_trade_study.md); [ICD](02-architecture/icd/icd.md); [state machines](02-architecture/state-machines/state-machines.md); [EMC applicability matrix](02-architecture/emc/emc_applicability_matrix.md); [DFM/DFA plan](02-architecture/dfm-dfa/dfm_dfa_plan.md); [preliminary budgets](02-architecture/budgets/preliminary_budgets.md); [architecture traceability](02-architecture/traceability/architecture_traceability.md); [PDR checklist](02-architecture/pdr/pdr_checklist.md); [P2 verification summary](12-results-and-evidence/p2/p2_verification_summary.md)

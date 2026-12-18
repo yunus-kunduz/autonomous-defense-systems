@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "phase": "P2",
+  "status": "PRELIMINARY_ALLOCATION_TO_BE_VERIFIED_IN_P3_P4",
+  "mass_kg": {
+    "design_total_target": 2.0,
+    "target_max": 2.0,
+    "payload_fraction_min": 0.2,
+    "payload_fraction_max": 0.3,
+    "items": {
+      "chassis_primary_7075_t6_and_fasteners": 0.18,
+      "leg_actuators_18_units": 0.45,
+      "leg_structure_bearings_feet": 0.18,
+      "avionics_boards_soc_sensors_harness": 0.27,
+      "battery_pack_bms_case": 0.3,
+      "payload_cassette_mechanism": 0.08,
+      "seals_covers_estop_misc": 0.09,
+      "payload_markers_or_sensor_nodes": 0.45
+    },
+    "notes": "Chassis 0.18 kg and actuator 25 g/unit allocations are aggressive; P3 must confirm with CAD/FEA and supplier mass. Mass risk is RISK-003 and RISK-026.",
+    "payload_per_cell_at_8_cells_g": 56.25
+  },
+  "kinematics": {
+    "legs": 6,
+    "dof_per_leg": 3,
+    "femur_mm": 110.0,
+    "tibia_mm": 145.0,
+    "coxa_axis_height_mm": 105.0,
+    "foot_circle_radius_mm": 155.0,
+    "stroke_mm": 100.0,
+    "gait_period_s": 0.6,
+    "com_offset_max_mm": 20.0,
+    "min_static_margin_mm": 30.0,
+    "nominal_ground_clearance_mm": 60.0,
+    "required_ground_clearance_mm": 40.0,
+    "required_step_height_mm": 100.0,
+    "required_speed_m_s": 0.3,
+    "max_speed_m_s": 0.6,
+    "max_reach_utilisation": 0.95
+  },
+  "energy": {
+    "battery_series": 6,
+    "cell_nominal_v": 3.7,
+    "pack_capacity_ah": 3.0,
+    "usable_dod": 0.8,
+    "reserve_fraction": 0.2,
+    "target_min_endurance_min": 45.0,
+    "target_max_endurance_min": 90.0,
+    "avionics_peak_w": 20.0,
+    "bms_continuous_a": 15.0,
+    "bms_peak_a": 30.0,
+    "modes_w": {
+      "eco": {
+        "soc_npu": 5.0,
+        "motors_18_joints": 18.0,
+        "sensors_radio": 3.0,
+        "mcu_misc": 1.0
+      },
+      "nominal": {
+        "soc_npu": 10.0,
+        "motors_18_joints": 27.0,
+        "sensors_radio": 3.8,
+        "mcu_misc": 1.1
+      },
+      "high": {
+        "soc_npu": 15.0,
+        "motors_18_joints": 36.0,
+        "sensors_radio": 3.8,
+        "mcu_misc": 1.1
+      }
+    },
+    "motor_peak_w_total": 216.0,
+    "notes": "Preliminary power allocation only. SoC, motor, and sensor loads are estimates to be replaced by measured P4/P5/P6 data; endurance thresholds use 20% reserve and 80% usable depth of discharge.",
+    "standby": {
+      "average_power_w": 0.12,
+      "required_hours": 72.0,
+      "energy_wh": 8.64,
+      "allocations_mw": {
+        "mcu_pmic_rtc": 25.0,
+        "tamper_always_on": 5.0,
+        "radio_wake_and_listen_average": 60.0,
+        "sensors_average": 10.0,
+        "converter_quiescent_and_leakage": 20.0
+      },
+      "notes": "Average standby budget; radio is scheduled/wake duty-cycled. After 72 h standby, mission energy available while keeping the 20% reserve is 33.98 Wh: eco 75.5 min, nominal 48.7 min, high 36.5 min."
+    },
+    "motion_energy_wh_at_45min": {
+      "eco": 20.25,
+      "nominal": 31.42,
+      "high": 41.92
+    },
+    "endurance_min": {
+      "eco": 94.7,
+      "nominal": 61.0,
+      "high": 45.8
+    }
+  },
+  "sensor_node_energy": {
+    "cell_chemistry": "Li-SOCl2 (ER14505-class)",
+    "cell_nominal_v": 3.6,
+    "cell_capacity_ah": 2.4,
+    "cell_energy_wh": 8.64,
+    "usable_fraction": 0.7,
+    "usable_energy_wh": 6.048,
+    "required_standby_days": 30,
+    "average_power_budget_w": 0.0005,
+    "energy_30d_wh": 0.36,
+    "fraction_of_usable_percent": 6.0,
+    "notes": "Primary cell is non-rechargeable and sealed in the sensor-node housing; budget assumes low-duty sensing/reporting and 5 uA-class sleep."
+  },
+  "thermal": {
+    "status": "PRELIMINARY_ALLOCATION_OPEN_ACTION_OA_01",
+    "effective_enclosure_area_m2": 0.22,
+    "combined_h_w_m2_k": 14.5,
+    "surface_thermal_resistance_k_per_w": 0.313,
+    "internal_dissipation_w": {
+      "eco": 27.0,
+      "nominal": 41.9,
+      "high": 55.9
+    },
+    "surface_rise_k": {
+      "eco": 8.5,
+      "nominal": 13.1,
+      "high": 17.5
+    },
+    "surface_temp_c_at_25_ambient": {
+      "eco": 33.5,
+      "nominal": 38.1,
+      "high": 42.5
+    },
+    "surface_temp_c_at_55_ambient": {
+      "eco": 63.5,
+      "nominal": 68.1,
+      "high": 72.5
+    },
+    "hot_ambient_derating_required": true,
+    "notes": "At +55 C ambient, even eco-mode dissipation pushes the enclosure above +55 C, conflicting with SYS-PWR-003 discharge limit if read as cell temperature while SYS-ENV-001 requires operation at +55 C. P2 records open action OA-01 for P4 thermal analysis and requirement clarification/ECR; no hot-ambient compliance claim."
+  }
+}

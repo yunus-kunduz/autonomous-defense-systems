@@ -1,5 +1,5 @@
 # Stage 2 / Project 02 — Autonomous Biomimetic Marker Robot
-# P0/P1 baseline entry points. Targets are extended as phases P2-P12 are added.
+# P0-P2 baseline entry points. Targets are extended as phases P3-P12 are added.
 
 PYTHON ?= python3
 RUFF ?= ruff
@@ -17,6 +17,7 @@ check-toolchain:
 validate:
 	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/validate_traceability.py
 	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/validate_baseline.py
+	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/validate_architecture.py
 
 lint:
 	$(RUFF) check $(TOOLCHAIN_DIR)
