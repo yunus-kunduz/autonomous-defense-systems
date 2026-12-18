@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: P0-P3 baseline checks / Python ${{ matrix.python-version }}
+    name: P0-P4 baseline checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,7 +50,7 @@ jobs:
       - name: Type check
         run: make typecheck
 
-      - name: Traceability, baseline/boundary, architecture and mechanical checks
+      - name: Traceability, baseline/boundary, architecture, mechanical and power checks
         run: make validate
 
       - name: Regenerate P3 outputs and verify determinism
@@ -60,10 +60,15 @@ jobs:
           python3 03-mechanical-design-and-manufacturing/manufacturing/generate_drawings.py
           git diff --exit-code -- 03-mechanical-design-and-manufacturing
 
+      - name: Regenerate P4 outputs and verify determinism
+        run: |
+          python3 04-power-and-energy/analysis/run_p4_analysis.py
+          git diff --exit-code -- 04-power-and-energy
+
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P3 tests
+      - name: P0-P4 tests
         run: make test
 
       - name: Verify generated toolchain evidence exists
@@ -86,12 +91,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run boundary, traceability, architecture and mechanical validators
+      - name: Run boundary, traceability, architecture, mechanical and power validators
         run: |
           python3 11-configuration-and-toolchain/scripts/validate_baseline.py
           python3 11-configuration-and-toolchain/scripts/validate_traceability.py
           python3 11-configuration-and-toolchain/scripts/validate_architecture.py
           python3 11-configuration-and-toolchain/scripts/validate_mechanical.py
+          python3 11-configuration-and-toolchain/scripts/validate_power.py
 
       - name: Confirm excluded-scope statements remain present
         run: |
@@ -101,3 +107,7 @@ jobs:
           grep -qi "single placement gate" 00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md
           grep -qi "not released for production" 03-mechanical-design-and-manufacturing/manufacturing/metal_parts_specification.md
           grep -qi "no fea solver" 03-mechanical-design-and-manufacturing/structural/structural_analysis_report.md
+          grep -qi "proposed" 01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md
+          grep -qi "srs baseline unchanged" 01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md
+          grep -qi "no payload authority" 04-power-and-energy/battery_bms/bms_state_machine.md
+          grep -qi "not approved" 04-power-and-energy/thermal/thermal_analysis_report.md

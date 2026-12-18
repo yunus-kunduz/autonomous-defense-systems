@@ -1,0 +1,21 @@
+id,function,threshold,delay,action,requirements
+BMS-OV-WARN,cell overvoltage warning,4.15 V/cell,no delay,"warn, reduce charge current",SYS-PWR-003
+BMS-OV-TRIP,cell overvoltage trip,4.25 V/cell,100 ms,"open charge FET, latch fault","SYS-PWR-003, SAF-012"
+BMS-OV-REL,overvoltage release,4.10 V/cell,after 5 s below threshold,allow charge only after service/self-test,SYS-PWR-003
+BMS-UV-WARN,cell undervoltage warning,3.00 V/cell,no delay,"warn, command return-to-home","SYS-PWR-002, SAF-006"
+BMS-UV-TRIP,cell undervoltage trip,2.80 V/cell,100 ms,"open discharge FET, latch fault, locks closed","SYS-PWR-003, SAF-012"
+BMS-UV-REL,undervoltage release,3.00 V/cell,after charge to release,allow discharge after service/self-test,SYS-PWR-003
+BMS-OC-L1,overcurrent level 1,18.0 A,10 s,"derate, warn, log","SYS-PWR-003, SYS-PWR-004"
+BMS-OC-L2,overcurrent level 2,25.0 A,1.0 s,"open contactor, latch fault","SYS-PWR-003, SAF-012"
+BMS-SC,short circuit,40 A,100 us,"hardware comparator opens path, fuse backup","SYS-PWR-003, SAF-012"
+BMS-IMB,cell imbalance,50 mV,5 s,"warn, inhibit charge, service",SYS-PWR-003
+BMS-CHG-TEMP,charge temperature window,0 to 45 C,1 s,"inhibit charge, warn","SYS-PWR-003, SAF-018"
+BMS-DIS-TEMP,discharge temperature window,-20 to 60 C,1 s,"derate above 50 C, cutoff at 60 C","SYS-PWR-003, SAF-018"
+BMS-PRE,precharge timeout,>= 18 V in 2.0 s,2 s,"open contactor, latch fault","SYS-PWR-004, SAF-007"
+BMS-SOC-RES,reserve warning,20 % SoC,1 s,"warn, stop placement, plan return","SYS-PWR-002, SAF-006"
+BMS-SOC-RTH,return-home threshold,10 % SoC,1 s,command return-to-home,"SYS-PWR-002, SAF-006"
+BMS-SOC-STOP,safe-stop threshold,5 % SoC,1 s,"safe stop, locks closed, beacon","SYS-PWR-002, SAF-006"
+BMS-SOH,state-of-health warning,80 % SoH,per charge,"warn, limit mission, service",SYS-PWR-003
+BMS-FUSE,main fuse,30 A,time-current curve,"backup interrupt, service replacement","SYS-PWR-003, SAF-012"
+BMS-CONTACTOR,contactor feedback,aux contact mismatch,200 ms,"open path, latch fault","SAF-007, SAF-009"
+BMS-COMM,BMS telemetry loss,300 ms period,3 missed frames,"inhibit arming, safe stop","SAF-012, SAF-018"

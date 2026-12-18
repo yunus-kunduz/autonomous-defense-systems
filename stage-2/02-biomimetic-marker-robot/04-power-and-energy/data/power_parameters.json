@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "phase": "P4",
+  "revision": "P4-RevA",
+  "baseline_date": "2026-12-18",
+  "status": "ANALYTICAL_HOST_REFERENCE_NOT_BENCH_VERIFIED",
+  "units": {
+    "mass": "g",
+    "energy": "Wh",
+    "power": "W",
+    "voltage": "V",
+    "current": "A",
+    "temperature": "degC",
+    "thermal_resistance": "K/W",
+    "length": "m",
+    "resistance": "mOhm"
+  },
+  "battery": {
+    "chemistry": "Li-ion 18650-class",
+    "series_cells": 6,
+    "parallel_strings": 1,
+    "cell_nominal_v": 3.7,
+    "cell_capacity_ah": 3.0,
+    "cell_mass_g": 46.0,
+    "cell_internal_resistance_mohm": 20.0,
+    "interconnect_resistance_mohm": 4.0,
+    "bms_resistance_mohm": 6.0,
+    "pack_mass_g": 300.0,
+    "usable_dod": 0.85,
+    "reserve_fraction_of_nominal": 0.2,
+    "bms_continuous_a": 15.0,
+    "bms_peak_a": 25.0,
+    "bms_peak_duration_s": 10.0,
+    "bms_short_circuit_trip_a": 40.0,
+    "fuse_rating_a": 30.0,
+    "charge_current_a": 1.5,
+    "charge_voltage_v": 25.2,
+    "charge_efficiency": 0.9,
+    "discharge_efficiency": 0.95,
+    "cold_capacity_factor": 0.9,
+    "ageing_capacity_factor": 0.95,
+    "pack_min_voltage_v": 18.0,
+    "pack_max_voltage_v": 25.2,
+    "cell_overvoltage_trip_v": 4.25,
+    "cell_overvoltage_release_v": 4.1,
+    "cell_undervoltage_trip_v": 2.8,
+    "cell_undervoltage_release_v": 3.0,
+    "cell_imbalance_trip_mv": 50.0,
+    "soc_reserve_warning": 0.2,
+    "soc_return_home": 0.1,
+    "soc_safe_stop": 0.05,
+    "soh_warning": 0.8,
+    "notes": "Allocation based on a 6S1P 3.0 Ah 18650-class pack; supplier cell, BMS and UN 38.3/IEC 62133 evidence are not selected or executed. Voltage sag, cold capacity and ageing are analytical derating factors, not measurements."
+  },
+  "loads": {
+    "mode_power_w": {
+      "standby": {
+        "soc_npu": 0.0,
+        "motors": 0.0,
+        "sensors_radio": 0.06,
+        "mcu_misc": 0.02,
+        "converter": 0.02,
+        "payload": 0.0
+      },
+      "idle": {
+        "soc_npu": 3.0,
+        "motors": 8.0,
+        "sensors_radio": 2.0,
+        "mcu_misc": 1.0,
+        "converter": 1.0,
+        "payload": 0.0
+      },
+      "eco": {
+        "soc_npu": 3.5,
+        "motors": 16.0,
+        "sensors_radio": 3.0,
+        "mcu_misc": 1.0,
+        "converter": 0.5,
+        "payload": 0.0
+      },
+      "nominal": {
+        "soc_npu": 7.5,
+        "motors": 24.0,
+        "sensors_radio": 3.0,
+        "mcu_misc": 1.0,
+        "converter": 0.5,
+        "payload": 0.0
+      },
+      "high": {
+        "soc_npu": 15.0,
+        "motors": 34.0,
+        "sensors_radio": 4.0,
+        "mcu_misc": 1.0,
+        "converter": 1.0,
+        "payload": 0.0
+      },
+      "placement": {
+        "soc_npu": 8.0,
+        "motors": 30.0,
+        "sensors_radio": 4.0,
+        "mcu_misc": 1.0,
+        "converter": 1.0,
+        "payload": 1.0
+      }
+    },
+    "motor_peak_w_total": 216.0,
+    "avionics_peak_w": 20.0,
+    "payload_pulse_w": 2.5,
+    "payload_pulse_s": 1.0,
+    "notes": "Pack-side electrical allocations. SoC, motor and sensor values are engineering allocations pending P5/P6 measurement; converter losses are included in the converter line."
+  },
+  "mission_profiles": {
+    "M45_nominal": {
+      "description": "45 min minimum-endurance mission with full payload, nominal walking and eight-cell placement.",
+      "segments": [
+        {"name": "preflight_self_test", "duration_min": 2.0, "power_w": 15.0, "basis": "idle mode with actuator self-test"},
+        {"name": "approach_site", "duration_min": 3.0, "power_w": 45.0, "basis": "placement mode approach"},
+        {"name": "survey_and_walk", "duration_min": 30.0, "power_w": 36.0, "basis": "nominal mode at 0.333 m/s"},
+        {"name": "place_eight_cells", "duration_min": 6.0, "power_w": 45.0, "basis": "placement mode, eight verified releases"},
+        {"name": "return_to_home", "duration_min": 4.0, "power_w": 36.0, "basis": "nominal mode return"}
+      ]
+    },
+    "M90_eco": {
+      "description": "90 min maximum-endurance mission at reduced speed and compute load, with full payload and eight-cell placement.",
+      "segments": [
+        {"name": "preflight_self_test", "duration_min": 2.0, "power_w": 12.0, "basis": "reduced self-test"},
+        {"name": "approach_site", "duration_min": 3.0, "power_w": 28.0, "basis": "eco approach"},
+        {"name": "survey_and_walk", "duration_min": 74.0, "power_w": 24.0, "basis": "eco mode at 0.20 m/s"},
+        {"name": "place_eight_cells", "duration_min": 4.0, "power_w": 36.0, "basis": "reduced placement duty"},
+        {"name": "return_to_home", "duration_min": 4.0, "power_w": 24.0, "basis": "eco return"},
+        {"name": "reserve_margin", "duration_min": 3.0, "power_w": 0.1, "basis": "standby reserve segment"}
+      ]
+    }
+  },
+  "standby": {
+    "required_hours": 72.0,
+    "allocations_mw": {
+      "mcu_pmic_rtc": 20.0,
+      "tamper_always_on": 5.0,
+      "radio_wake_and_listen_average": 50.0,
+      "sensors_average": 10.0,
+      "converter_quiescent_and_leakage": 15.0
+    }
+  },
+  "sensor_node": {
+    "cell_class": "Li-SOCl2 ER14505-class",
+    "cell_nominal_v": 3.6,
+    "cell_capacity_ah": 2.4,
+    "cell_mass_g": 19.0,
+    "usable_fraction": 0.7,
+    "required_standby_days": 30.0,
+    "sleep_current_ua": 10.0,
+    "sensor_average_mw": 0.2,
+    "mcu_average_mw": 0.1,
+    "radio_tx_current_ma": 30.0,
+    "radio_tx_seconds_per_day": 24.0,
+    "radio_rx_current_ma": 8.0,
+    "radio_rx_seconds_per_day": 60.0,
+    "regulator_efficiency": 0.85,
+    "temperature_derating": 0.8,
+    "notes": "Primary cell is non-rechargeable and sealed in the sensor-node housing. The 30-day budget is analytical and assumes scheduled reporting, 5 uA-class sleep and a low-duty sensor."
+  },
+  "thermal": {
+    "enclosure_area_m2": 0.22,
+    "h_eff_w_m2k": 14.5,
+    "chassis_to_surface_k_per_w": 0.05,
+    "soc_to_chassis_k_per_w": 0.08,
+    "mcu_to_chassis_k_per_w": 0.2,
+    "battery_to_chassis_k_per_w": 15.0,
+    "battery_to_ambient_k_per_w": 5.0,
+    "motor_heat_to_chassis_fraction": 0.5,
+    "sensor_heat_to_enclosure_fraction": 0.2,
+    "battery_thermal_capacity_j_per_k": 320.0,
+    "electronics_thermal_capacity_j_per_k": 150.0,
+    "chassis_thermal_capacity_j_per_k": 800.0,
+    "battery_heater_w": 10.0,
+    "battery_heater_target_c": -5.0,
+    "battery_self_heat_w": 0.3,
+    "cell_discharge_limit_c": 60.0,
+    "cell_warning_c": 55.0,
+    "cell_derate_start_c": 50.0,
+    "cell_charge_min_c": 0.0,
+    "cell_charge_max_c": 45.0,
+    "ambient_min_c": -20.0,
+    "ambient_max_c": 55.0,
+    "high_mode_max_ambient_c": 50.0,
+    "surface_touch_warning_c": 55.0,
+    "notes": "Lumped-parameter analytical model. Battery is thermally isolated from the chassis and coupled to ambient through the insulated bay; no fan or active cooling is used because IP67 sealing is mandatory."
+  },
+  "bms": {
+    "overvoltage_warning_v": 4.15,
+    "overvoltage_trip_v": 4.25,
+    "overvoltage_release_v": 4.1,
+    "undervoltage_warning_v": 3.0,
+    "undervoltage_trip_v": 2.8,
+    "undervoltage_release_v": 3.0,
+    "overcurrent_l1_a": 18.0,
+    "overcurrent_l1_s": 10.0,
+    "overcurrent_l2_a": 25.0,
+    "overcurrent_l2_s": 1.0,
+    "short_circuit_a": 40.0,
+    "short_circuit_us": 100.0,
+    "imbalance_mv": 50.0,
+    "charge_min_c": 0.0,
+    "charge_max_c": 45.0,
+    "discharge_min_c": -20.0,
+    "discharge_warning_c": 55.0,
+    "discharge_derate_c": 50.0,
+    "discharge_cutoff_c": 60.0,
+    "precharge_resistance_ohm": 10.0,
+    "precharge_timeout_s": 2.0,
+    "precharge_min_bus_v": 18.0,
+    "contactor_open_ms": 200.0,
+    "soc_telemetry_period_ms": 300.0,
+    "notes": "Thresholds are design targets for a certified BMS; no BMS hardware, UN 38.3 or IEC 62133 test is executed. Independent hardware comparator and fuse remain authoritative."
+  },
+  "wiring": {
+    "max_power_drop_percent": 2.0,
+    "max_signal_drop_percent": 1.0,
+    "max_current_density_a_per_mm2": 4.0,
+    "awg_resistance_mohm_per_m": {
+      "10": 3.277,
+      "12": 5.211,
+      "14": 8.286,
+      "16": 13.17,
+      "18": 20.95,
+      "20": 33.31,
+      "22": 52.96,
+      "24": 84.22,
+      "26": 133.9,
+      "28": 212.9,
+      "30": 338.6
+    },
+    "circuits": [
+      {"circuit_id": "WIR-001", "name": "battery_main", "from": "HW-BATT J1", "to": "HW-POWER J1", "voltage_v": 22.2, "current_a": 15.0, "peak_a": 25.0, "awg": "10", "length_m": 0.6, "fuse_a": 30.0, "connector": "2-pin sealed 30 A keyed", "signal": false},
+      {"circuit_id": "WIR-002", "name": "motor_bus", "from": "HW-POWER J3", "to": "leg controllers", "voltage_v": 22.2, "current_a": 10.6, "peak_a": 15.0, "awg": "12", "length_m": 1.2, "fuse_a": 15.0, "connector": "8-pin sealed 15 A", "signal": false},
+      {"circuit_id": "WIR-003", "name": "latch_rail", "from": "HW-POWER J4", "to": "HW-PAYLOAD J1", "voltage_v": 5.0, "current_a": 0.5, "peak_a": 0.5, "awg": "20", "length_m": 1.0, "fuse_a": 1.0, "connector": "12-pin sealed 1 A", "signal": false},
+      {"circuit_id": "WIR-004", "name": "avionics_12v", "from": "HW-POWER J5", "to": "HW-MCU/HW-SOC/HW-RADIO", "voltage_v": 12.0, "current_a": 2.0, "peak_a": 3.0, "awg": "18", "length_m": 0.8, "fuse_a": 3.0, "connector": "12-pin sealed 3 A", "signal": false},
+      {"circuit_id": "WIR-005", "name": "charger_input", "from": "charger J2", "to": "HW-BATT J2", "voltage_v": 25.2, "current_a": 1.5, "peak_a": 2.0, "awg": "18", "length_m": 1.0, "fuse_a": 5.0, "connector": "3-pin sealed 5 A keyed", "signal": false},
+      {"circuit_id": "WIR-006", "name": "can_fd_legs", "from": "HW-MCU", "to": "leg controllers", "voltage_v": 5.0, "current_a": 0.1, "peak_a": 0.1, "awg": "26", "length_m": 1.5, "fuse_a": 0.5, "connector": "shared 8-pin", "signal": true},
+      {"circuit_id": "WIR-007", "name": "ipc_spi", "from": "HW-MCU", "to": "HW-SOC", "voltage_v": 3.3, "current_a": 0.1, "peak_a": 0.1, "awg": "26", "length_m": 0.3, "fuse_a": 0.5, "connector": "board-to-board", "signal": true},
+      {"circuit_id": "WIR-008", "name": "bms_i2c", "from": "HW-BATT", "to": "HW-MCU", "voltage_v": 3.3, "current_a": 0.05, "peak_a": 0.05, "awg": "28", "length_m": 0.5, "fuse_a": 0.25, "connector": "4-pin sealed", "signal": true},
+      {"circuit_id": "WIR-009", "name": "estop_loop", "from": "HW-ESTOP", "to": "HW-POWER contactor", "voltage_v": 24.0, "current_a": 0.2, "peak_a": 0.2, "awg": "22", "length_m": 1.0, "fuse_a": 1.0, "connector": "4-pin sealed", "signal": true},
+      {"circuit_id": "WIR-010", "name": "tamper_backup", "from": "backup cell", "to": "HW-TAMPER", "voltage_v": 3.0, "current_a": 0.01, "peak_a": 0.02, "awg": "30", "length_m": 0.4, "fuse_a": 0.1, "connector": "2-pin", "signal": true}
+    ]
+  },
+  "safety": {
+    "single_placement_gate": true,
+    "payload_locks_closed_on_power_loss": true,
+    "bms_independent_hardware_protection": true,
+    "contactor_hardware_path": true,
+    "charge_inhibit_outside_0_45_c": true,
+    "discharge_inhibit_outside_minus20_60_c": true,
+    "high_mode_prohibited_above_50_c_ambient": true,
+    "ecr_0001_required_for_60_c_cell_limit": true
+  }
+}

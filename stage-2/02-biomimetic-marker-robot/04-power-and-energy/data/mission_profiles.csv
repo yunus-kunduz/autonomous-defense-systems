@@ -1,0 +1,12 @@
+profile,segment,duration_min,power_w,energy_wh,cumulative_energy_wh,basis
+M45_nominal,preflight_self_test,2.0,15.0,0.5,0.5,idle mode with actuator self-test
+M45_nominal,approach_site,3.0,45.0,2.25,2.75,placement mode approach
+M45_nominal,survey_and_walk,30.0,36.0,18.0,20.75,nominal mode at 0.333 m/s
+M45_nominal,place_eight_cells,6.0,45.0,4.5,25.25,"placement mode, eight verified releases"
+M45_nominal,return_to_home,4.0,36.0,2.4,27.65,nominal mode return
+M90_eco,preflight_self_test,2.0,12.0,0.4,0.4,reduced self-test
+M90_eco,approach_site,3.0,28.0,1.4,1.8,eco approach
+M90_eco,survey_and_walk,74.0,24.0,29.6,31.4,eco mode at 0.20 m/s
+M90_eco,place_eight_cells,4.0,36.0,2.4,33.8,reduced placement duty
+M90_eco,return_to_home,4.0,24.0,1.6,35.4,eco return
+M90_eco,reserve_margin,3.0,0.1,0.005,35.405,standby reserve segment
