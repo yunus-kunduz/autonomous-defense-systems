@@ -1,0 +1,11 @@
+circuit_id,name,from,to,voltage_v,current_a,peak_a,awg,length_m,loop_resistance_mohm,drop_v,drop_percent,drop_limit_percent,current_density_a_per_mm2,current_density_ok,voltage_drop_ok,fuse_a,connector,passes
+WIR-001,battery_main,HW-BATT J1,HW-POWER J1,22.2,15.0,25.0,10,0.6,3.9324,0.05899,0.2657,2.0,2.8511,True,True,30.0,2-pin sealed 30 A keyed,True
+WIR-002,motor_bus,HW-POWER J3,leg controllers,22.2,10.6,15.0,12,1.2,12.5064,0.13257,0.5972,2.0,3.2036,True,True,15.0,8-pin sealed 15 A,True
+WIR-003,latch_rail,HW-POWER J4,HW-PAYLOAD J1,5.0,0.5,0.5,20,1.0,66.62,0.03331,0.6662,2.0,0.966,True,True,1.0,12-pin sealed 1 A,True
+WIR-004,avionics_12v,HW-POWER J5,HW-MCU/HW-SOC/HW-RADIO,12.0,2.0,3.0,18,0.8,33.52,0.06704,0.5587,2.0,2.43,True,True,3.0,12-pin sealed 3 A,True
+WIR-005,charger_input,charger J2,HW-BATT J2,25.2,1.5,2.0,18,1.0,41.9,0.06285,0.2494,2.0,1.8225,True,True,5.0,3-pin sealed 5 A keyed,True
+WIR-006,can_fd_legs,HW-MCU,leg controllers,5.0,0.1,0.1,26,1.5,401.7,0.04017,0.8034,1.0,0.7767,True,True,0.5,shared 8-pin,True
+WIR-007,ipc_spi,HW-MCU,HW-SOC,3.3,0.1,0.1,26,0.3,80.34,0.00803,0.2435,1.0,0.7767,True,True,0.5,board-to-board,True
+WIR-008,bms_i2c,HW-BATT,HW-MCU,3.3,0.05,0.05,28,0.5,212.9,0.01065,0.3226,1.0,0.6175,True,True,0.25,4-pin sealed,True
+WIR-009,estop_loop,HW-ESTOP,HW-POWER contactor,24.0,0.2,0.2,22,1.0,105.92,0.02118,0.0883,1.0,0.6144,True,True,1.0,4-pin sealed,True
+WIR-010,tamper_backup,backup cell,HW-TAMPER,3.0,0.01,0.02,30,0.4,270.88,0.00271,0.0903,1.0,0.1964,True,True,0.1,2-pin,True

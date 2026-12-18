@@ -26,7 +26,11 @@ def _run_validator(project_root: Path) -> subprocess.CompletedProcess[str]:
 
 def _copy_project(tmp_path: Path) -> Path:
     project = tmp_path / "project"
-    shutil.copytree(PROJECT_ROOT, project)
+    shutil.copytree(
+        PROJECT_ROOT,
+        project,
+        ignore=shutil.ignore_patterns(".mypy_cache", ".pytest_cache", "__pycache__", ".ruff_cache"),
+    )
     return project
 
 

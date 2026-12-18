@@ -1,0 +1,25 @@
+id,from_state,to_state,trigger,guard,action
+T01,OFF,STANDBY,pack inserted,"self-test pass, temperature within limits","enable telemetry, discharge FET off"
+T02,STANDBY,PRECHARGE,discharge request,"SoC >= 10 %, no latched fault, contactor feedback open","close precharge path, start 2 s timer"
+T03,PRECHARGE,READY,bus >= 18 V,"within 2 s, no overcurrent","close main contactor, open precharge"
+T04,PRECHARGE,FAULT_LATCHED,timeout or bus low,2 s elapsed or bus < 18 V,"open precharge, latch fault"
+T05,READY,DISCHARGE,load enable,"contactor closed, temperature within discharge window","enable discharge FET, publish health valid"
+T06,DISCHARGE,READY,load disable,current < 1 A,"disable discharge FET, keep contactor state per request"
+T07,READY,CHARGE,charger detected,"0-45 C, no latched fault, cell imbalance <= 50 mV","enable charge FET, disable discharge FET"
+T08,CHARGE,READY,charge complete,current < 0.1 A at 25.2 V,"disable charge FET, balance if needed"
+T09,CHARGE,FAULT_LATCHED,overvoltage/overtemperature/overcurrent,threshold exceeded,"open charge FET, latch fault"
+T10,DISCHARGE,DERATED,cell >= 50 C or SoC < 20 %,no critical fault,"limit current to 5 A, warn, request return"
+T11,DERATED,DISCHARGE,cell < 45 C and SoC >= 25 %,temperature and SoC recovered,restore normal current limit
+T12,DERATED,FAULT_LATCHED,cell >= 60 C,cutoff threshold,"open contactor, latch fault, locks closed"
+T13,ANY,FAULT_LATCHED,undervoltage/overcurrent/short/imbalance/sensor fault,hardware or firmware threshold,"open path, latch fault, log"
+T14,FAULT_LATCHED,SERVICE,service authentication,"authorised service, fault cause recorded","allow diagnosis, keep outputs off"
+T15,SERVICE,STANDBY,service complete,"self-test pass, fault cleared","clear latched fault, outputs off"
+T16,STANDBY,SHIP,ship command,"SoC 30-50 %, no fault","disable discharge FET, enable ship mode"
+T17,SHIP,STANDBY,wake input,"pack present, self-test pass",enable telemetry
+T18,STANDBY,OFF,pack removed,no current,"save SoC/SoH, all outputs off"
+T19,CHARGE,STANDBY,charger removed,current < 0.1 A,"disable charge FET, keep outputs off"
+T20,DISCHARGE,FAULT_LATCHED,SoC < 5 %,safe-stop threshold,"open contactor, latch fault, locks closed"
+T21,READY,FAULT_LATCHED,contactor feedback mismatch,aux contact disagrees for 200 ms,"open path, latch fault"
+T22,DERATED,READY,load disable,current < 1 A,"disable discharge FET, keep derate flag"
+T23,FAULT_LATCHED,OFF,pack removed,service record saved,all outputs off
+T24,OFF,SERVICE,service connection,authorised service,enable diagnosis only

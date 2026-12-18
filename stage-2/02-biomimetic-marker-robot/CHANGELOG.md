@@ -2,6 +2,35 @@
 
 All notable changes to the biomimetic marker robot baseline are recorded here. The project follows a phase-gated V-model; each phase adds a reviewable artefact set.
 
+## [P4] — 2026-12-18
+
+### Added — P4 power, energy, BMS and thermal baseline (CDR input)
+
+- [P4 package](04-power-and-energy/README.md), [power and energy report](04-power-and-energy/power_energy_report.md), [battery/BMS design](04-power-and-energy/battery_bms/battery_bms_design.md), [BMS state machine](04-power-and-energy/battery_bms/bms_state_machine.md), [mission energy report](04-power-and-energy/mission_energy/mission_energy_report.md), [thermal report](04-power-and-energy/thermal/thermal_analysis_report.md), [charging/connectors/wiring](04-power-and-energy/electrical/charging_connectors_wiring.md), [P4 CDR checklist](04-power-and-energy/cdr_input/p4_cdr_checklist.md), and [P4 verification summary](12-results-and-evidence/p4/p4_verification_summary.md).
+- [Power parameters](04-power-and-energy/data/power_parameters.json) (schema 1.0, P4-RevA) and [P4 analysis generator](04-power-and-energy/analysis/run_p4_analysis.py) (stdlib-only, deterministic, records parameter and script SHA-256). Outputs: `p4_analysis_results.json`, `power_budget.csv`, `mission_profiles.csv`, `thermal_nodes.csv`, `bms_protection_matrix.csv`, `bms_transitions.csv`, `wiring_schedule.csv`, `p4_traceability.csv`.
+- **Battery/pack:** 6S1P 18650-class Li-ion, 22.2 V, 3.0 Ah, 66.6 Wh, 300 g allocation, 130 mΩ (6 × 20 mΩ cell + 4 mΩ interconnect + 6 mΩ BMS), 1.95 V sag at 15 A / 3.25 V at 25 A (terminal 20.25 V / 18.95 V > 18.0 V cutoff), 85 % usable DoD 56.61 Wh, 20 % nominal reserve 13.32 Wh, **mission-available 43.29 Wh**; 1.5 A / 25.2 V CC/CV charge; cold factor 0.90, ageing 0.95. No cell or BMS selected.
+- **Loads and currents:** pack-side loads standby 0.10 W, idle 15 W, eco 24 W, nominal 36 W, high 55 W, placement 45 W; worst-case peak 10.63 A (216 W motor envelope + 20 W avionics at 22.2 V) → BMS continuous margin **41.1 %**, peak (10 s) margin **135.2 %**; main fuse 30 A, BMS 15 A continuous / 25 A peak / 40 A short trip.
+- **Missions and standby:** M45 nominal 2 min 15 W + 3 min 45 W + 30 min 36 W + 6 min 45 W + 4 min 36 W = **27.65 Wh, margin 56.6 %**; M90 eco = **35.405 Wh, margin 22.3 %**; 72 h standby at 100 mW = **7.20 Wh** (M45 after standby 30.5 %, M90 after standby 1.9 % → recharge required). Scenario matrix: M45 +55 °C eco derate 48.7 %; M45 −20 °C external preheat **20.8 %**; pack-powered preheat 14.8 % (below 20 %); M90 −20 °C −7.2 % (not supported). CONOPS rules recorded (recharge before 90 min mission after 72 h standby; charger-side cold preheat; no 90 min cold mission; high mode prohibited >50 °C ambient).
+- **Sensor node:** ER14505-class 3.6 V / 2.4 Ah = 8.64 Wh; 70 % usable × 0.80 temperature derating = 4.838 Wh; 30-day budget 0.321 Wh (6.6 %), margin 1409 %; allocations for 10 µA sleep, 0.2 mW sensor, 0.1 mW MCU, 24 s/day TX at 30 mA, 60 s/day RX at 8 mA, 85 % regulator efficiency.
+- **BMS:** 20-row protection/telemetry matrix (cell OV/UV, OC L1 18 A/10 s, OC L2 25 A/1 s, short 40 A/100 µs, imbalance 50 mV, charge 0–45 °C, discharge −20 to 60 °C, precharge timeout, SoC reserve/return/safe-stop, SoH, fuse, contactor feedback, telemetry loss); 10-state / 24-transition `SM-PWR-001` with reachability checked; independent hardware comparator, 30 A fuse, normally-open main contactor with aux feedback, precharge, charge/discharge FET exclusivity; **no payload release authority** (health/inhibit only). No firmware/hardware/HIL/fault-injection test.
+- **Thermal:** lumped model (0.22 m², 14.5 W/m²K, R_surface 0.313 K/W, chassis +0.05, battery-to-chassis 15 K/W, battery-to-ambient 5 K/W, 320 J/K, 0.3 W self-heat, 50 % motor / 20 % sensor heat to enclosure). At +55 °C ambient battery **57.36 °C eco / 58.09 °C nominal / 58.84 °C placement / 59.29 °C high**; high mode prohibited >50 °C ambient; surface up to 61.77 °C nominal at +55 °C → touch guards required (RISK-031). At −20 °C 10 W heater preheats to −5 °C in 570.7 s (9.5 min) using **1.585 Wh**, 3.0 W maintain; external preheat is a CONOPS rule.
+- **[ECR-0001](01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md) (PROPOSED):** clarify SYS-PWR-003 discharge to −20…60 °C cell with warning 55 °C, derate from 50 °C, high mode prohibited >50 °C ambient, charge 0–45 °C unchanged. **Not approved; SRS baseline unchanged**; OA-01 remains open and no +55 °C compliance claim is made.
+- **Charging/connectors/wiring:** external CC/CV 1.5 A / 25.2 V charger, 0–45 °C charge window, 5 A input fuse, reverse-polarity/TVS/inrush, separate keyed 3-pin 5 A charge connector, keyed 2-pin 30 A battery connector, sealed IP67 connectors; 10-circuit schedule with 10 AWG main, 12 AWG motor bus, 20 AWG latch, 18 AWG avionics/charger, 26–30 AWG signals; all pass — max power drop **0.597 %** ≤2 %, max signal drop **0.803 %** ≤1 %, max density **3.20 A/mm²** ≤4 A/mm²; star ground, shield/ferrite/filter measures (no EMC test).
+- Validator `11-configuration-and-toolchain/scripts/validate_power.py` (stdlib-only) and 21 new tests in `tests/test_power.py`; total suite **62 tests** (14 P0/P1 + 12 P2 + 15 P3 + 21 P4). `test_baseline.py` updated intentionally for 33 risks and P0–P4 Complete.
+- Risk register expanded 30 → **33 risks** (RISK-031 hot-surface touch, RISK-032 BMS protection coordination/fault injection, RISK-033 cold-weather capacity/heater CONOPS) with P4 review record and updated RISK-003/006/007/025 statuses; open actions OA-01, OA-02, OA-04, OA-05, OA-07, OA-08, OA-09 (BMS fault injection), OA-10 (cold CONOPS/heater tests).
+- Makefile and CI workflow extended for P4 (`validate_power.py`, P4 generator determinism `git diff --exit-code -- 04-power-and-energy`, P0–P4 tests on Python 3.10–3.12, boundary-audit ECR/BMS checks); roadmap, acceptance criteria, project README, Stage 2 README and evidence index updated.
+
+### Verification executed (P4)
+
+- `run_p4_analysis.py`: PASS — pack 66.6 Wh, available 43.29 Wh; M45 27.65 Wh margin 56.6 %; M90 35.405 Wh margin 22.3 %; standby 7.20 Wh; hot eco 57.36 °C / nominal 58.09 °C; wiring_pass=True.
+- `validate_power.py`: PASS — hashes, pack/load/mission/standby/sensor-node/scenario/thermal/BMS/wiring/traceability recomputation, ECR/safety flags, forbidden identifiers.
+- `pytest`: 62 passed (14 P0/P1 + 12 P2 + 15 P3 + 21 P4).
+- `ruff check`, `ruff format --check`, `mypy --strict`: PASS.
+
+### Not executed (P4)
+
+No cell, BMS, heater, connector, fuse, charger, wire or sensor-node sample was selected or tested. No bench discharge, voltage-drop/current-density thermal-rise, insulation/ESD/surge, UN 38.3, IEC 62133, thermal chamber, CFD, EMC, HIL, fault-injection, endurance, or field test was executed. P4 results are host analytical/reference calculations. No certification, UN 38.3/IEC 62133/EMC compliance, or production-readiness claim is made. ECR-0001 is proposed only.
+
 ## [P3] — 2026-12-18
 
 ### Added — P3 mechanical/manufacturing baseline (CDR input)

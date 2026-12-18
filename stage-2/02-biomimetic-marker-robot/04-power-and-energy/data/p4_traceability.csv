@@ -1,0 +1,13 @@
+artifact_id,artifact,path,evidence_path,requirements,verification_method,status
+PWR-BAT,Battery pack and BMS model,04-power-and-energy/battery_bms/battery_bms_design.md,data/p4_analysis_results.json,"SYS-PWR-001, SYS-PWR-003, SAF-012",Analysis,PASS (host analytical)
+PWR-BUDGET,Mode power budget,04-power-and-energy/power_energy_report.md,data/power_budget.csv,"SYS-PWR-002, SYS-PWR-004",Analysis,PASS (host analytical)
+PWR-M45,45 min nominal mission energy,04-power-and-energy/mission_energy/mission_energy_report.md,data/mission_profiles.csv,"SYS-PWR-002, SAF-006",Analysis,PASS (host analytical)
+PWR-M90,90 min eco mission energy,04-power-and-energy/mission_energy/mission_energy_report.md,data/mission_profiles.csv,SYS-PWR-002,Analysis,PASS (host analytical)
+PWR-STANDBY,72 h standby energy,04-power-and-energy/mission_energy/mission_energy_report.md,data/p4_analysis_results.json,SYS-PWR-002,Analysis,PASS (host analytical)
+PWR-NODE,Sensor-node primary-cell sizing,04-power-and-energy/battery_bms/battery_bms_design.md,data/p4_analysis_results.json,"SYS-PWR-001, SYS-PWR-002",Analysis,PASS (host analytical)
+PWR-BMS,BMS protection matrix,04-power-and-energy/battery_bms/battery_bms_design.md,data/bms_protection_matrix.csv,"SYS-PWR-003, SAF-012, SAF-018",Inspection/analysis,PASS (host analytical)
+PWR-SM,BMS state machine,04-power-and-energy/battery_bms/bms_state_machine.md,data/bms_transitions.csv,"SYS-PWR-003, SAF-007, SAF-012",Inspection,PASS (host analytical)
+PWR-THERM,Thermal lumped model,04-power-and-energy/thermal/thermal_analysis_report.md,data/thermal_nodes.csv,"SYS-ENV-001, SYS-PWR-003, SAF-018",Analysis,PASS with ECR-0001
+PWR-ECR,Thermal discharge-limit clarification,01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md,01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md,"SYS-PWR-003, SYS-ENV-001",Review,PROPOSED
+PWR-WIRE,Wiring and connector schedule,04-power-and-energy/electrical/charging_connectors_wiring.md,data/wiring_schedule.csv,"SYS-PWR-004, SAF-009",Analysis,PASS (host analytical)
+PWR-CHG,Charging and connector design,04-power-and-energy/electrical/charging_connectors_wiring.md,data/wiring_schedule.csv,"SYS-PWR-001, SYS-PWR-003",Inspection,PASS (host analytical)

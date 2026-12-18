@@ -30,8 +30,8 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 | P1 | CONOPS, SRS/SWR/SAF, acceptance criteria, V-model gates, ADR-0002, manufacturing strategy, traceability, validators | **Complete** (2026-12-18) |
 | P2 | System/mechanical/electrical/software architecture, ICD, state machines, EMC matrix, DFM/DFA plan (PDR) | **Complete** (2026-12-18) |
 | P3 | Hexapod kinematics/gait, structural analysis, BOM, CAD-as-code + STL for 3D-printed parts, print profiles, metal drawings/specs, tolerance, payload, DFM/DFA (CDR input) | **Complete** (2026-12-18; host analytical/CAD-as-code only; no FEA/slicer/prototype) |
-| P4 | Power/energy/BMS/thermal design | Planned (next) |
-| P5 | C11 real-time firmware, dual-processor partition, electronics design intent (CDR) | Planned |
+| P4 | Power/energy/BMS/thermal design, sensor-node sizing, charging/connectors/wiring, proposed ECR-0001 (CDR input) | **Complete** (2026-12-18; host analytical only; no bench/chamber/certification test) |
+| P5 | C11 real-time firmware, dual-processor partition, electronics design intent (CDR) | Planned (next) |
 | P6 | VIO/LiDAR/ToF SLAM, terrain-adaptive gait, placement-site verification | Planned |
 | P7 | Mission autonomy, operator station, encrypted comms, failsafe/RTH | Planned |
 | P8 | Payload cassette, single placement gate, anti-tamper/secure boot reference | Planned |
@@ -39,6 +39,8 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 | P10 | FMEA/FTA, STRIDE, safety/security case, compliance roadmap, release baseline | Planned |
 | P11 | Assurance hardening, SBOM, secure-update verifier, SIL bridge | Planned |
 | P12 | External-validation readiness package (planning only; execution blocked) | Planned |
+
+**P4 baseline numbers:** 6S1P 18650-class Li-ion pack 22.2 V / 3.0 Ah / 66.6 Wh / 300 g allocation, 130 mΩ (1.95 V sag at 15 A, 3.25 V at 25 A); 85 % usable DoD 56.61 Wh, 20 % reserve 13.32 Wh, mission-available **43.29 Wh**; mode loads standby 0.10 W, idle 15 W, eco 24 W, nominal 36 W, high 55 W, placement 45 W; worst-case peak 10.63 A → 41.1 % continuous / 135.2 % peak BMS margin; **M45 nominal 27.65 Wh (+56.6 %)**, **M90 eco 35.405 Wh (+22.3 %)**, 72 h standby 7.20 Wh (M45 +30.5 % after standby, M90 +1.9 % requires recharge); scenario matrix cold external preheat 20.8 % / pack preheat 14.8 % / M90 cold −7.2 % / hot M45 48.7 %; sensor node ER14505-class 8.64 Wh cell, 4.838 Wh derated, 0.321 Wh/30 days (6.6 %); 20-row BMS protection matrix, 10-state/24-transition `SM-PWR-001`, independent hardware comparator, 30 A fuse, main contactor, precharge, no payload authority; +55 °C ambient lumped model battery **57.36 °C eco / 58.09 °C nominal / 59.29 °C high** (high mode prohibited >50 °C ambient), surface up to 61.77 °C (touch guards); −20 °C 10 W preheat to −5 °C in 9.5 min / 1.59 Wh, 3.0 W maintain; 10-circuit wiring max power drop 0.597 % ≤2 %, signal 0.803 % ≤1 %, current density 3.20 A/mm² ≤4; proposed **ECR-0001** (60 °C discharge cutoff, warning 55 °C, derate 50 °C, charge 0–45 °C) not approved, SRS baseline unchanged; 33 risks; 62 tests (14 P0/P1 + 12 P2 + 15 P3 + 21 P4). No bench, chamber, UN 38.3/IEC 62133, EMC, HIL, fault-injection, endurance or field evidence exists at P4.
 
 **P1 baseline numbers:** 36 system requirements in 8 categories, 33 software requirements, 23 safety requirements, 79 SYS→SWR and 55 SYS→SAF links, 24 risks. Every SYS requirement is linked to at least one SWR and one SAF.
 
@@ -54,7 +56,7 @@ Every phase gate runs a boundary audit. The baseline validator rejects forbidden
 ├── 01-requirements/                # CONOPS, SYS/SWR/SAF, acceptance criteria, V-model gates
 ├── 02-architecture/                # P2: architecture, ICD, state machines
 ├── 03-mechanical-design-and-manufacturing/  # P3: kinematics, CAD-as-code, STL, metal specs, BOM
-├── 04-power-and-energy/            # P4
+├── 04-power-and-energy/            # P4: battery/BMS, mission energy, thermal, wiring, ECR-0001
 ├── 05-embedded-control-and-avionics/  # P5
 ├── 06-perception-and-autonomy/     # P6
 ├── 07-mission-comms-and-hmi/       # P7
@@ -75,10 +77,10 @@ cd stage-2/02-biomimetic-marker-robot
 # Toolchain probe (writes Markdown + JSON reports)
 make check-toolchain
 
-# Traceability, baseline/boundary, architecture/budget, and P3 mechanical validators
+# Traceability, baseline/boundary, architecture, P3 mechanical and P4 power/thermal validators
 make validate
 
-# Test suite (toolchain, traceability, baseline/boundary, architecture, mechanical)
+# Test suite (toolchain, traceability, baseline/boundary, architecture, mechanical, power)
 make test
 
 # Everything above
@@ -94,7 +96,7 @@ The P0 probe records what is actually installed. At the P0–P2 baseline, Python
 Consequences recorded in the evidence:
 
 - P0–P3 requirements, traceability, architecture/budget/boundary checks, P3 stdlib CAD-as-code STL generation, closed-form mechanical analysis, and tests are fully executable in this environment.
-- P3 used Python stdlib 2.5D extrusion/closed-form analysis instead of a CAD kernel/FEA solver/slicer; full 3D CAD, FEA, slicing/G-code, P4 thermal/energy analysis, P5 target firmware, P6/P9 robotics simulation, and P9/P12 external campaigns require additional tools and/or external facilities. They are planned, not executed.
+- P3 used Python stdlib 2.5D extrusion/closed-form analysis instead of a CAD kernel/FEA solver/slicer; P4 used Python stdlib lumped-parameter thermal and energy accounting instead of CFD/FEA/chamber instrumentation; full 3D CAD, FEA/CFD, slicing/G-code, P5 target firmware, P6/P9 robotics simulation, and P9/P12 external campaigns require additional tools and/or external facilities. They are planned, not executed.
 - No physical prototype, HIL bench, environmental chamber, EMC chamber, drop rig, or field trial exists in this baseline. No certification, MIL-STD compliance, or production readiness is claimed.
 
 ## Documentation index
@@ -112,5 +114,6 @@ Consequences recorded in the evidence:
 - [ADR-0001 scope and safety boundary](00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md)
 - [ADR-0002 visible recoverable marker payload](00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md)
 - [ADR-0003 architecture baseline and safety partition](00-program-management/decisions/ADR-0003-architecture-baseline-and-safety-partition.md)
+- P4 power/energy/BMS/thermal package: [04-power-and-energy/README.md](04-power-and-energy/README.md) — power and energy report, battery/BMS design, BMS state machine (10 states/24 transitions), mission energy, thermal analysis, charging/connectors/wiring, [proposed ECR-0001](01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md), [P4 CDR checklist](04-power-and-energy/cdr_input/p4_cdr_checklist.md), and [P4 verification summary](12-results-and-evidence/p4/p4_verification_summary.md)
 - P3 mechanical/manufacturing package: [03-mechanical-design-and-manufacturing/README.md](03-mechanical-design-and-manufacturing/README.md) — design report, kinematics/gait, structural, tolerance, BOM, payload retention/release, print profiles, metal specification + 8 reference SVG drawings, DFM/DFA, CDR checklist, 18 STL exports, and [P3 verification summary](12-results-and-evidence/p3/p3_verification_summary.md)
 - P2 architecture package: [02-architecture/README.md](02-architecture/README.md) — system, mechanical, electrical, software architecture; [kinematic trade study](02-architecture/trade-studies/kinematic_trade_study.md); [ICD](02-architecture/icd/icd.md); [state machines](02-architecture/state-machines/state-machines.md); [EMC applicability matrix](02-architecture/emc/emc_applicability_matrix.md); [DFM/DFA plan](02-architecture/dfm-dfa/dfm_dfa_plan.md); [preliminary budgets](02-architecture/budgets/preliminary_budgets.md); [architecture traceability](02-architecture/traceability/architecture_traceability.md); [PDR checklist](02-architecture/pdr/pdr_checklist.md); [P2 verification summary](12-results-and-evidence/p2/p2_verification_summary.md)

@@ -137,7 +137,11 @@ def test_forbidden_identifier_regex_blocks_prohibited_tokens() -> None:
 
 def test_removing_boundary_phrase_is_rejected(tmp_path: Path) -> None:
     project = tmp_path / "project"
-    shutil.copytree(PROJECT_ROOT, project)
+    shutil.copytree(
+        PROJECT_ROOT,
+        project,
+        ignore=shutil.ignore_patterns(".mypy_cache", ".pytest_cache", "__pycache__", ".ruff_cache"),
+    )
     conops = project / "01-requirements/conops/conops.md"
     text = conops.read_text(encoding="utf-8")
     assert "no camouflage" in text.lower()
@@ -156,7 +160,11 @@ def test_removing_boundary_phrase_is_rejected(tmp_path: Path) -> None:
 
 def test_missing_phase_directory_is_rejected(tmp_path: Path) -> None:
     project = tmp_path / "project"
-    shutil.copytree(PROJECT_ROOT, project)
+    shutil.copytree(
+        PROJECT_ROOT,
+        project,
+        ignore=shutil.ignore_patterns(".mypy_cache", ".pytest_cache", "__pycache__", ".ruff_cache"),
+    )
     shutil.rmtree(project / "06-perception-and-autonomy")
 
     completed = _run_validator(project)
@@ -170,8 +178,8 @@ def test_risk_register_is_contiguous_and_reviewable() -> None:
     )
     rows = [line for line in risk_doc.splitlines() if line.startswith("| RISK-")]
     ids = [line.split("|")[1].strip() for line in rows]
-    assert len(ids) == 30
-    assert ids == [f"RISK-{number:03d}" for number in range(1, 31)]
+    assert len(ids) == 33
+    assert ids == [f"RISK-{number:03d}" for number in range(1, 34)]
     for line in rows:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         assert len(cells) == 8, f"unexpected risk row shape: {line[:80]}"
@@ -181,19 +189,19 @@ def test_risk_register_is_contiguous_and_reviewable() -> None:
         assert cells[7].startswith(("Open", "Planned")), f"{cells[0]} has no status"
 
 
-def test_roadmap_and_acceptance_criteria_mark_only_p0_p3_complete() -> None:
+def test_roadmap_and_acceptance_criteria_mark_only_p0_p4_complete() -> None:
     roadmap = (PROJECT_ROOT / "00-program-management/roadmap/roadmap.md").read_text(
         encoding="utf-8"
     )
     acc = (PROJECT_ROOT / "01-requirements/acceptance-criteria/acceptance_criteria.md").read_text(
         encoding="utf-8"
     )
-    for phase in ("P0", "P1", "P2", "P3"):
+    for phase in ("P0", "P1", "P2", "P3", "P4"):
         roadmap_row = next(line for line in roadmap.splitlines() if line.startswith(f"| {phase} |"))
         acc_row = next(line for line in acc.splitlines() if line.startswith(f"| {phase} |"))
         assert "Complete" in roadmap_row
         assert "Complete" in acc_row
-    for phase in ("P4", "P12"):
+    for phase in ("P5", "P12"):
         roadmap_row = next(line for line in roadmap.splitlines() if line.startswith(f"| {phase} |"))
         acc_row = next(line for line in acc.splitlines() if line.startswith(f"| {phase} |"))
         assert "Planned" in roadmap_row
