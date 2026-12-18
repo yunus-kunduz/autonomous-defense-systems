@@ -1,0 +1,2423 @@
+{
+  "schema_version": "1.0",
+  "phase": "P3",
+  "revision": "P3-RevA",
+  "baseline_date": "2026-12-18",
+  "status": "MECHANICAL_REFERENCE_MODEL_AND_ADDITIVE_MANUFACTURING_BASELINE_ANALYTICAL_ONLY",
+  "model_environment": "Python standard library host reference model; no CAD kernel, FEA solver, slicer, or test hardware used",
+  "inputs": {
+    "parameters_file": "03-mechanical-design-and-manufacturing/data/design_parameters.json",
+    "parameters_sha256": "7f8757c2ebf3c6e64bf25414522103849522f82ac22af09fadefa6abfe055d7e",
+    "stl_manifest_file": "03-mechanical-design-and-manufacturing/exports/stl_manifest.json",
+    "stl_manifest_sha256": "cef9d5db4cdb9af3a61fbf8e5cfe7b1ae642f13b3864d268b9f345e4ebd1993d",
+    "analysis_script_sha256": "a8880502b29c7098016e93075afb0716e3f237bd148fe0f449c4de0be5accfc4"
+  },
+  "kinematics_and_gait": {
+    "model": "planar 3-DOF leg IK with coxa yaw and two-link sagittal chain",
+    "geometry": {
+      "coxa_axis_radius_mm": 65.0,
+      "coxa_axis_height_mm": 105.0,
+      "femur_length_mm": 110.0,
+      "tibia_length_mm": 145.0,
+      "max_reach_mm": 255.0,
+      "min_reach_mm": 35.0,
+      "nominal_stance_radius_mm": 200.0,
+      "stroke_mm": 100.0,
+      "gait_period_s": 0.6,
+      "swing_lift_mm": 30.0
+    },
+    "nominal_speed_m_s": 0.3333,
+    "required_speed_m_s": 0.3,
+    "configured_max_speed_m_s": 0.6,
+    "max_stride_at_configured_speed_mm": 180.0,
+    "flat_gait": {
+      "stride_mm": 100.0,
+      "lift_mm": 30.0,
+      "samples": 240,
+      "max_reach_utilisation": 0.81736,
+      "min_static_margin_mm": 36.699,
+      "min_static_margin_zero_offset_mm": 56.699,
+      "support_area_min_mm2": 51961.5,
+      "min_leg_link_clearance_mm": 65.0,
+      "joint_limits_ok": true,
+      "joint_limit_violations": [],
+      "joint_ranges_deg": {
+        "yaw": {
+          "min_deg": -20.323,
+          "max_deg": 20.323
+        },
+        "femur": {
+          "min_deg": 10.921,
+          "max_deg": 35.584
+        },
+        "tibia": {
+          "min_deg": -92.965,
+          "max_deg": -60.211
+        }
+      },
+      "max_joint_speed_rad_s": {
+        "yaw": 3.8779,
+        "femur": 3.9728,
+        "tibia": 3.455
+      },
+      "max_joint_speed_rpm": {
+        "yaw": 37.03,
+        "femur": 37.94,
+        "tibia": 32.99
+      },
+      "max_joint_accel_rad_s2": {
+        "yaw": 40.557,
+        "femur": 78.079,
+        "tibia": 45.274
+      },
+      "max_actuator_torque_nm": {
+        "yaw": 0.4428,
+        "femur": 1.8346,
+        "tibia": 1.5641
+      },
+      "sample_trace": [
+        {
+          "sample": 0,
+          "time_s": 0.0,
+          "phase": 0.0,
+          "stance_group": "B",
+          "min_margin_mm": 36.699,
+          "zero_offset_margin_mm": 56.699
+        },
+        {
+          "sample": 1,
+          "time_s": 0.0025,
+          "phase": 0.00417,
+          "stance_group": "B",
+          "min_margin_mm": 37.42,
+          "zero_offset_margin_mm": 57.42
+        },
+        {
+          "sample": 2,
+          "time_s": 0.005,
+          "phase": 0.00833,
+          "stance_group": "B",
+          "min_margin_mm": 38.142,
+          "zero_offset_margin_mm": 58.142
+        },
+        {
+          "sample": 3,
+          "time_s": 0.0075,
+          "phase": 0.0125,
+          "stance_group": "B",
+          "min_margin_mm": 38.864,
+          "zero_offset_margin_mm": 58.864
+        },
+        {
+          "sample": 4,
+          "time_s": 0.01,
+          "phase": 0.01667,
+          "stance_group": "B",
+          "min_margin_mm": 39.585,
+          "zero_offset_margin_mm": 59.585
+        },
+        {
+          "sample": 5,
+          "time_s": 0.0125,
+          "phase": 0.02083,
+          "stance_group": "B",
+          "min_margin_mm": 40.307,
+          "zero_offset_margin_mm": 60.307
+        },
+        {
+          "sample": 6,
+          "time_s": 0.015,
+          "phase": 0.025,
+          "stance_group": "B",
+          "min_margin_mm": 41.029,
+          "zero_offset_margin_mm": 61.029
+        },
+        {
+          "sample": 7,
+          "time_s": 0.0175,
+          "phase": 0.02917,
+          "stance_group": "B",
+          "min_margin_mm": 41.751,
+          "zero_offset_margin_mm": 61.751
+        },
+        {
+          "sample": 8,
+          "time_s": 0.02,
+          "phase": 0.03333,
+          "stance_group": "B",
+          "min_margin_mm": 42.472,
+          "zero_offset_margin_mm": 62.472
+        },
+        {
+          "sample": 9,
+          "time_s": 0.0225,
+          "phase": 0.0375,
+          "stance_group": "B",
+          "min_margin_mm": 43.194,
+          "zero_offset_margin_mm": 63.194
+        },
+        {
+          "sample": 10,
+          "time_s": 0.025,
+          "phase": 0.04167,
+          "stance_group": "B",
+          "min_margin_mm": 43.916,
+          "zero_offset_margin_mm": 63.916
+        },
+        {
+          "sample": 11,
+          "time_s": 0.0275,
+          "phase": 0.04583,
+          "stance_group": "B",
+          "min_margin_mm": 44.637,
+          "zero_offset_margin_mm": 64.637
+        },
+        {
+          "sample": 12,
+          "time_s": 0.03,
+          "phase": 0.05,
+          "stance_group": "B",
+          "min_margin_mm": 45.359,
+          "zero_offset_margin_mm": 65.359
+        },
+        {
+          "sample": 13,
+          "time_s": 0.0325,
+          "phase": 0.05417,
+          "stance_group": "B",
+          "min_margin_mm": 46.081,
+          "zero_offset_margin_mm": 66.081
+        },
+        {
+          "sample": 14,
+          "time_s": 0.035,
+          "phase": 0.05833,
+          "stance_group": "B",
+          "min_margin_mm": 46.802,
+          "zero_offset_margin_mm": 66.802
+        },
+        {
+          "sample": 15,
+          "time_s": 0.0375,
+          "phase": 0.0625,
+          "stance_group": "B",
+          "min_margin_mm": 47.524,
+          "zero_offset_margin_mm": 67.524
+        },
+        {
+          "sample": 16,
+          "time_s": 0.04,
+          "phase": 0.06667,
+          "stance_group": "B",
+          "min_margin_mm": 48.246,
+          "zero_offset_margin_mm": 68.246
+        },
+        {
+          "sample": 17,
+          "time_s": 0.0425,
+          "phase": 0.07083,
+          "stance_group": "B",
+          "min_margin_mm": 48.967,
+          "zero_offset_margin_mm": 68.967
+        },
+        {
+          "sample": 18,
+          "time_s": 0.045,
+          "phase": 0.075,
+          "stance_group": "B",
+          "min_margin_mm": 49.689,
+          "zero_offset_margin_mm": 69.689
+        },
+        {
+          "sample": 19,
+          "time_s": 0.0475,
+          "phase": 0.07917,
+          "stance_group": "B",
+          "min_margin_mm": 50.411,
+          "zero_offset_margin_mm": 70.411
+        },
+        {
+          "sample": 20,
+          "time_s": 0.05,
+          "phase": 0.08333,
+          "stance_group": "B",
+          "min_margin_mm": 51.132,
+          "zero_offset_margin_mm": 71.132
+        },
+        {
+          "sample": 21,
+          "time_s": 0.0525,
+          "phase": 0.0875,
+          "stance_group": "B",
+          "min_margin_mm": 51.854,
+          "zero_offset_margin_mm": 71.854
+        },
+        {
+          "sample": 22,
+          "time_s": 0.055,
+          "phase": 0.09167,
+          "stance_group": "B",
+          "min_margin_mm": 52.576,
+          "zero_offset_margin_mm": 72.576
+        },
+        {
+          "sample": 23,
+          "time_s": 0.0575,
+          "phase": 0.09583,
+          "stance_group": "B",
+          "min_margin_mm": 53.298,
+          "zero_offset_margin_mm": 73.298
+        },
+        {
+          "sample": 24,
+          "time_s": 0.06,
+          "phase": 0.1,
+          "stance_group": "B",
+          "min_margin_mm": 54.019,
+          "zero_offset_margin_mm": 74.019
+        },
+        {
+          "sample": 25,
+          "time_s": 0.0625,
+          "phase": 0.10417,
+          "stance_group": "B",
+          "min_margin_mm": 54.741,
+          "zero_offset_margin_mm": 74.741
+        },
+        {
+          "sample": 26,
+          "time_s": 0.065,
+          "phase": 0.10833,
+          "stance_group": "B",
+          "min_margin_mm": 55.463,
+          "zero_offset_margin_mm": 75.463
+        },
+        {
+          "sample": 27,
+          "time_s": 0.0675,
+          "phase": 0.1125,
+          "stance_group": "B",
+          "min_margin_mm": 56.184,
+          "zero_offset_margin_mm": 76.184
+        },
+        {
+          "sample": 28,
+          "time_s": 0.07,
+          "phase": 0.11667,
+          "stance_group": "B",
+          "min_margin_mm": 56.906,
+          "zero_offset_margin_mm": 76.906
+        },
+        {
+          "sample": 29,
+          "time_s": 0.0725,
+          "phase": 0.12083,
+          "stance_group": "B",
+          "min_margin_mm": 57.628,
+          "zero_offset_margin_mm": 77.628
+        },
+        {
+          "sample": 30,
+          "time_s": 0.075,
+          "phase": 0.125,
+          "stance_group": "B",
+          "min_margin_mm": 58.349,
+          "zero_offset_margin_mm": 78.349
+        },
+        {
+          "sample": 31,
+          "time_s": 0.0775,
+          "phase": 0.12917,
+          "stance_group": "B",
+          "min_margin_mm": 59.071,
+          "zero_offset_margin_mm": 79.071
+        },
+        {
+          "sample": 32,
+          "time_s": 0.08,
+          "phase": 0.13333,
+          "stance_group": "B",
+          "min_margin_mm": 59.793,
+          "zero_offset_margin_mm": 79.793
+        },
+        {
+          "sample": 33,
+          "time_s": 0.0825,
+          "phase": 0.1375,
+          "stance_group": "B",
+          "min_margin_mm": 60.514,
+          "zero_offset_margin_mm": 80.514
+        },
+        {
+          "sample": 34,
+          "time_s": 0.085,
+          "phase": 0.14167,
+          "stance_group": "B",
+          "min_margin_mm": 61.236,
+          "zero_offset_margin_mm": 81.236
+        },
+        {
+          "sample": 35,
+          "time_s": 0.0875,
+          "phase": 0.14583,
+          "stance_group": "B",
+          "min_margin_mm": 61.958,
+          "zero_offset_margin_mm": 81.958
+        },
+        {
+          "sample": 36,
+          "time_s": 0.09,
+          "phase": 0.15,
+          "stance_group": "B",
+          "min_margin_mm": 62.679,
+          "zero_offset_margin_mm": 82.679
+        },
+        {
+          "sample": 37,
+          "time_s": 0.0925,
+          "phase": 0.15417,
+          "stance_group": "B",
+          "min_margin_mm": 63.401,
+          "zero_offset_margin_mm": 83.401
+        },
+        {
+          "sample": 38,
+          "time_s": 0.095,
+          "phase": 0.15833,
+          "stance_group": "B",
+          "min_margin_mm": 64.123,
+          "zero_offset_margin_mm": 84.123
+        },
+        {
+          "sample": 39,
+          "time_s": 0.0975,
+          "phase": 0.1625,
+          "stance_group": "B",
+          "min_margin_mm": 64.845,
+          "zero_offset_margin_mm": 84.845
+        },
+        {
+          "sample": 40,
+          "time_s": 0.1,
+          "phase": 0.16667,
+          "stance_group": "B",
+          "min_margin_mm": 65.566,
+          "zero_offset_margin_mm": 85.566
+        },
+        {
+          "sample": 41,
+          "time_s": 0.1025,
+          "phase": 0.17083,
+          "stance_group": "B",
+          "min_margin_mm": 66.288,
+          "zero_offset_margin_mm": 86.288
+        },
+        {
+          "sample": 42,
+          "time_s": 0.105,
+          "phase": 0.175,
+          "stance_group": "B",
+          "min_margin_mm": 67.01,
+          "zero_offset_margin_mm": 87.01
+        },
+        {
+          "sample": 43,
+          "time_s": 0.1075,
+          "phase": 0.17917,
+          "stance_group": "B",
+          "min_margin_mm": 67.731,
+          "zero_offset_margin_mm": 87.731
+        },
+        {
+          "sample": 44,
+          "time_s": 0.11,
+          "phase": 0.18333,
+          "stance_group": "B",
+          "min_margin_mm": 68.453,
+          "zero_offset_margin_mm": 88.453
+        },
+        {
+          "sample": 45,
+          "time_s": 0.1125,
+          "phase": 0.1875,
+          "stance_group": "B",
+          "min_margin_mm": 69.175,
+          "zero_offset_margin_mm": 89.175
+        },
+        {
+          "sample": 46,
+          "time_s": 0.115,
+          "phase": 0.19167,
+          "stance_group": "B",
+          "min_margin_mm": 69.896,
+          "zero_offset_margin_mm": 89.896
+        },
+        {
+          "sample": 47,
+          "time_s": 0.1175,
+          "phase": 0.19583,
+          "stance_group": "B",
+          "min_margin_mm": 70.618,
+          "zero_offset_margin_mm": 90.618
+        },
+        {
+          "sample": 48,
+          "time_s": 0.12,
+          "phase": 0.2,
+          "stance_group": "B",
+          "min_margin_mm": 71.34,
+          "zero_offset_margin_mm": 91.34
+        },
+        {
+          "sample": 49,
+          "time_s": 0.1225,
+          "phase": 0.20417,
+          "stance_group": "B",
+          "min_margin_mm": 72.061,
+          "zero_offset_margin_mm": 92.061
+        },
+        {
+          "sample": 50,
+          "time_s": 0.125,
+          "phase": 0.20833,
+          "stance_group": "B",
+          "min_margin_mm": 72.783,
+          "zero_offset_margin_mm": 92.783
+        },
+        {
+          "sample": 51,
+          "time_s": 0.1275,
+          "phase": 0.2125,
+          "stance_group": "B",
+          "min_margin_mm": 73.505,
+          "zero_offset_margin_mm": 93.505
+        },
+        {
+          "sample": 52,
+          "time_s": 0.13,
+          "phase": 0.21667,
+          "stance_group": "B",
+          "min_margin_mm": 74.226,
+          "zero_offset_margin_mm": 94.226
+        },
+        {
+          "sample": 53,
+          "time_s": 0.1325,
+          "phase": 0.22083,
+          "stance_group": "B",
+          "min_margin_mm": 74.948,
+          "zero_offset_margin_mm": 94.948
+        },
+        {
+          "sample": 54,
+          "time_s": 0.135,
+          "phase": 0.225,
+          "stance_group": "B",
+          "min_margin_mm": 75.67,
+          "zero_offset_margin_mm": 95.67
+        },
+        {
+          "sample": 55,
+          "time_s": 0.1375,
+          "phase": 0.22917,
+          "stance_group": "B",
+          "min_margin_mm": 76.392,
+          "zero_offset_margin_mm": 96.392
+        },
+        {
+          "sample": 56,
+          "time_s": 0.14,
+          "phase": 0.23333,
+          "stance_group": "B",
+          "min_margin_mm": 77.113,
+          "zero_offset_margin_mm": 97.113
+        },
+        {
+          "sample": 57,
+          "time_s": 0.1425,
+          "phase": 0.2375,
+          "stance_group": "B",
+          "min_margin_mm": 77.835,
+          "zero_offset_margin_mm": 97.835
+        },
+        {
+          "sample": 58,
+          "time_s": 0.145,
+          "phase": 0.24167,
+          "stance_group": "B",
+          "min_margin_mm": 78.557,
+          "zero_offset_margin_mm": 98.557
+        },
+        {
+          "sample": 59,
+          "time_s": 0.1475,
+          "phase": 0.24583,
+          "stance_group": "B",
+          "min_margin_mm": 79.278,
+          "zero_offset_margin_mm": 99.278
+        },
+        {
+          "sample": 60,
+          "time_s": 0.15,
+          "phase": 0.25,
+          "stance_group": "B",
+          "min_margin_mm": 80.0,
+          "zero_offset_margin_mm": 100.0
+        },
+        {
+          "sample": 61,
+          "time_s": 0.1525,
+          "phase": 0.25417,
+          "stance_group": "B",
+          "min_margin_mm": 79.278,
+          "zero_offset_margin_mm": 99.278
+        },
+        {
+          "sample": 62,
+          "time_s": 0.155,
+          "phase": 0.25833,
+          "stance_group": "B",
+          "min_margin_mm": 78.557,
+          "zero_offset_margin_mm": 98.557
+        },
+        {
+          "sample": 63,
+          "time_s": 0.1575,
+          "phase": 0.2625,
+          "stance_group": "B",
+          "min_margin_mm": 77.835,
+          "zero_offset_margin_mm": 97.835
+        },
+        {
+          "sample": 64,
+          "time_s": 0.16,
+          "phase": 0.26667,
+          "stance_group": "B",
+          "min_margin_mm": 77.113,
+          "zero_offset_margin_mm": 97.113
+        },
+        {
+          "sample": 65,
+          "time_s": 0.1625,
+          "phase": 0.27083,
+          "stance_group": "B",
+          "min_margin_mm": 76.392,
+          "zero_offset_margin_mm": 96.392
+        },
+        {
+          "sample": 66,
+          "time_s": 0.165,
+          "phase": 0.275,
+          "stance_group": "B",
+          "min_margin_mm": 75.67,
+          "zero_offset_margin_mm": 95.67
+        },
+        {
+          "sample": 67,
+          "time_s": 0.1675,
+          "phase": 0.27917,
+          "stance_group": "B",
+          "min_margin_mm": 74.948,
+          "zero_offset_margin_mm": 94.948
+        },
+        {
+          "sample": 68,
+          "time_s": 0.17,
+          "phase": 0.28333,
+          "stance_group": "B",
+          "min_margin_mm": 74.226,
+          "zero_offset_margin_mm": 94.226
+        },
+        {
+          "sample": 69,
+          "time_s": 0.1725,
+          "phase": 0.2875,
+          "stance_group": "B",
+          "min_margin_mm": 73.505,
+          "zero_offset_margin_mm": 93.505
+        },
+        {
+          "sample": 70,
+          "time_s": 0.175,
+          "phase": 0.29167,
+          "stance_group": "B",
+          "min_margin_mm": 72.783,
+          "zero_offset_margin_mm": 92.783
+        },
+        {
+          "sample": 71,
+          "time_s": 0.1775,
+          "phase": 0.29583,
+          "stance_group": "B",
+          "min_margin_mm": 72.061,
+          "zero_offset_margin_mm": 92.061
+        },
+        {
+          "sample": 72,
+          "time_s": 0.18,
+          "phase": 0.3,
+          "stance_group": "B",
+          "min_margin_mm": 71.34,
+          "zero_offset_margin_mm": 91.34
+        },
+        {
+          "sample": 73,
+          "time_s": 0.1825,
+          "phase": 0.30417,
+          "stance_group": "B",
+          "min_margin_mm": 70.618,
+          "zero_offset_margin_mm": 90.618
+        },
+        {
+          "sample": 74,
+          "time_s": 0.185,
+          "phase": 0.30833,
+          "stance_group": "B",
+          "min_margin_mm": 69.896,
+          "zero_offset_margin_mm": 89.896
+        },
+        {
+          "sample": 75,
+          "time_s": 0.1875,
+          "phase": 0.3125,
+          "stance_group": "B",
+          "min_margin_mm": 69.175,
+          "zero_offset_margin_mm": 89.175
+        },
+        {
+          "sample": 76,
+          "time_s": 0.19,
+          "phase": 0.31667,
+          "stance_group": "B",
+          "min_margin_mm": 68.453,
+          "zero_offset_margin_mm": 88.453
+        },
+        {
+          "sample": 77,
+          "time_s": 0.1925,
+          "phase": 0.32083,
+          "stance_group": "B",
+          "min_margin_mm": 67.731,
+          "zero_offset_margin_mm": 87.731
+        },
+        {
+          "sample": 78,
+          "time_s": 0.195,
+          "phase": 0.325,
+          "stance_group": "B",
+          "min_margin_mm": 67.01,
+          "zero_offset_margin_mm": 87.01
+        },
+        {
+          "sample": 79,
+          "time_s": 0.1975,
+          "phase": 0.32917,
+          "stance_group": "B",
+          "min_margin_mm": 66.288,
+          "zero_offset_margin_mm": 86.288
+        },
+        {
+          "sample": 80,
+          "time_s": 0.2,
+          "phase": 0.33333,
+          "stance_group": "B",
+          "min_margin_mm": 65.566,
+          "zero_offset_margin_mm": 85.566
+        },
+        {
+          "sample": 81,
+          "time_s": 0.2025,
+          "phase": 0.3375,
+          "stance_group": "B",
+          "min_margin_mm": 64.845,
+          "zero_offset_margin_mm": 84.845
+        },
+        {
+          "sample": 82,
+          "time_s": 0.205,
+          "phase": 0.34167,
+          "stance_group": "B",
+          "min_margin_mm": 64.123,
+          "zero_offset_margin_mm": 84.123
+        },
+        {
+          "sample": 83,
+          "time_s": 0.2075,
+          "phase": 0.34583,
+          "stance_group": "B",
+          "min_margin_mm": 63.401,
+          "zero_offset_margin_mm": 83.401
+        },
+        {
+          "sample": 84,
+          "time_s": 0.21,
+          "phase": 0.35,
+          "stance_group": "B",
+          "min_margin_mm": 62.679,
+          "zero_offset_margin_mm": 82.679
+        },
+        {
+          "sample": 85,
+          "time_s": 0.2125,
+          "phase": 0.35417,
+          "stance_group": "B",
+          "min_margin_mm": 61.958,
+          "zero_offset_margin_mm": 81.958
+        },
+        {
+          "sample": 86,
+          "time_s": 0.215,
+          "phase": 0.35833,
+          "stance_group": "B",
+          "min_margin_mm": 61.236,
+          "zero_offset_margin_mm": 81.236
+        },
+        {
+          "sample": 87,
+          "time_s": 0.2175,
+          "phase": 0.3625,
+          "stance_group": "B",
+          "min_margin_mm": 60.514,
+          "zero_offset_margin_mm": 80.514
+        },
+        {
+          "sample": 88,
+          "time_s": 0.22,
+          "phase": 0.36667,
+          "stance_group": "B",
+          "min_margin_mm": 59.793,
+          "zero_offset_margin_mm": 79.793
+        },
+        {
+          "sample": 89,
+          "time_s": 0.2225,
+          "phase": 0.37083,
+          "stance_group": "B",
+          "min_margin_mm": 59.071,
+          "zero_offset_margin_mm": 79.071
+        },
+        {
+          "sample": 90,
+          "time_s": 0.225,
+          "phase": 0.375,
+          "stance_group": "B",
+          "min_margin_mm": 58.349,
+          "zero_offset_margin_mm": 78.349
+        },
+        {
+          "sample": 91,
+          "time_s": 0.2275,
+          "phase": 0.37917,
+          "stance_group": "B",
+          "min_margin_mm": 57.628,
+          "zero_offset_margin_mm": 77.628
+        },
+        {
+          "sample": 92,
+          "time_s": 0.23,
+          "phase": 0.38333,
+          "stance_group": "B",
+          "min_margin_mm": 56.906,
+          "zero_offset_margin_mm": 76.906
+        },
+        {
+          "sample": 93,
+          "time_s": 0.2325,
+          "phase": 0.3875,
+          "stance_group": "B",
+          "min_margin_mm": 56.184,
+          "zero_offset_margin_mm": 76.184
+        },
+        {
+          "sample": 94,
+          "time_s": 0.235,
+          "phase": 0.39167,
+          "stance_group": "B",
+          "min_margin_mm": 55.463,
+          "zero_offset_margin_mm": 75.463
+        },
+        {
+          "sample": 95,
+          "time_s": 0.2375,
+          "phase": 0.39583,
+          "stance_group": "B",
+          "min_margin_mm": 54.741,
+          "zero_offset_margin_mm": 74.741
+        },
+        {
+          "sample": 96,
+          "time_s": 0.24,
+          "phase": 0.4,
+          "stance_group": "B",
+          "min_margin_mm": 54.019,
+          "zero_offset_margin_mm": 74.019
+        },
+        {
+          "sample": 97,
+          "time_s": 0.2425,
+          "phase": 0.40417,
+          "stance_group": "B",
+          "min_margin_mm": 53.298,
+          "zero_offset_margin_mm": 73.298
+        },
+        {
+          "sample": 98,
+          "time_s": 0.245,
+          "phase": 0.40833,
+          "stance_group": "B",
+          "min_margin_mm": 52.576,
+          "zero_offset_margin_mm": 72.576
+        },
+        {
+          "sample": 99,
+          "time_s": 0.2475,
+          "phase": 0.4125,
+          "stance_group": "B",
+          "min_margin_mm": 51.854,
+          "zero_offset_margin_mm": 71.854
+        },
+        {
+          "sample": 100,
+          "time_s": 0.25,
+          "phase": 0.41667,
+          "stance_group": "B",
+          "min_margin_mm": 51.132,
+          "zero_offset_margin_mm": 71.132
+        },
+        {
+          "sample": 101,
+          "time_s": 0.2525,
+          "phase": 0.42083,
+          "stance_group": "B",
+          "min_margin_mm": 50.411,
+          "zero_offset_margin_mm": 70.411
+        },
+        {
+          "sample": 102,
+          "time_s": 0.255,
+          "phase": 0.425,
+          "stance_group": "B",
+          "min_margin_mm": 49.689,
+          "zero_offset_margin_mm": 69.689
+        },
+        {
+          "sample": 103,
+          "time_s": 0.2575,
+          "phase": 0.42917,
+          "stance_group": "B",
+          "min_margin_mm": 48.967,
+          "zero_offset_margin_mm": 68.967
+        },
+        {
+          "sample": 104,
+          "time_s": 0.26,
+          "phase": 0.43333,
+          "stance_group": "B",
+          "min_margin_mm": 48.246,
+          "zero_offset_margin_mm": 68.246
+        },
+        {
+          "sample": 105,
+          "time_s": 0.2625,
+          "phase": 0.4375,
+          "stance_group": "B",
+          "min_margin_mm": 47.524,
+          "zero_offset_margin_mm": 67.524
+        },
+        {
+          "sample": 106,
+          "time_s": 0.265,
+          "phase": 0.44167,
+          "stance_group": "B",
+          "min_margin_mm": 46.802,
+          "zero_offset_margin_mm": 66.802
+        },
+        {
+          "sample": 107,
+          "time_s": 0.2675,
+          "phase": 0.44583,
+          "stance_group": "B",
+          "min_margin_mm": 46.081,
+          "zero_offset_margin_mm": 66.081
+        },
+        {
+          "sample": 108,
+          "time_s": 0.27,
+          "phase": 0.45,
+          "stance_group": "B",
+          "min_margin_mm": 45.359,
+          "zero_offset_margin_mm": 65.359
+        },
+        {
+          "sample": 109,
+          "time_s": 0.2725,
+          "phase": 0.45417,
+          "stance_group": "B",
+          "min_margin_mm": 44.637,
+          "zero_offset_margin_mm": 64.637
+        },
+        {
+          "sample": 110,
+          "time_s": 0.275,
+          "phase": 0.45833,
+          "stance_group": "B",
+          "min_margin_mm": 43.916,
+          "zero_offset_margin_mm": 63.916
+        },
+        {
+          "sample": 111,
+          "time_s": 0.2775,
+          "phase": 0.4625,
+          "stance_group": "B",
+          "min_margin_mm": 43.194,
+          "zero_offset_margin_mm": 63.194
+        },
+        {
+          "sample": 112,
+          "time_s": 0.28,
+          "phase": 0.46667,
+          "stance_group": "B",
+          "min_margin_mm": 42.472,
+          "zero_offset_margin_mm": 62.472
+        },
+        {
+          "sample": 113,
+          "time_s": 0.2825,
+          "phase": 0.47083,
+          "stance_group": "B",
+          "min_margin_mm": 41.751,
+          "zero_offset_margin_mm": 61.751
+        },
+        {
+          "sample": 114,
+          "time_s": 0.285,
+          "phase": 0.475,
+          "stance_group": "B",
+          "min_margin_mm": 41.029,
+          "zero_offset_margin_mm": 61.029
+        },
+        {
+          "sample": 115,
+          "time_s": 0.2875,
+          "phase": 0.47917,
+          "stance_group": "B",
+          "min_margin_mm": 40.307,
+          "zero_offset_margin_mm": 60.307
+        },
+        {
+          "sample": 116,
+          "time_s": 0.29,
+          "phase": 0.48333,
+          "stance_group": "B",
+          "min_margin_mm": 39.585,
+          "zero_offset_margin_mm": 59.585
+        },
+        {
+          "sample": 117,
+          "time_s": 0.2925,
+          "phase": 0.4875,
+          "stance_group": "B",
+          "min_margin_mm": 38.864,
+          "zero_offset_margin_mm": 58.864
+        },
+        {
+          "sample": 118,
+          "time_s": 0.295,
+          "phase": 0.49167,
+          "stance_group": "B",
+          "min_margin_mm": 38.142,
+          "zero_offset_margin_mm": 58.142
+        },
+        {
+          "sample": 119,
+          "time_s": 0.2975,
+          "phase": 0.49583,
+          "stance_group": "B",
+          "min_margin_mm": 37.42,
+          "zero_offset_margin_mm": 57.42
+        },
+        {
+          "sample": 120,
+          "time_s": 0.3,
+          "phase": 0.5,
+          "stance_group": "A",
+          "min_margin_mm": 36.699,
+          "zero_offset_margin_mm": 56.699
+        },
+        {
+          "sample": 121,
+          "time_s": 0.3025,
+          "phase": 0.50417,
+          "stance_group": "A",
+          "min_margin_mm": 37.42,
+          "zero_offset_margin_mm": 57.42
+        },
+        {
+          "sample": 122,
+          "time_s": 0.305,
+          "phase": 0.50833,
+          "stance_group": "A",
+          "min_margin_mm": 38.142,
+          "zero_offset_margin_mm": 58.142
+        },
+        {
+          "sample": 123,
+          "time_s": 0.3075,
+          "phase": 0.5125,
+          "stance_group": "A",
+          "min_margin_mm": 38.864,
+          "zero_offset_margin_mm": 58.864
+        },
+        {
+          "sample": 124,
+          "time_s": 0.31,
+          "phase": 0.51667,
+          "stance_group": "A",
+          "min_margin_mm": 39.585,
+          "zero_offset_margin_mm": 59.585
+        },
+        {
+          "sample": 125,
+          "time_s": 0.3125,
+          "phase": 0.52083,
+          "stance_group": "A",
+          "min_margin_mm": 40.307,
+          "zero_offset_margin_mm": 60.307
+        },
+        {
+          "sample": 126,
+          "time_s": 0.315,
+          "phase": 0.525,
+          "stance_group": "A",
+          "min_margin_mm": 41.029,
+          "zero_offset_margin_mm": 61.029
+        },
+        {
+          "sample": 127,
+          "time_s": 0.3175,
+          "phase": 0.52917,
+          "stance_group": "A",
+          "min_margin_mm": 41.751,
+          "zero_offset_margin_mm": 61.751
+        },
+        {
+          "sample": 128,
+          "time_s": 0.32,
+          "phase": 0.53333,
+          "stance_group": "A",
+          "min_margin_mm": 42.472,
+          "zero_offset_margin_mm": 62.472
+        },
+        {
+          "sample": 129,
+          "time_s": 0.3225,
+          "phase": 0.5375,
+          "stance_group": "A",
+          "min_margin_mm": 43.194,
+          "zero_offset_margin_mm": 63.194
+        },
+        {
+          "sample": 130,
+          "time_s": 0.325,
+          "phase": 0.54167,
+          "stance_group": "A",
+          "min_margin_mm": 43.916,
+          "zero_offset_margin_mm": 63.916
+        },
+        {
+          "sample": 131,
+          "time_s": 0.3275,
+          "phase": 0.54583,
+          "stance_group": "A",
+          "min_margin_mm": 44.637,
+          "zero_offset_margin_mm": 64.637
+        },
+        {
+          "sample": 132,
+          "time_s": 0.33,
+          "phase": 0.55,
+          "stance_group": "A",
+          "min_margin_mm": 45.359,
+          "zero_offset_margin_mm": 65.359
+        },
+        {
+          "sample": 133,
+          "time_s": 0.3325,
+          "phase": 0.55417,
+          "stance_group": "A",
+          "min_margin_mm": 46.081,
+          "zero_offset_margin_mm": 66.081
+        },
+        {
+          "sample": 134,
+          "time_s": 0.335,
+          "phase": 0.55833,
+          "stance_group": "A",
+          "min_margin_mm": 46.802,
+          "zero_offset_margin_mm": 66.802
+        },
+        {
+          "sample": 135,
+          "time_s": 0.3375,
+          "phase": 0.5625,
+          "stance_group": "A",
+          "min_margin_mm": 47.524,
+          "zero_offset_margin_mm": 67.524
+        },
+        {
+          "sample": 136,
+          "time_s": 0.34,
+          "phase": 0.56667,
+          "stance_group": "A",
+          "min_margin_mm": 48.246,
+          "zero_offset_margin_mm": 68.246
+        },
+        {
+          "sample": 137,
+          "time_s": 0.3425,
+          "phase": 0.57083,
+          "stance_group": "A",
+          "min_margin_mm": 48.967,
+          "zero_offset_margin_mm": 68.967
+        },
+        {
+          "sample": 138,
+          "time_s": 0.345,
+          "phase": 0.575,
+          "stance_group": "A",
+          "min_margin_mm": 49.689,
+          "zero_offset_margin_mm": 69.689
+        },
+        {
+          "sample": 139,
+          "time_s": 0.3475,
+          "phase": 0.57917,
+          "stance_group": "A",
+          "min_margin_mm": 50.411,
+          "zero_offset_margin_mm": 70.411
+        },
+        {
+          "sample": 140,
+          "time_s": 0.35,
+          "phase": 0.58333,
+          "stance_group": "A",
+          "min_margin_mm": 51.132,
+          "zero_offset_margin_mm": 71.132
+        },
+        {
+          "sample": 141,
+          "time_s": 0.3525,
+          "phase": 0.5875,
+          "stance_group": "A",
+          "min_margin_mm": 51.854,
+          "zero_offset_margin_mm": 71.854
+        },
+        {
+          "sample": 142,
+          "time_s": 0.355,
+          "phase": 0.59167,
+          "stance_group": "A",
+          "min_margin_mm": 52.576,
+          "zero_offset_margin_mm": 72.576
+        },
+        {
+          "sample": 143,
+          "time_s": 0.3575,
+          "phase": 0.59583,
+          "stance_group": "A",
+          "min_margin_mm": 53.298,
+          "zero_offset_margin_mm": 73.298
+        },
+        {
+          "sample": 144,
+          "time_s": 0.36,
+          "phase": 0.6,
+          "stance_group": "A",
+          "min_margin_mm": 54.019,
+          "zero_offset_margin_mm": 74.019
+        },
+        {
+          "sample": 145,
+          "time_s": 0.3625,
+          "phase": 0.60417,
+          "stance_group": "A",
+          "min_margin_mm": 54.741,
+          "zero_offset_margin_mm": 74.741
+        },
+        {
+          "sample": 146,
+          "time_s": 0.365,
+          "phase": 0.60833,
+          "stance_group": "A",
+          "min_margin_mm": 55.463,
+          "zero_offset_margin_mm": 75.463
+        },
+        {
+          "sample": 147,
+          "time_s": 0.3675,
+          "phase": 0.6125,
+          "stance_group": "A",
+          "min_margin_mm": 56.184,
+          "zero_offset_margin_mm": 76.184
+        },
+        {
+          "sample": 148,
+          "time_s": 0.37,
+          "phase": 0.61667,
+          "stance_group": "A",
+          "min_margin_mm": 56.906,
+          "zero_offset_margin_mm": 76.906
+        },
+        {
+          "sample": 149,
+          "time_s": 0.3725,
+          "phase": 0.62083,
+          "stance_group": "A",
+          "min_margin_mm": 57.628,
+          "zero_offset_margin_mm": 77.628
+        },
+        {
+          "sample": 150,
+          "time_s": 0.375,
+          "phase": 0.625,
+          "stance_group": "A",
+          "min_margin_mm": 58.349,
+          "zero_offset_margin_mm": 78.349
+        },
+        {
+          "sample": 151,
+          "time_s": 0.3775,
+          "phase": 0.62917,
+          "stance_group": "A",
+          "min_margin_mm": 59.071,
+          "zero_offset_margin_mm": 79.071
+        },
+        {
+          "sample": 152,
+          "time_s": 0.38,
+          "phase": 0.63333,
+          "stance_group": "A",
+          "min_margin_mm": 59.793,
+          "zero_offset_margin_mm": 79.793
+        },
+        {
+          "sample": 153,
+          "time_s": 0.3825,
+          "phase": 0.6375,
+          "stance_group": "A",
+          "min_margin_mm": 60.514,
+          "zero_offset_margin_mm": 80.514
+        },
+        {
+          "sample": 154,
+          "time_s": 0.385,
+          "phase": 0.64167,
+          "stance_group": "A",
+          "min_margin_mm": 61.236,
+          "zero_offset_margin_mm": 81.236
+        },
+        {
+          "sample": 155,
+          "time_s": 0.3875,
+          "phase": 0.64583,
+          "stance_group": "A",
+          "min_margin_mm": 61.958,
+          "zero_offset_margin_mm": 81.958
+        },
+        {
+          "sample": 156,
+          "time_s": 0.39,
+          "phase": 0.65,
+          "stance_group": "A",
+          "min_margin_mm": 62.679,
+          "zero_offset_margin_mm": 82.679
+        },
+        {
+          "sample": 157,
+          "time_s": 0.3925,
+          "phase": 0.65417,
+          "stance_group": "A",
+          "min_margin_mm": 63.401,
+          "zero_offset_margin_mm": 83.401
+        },
+        {
+          "sample": 158,
+          "time_s": 0.395,
+          "phase": 0.65833,
+          "stance_group": "A",
+          "min_margin_mm": 64.123,
+          "zero_offset_margin_mm": 84.123
+        },
+        {
+          "sample": 159,
+          "time_s": 0.3975,
+          "phase": 0.6625,
+          "stance_group": "A",
+          "min_margin_mm": 64.845,
+          "zero_offset_margin_mm": 84.845
+        },
+        {
+          "sample": 160,
+          "time_s": 0.4,
+          "phase": 0.66667,
+          "stance_group": "A",
+          "min_margin_mm": 65.566,
+          "zero_offset_margin_mm": 85.566
+        },
+        {
+          "sample": 161,
+          "time_s": 0.4025,
+          "phase": 0.67083,
+          "stance_group": "A",
+          "min_margin_mm": 66.288,
+          "zero_offset_margin_mm": 86.288
+        },
+        {
+          "sample": 162,
+          "time_s": 0.405,
+          "phase": 0.675,
+          "stance_group": "A",
+          "min_margin_mm": 67.01,
+          "zero_offset_margin_mm": 87.01
+        },
+        {
+          "sample": 163,
+          "time_s": 0.4075,
+          "phase": 0.67917,
+          "stance_group": "A",
+          "min_margin_mm": 67.731,
+          "zero_offset_margin_mm": 87.731
+        },
+        {
+          "sample": 164,
+          "time_s": 0.41,
+          "phase": 0.68333,
+          "stance_group": "A",
+          "min_margin_mm": 68.453,
+          "zero_offset_margin_mm": 88.453
+        },
+        {
+          "sample": 165,
+          "time_s": 0.4125,
+          "phase": 0.6875,
+          "stance_group": "A",
+          "min_margin_mm": 69.175,
+          "zero_offset_margin_mm": 89.175
+        },
+        {
+          "sample": 166,
+          "time_s": 0.415,
+          "phase": 0.69167,
+          "stance_group": "A",
+          "min_margin_mm": 69.896,
+          "zero_offset_margin_mm": 89.896
+        },
+        {
+          "sample": 167,
+          "time_s": 0.4175,
+          "phase": 0.69583,
+          "stance_group": "A",
+          "min_margin_mm": 70.618,
+          "zero_offset_margin_mm": 90.618
+        },
+        {
+          "sample": 168,
+          "time_s": 0.42,
+          "phase": 0.7,
+          "stance_group": "A",
+          "min_margin_mm": 71.34,
+          "zero_offset_margin_mm": 91.34
+        },
+        {
+          "sample": 169,
+          "time_s": 0.4225,
+          "phase": 0.70417,
+          "stance_group": "A",
+          "min_margin_mm": 72.061,
+          "zero_offset_margin_mm": 92.061
+        },
+        {
+          "sample": 170,
+          "time_s": 0.425,
+          "phase": 0.70833,
+          "stance_group": "A",
+          "min_margin_mm": 72.783,
+          "zero_offset_margin_mm": 92.783
+        },
+        {
+          "sample": 171,
+          "time_s": 0.4275,
+          "phase": 0.7125,
+          "stance_group": "A",
+          "min_margin_mm": 73.505,
+          "zero_offset_margin_mm": 93.505
+        },
+        {
+          "sample": 172,
+          "time_s": 0.43,
+          "phase": 0.71667,
+          "stance_group": "A",
+          "min_margin_mm": 74.226,
+          "zero_offset_margin_mm": 94.226
+        },
+        {
+          "sample": 173,
+          "time_s": 0.4325,
+          "phase": 0.72083,
+          "stance_group": "A",
+          "min_margin_mm": 74.948,
+          "zero_offset_margin_mm": 94.948
+        },
+        {
+          "sample": 174,
+          "time_s": 0.435,
+          "phase": 0.725,
+          "stance_group": "A",
+          "min_margin_mm": 75.67,
+          "zero_offset_margin_mm": 95.67
+        },
+        {
+          "sample": 175,
+          "time_s": 0.4375,
+          "phase": 0.72917,
+          "stance_group": "A",
+          "min_margin_mm": 76.392,
+          "zero_offset_margin_mm": 96.392
+        },
+        {
+          "sample": 176,
+          "time_s": 0.44,
+          "phase": 0.73333,
+          "stance_group": "A",
+          "min_margin_mm": 77.113,
+          "zero_offset_margin_mm": 97.113
+        },
+        {
+          "sample": 177,
+          "time_s": 0.4425,
+          "phase": 0.7375,
+          "stance_group": "A",
+          "min_margin_mm": 77.835,
+          "zero_offset_margin_mm": 97.835
+        },
+        {
+          "sample": 178,
+          "time_s": 0.445,
+          "phase": 0.74167,
+          "stance_group": "A",
+          "min_margin_mm": 78.557,
+          "zero_offset_margin_mm": 98.557
+        },
+        {
+          "sample": 179,
+          "time_s": 0.4475,
+          "phase": 0.74583,
+          "stance_group": "A",
+          "min_margin_mm": 79.278,
+          "zero_offset_margin_mm": 99.278
+        },
+        {
+          "sample": 180,
+          "time_s": 0.45,
+          "phase": 0.75,
+          "stance_group": "A",
+          "min_margin_mm": 80.0,
+          "zero_offset_margin_mm": 100.0
+        },
+        {
+          "sample": 181,
+          "time_s": 0.4525,
+          "phase": 0.75417,
+          "stance_group": "A",
+          "min_margin_mm": 79.278,
+          "zero_offset_margin_mm": 99.278
+        },
+        {
+          "sample": 182,
+          "time_s": 0.455,
+          "phase": 0.75833,
+          "stance_group": "A",
+          "min_margin_mm": 78.557,
+          "zero_offset_margin_mm": 98.557
+        },
+        {
+          "sample": 183,
+          "time_s": 0.4575,
+          "phase": 0.7625,
+          "stance_group": "A",
+          "min_margin_mm": 77.835,
+          "zero_offset_margin_mm": 97.835
+        },
+        {
+          "sample": 184,
+          "time_s": 0.46,
+          "phase": 0.76667,
+          "stance_group": "A",
+          "min_margin_mm": 77.113,
+          "zero_offset_margin_mm": 97.113
+        },
+        {
+          "sample": 185,
+          "time_s": 0.4625,
+          "phase": 0.77083,
+          "stance_group": "A",
+          "min_margin_mm": 76.392,
+          "zero_offset_margin_mm": 96.392
+        },
+        {
+          "sample": 186,
+          "time_s": 0.465,
+          "phase": 0.775,
+          "stance_group": "A",
+          "min_margin_mm": 75.67,
+          "zero_offset_margin_mm": 95.67
+        },
+        {
+          "sample": 187,
+          "time_s": 0.4675,
+          "phase": 0.77917,
+          "stance_group": "A",
+          "min_margin_mm": 74.948,
+          "zero_offset_margin_mm": 94.948
+        },
+        {
+          "sample": 188,
+          "time_s": 0.47,
+          "phase": 0.78333,
+          "stance_group": "A",
+          "min_margin_mm": 74.226,
+          "zero_offset_margin_mm": 94.226
+        },
+        {
+          "sample": 189,
+          "time_s": 0.4725,
+          "phase": 0.7875,
+          "stance_group": "A",
+          "min_margin_mm": 73.505,
+          "zero_offset_margin_mm": 93.505
+        },
+        {
+          "sample": 190,
+          "time_s": 0.475,
+          "phase": 0.79167,
+          "stance_group": "A",
+          "min_margin_mm": 72.783,
+          "zero_offset_margin_mm": 92.783
+        },
+        {
+          "sample": 191,
+          "time_s": 0.4775,
+          "phase": 0.79583,
+          "stance_group": "A",
+          "min_margin_mm": 72.061,
+          "zero_offset_margin_mm": 92.061
+        },
+        {
+          "sample": 192,
+          "time_s": 0.48,
+          "phase": 0.8,
+          "stance_group": "A",
+          "min_margin_mm": 71.34,
+          "zero_offset_margin_mm": 91.34
+        },
+        {
+          "sample": 193,
+          "time_s": 0.4825,
+          "phase": 0.80417,
+          "stance_group": "A",
+          "min_margin_mm": 70.618,
+          "zero_offset_margin_mm": 90.618
+        },
+        {
+          "sample": 194,
+          "time_s": 0.485,
+          "phase": 0.80833,
+          "stance_group": "A",
+          "min_margin_mm": 69.896,
+          "zero_offset_margin_mm": 89.896
+        },
+        {
+          "sample": 195,
+          "time_s": 0.4875,
+          "phase": 0.8125,
+          "stance_group": "A",
+          "min_margin_mm": 69.175,
+          "zero_offset_margin_mm": 89.175
+        },
+        {
+          "sample": 196,
+          "time_s": 0.49,
+          "phase": 0.81667,
+          "stance_group": "A",
+          "min_margin_mm": 68.453,
+          "zero_offset_margin_mm": 88.453
+        },
+        {
+          "sample": 197,
+          "time_s": 0.4925,
+          "phase": 0.82083,
+          "stance_group": "A",
+          "min_margin_mm": 67.731,
+          "zero_offset_margin_mm": 87.731
+        },
+        {
+          "sample": 198,
+          "time_s": 0.495,
+          "phase": 0.825,
+          "stance_group": "A",
+          "min_margin_mm": 67.01,
+          "zero_offset_margin_mm": 87.01
+        },
+        {
+          "sample": 199,
+          "time_s": 0.4975,
+          "phase": 0.82917,
+          "stance_group": "A",
+          "min_margin_mm": 66.288,
+          "zero_offset_margin_mm": 86.288
+        },
+        {
+          "sample": 200,
+          "time_s": 0.5,
+          "phase": 0.83333,
+          "stance_group": "A",
+          "min_margin_mm": 65.566,
+          "zero_offset_margin_mm": 85.566
+        },
+        {
+          "sample": 201,
+          "time_s": 0.5025,
+          "phase": 0.8375,
+          "stance_group": "A",
+          "min_margin_mm": 64.845,
+          "zero_offset_margin_mm": 84.845
+        },
+        {
+          "sample": 202,
+          "time_s": 0.505,
+          "phase": 0.84167,
+          "stance_group": "A",
+          "min_margin_mm": 64.123,
+          "zero_offset_margin_mm": 84.123
+        },
+        {
+          "sample": 203,
+          "time_s": 0.5075,
+          "phase": 0.84583,
+          "stance_group": "A",
+          "min_margin_mm": 63.401,
+          "zero_offset_margin_mm": 83.401
+        },
+        {
+          "sample": 204,
+          "time_s": 0.51,
+          "phase": 0.85,
+          "stance_group": "A",
+          "min_margin_mm": 62.679,
+          "zero_offset_margin_mm": 82.679
+        },
+        {
+          "sample": 205,
+          "time_s": 0.5125,
+          "phase": 0.85417,
+          "stance_group": "A",
+          "min_margin_mm": 61.958,
+          "zero_offset_margin_mm": 81.958
+        },
+        {
+          "sample": 206,
+          "time_s": 0.515,
+          "phase": 0.85833,
+          "stance_group": "A",
+          "min_margin_mm": 61.236,
+          "zero_offset_margin_mm": 81.236
+        },
+        {
+          "sample": 207,
+          "time_s": 0.5175,
+          "phase": 0.8625,
+          "stance_group": "A",
+          "min_margin_mm": 60.514,
+          "zero_offset_margin_mm": 80.514
+        },
+        {
+          "sample": 208,
+          "time_s": 0.52,
+          "phase": 0.86667,
+          "stance_group": "A",
+          "min_margin_mm": 59.793,
+          "zero_offset_margin_mm": 79.793
+        },
+        {
+          "sample": 209,
+          "time_s": 0.5225,
+          "phase": 0.87083,
+          "stance_group": "A",
+          "min_margin_mm": 59.071,
+          "zero_offset_margin_mm": 79.071
+        },
+        {
+          "sample": 210,
+          "time_s": 0.525,
+          "phase": 0.875,
+          "stance_group": "A",
+          "min_margin_mm": 58.349,
+          "zero_offset_margin_mm": 78.349
+        },
+        {
+          "sample": 211,
+          "time_s": 0.5275,
+          "phase": 0.87917,
+          "stance_group": "A",
+          "min_margin_mm": 57.628,
+          "zero_offset_margin_mm": 77.628
+        },
+        {
+          "sample": 212,
+          "time_s": 0.53,
+          "phase": 0.88333,
+          "stance_group": "A",
+          "min_margin_mm": 56.906,
+          "zero_offset_margin_mm": 76.906
+        },
+        {
+          "sample": 213,
+          "time_s": 0.5325,
+          "phase": 0.8875,
+          "stance_group": "A",
+          "min_margin_mm": 56.184,
+          "zero_offset_margin_mm": 76.184
+        },
+        {
+          "sample": 214,
+          "time_s": 0.535,
+          "phase": 0.89167,
+          "stance_group": "A",
+          "min_margin_mm": 55.463,
+          "zero_offset_margin_mm": 75.463
+        },
+        {
+          "sample": 215,
+          "time_s": 0.5375,
+          "phase": 0.89583,
+          "stance_group": "A",
+          "min_margin_mm": 54.741,
+          "zero_offset_margin_mm": 74.741
+        },
+        {
+          "sample": 216,
+          "time_s": 0.54,
+          "phase": 0.9,
+          "stance_group": "A",
+          "min_margin_mm": 54.019,
+          "zero_offset_margin_mm": 74.019
+        },
+        {
+          "sample": 217,
+          "time_s": 0.5425,
+          "phase": 0.90417,
+          "stance_group": "A",
+          "min_margin_mm": 53.298,
+          "zero_offset_margin_mm": 73.298
+        },
+        {
+          "sample": 218,
+          "time_s": 0.545,
+          "phase": 0.90833,
+          "stance_group": "A",
+          "min_margin_mm": 52.576,
+          "zero_offset_margin_mm": 72.576
+        },
+        {
+          "sample": 219,
+          "time_s": 0.5475,
+          "phase": 0.9125,
+          "stance_group": "A",
+          "min_margin_mm": 51.854,
+          "zero_offset_margin_mm": 71.854
+        },
+        {
+          "sample": 220,
+          "time_s": 0.55,
+          "phase": 0.91667,
+          "stance_group": "A",
+          "min_margin_mm": 51.132,
+          "zero_offset_margin_mm": 71.132
+        },
+        {
+          "sample": 221,
+          "time_s": 0.5525,
+          "phase": 0.92083,
+          "stance_group": "A",
+          "min_margin_mm": 50.411,
+          "zero_offset_margin_mm": 70.411
+        },
+        {
+          "sample": 222,
+          "time_s": 0.555,
+          "phase": 0.925,
+          "stance_group": "A",
+          "min_margin_mm": 49.689,
+          "zero_offset_margin_mm": 69.689
+        },
+        {
+          "sample": 223,
+          "time_s": 0.5575,
+          "phase": 0.92917,
+          "stance_group": "A",
+          "min_margin_mm": 48.967,
+          "zero_offset_margin_mm": 68.967
+        },
+        {
+          "sample": 224,
+          "time_s": 0.56,
+          "phase": 0.93333,
+          "stance_group": "A",
+          "min_margin_mm": 48.246,
+          "zero_offset_margin_mm": 68.246
+        },
+        {
+          "sample": 225,
+          "time_s": 0.5625,
+          "phase": 0.9375,
+          "stance_group": "A",
+          "min_margin_mm": 47.524,
+          "zero_offset_margin_mm": 67.524
+        },
+        {
+          "sample": 226,
+          "time_s": 0.565,
+          "phase": 0.94167,
+          "stance_group": "A",
+          "min_margin_mm": 46.802,
+          "zero_offset_margin_mm": 66.802
+        },
+        {
+          "sample": 227,
+          "time_s": 0.5675,
+          "phase": 0.94583,
+          "stance_group": "A",
+          "min_margin_mm": 46.081,
+          "zero_offset_margin_mm": 66.081
+        },
+        {
+          "sample": 228,
+          "time_s": 0.57,
+          "phase": 0.95,
+          "stance_group": "A",
+          "min_margin_mm": 45.359,
+          "zero_offset_margin_mm": 65.359
+        },
+        {
+          "sample": 229,
+          "time_s": 0.5725,
+          "phase": 0.95417,
+          "stance_group": "A",
+          "min_margin_mm": 44.637,
+          "zero_offset_margin_mm": 64.637
+        },
+        {
+          "sample": 230,
+          "time_s": 0.575,
+          "phase": 0.95833,
+          "stance_group": "A",
+          "min_margin_mm": 43.916,
+          "zero_offset_margin_mm": 63.916
+        },
+        {
+          "sample": 231,
+          "time_s": 0.5775,
+          "phase": 0.9625,
+          "stance_group": "A",
+          "min_margin_mm": 43.194,
+          "zero_offset_margin_mm": 63.194
+        },
+        {
+          "sample": 232,
+          "time_s": 0.58,
+          "phase": 0.96667,
+          "stance_group": "A",
+          "min_margin_mm": 42.472,
+          "zero_offset_margin_mm": 62.472
+        },
+        {
+          "sample": 233,
+          "time_s": 0.5825,
+          "phase": 0.97083,
+          "stance_group": "A",
+          "min_margin_mm": 41.751,
+          "zero_offset_margin_mm": 61.751
+        },
+        {
+          "sample": 234,
+          "time_s": 0.585,
+          "phase": 0.975,
+          "stance_group": "A",
+          "min_margin_mm": 41.029,
+          "zero_offset_margin_mm": 61.029
+        },
+        {
+          "sample": 235,
+          "time_s": 0.5875,
+          "phase": 0.97917,
+          "stance_group": "A",
+          "min_margin_mm": 40.307,
+          "zero_offset_margin_mm": 60.307
+        },
+        {
+          "sample": 236,
+          "time_s": 0.59,
+          "phase": 0.98333,
+          "stance_group": "A",
+          "min_margin_mm": 39.585,
+          "zero_offset_margin_mm": 59.585
+        },
+        {
+          "sample": 237,
+          "time_s": 0.5925,
+          "phase": 0.9875,
+          "stance_group": "A",
+          "min_margin_mm": 38.864,
+          "zero_offset_margin_mm": 58.864
+        },
+        {
+          "sample": 238,
+          "time_s": 0.595,
+          "phase": 0.99167,
+          "stance_group": "A",
+          "min_margin_mm": 38.142,
+          "zero_offset_margin_mm": 58.142
+        },
+        {
+          "sample": 239,
+          "time_s": 0.5975,
+          "phase": 0.99583,
+          "stance_group": "A",
+          "min_margin_mm": 37.42,
+          "zero_offset_margin_mm": 57.42
+        }
+      ]
+    },
+    "slope_20deg_full_stride": {
+      "stride_mm": 100.0,
+      "lift_mm": 30.0,
+      "samples": 120,
+      "max_reach_utilisation": 0.81736,
+      "min_static_margin_mm": 11.482,
+      "min_static_margin_zero_offset_mm": 56.699,
+      "support_area_min_mm2": 51961.5,
+      "min_leg_link_clearance_mm": 65.0,
+      "joint_limits_ok": true,
+      "joint_limit_violations": [],
+      "joint_ranges_deg": {
+        "yaw": {
+          "min_deg": -20.323,
+          "max_deg": 20.323
+        },
+        "femur": {
+          "min_deg": 10.921,
+          "max_deg": 35.577
+        },
+        "tibia": {
+          "min_deg": -92.965,
+          "max_deg": -60.211
+        }
+      },
+      "max_joint_speed_rad_s": {
+        "yaw": 3.8763,
+        "femur": 3.9726,
+        "tibia": 3.4549
+      },
+      "max_joint_speed_rpm": {
+        "yaw": 37.02,
+        "femur": 37.94,
+        "tibia": 32.99
+      },
+      "max_joint_accel_rad_s2": {
+        "yaw": 40.76,
+        "femur": 78.59,
+        "tibia": 45.272
+      },
+      "max_actuator_torque_nm": {
+        "yaw": 0.4428,
+        "femur": 1.8345,
+        "tibia": 1.5641
+      }
+    },
+    "slope_20deg_adapted_stride_40mm": {
+      "stride_mm": 40.0,
+      "lift_mm": 30.0,
+      "samples": 120,
+      "max_reach_utilisation": 0.72657,
+      "min_static_margin_mm": 37.463,
+      "min_static_margin_zero_offset_mm": 82.679,
+      "support_area_min_mm2": 51961.5,
+      "min_leg_link_clearance_mm": 65.0,
+      "joint_limits_ok": true,
+      "joint_limit_violations": [],
+      "joint_ranges_deg": {
+        "yaw": {
+          "min_deg": -8.427,
+          "max_deg": 8.427
+        },
+        "femur": {
+          "min_deg": 16.928,
+          "max_deg": 35.015
+        },
+        "tibia": {
+          "min_deg": -83.935,
+          "max_deg": -70.631
+        }
+      },
+      "max_joint_speed_rad_s": {
+        "yaw": 1.5507,
+        "femur": 3.1153,
+        "tibia": 2.0117
+      },
+      "max_joint_speed_rpm": {
+        "yaw": 14.81,
+        "femur": 29.75,
+        "tibia": 19.21
+      },
+      "max_joint_accel_rad_s2": {
+        "yaw": 15.875,
+        "femur": 62.042,
+        "tibia": 28.707
+      },
+      "max_actuator_torque_nm": {
+        "yaw": 0.4428,
+        "femur": 1.8196,
+        "tibia": 1.1807
+      }
+    },
+    "slope_20deg_standing_margin_mm": 54.783,
+    "gait_modes": {
+      "flat_nominal_100mm_stride": {
+        "stride_mm": 100.0,
+        "nominal_speed_m_s": 0.3333,
+        "min_static_margin_mm": 36.699,
+        "margin_target_mm": 30.0,
+        "passes": true
+      },
+      "slope_20deg_adapted_40mm_stride": {
+        "stride_mm": 40.0,
+        "nominal_speed_m_s": 0.1333,
+        "min_static_margin_mm": 37.463,
+        "margin_target_mm": 30.0,
+        "passes": true
+      },
+      "slope_20deg_full_100mm_stride": {
+        "stride_mm": 100.0,
+        "nominal_speed_m_s": 0.3333,
+        "min_static_margin_mm": 11.482,
+        "margin_target_mm": 30.0,
+        "passes": false,
+        "controller_disposition": "PROHIBITED_IN_SLOPE_MODE: static margin is positive but below the 30 mm internal design margin; SM-GAIT-001 GAIT_ADAPT shall restrict slope stride to <=40 mm (or reduce CoM shift) until P6 posture adaptation is verified."
+      },
+      "slope_20deg_standing": {
+        "min_static_margin_mm": 54.783,
+        "margin_target_mm": 30.0,
+        "passes": true
+      }
+    },
+    "ik_grid": {
+      "tested_points": 210,
+      "feasible_points": 207,
+      "max_roundtrip_error_mm": 6.51223174224333e-14,
+      "max_reach_utilisation": 0.86852
+    },
+    "step_poses": [
+      {
+        "pose": "front_pair_on_step_body_nominal",
+        "coxa_height_mm": 105.0,
+        "max_reach_utilisation": 0.67069,
+        "joint_limits_ok": true,
+        "violations": []
+      },
+      {
+        "pose": "front_pair_on_step_body_raised",
+        "coxa_height_mm": 150.0,
+        "max_reach_utilisation": 0.79139,
+        "joint_limits_ok": true,
+        "violations": []
+      },
+      {
+        "pose": "front_pair_clear_swing",
+        "coxa_height_mm": 150.0,
+        "max_reach_utilisation": 0.79139,
+        "joint_limits_ok": true,
+        "violations": []
+      }
+    ],
+    "actuator_targets": {
+      "continuous_torque_target_nm": 1.2,
+      "peak_torque_target_nm": 3.0,
+      "estimated_gait_peak_torque_nm": 1.8346,
+      "peak_margin_nm": 1.1654,
+      "continuous_target_met": false,
+      "open_action": "Estimated gait peak joint torque exceeds the P2 1.2 Nm continuous target; actuator selection at CDR must provide >= 2.0 Nm continuous and >= 3.0 Nm peak or the gait duty/acceleration must be restricted (OA-02/OA-05, RISK-026)."
+    }
+  },
+  "structural": {
+    "method": "closed-form beam, shear, bearing, and energy hand calculations (host analytical reference; not FEA)",
+    "safety_factor_required": 2.0,
+    "chassis_plate": {
+      "material": "CFRP quasi-isotropic",
+      "thickness_mm": 2.0,
+      "span_mm": 140.0,
+      "width_mm": 170.0,
+      "load_n": 30.0,
+      "effective_modulus_mpa": 35000.0,
+      "deflection_mm": 0.4324,
+      "deflection_limit_mm": 0.5,
+      "deflection_margin_mm": 0.0676,
+      "bending_stress_mpa": 9.265,
+      "safety_factor_strength": 64.76,
+      "passes": true
+    },
+    "leg_tubes": {
+      "femur_tube_110mm": {
+        "outer_mm": 12.0,
+        "inner_mm": 10.0,
+        "length_mm": 110.0,
+        "second_moment_mm4": 527.0,
+        "operating": {
+          "load_n": 16.4,
+          "bending_moment_nm": 1.804,
+          "bending_stress_mpa": 20.54,
+          "deflection_mm": 0.197,
+          "safety_factor": 29.21,
+          "passes": true
+        },
+        "impact": {
+          "load_n": 165.0,
+          "bending_moment_nm": 18.15,
+          "bending_stress_mpa": 206.64,
+          "deflection_mm": 1.984,
+          "safety_factor": 2.9,
+          "passes": true
+        }
+      },
+      "tibia_tube_145mm": {
+        "outer_mm": 12.0,
+        "inner_mm": 10.0,
+        "length_mm": 145.0,
+        "second_moment_mm4": 527.0,
+        "operating": {
+          "load_n": 16.4,
+          "bending_moment_nm": 2.378,
+          "bending_stress_mpa": 27.07,
+          "deflection_mm": 0.452,
+          "safety_factor": 22.16,
+          "passes": true
+        },
+        "impact": {
+          "load_n": 165.0,
+          "bending_moment_nm": 23.925,
+          "bending_stress_mpa": 272.39,
+          "deflection_mm": 4.545,
+          "safety_factor": 2.2,
+          "passes": true
+        }
+      }
+    },
+    "joint_pin": {
+      "diameter_mm": 6.0,
+      "material": "SS_17_4PH_H900",
+      "lug_span_mm": 10.0,
+      "impact_moment_nm": 16.5,
+      "couple_force_n": 1650.0,
+      "double_shear_stress_mpa": 29.18,
+      "bearing_stress_mpa": 27.5,
+      "conservative_bending_stress_mpa": 389.05,
+      "yield_mpa": 1000.0,
+      "shear_yield_mpa": 600.0,
+      "safety_factor_yield": 2.57,
+      "safety_factor_shear": 20.56,
+      "passes": true
+    },
+    "fasteners_m3": {
+      "specification": "M3 x 10 A2-70 socket screw, 4 per leg mount",
+      "force_per_fastener_n": 41.25,
+      "shear_stress_mpa": 8.2,
+      "safety_factor_shear": 31.7,
+      "passes": true
+    },
+    "coxa_bracket_bearing": {
+      "material": "7075-T6",
+      "lug_thickness_mm": 6.0,
+      "bearing_stress_mpa": 4.58,
+      "bearing_allowable_mpa": 400.0,
+      "safety_factor_bearing": 87.27,
+      "passes": true
+    },
+    "drop_energy_balance": {
+      "drop_height_m": 0.5,
+      "drop_energy_j": 9.81,
+      "foot_pads_energy_j": 5.94,
+      "leg_elastic_energy_j": 3.232,
+      "residual_chassis_bumper_energy_j": 0.638,
+      "residual_fraction_percent": 6.51,
+      "passes": true
+    },
+    "all_cases_pass": true
+  },
+  "payload_retention_release": {
+    "cell_mass_nominal_g": 56.25,
+    "cell_mass_worst_g": 60.5,
+    "retention_shock_g": 30.0,
+    "retention_shock_force_n": 17.805,
+    "latch_pins_per_cell": 2,
+    "pawl_shear_area_mm2": 4.8,
+    "latch_capacity_n": 240.0,
+    "retention_safety_factor": 13.48,
+    "retention_factor_target": 2.0,
+    "retention_passes": true,
+    "vibration_force_n": 5.935,
+    "vibration_safety_factor": 40.44,
+    "solenoid_force_n": 0.9,
+    "return_spring_force_n": 0.35,
+    "latch_friction_n": 0.15,
+    "net_actuation_force_n": 0.4,
+    "actuation_margin_ratio": 0.8,
+    "actuation_passes": true,
+    "pulse_electrical_energy_max_j": 2.5,
+    "guide_spring_energy_j": 0.02,
+    "hinge_spring_energy_j": 0.03,
+    "total_stored_energy_j": 0.05,
+    "max_stored_energy_j": 0.05,
+    "stored_energy_passes": true,
+    "ejection_stroke_mm": 25.0,
+    "inverted_gravity_energy_j": 0.0148,
+    "inverted_friction_work_j": 0.003,
+    "inverted_residual_energy_j": 0.0022,
+    "inverted_exit_speed_m_s": 0.269,
+    "inverted_exit_time_s": 0.186,
+    "nominal_exit_speed_m_s": 0.75,
+    "nominal_exit_time_s": 0.067,
+    "release_confirmation_timeout_s": 2.0,
+    "orientation_independent_exit_passes": true,
+    "guide_impulse_kg_m_s": 0.0492,
+    "body_recoil_speed_m_s": 0.0248,
+    "zero_launch_recoil_passes": true,
+    "single_cell_release": "one-hot target cell only; latch-out requires re-arm; one incoming transition to RELEASED in SM-PG-001"
+  },
+  "tolerance_stacks": [
+    {
+      "stack_id": "TOL-001",
+      "stack_name": "Leg joint axial play",
+      "contributors": "housing_depth; bearing_width; retaining_shim",
+      "nominal_mm": 0.06,
+      "worst_case_tol_mm": 0.05,
+      "rss_tol_mm": 0.03,
+      "worst_min_mm": 0.01,
+      "worst_max_mm": 0.11,
+      "rss_min_mm": 0.03,
+      "rss_max_mm": 0.09,
+      "spec_min_mm": 0.0,
+      "spec_max_mm": 0.12,
+      "passes": true
+    },
+    {
+      "stack_id": "TOL-002",
+      "stack_name": "Foot position radial repeatability",
+      "contributors": "leg_mount_position=0.050mm; femur_length=0.150mm; tibia_length=0.200mm; coxa_yaw_backlash=0.707mm; femur_backlash=0.759mm; tibia_backlash=0.105mm",
+      "nominal_mm": 0.0,
+      "worst_case_tol_mm": 1.9708,
+      "rss_tol_mm": 1.0733,
+      "worst_min_mm": -1.9708,
+      "worst_max_mm": 1.9708,
+      "rss_min_mm": -1.0733,
+      "rss_max_mm": 1.0733,
+      "spec_min_mm": -3.0,
+      "spec_max_mm": 3.0,
+      "passes": true
+    },
+    {
+      "stack_id": "TOL-003",
+      "stack_name": "Sensor-node cell bore diametral clearance",
+      "contributors": "cell_diameter +/-0.1mm; bore_diameter +/-0.05mm (post-ream)",
+      "nominal_mm": 0.2,
+      "worst_case_tol_mm": 0.15,
+      "rss_tol_mm": 0.1118,
+      "worst_min_mm": 0.05,
+      "worst_max_mm": 0.35,
+      "rss_min_mm": 0.0882,
+      "rss_max_mm": 0.3118,
+      "spec_min_mm": 0.05,
+      "spec_max_mm": 0.4,
+      "passes": true
+    },
+    {
+      "stack_id": "TOL-004",
+      "stack_name": "Marker standing height",
+      "contributors": "base=4.0+/-0.1; lower=100.0+/-0.3; upper=130.0+/-0.3; hinge=1.0+/-0.2",
+      "nominal_mm": 235.0,
+      "worst_case_tol_mm": 0.9,
+      "rss_tol_mm": 0.4796,
+      "worst_min_mm": 234.1,
+      "worst_max_mm": 235.9,
+      "rss_min_mm": 234.5204,
+      "rss_max_mm": 235.4796,
+      "spec_min_mm": 200.0,
+      "spec_max_mm": 240.0,
+      "passes": true
+    },
+    {
+      "stack_id": "TOL-005",
+      "stack_name": "Payload latch pawl protrusion",
+      "contributors": "pawl=+/-0.1; cell_slot=+/-0.15; lever_pivot=+/-0.05; bracket=+/-0.1",
+      "nominal_mm": 1.2,
+      "worst_case_tol_mm": 0.4,
+      "rss_tol_mm": 0.2121,
+      "worst_min_mm": 0.8,
+      "worst_max_mm": 1.6,
+      "rss_min_mm": 0.9879,
+      "rss_max_mm": 1.4121,
+      "spec_min_mm": 0.6,
+      "spec_max_mm": 1.7999999999999998,
+      "passes": true
+    }
+  ],
+  "mass_rollup": {
+    "total_mass_g": 1981.556,
+    "total_mass_kg": 1.9816,
+    "target_max_g": 2000.0,
+    "headroom_g": 18.444,
+    "payload_mass_g": 449.4,
+    "payload_fraction": 0.2268,
+    "payload_fraction_min": 0.2,
+    "payload_fraction_max": 0.3,
+    "payload_count": 8,
+    "marker_mass_total_g": 208.008,
+    "sensor_node_mass_total_g": 241.392,
+    "marker_unit_mass_g": 52.0,
+    "sensor_node_unit_mass_g": 60.35,
+    "category_totals_g": {
+      "ACTUATORS": 450.0,
+      "AVIONICS": 270.0,
+      "BATTERY": 300.0,
+      "CHASSIS": 176.0,
+      "COVERS_SEALS_MISC": 90.066,
+      "LEG_STRUCTURE": 179.826,
+      "PAYLOAD": 449.4,
+      "PAYLOAD_CASSETTE": 66.264
+    },
+    "mass_target_passes": true,
+    "payload_fraction_passes": true,
+    "bom_line_count": 48,
+    "notes": "Printed-part masses are solid-STL upper bounds. Actuator (25 g/unit), avionics, and battery entries remain P2 allocations pending supplier/PCB data (OA-02, RISK-003/RISK-026)."
+  },
+  "print_profiles_summary": {
+    "part_definitions": 18,
+    "total_printed_quantity": 67,
+    "materials": [
+      "ASA",
+      "PA_CF",
+      "PETG",
+      "TPU_95A"
+    ],
+    "all_have_complete_profile": true
+  },
+  "traceability_count": 11
+}

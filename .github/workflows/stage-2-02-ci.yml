@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: P0-P2 baseline checks / Python ${{ matrix.python-version }}
+    name: P0-P3 baseline checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,13 +50,20 @@ jobs:
       - name: Type check
         run: make typecheck
 
-      - name: Traceability, baseline/boundary and architecture checks
+      - name: Traceability, baseline/boundary, architecture and mechanical checks
         run: make validate
+
+      - name: Regenerate P3 outputs and verify determinism
+        run: |
+          python3 03-mechanical-design-and-manufacturing/cad/generate_stls.py
+          python3 03-mechanical-design-and-manufacturing/analysis/run_p3_analysis.py
+          python3 03-mechanical-design-and-manufacturing/manufacturing/generate_drawings.py
+          git diff --exit-code -- 03-mechanical-design-and-manufacturing
 
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P2 tests
+      - name: P0-P3 tests
         run: make test
 
       - name: Verify generated toolchain evidence exists
@@ -79,11 +86,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run boundary, traceability and architecture validators
+      - name: Run boundary, traceability, architecture and mechanical validators
         run: |
           python3 11-configuration-and-toolchain/scripts/validate_baseline.py
           python3 11-configuration-and-toolchain/scripts/validate_traceability.py
           python3 11-configuration-and-toolchain/scripts/validate_architecture.py
+          python3 11-configuration-and-toolchain/scripts/validate_mechanical.py
 
       - name: Confirm excluded-scope statements remain present
         run: |
@@ -91,3 +99,5 @@ jobs:
           grep -qi "no pyrotechnic" 01-requirements/conops/conops.md
           grep -qi "no weapon" 01-requirements/conops/conops.md
           grep -qi "single placement gate" 00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md
+          grep -qi "not released for production" 03-mechanical-design-and-manufacturing/manufacturing/metal_parts_specification.md
+          grep -qi "no fea solver" 03-mechanical-design-and-manufacturing/structural/structural_analysis_report.md
