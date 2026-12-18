@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.0",
+  "phase": "P5",
+  "revision": "P5-RevA",
+  "evidence_level": "HOST_REFERENCE_ONLY_NOT_TARGET_BENCH_HIL_EMC_FIELD",
+  "build": {
+    "compiler": "gcc",
+    "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "standard": "C11",
+    "flags": [
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-Wpedantic",
+      "-Wconversion",
+      "-Wshadow",
+      "-Wstrict-prototypes",
+      "-Wmissing-prototypes",
+      "-Wdouble-promotion",
+      "-Wundef",
+      "-Wformat=2",
+      "-Wcast-qual",
+      "-Wswitch-enum"
+    ],
+    "optimization": "-O1 -g",
+    "source_files": 12,
+    "test_files": 10,
+    "result": "PASS",
+    "stderr": ""
+  },
+  "tests": {
+    "passed": 30,
+    "failed_tests": 0,
+    "checks": 4449,
+    "failures": 0,
+    "result": "PASS"
+  },
+  "static_analysis": {
+    "tool": "gcc -fanalyzer",
+    "files_analyzed": 12,
+    "warnings": 0,
+    "messages": [],
+    "result": "PASS"
+  },
+  "ubsan": {
+    "tool": "gcc -fsanitize=undefined -fno-sanitize-recover=all",
+    "compile_ok": true,
+    "executed": true,
+    "checks": 4449,
+    "failures": 0,
+    "result": "PASS"
+  },
+  "coverage": {
+    "tool": "gcov",
+    "scope": "firmware/src/*.c host test harness",
+    "line_percent": 94.74,
+    "lines_covered": 1982,
+    "lines_total": 2092,
+    "branch_taken_percent": 80.99,
+    "branches_taken": 1214,
+    "branches_total": 1499,
+    "line_threshold_percent": 90.0,
+    "branch_taken_threshold_percent": 70.0,
+    "files": [
+      {
+        "file": "src/app.c",
+        "line_percent": 89.33,
+        "lines_covered": 293,
+        "lines_total": 328,
+        "branch_taken_percent": 72.83
+      },
+      {
+        "file": "src/bms.c",
+        "line_percent": 86.33,
+        "lines_covered": 259,
+        "lines_total": 300,
+        "branch_taken_percent": 69.36
+      },
+      {
+        "file": "src/config_store.c",
+        "line_percent": 97.66,
+        "lines_covered": 125,
+        "lines_total": 128,
+        "branch_taken_percent": 86.49
+      },
+      {
+        "file": "src/crc.c",
+        "line_percent": 100.0,
+        "lines_covered": 26,
+        "lines_total": 26,
+        "branch_taken_percent": 100.0
+      },
+      {
+        "file": "src/gait.c",
+        "line_percent": 96.53,
+        "lines_covered": 278,
+        "lines_total": 288,
+        "branch_taken_percent": 75.77
+      },
+      {
+        "file": "src/hal_sim.c",
+        "line_percent": 93.55,
+        "lines_covered": 87,
+        "lines_total": 93,
+        "branch_taken_percent": 60.42
+      },
+      {
+        "file": "src/ipc.c",
+        "line_percent": 99.13,
+        "lines_covered": 229,
+        "lines_total": 231,
+        "branch_taken_percent": 86.03
+      },
+      {
+        "file": "src/log.c",
+        "line_percent": 99.07,
+        "lines_covered": 107,
+        "lines_total": 108,
+        "branch_taken_percent": 86.54
+      },
+      {
+        "file": "src/motor.c",
+        "line_percent": 100.0,
+        "lines_covered": 164,
+        "lines_total": 164,
+        "branch_taken_percent": 90.74
+      },
+      {
+        "file": "src/payload_gate.c",
+        "line_percent": 96.71,
+        "lines_covered": 323,
+        "lines_total": 334,
+        "branch_taken_percent": 92.31
+      },
+      {
+        "file": "src/scheduler.c",
+        "line_percent": 98.33,
+        "lines_covered": 59,
+        "lines_total": 60,
+        "branch_taken_percent": 87.5
+      },
+      {
+        "file": "src/watchdog.c",
+        "line_percent": 100.0,
+        "lines_covered": 32,
+        "lines_total": 32,
+        "branch_taken_percent": 90.91
+      }
+    ],
+    "result": "PASS"
+  },
+  "stack_usage": {
+    "tool": "gcc -O1 -fstack-usage",
+    "scope": "host x86-64 reference; not target Cortex-M7 stack measurement",
+    "functions_measured": 139,
+    "max_stack_bytes": 448,
+    "max_function": {
+      "file": "src/app.c",
+      "function": "app_task_gait",
+      "stack_bytes": 448,
+      "kind": "static"
+    },
+    "max_by_file": {
+      "src/app.c": 448,
+      "src/bms.c": 80,
+      "src/config_store.c": 96,
+      "src/crc.c": 0,
+      "src/gait.c": 208,
+      "src/hal_sim.c": 0,
+      "src/ipc.c": 144,
+      "src/log.c": 80,
+      "src/motor.c": 80,
+      "src/payload_gate.c": 48,
+      "src/scheduler.c": 80,
+      "src/watchdog.c": 32
+    },
+    "top_functions": [
+      {
+        "file": "src/app.c",
+        "function": "app_task_gait",
+        "stack_bytes": 448,
+        "kind": "static"
+      },
+      {
+        "file": "src/app.c",
+        "function": "app_init",
+        "stack_bytes": 240,
+        "kind": "static"
+      },
+      {
+        "file": "src/gait.c",
+        "function": "gait_plan_frame",
+        "stack_bytes": 208,
+        "kind": "static"
+      },
+      {
+        "file": "src/gait.c",
+        "function": "gait_static_margin_mm",
+        "stack_bytes": 176,
+        "kind": "static"
+      },
+      {
+        "file": "src/ipc.c",
+        "function": "ipc_rx_frame",
+        "stack_bytes": 144,
+        "kind": "static"
+      },
+      {
+        "file": "src/gait.c",
+        "function": "gait_forward_kinematics",
+        "stack_bytes": 128,
+        "kind": "static"
+      },
+      {
+        "file": "src/gait.c",
+        "function": "gait_inverse_kinematics",
+        "stack_bytes": 128,
+        "kind": "static"
+      },
+      {
+        "file": "src/ipc.c",
+        "function": "ipc_pack_advisory_frame",
+        "stack_bytes": 128,
+        "kind": "static"
+      },
+      {
+        "file": "src/ipc.c",
+        "function": "ipc_pack_telemetry_frame",
+        "stack_bytes": 128,
+        "kind": "static"
+      },
+      {
+        "file": "src/app.c",
+        "function": "app_task_gate",
+        "stack_bytes": 96,
+        "kind": "static"
+      }
+    ],
+    "result": "PASS",
+    "failures": []
+  },
+  "rule_scan": {
+    "tool": "python source token scan",
+    "files_scanned": 40,
+    "forbidden_identifiers": 0,
+    "forbidden_hits": [],
+    "protected_functions": [
+      "hal_latch_enable_set",
+      "hal_set_cell_driver"
+    ],
+    "protected_definitions": [
+      "src/hal_sim.c",
+      "target/hal_target_stm32h7.c"
+    ],
+    "definition_files_allowed": [
+      "src/hal_sim.c",
+      "target/hal_target_stm32h7.c"
+    ],
+    "callers": {
+      "hal_latch_enable_set": [
+        "src/hal_sim.c",
+        "src/payload_gate.c",
+        "target/hal_target_stm32h7.c"
+      ],
+      "hal_set_cell_driver": [
+        "src/hal_sim.c",
+        "src/payload_gate.c",
+        "target/hal_target_stm32h7.c"
+      ]
+    },
+    "unauthorized_calls": [],
+    "result": "PASS"
+  },
+  "target_build": {
+    "toolchain": "arm-none-eabi-gcc",
+    "toolchain_available": false,
+    "vendor_hal_present": false,
+    "target_hal_mapping_present": true,
+    "result": "BLOCKED_NOT_EXECUTED",
+    "reason": "ARM cross-compiler and STM32CubeH7 vendor HAL/board package are not present; target build and target timing measurement are planned for P9/external."
+  }
+}
