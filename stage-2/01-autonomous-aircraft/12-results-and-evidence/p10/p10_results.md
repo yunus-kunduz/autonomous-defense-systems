@@ -1,12 +1,12 @@
 # P10 Safety, Security, and Release Baseline Results
 
-- **Generated (UTC):** 2026-12-18T06:36:11Z
+- **Generated (UTC):** 2026-12-18T07:29:31Z
 - **Scope:** Unarmed civil/industrial hybrid VTOL reference baseline; engineering safety/security assessment and release package. **Not certification, airworthiness, HIL/Iron Bird/flight execution, or operational release.**
 - **Release disposition:** `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`
 - **Checks:** `all_passed=true`; failing checks: none
 - **Tool versions:** Python 3.12.3, Matplotlib 3.11.2
-- **P10 source/input digest (SHA-256):** `0dadec3ce36f4cc7b9fa1b641440e07b3f8f1687540fdf39d257c3dde62671d4`
-- **Artifact index:** 109 entries, SHA-256 `84ce45dd459a2cadf2f0b3ae3442f28dc37286f140cfbf247da84bdce50be17b`
+- **P10 source/input digest (SHA-256):** `f3140de99d913db0f2d649ee067cb9d896b4aa12f66c7d9bb8f3df18e7edb72d`
+- **Artifact index:** 109 entries, SHA-256 `47d35c28d2b6543f011fc8b8c492fe15bd0eb8aa694bcef3ae4b40edef42ee06`
 
 ## 1. Safety requirements validation
 
@@ -218,7 +218,7 @@ Risk score: `score = Likelihood (1-5) x Impact (1-5)`; bands LOW <= 4, MEDIUM <=
 
 - Overall status: **`REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`**; operational release authorized: `false`; certification/airworthiness claimed: `false`.
 - Checklist dispositions: PASS **4**, PASS_WITH_LIMITATION **8**, EXTERNAL_ACTION_REQUIRED **4**.
-- Artifact index: **109** rows (P0-P9 evidence, baseline documents, configuration), SHA-256 `84ce45dd459a2cadf2f0b3ae3442f28dc37286f140cfbf247da84bdce50be17b`.
+- Artifact index: **109** rows (P0-P9 evidence, baseline documents, configuration), SHA-256 `47d35c28d2b6543f011fc8b8c492fe15bd0eb8aa694bcef3ae4b40edef42ee06`.
 - Phase source digests: 03-flight-dynamics-and-aerodynamics=28d64117c818..., 04-environment-and-sensors=a50e83377e70..., 05-estimation-and-sensor-fusion=3c90d28277b9..., 06-guidance-navigation-control=346aed6e71c2..., 07-mission-autonomy-and-failsafe=dab18befaa7b..., 08-embedded-software=1c781d8a39cf..., 09-verification-and-validation=9ab84afc88b7..., 10-safety-and-security=67eb545d985a....
 
 | ID | Area | Status | Evidence | Limitation / open action |

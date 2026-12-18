@@ -1,6 +1,6 @@
 {
   "phase": "P10",
-  "generated_utc": "2026-12-18T06:36:11Z",
+  "generated_utc": "2026-12-18T07:29:31Z",
   "release_id": "P10-REF-0.1.0",
   "release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
   "operational_release_authorized": false,
@@ -10,7 +10,7 @@
     "name": "hybrid-vtol-p10",
     "version": "0.1.0"
   },
-  "source_digest_sha256": "0dadec3ce36f4cc7b9fa1b641440e07b3f8f1687540fdf39d257c3dde62671d4",
+  "source_digest_sha256": "f3140de99d913db0f2d649ee067cb9d896b4aa12f66c7d9bb8f3df18e7edb72d",
   "phase_source_digests": {
     "03-flight-dynamics-and-aerodynamics": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114",
     "04-environment-and-sensors": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
@@ -24,7 +24,7 @@
   "artifact_index": {
     "path": "p10_artifact_index.csv",
     "entry_count": 109,
-    "sha256": "84ce45dd459a2cadf2f0b3ae3442f28dc37286f140cfbf247da84bdce50be17b"
+    "sha256": "47d35c28d2b6543f011fc8b8c492fe15bd0eb8aa694bcef3ae4b40edef42ee06"
   },
   "release_checklist": {
     "summary": {

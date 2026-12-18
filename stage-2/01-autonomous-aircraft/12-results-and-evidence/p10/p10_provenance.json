@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-18T06:36:11Z",
+  "generated_utc": "2026-12-18T07:29:31Z",
   "phase": "P10",
   "p10_package": "hybrid-vtol-p10",
   "p10_version": "0.1.0",
-  "source_digest_sha256": "0dadec3ce36f4cc7b9fa1b641440e07b3f8f1687540fdf39d257c3dde62671d4",
+  "source_digest_sha256": "f3140de99d913db0f2d649ee067cb9d896b4aa12f66c7d9bb8f3df18e7edb72d",
   "source_digest_scope": "P10 pyproject/README/src/tests/scripts plus P0-P9 baseline inputs listed below",
   "baseline_inputs": [
     {
@@ -12,7 +12,7 @@
     },
     {
       "path": "00-program-management/risk-register/risk_register.md",
-      "sha256": "ccf9c87528dd3a59a8eb39b8908e7a0dfb104f6d2272e1c366cf7146f1d22aa8"
+      "sha256": "2a14384a12b190a941914f8b694d198d06767648a85be542fa09f30bea946869"
     },
     {
       "path": "01-requirements/system-requirements/system_requirements.md",
@@ -73,7 +73,7 @@
     "09-verification-and-validation": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
     "10-safety-and-security": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
   },
-  "artifact_index_sha256": "84ce45dd459a2cadf2f0b3ae3442f28dc37286f140cfbf247da84bdce50be17b",
+  "artifact_index_sha256": "47d35c28d2b6543f011fc8b8c492fe15bd0eb8aa694bcef3ae4b40edef42ee06",
   "tool_versions": {
     "python": "3.12.3",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",

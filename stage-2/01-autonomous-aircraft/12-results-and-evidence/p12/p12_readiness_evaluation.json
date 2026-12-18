@@ -1,0 +1,23 @@
+{
+  "airworthiness_false": true,
+  "all_passed": true,
+  "boundary_passed": true,
+  "campaign_approvals_present": true,
+  "campaign_count_13": true,
+  "campaign_levels_4_5_4": true,
+  "campaign_no_execution_claim": true,
+  "certification_false": true,
+  "external_validation_not_executed": true,
+  "independent_review_present": true,
+  "operational_release_false": true,
+  "programme_action_count_6": true,
+  "readiness_gate_count_9": true,
+  "regulatory_external_count_8": true,
+  "regulatory_no_execution_claim": true,
+  "security_count_7": true,
+  "security_external_validation_threats_covered": true,
+  "security_high_critical_covered": true,
+  "security_no_execution_claim": true,
+  "toolchain_count_7": true,
+  "toolchain_no_execution_claim": true
+}

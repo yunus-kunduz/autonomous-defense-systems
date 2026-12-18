@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: Stage 2 P0-P11 checks / Python ${{ matrix.python-version }}
+    name: Stage 2 P0-P12 checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install verification tools and P3-P11 scientific stack
+      - name: Install verification tools and P3-P12 scientific stack
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest hypothesis mypy ruff numpy scipy matplotlib pymavlink
@@ -51,6 +51,7 @@ jobs:
           python -m pip install --no-deps -e ./09-verification-and-validation
           python -m pip install --no-deps -e ./10-safety-and-security
           python -m pip install --no-deps -e ./13-assurance-hardening
+          python -m pip install --no-deps -e ./14-external-validation-readiness
 
       - name: Lint
         run: make lint
@@ -64,7 +65,7 @@ jobs:
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P11 tests (including P8 C build and P8/P9/P10/P11 pytest checks)
+      - name: P0-P12 tests (including P8 C build and P8/P9/P10/P11/P12 pytest checks)
         run: make test
 
   p3-evidence:
@@ -444,6 +445,7 @@ jobs:
           python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
           python -m pip install --no-deps -e ./06-guidance-navigation-control
           python -m pip install --no-deps -e ./13-assurance-hardening
+          python -m pip install --no-deps -e ./14-external-validation-readiness
 
       - name: Regenerate P11 assurance-hardening evidence
         run: make p11-evidence
@@ -462,3 +464,41 @@ jobs:
           test -s 12-results-and-evidence/p11/p11_boundary_audit.json
           test -s 12-results-and-evidence/p11/p11_artifact_index.csv
           test -s 12-results-and-evidence/p11/p11_provenance.json
+
+  p12-evidence:
+    name: P12 external-validation readiness evidence regeneration / Python 3.12
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install P12 package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-deps -e ./14-external-validation-readiness
+
+      - name: Regenerate P12 external-validation readiness evidence
+        run: make p12-evidence
+
+      - name: Verify P12 evidence outputs exist
+        run: |
+          test -s 12-results-and-evidence/p12/p12_results.md
+          test -s 12-results-and-evidence/p12/p12_summary.json
+          test -s 12-results-and-evidence/p12/p12_campaign_plan.csv
+          test -s 12-results-and-evidence/p12/p12_campaign_readiness.json
+          test -s 12-results-and-evidence/p12/p12_toolchain_plan.csv
+          test -s 12-results-and-evidence/p12/p12_security_roadmap.csv
+          test -s 12-results-and-evidence/p12/p12_regulatory_actions.csv
+          test -s 12-results-and-evidence/p12/p12_readiness_gates.csv
+          test -s 12-results-and-evidence/p12/p12_readiness_evaluation.json
+          test -s 12-results-and-evidence/p12/p12_boundary_audit.json
+          test -s 12-results-and-evidence/p12/p12_artifact_index.csv
+          test -s 12-results-and-evidence/p12/p12_provenance.json

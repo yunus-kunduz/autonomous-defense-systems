@@ -229,4 +229,29 @@ make PYTHON=.venv/bin/python p11-evidence
 
 P11 limitations: host/reference assurance-hardening baseline only; traceability closure uses 13 registered package-test/evidence links for SWRs without executed P9 cards and 12 SYS via-SWR links (direct P9 card coverage remains 31/43 SYS, 18/31 SWR, 22/22 SAF; 13 HIL/Iron Bird/flight cards remain NOT_EXECUTED); Ed25519/update verification is a pure-Python RFC 8032 reference model with a public test-vector key, not certified/side-channel-hardened crypto, HSM/TEE, secure boot, or production key management; SBOM is a stdlib CycloneDX 1.5-compatible subset, not a certified SBOM tool or vulnerability assessment; the C SIL bridge is host component feasibility only (P3 trim + sampled P6 commands into P8 `fcc_system_step`), not full P3–P7-to-C SIL, target RTOS/IMA execution, HIL, Iron Bird, or flight test; P11 adds no second cargo-release path and no weapon/effector/targeting/engagement interface. **No certification, airworthiness, operational release, hardware, HIL/Iron Bird, or flight-test claim is made.**
 
+## P12 evidence (executed 2026-12-18)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p12_results.md](p12/p12_results.md) | P12 report: scope/safety boundary, 13-card campaign dossier, target toolchain/coverage/SIL plan, security remediation roadmap, regulatory/programme tracker, readiness gates, boundary audit, provenance and limitations | Executed (planning baseline; Python 3.12.3; disposition `EXTERNAL_VALIDATION_READINESS_PACKAGE_COMPLETE_EXECUTION_BLOCKED`; `external_validation_executed=false`) |
+| [p12_summary.json](p12/p12_summary.json) / [p12_provenance.json](p12/p12_provenance.json) | Machine-readable checks/counts, source/baseline-input SHA-256, consumed phase evidence hashes, tool versions, evidence list | Executed; `all_passed=true`; P12 source/input digest recorded |
+| [p12_campaign_plan.csv](p12/p12_campaign_plan.csv) / [p12_campaign_readiness.json](p12/p12_campaign_readiness.json) | One planned campaign dossier per P9 `NOT_EXECUTED` card with facility, article, instrumentation, personnel, approvals, data package, entry/exit/abort criteria, dependencies and risks | Executed (planning); 13/13 cards covered once (HIL 4, IRON_BIRD 5, FLIGHT 4), 0 executed, 0 execution claims; all `PLANNED_NOT_EXECUTED` / `EXECUTION_BLOCKED_EXTERNAL`; P9 remains 32 EXECUTED / 13 NOT_EXECUTED |
+| [p12_toolchain_plan.csv](p12/p12_toolchain_plan.csv) | 7 target toolchain/verification items (TC-01..TC-07): target compiler/BSP/tool qualification, certified ARINC 653 RTOS/IMA, qualified MC/DC coverage, target timing/memory/hardware watchdog, full P3–P7-to-C SIL, native MATLAB/Simulink + ROS 2, DO-178C DAL/IDAL/independent review | Executed (planning); 7/7 items, 0 execution claims; linked DO-178C objectives and risk IDs resolve |
+| [p12_security_roadmap.csv](p12/p12_security_roadmap.csv) | 7 security remediation actions (SEC-01..SEC-07): secure boot/update, key management/HSM/TEE, signed supply chain/SBOM, independent penetration test, target replay/RF-link validation, security operations/incident response, supplier/binary/runtime boundary audit | Executed (planning); 7/7 actions, 0 execution claims; covers residual HIGH/CRITICAL TH-03/08/09/10/13 and all 12 P10 external-validation threats |
+| [p12_regulatory_actions.csv](p12/p12_regulatory_actions.csv) | 8 P10 external regulatory actions (REG-06..REG-13) plus 6 programme actions (EXT-01..EXT-06 incl. independent safety review/DAL-IDAL, partner data, target toolchain campaign, campaign execution, security validation/pen test, certification/authority engagement) | Executed (planning); 14/14 actions, 0 completed/0 execution claims; linked campaigns and risks resolve |
+| [p12_readiness_gates.csv](p12/p12_readiness_gates.csv) / [p12_readiness_evaluation.json](p12/p12_readiness_evaluation.json) | 9 readiness gates and fail-closed planning evaluation | Executed; 5 `PLANNING_COMPLETE_EXECUTION_BLOCKED`, 3 `PASS_REFERENCE`, 1 `BLOCKED_EXTERNAL`; evaluation `all_passed=true` |
+| [p12_boundary_audit.json](p12/p12_boundary_audit.json) | P12 AST identifier boundary scan plus consumed P10/P11 boundary snapshots | Executed; PASS, 11 files/3,429 identifiers/0 P12 findings; P10/P11 snapshots PASS; no second cargo-release path and no weapon/effector/targeting/engagement interface |
+| [p12_artifact_index.csv](p12/p12_artifact_index.csv) | P12 baseline inputs, P12 package sources, and core evidence SHA-256 index | Executed; 38 entries (17 baseline inputs, 13 P12 sources, 8 core evidence files) |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+.venv/bin/pip install --no-deps -e ./14-external-validation-readiness
+make PYTHON=.venv/bin/python p12-check
+.venv/bin/python -m pytest 14-external-validation-readiness/tests -q
+make PYTHON=.venv/bin/python p12-evidence
+```
+
+P12 limitations: local planning/evidence-readiness baseline only; all 13 P9 HIL/Iron Bird/flight cards remain NOT_EXECUTED and all P12 campaigns/actions remain planned — no HIL, Iron Bird, flight, target-toolchain, impact-level, penetration-test, certification, airworthiness or operational-release execution is claimed; duration, cost, named personnel and named partner/authority assignments are undefined because no partner, facility, operator or authority is engaged; P11 SBOM/update/SIL outputs remain host/reference only and are consumed read-only; P12 adds no second cargo-release path and no weapon/effector/targeting/engagement interface. **No certification, airworthiness, operational release, hardware, HIL/Iron Bird, or flight-test claim is made.**
+
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).

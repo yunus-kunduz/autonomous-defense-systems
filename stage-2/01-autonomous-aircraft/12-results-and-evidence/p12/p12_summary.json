@@ -1,0 +1,320 @@
+{
+  "airworthiness_claimed": false,
+  "artifact_index": {
+    "category_counts": {
+      "baseline_input": 17,
+      "p12_evidence": 8,
+      "p12_source": 13
+    },
+    "entry_count": 38,
+    "path": "p12_artifact_index.csv",
+    "sha256": "9cd54a5f8cb7ec4390f230b9bb1fa162c047adeff7c47e65a7bfc118e2c345d5"
+  },
+  "boundary_audit": {
+    "checks": {
+      "p10_snapshot_passed": true,
+      "p11_snapshot_passed": true,
+      "p12_findings_zero": true,
+      "passed": true,
+      "second_release_path_added": true,
+      "weapon_effector_targeting_interface_added": true
+    },
+    "p10_boundary_snapshot": {
+      "passed": true,
+      "present": true,
+      "second_release_path_added": false,
+      "weapon_effector_targeting_interface_added": false
+    },
+    "p11_boundary_snapshot": {
+      "passed": true,
+      "present": true,
+      "second_release_path_added": false,
+      "weapon_effector_targeting_interface_added": false
+    },
+    "p12_package_scan": {
+      "files_scanned": 11,
+      "finding_count": 0,
+      "findings": [],
+      "identifiers_scanned": 3429,
+      "passed": true
+    },
+    "passed": true,
+    "path": "p12_boundary_audit.json"
+  },
+  "campaigns": {
+    "checks": {
+      "all_fields_present": true,
+      "all_planned_not_executed": true,
+      "count_13": true,
+      "level_counts_4_5_4": true,
+      "no_execution_claim": true,
+      "risk_refs_valid": true,
+      "test_ids_match_p9_not_executed": true
+    },
+    "plan_csv": "p12_campaign_plan.csv",
+    "readiness_json": "p12_campaign_readiness.json",
+    "summary": {
+      "by_level": {
+        "FLIGHT": 4,
+        "HIL": 4,
+        "IRON_BIRD": 5
+      },
+      "by_readiness": {
+        "EXECUTION_BLOCKED_EXTERNAL": 13
+      },
+      "by_status": {
+        "PLANNED_NOT_EXECUTED": 13
+      },
+      "execution_claim_count": 0,
+      "planned_not_executed_count": 13,
+      "test_ids": [
+        "HIL-01",
+        "HIL-02",
+        "HIL-03",
+        "HIL-04",
+        "IB-01",
+        "IB-02",
+        "IB-03",
+        "IB-04",
+        "IB-05",
+        "FT-01",
+        "FT-02",
+        "FT-03",
+        "FT-04"
+      ],
+      "total": 13
+    }
+  },
+  "certification_claimed": false,
+  "checks": {
+    "all_passed": true,
+    "boundary_audit_passed": true,
+    "campaign_dossier_complete": true,
+    "consumed_baselines_consistent": true,
+    "external_action_tracker_complete": true,
+    "no_operational_or_certification_claim": true,
+    "readiness_evaluation_passed": true,
+    "readiness_gates_complete": true,
+    "security_roadmap_complete": true,
+    "toolchain_plan_complete": true
+  },
+  "consumed_baselines": {
+    "checks": {
+      "baseline_inputs_complete": true,
+      "do178c_objectives_present": true,
+      "fmea_count_22": true,
+      "p10_summary_consumed_flags_false": true,
+      "p11_summary_consumed_flags_false": true,
+      "p9_cards_unchanged_32_executed_13_not_executed": true,
+      "release_checklist_rows_present": true,
+      "risk_register_count_27": true,
+      "threat_count_15": true
+    },
+    "do178c_objective_count": 33,
+    "p10_external_validation_threats": [
+      "TH-01",
+      "TH-03",
+      "TH-04",
+      "TH-06",
+      "TH-08",
+      "TH-09",
+      "TH-10",
+      "TH-11",
+      "TH-12",
+      "TH-13",
+      "TH-14",
+      "TH-15"
+    ],
+    "p10_fmea_count": 22,
+    "p10_threat_count": 15,
+    "p9_card_count": 45,
+    "p9_executed_count": 32,
+    "p9_not_executed_count": 13,
+    "phase_evidence": [
+      {
+        "path": "12-results-and-evidence/p9/p9_summary.json",
+        "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+      },
+      {
+        "path": "12-results-and-evidence/p10/p10_summary.json",
+        "sha256": "b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c"
+      },
+      {
+        "path": "12-results-and-evidence/p11/p11_summary.json",
+        "sha256": "d4dedfbc4c4a375a04bf34f4932958044beb60f09c39df8e3dbd1b0089317bb4"
+      }
+    ],
+    "risk_register_count": 27
+  },
+  "external_actions": {
+    "checks": {
+      "campaign_refs_valid": true,
+      "fields_present": true,
+      "independent_review_present": true,
+      "no_execution_claim": true,
+      "programme_count_6": true,
+      "regulatory_count_8": true,
+      "regulatory_rows_match_p10": true,
+      "risk_refs_valid": true,
+      "total_14": true
+    },
+    "csv": "p12_regulatory_actions.csv",
+    "summary": {
+      "action_ids": [
+        "REG-06",
+        "REG-07",
+        "REG-08",
+        "REG-09",
+        "REG-10",
+        "REG-11",
+        "REG-12",
+        "REG-13",
+        "EXT-01",
+        "EXT-02",
+        "EXT-03",
+        "EXT-04",
+        "EXT-05",
+        "EXT-06"
+      ],
+      "by_status": {
+        "PLANNED_EXTERNAL_ACTION": 14
+      },
+      "execution_claim_count": 0,
+      "programme_count": 6,
+      "regulatory_count": 8,
+      "total": 14
+    }
+  },
+  "external_gaps": [
+    "P12 is a local planning/evidence-readiness package only; no HIL, Iron Bird, flight, target-toolchain, impact-level, penetration-test, certification, airworthiness or operational release execution is claimed.",
+    "All 13 P9 NOT_EXECUTED cards remain NOT_EXECUTED; P12 only adds campaign dossiers (facility, article, instrumentation, personnel, approvals, data, entry/exit/abort criteria) and execution stays blocked on external prerequisites.",
+    "Toolchain/coverage, security and regulatory actions are planned external actions; P11 SBOM/update/SIL outputs remain host/reference only and are consumed read-only.",
+    "Duration, cost, named personnel and named partner/authority assignments are not defined because no partner, facility, operator or certification authority is engaged.",
+    "P12 adds no second cargo-release path and no weapon/effector/targeting/engagement interface; the single ADR-0002 civil cargo-release gate remains in P3."
+  ],
+  "external_validation_executed": false,
+  "generated_utc": "2026-12-18T07:29:51Z",
+  "operational_release_authorized": false,
+  "package": {
+    "name": "hybrid-vtol-p12",
+    "version": "0.1.0"
+  },
+  "phase": "P12",
+  "readiness": {
+    "checks": {
+      "count_9": true,
+      "external_execution_blocked": true,
+      "gates_have_fields": true,
+      "status_counts": true
+    },
+    "evaluation": {
+      "airworthiness_false": true,
+      "all_passed": true,
+      "boundary_passed": true,
+      "campaign_approvals_present": true,
+      "campaign_count_13": true,
+      "campaign_levels_4_5_4": true,
+      "campaign_no_execution_claim": true,
+      "certification_false": true,
+      "external_validation_not_executed": true,
+      "independent_review_present": true,
+      "operational_release_false": true,
+      "programme_action_count_6": true,
+      "readiness_gate_count_9": true,
+      "regulatory_external_count_8": true,
+      "regulatory_no_execution_claim": true,
+      "security_count_7": true,
+      "security_external_validation_threats_covered": true,
+      "security_high_critical_covered": true,
+      "security_no_execution_claim": true,
+      "toolchain_count_7": true,
+      "toolchain_no_execution_claim": true
+    },
+    "evaluation_json": "p12_readiness_evaluation.json",
+    "gate_count": 9,
+    "gate_status_counts": {
+      "BLOCKED_EXTERNAL": 1,
+      "PASS_REFERENCE": 3,
+      "PLANNING_COMPLETE_EXECUTION_BLOCKED": 5
+    },
+    "gates_csv": "p12_readiness_gates.csv"
+  },
+  "release_id": "P12-REF-0.1.0",
+  "security": {
+    "checks": {
+      "count_7": true,
+      "external_validation_threats_covered": true,
+      "fields_present": true,
+      "no_execution_claim": true,
+      "residual_high_critical_covered": true,
+      "risk_refs_valid": true,
+      "threat_refs_valid": true
+    },
+    "roadmap_csv": "p12_security_roadmap.csv",
+    "summary": {
+      "action_ids": [
+        "SEC-01",
+        "SEC-02",
+        "SEC-03",
+        "SEC-04",
+        "SEC-05",
+        "SEC-06",
+        "SEC-07"
+      ],
+      "by_priority": {
+        "P0": 2,
+        "P1": 3,
+        "P2": 2
+      },
+      "by_status": {
+        "PLANNED_EXTERNAL_NOT_IMPLEMENTED": 7
+      },
+      "covered_threat_ids": [
+        "TH-01",
+        "TH-02",
+        "TH-03",
+        "TH-04",
+        "TH-05",
+        "TH-06",
+        "TH-08",
+        "TH-09",
+        "TH-10",
+        "TH-11",
+        "TH-12",
+        "TH-13",
+        "TH-14",
+        "TH-15"
+      ],
+      "execution_claim_count": 0,
+      "total": 7
+    }
+  },
+  "source_digest_sha256": "46399f30f2702b508d896d8258e720b7ff6b42b7b4ec2bf2abbdb4bf2b69dfbe",
+  "status": "EXTERNAL_VALIDATION_READINESS_PACKAGE_COMPLETE_EXECUTION_BLOCKED",
+  "toolchain": {
+    "checks": {
+      "count_7": true,
+      "fields_present": true,
+      "no_execution_claim": true,
+      "objective_refs_valid": true,
+      "risk_refs_valid": true
+    },
+    "plan_csv": "p12_toolchain_plan.csv",
+    "summary": {
+      "by_status": {
+        "PLANNED_EXTERNAL_NOT_EXECUTED": 7
+      },
+      "execution_claim_count": 0,
+      "item_ids": [
+        "TC-01",
+        "TC-02",
+        "TC-03",
+        "TC-04",
+        "TC-05",
+        "TC-06",
+        "TC-07"
+      ],
+      "total": 7
+    }
+  }
+}
