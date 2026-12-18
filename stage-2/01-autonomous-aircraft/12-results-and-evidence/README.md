@@ -205,4 +205,28 @@ make PYTHON=.venv/bin/python p10-evidence
 
 P10 limitations: reference engineering safety/security assessment only; FMEA RPNs and FTA probabilities are illustrative allocations, not field reliability data; 21/22 safety requirements have reference evidence and SAF-015 is procedure-only (Iron Bird/EMC NOT_EXECUTED); SAF-022 is not explicitly tagged by P9 cards; residual HIGH FMEA modes FM-12/FM-17 and residual HIGH/CRITICAL threats TH-03/TH-08/TH-09/TH-10/TH-13 are escalated external actions; target crypto/TEE, key management/HSM, secure boot/update, signed supply chain, independent penetration testing, target/qualified coverage, target RTOS/IMA timing, hardware watchdog, full P3–P7-to-C SIL, 13 HIL/Iron Bird/flight cards (NOT_EXECUTED), and regulatory/airspace/spectrum approvals remain open (`RISK-026`/`RISK-027`/`RISK-024`/`RISK-025`); P10 adds no second cargo-release path and no weapon/effector/targeting/engagement interface. **No certification, airworthiness, operational release, hardware, HIL/Iron Bird, or flight-test claim is made.**
 
+## P11 evidence (executed 2026-12-18)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p11_results.md](p11/p11_results.md) | P11 report: scope/safety boundary, traceability audit, reference SBOM, host secure-update verification, P3–P7-to-P8 C SIL bridge feasibility, boundary audit, provenance and limitations | Executed (host/reference assurance hardening; Python 3.12.3, GCC 13.3.0, GNU Make 4.3; disposition `ASSURANCE_HARDENING_REFERENCE_COMPLETE_WITH_EXTERNAL_GAPS`) |
+| [p11_summary.json](p11/p11_summary.json) / [p11_provenance.json](p11/p11_provenance.json) | Machine-readable checks/counts, source/input SHA-256, phase source digests, tool versions, evidence list | Executed; `all_passed=true`; P11 source/input digest recorded |
+| [p11_requirement_traceability.csv](p11/p11_requirement_traceability.csv) / [p11_traceability_summary.json](p11/p11_traceability_summary.json) | End-to-end SYS/SWR/SAF traceability rows, coverage counts, parent-column/matrix audit, gaps/issues | Executed; 96/96 requirements covered (43 SYS, 31 SWR, 22 SAF), 100%; direct P9 card coverage SYS 31/43, SWR 18/31, SAF 22/22; 12 SYS closed via SWR and 13 SWR via registered test/evidence links; 0 gaps, 0 issues, 0 doc/matrix mismatches; 31/31 SWR implementation links |
+| [p11_sbom.json](p11/p11_sbom.json) | Deterministic CycloneDX 1.5-compatible subset SBOM for P3–P11 first-party packages/sources and declared third-party dependencies | Executed; 13 components (9 first-party including P8 C11 library, 4 third-party: matplotlib, numpy, pymavlink, scipy); deterministic rebuild; reference tooling only, no vulnerability claim |
+| [p11_update_envelope.json](p11/p11_update_envelope.json) / [p11_update_verification.json](p11/p11_update_verification.json) | Signed host reference update envelope (2 artifacts) and fail-closed verification result with negative cases | Executed; envelope accepted with all 7 checks true; 6/6 negative cases rejected (payload tamper, re-signed artifact hash tamper, rollback, revoked key, path traversal build guard, duplicate path guard); public RFC 8032 test-vector key only, not production crypto/HSM/secure boot |
+| [p11_sil_bridge_results.csv](p11/p11_sil_bridge_results.csv) / [p11_sil_bridge_summary.json](p11/p11_sil_bridge_summary.json) | Per-frame C-vs-Python comparison and summary for P3 trim, sampled P6 scenarios, saturation sweep, and health/watchdog gate cases | Executed; `HOST_COMPONENT_SIL_FEASIBILITY_ONLY`; 7 scenarios / 137 frames, 137 matched, 0 mismatches, max abs error 0.0; 2 clamp events and gate-closed health frames exercised; host component feasibility only, not full P3–P7-to-C SIL/target/HIL |
+| [p11_boundary_audit.json](p11/p11_boundary_audit.json) | P11 AST identifier boundary scan plus consumed P10 boundary snapshot | Executed; PASS, 0 P11 findings, no second cargo-release path and no weapon/effector/targeting/engagement interface |
+| [p11_artifact_index.csv](p11/p11_artifact_index.csv) | P11 baseline input/source and core evidence SHA-256 index | Executed; 57 entries (11 baseline inputs, 38 baseline source files, 8 core P11 evidence files) |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+.venv/bin/pip install --no-deps -e ./13-assurance-hardening
+make PYTHON=.venv/bin/python p11-check
+.venv/bin/python -m pytest 13-assurance-hardening/tests -q
+make PYTHON=.venv/bin/python p11-evidence
+```
+
+P11 limitations: host/reference assurance-hardening baseline only; traceability closure uses 13 registered package-test/evidence links for SWRs without executed P9 cards and 12 SYS via-SWR links (direct P9 card coverage remains 31/43 SYS, 18/31 SWR, 22/22 SAF; 13 HIL/Iron Bird/flight cards remain NOT_EXECUTED); Ed25519/update verification is a pure-Python RFC 8032 reference model with a public test-vector key, not certified/side-channel-hardened crypto, HSM/TEE, secure boot, or production key management; SBOM is a stdlib CycloneDX 1.5-compatible subset, not a certified SBOM tool or vulnerability assessment; the C SIL bridge is host component feasibility only (P3 trim + sampled P6 commands into P8 `fcc_system_step`), not full P3–P7-to-C SIL, target RTOS/IMA execution, HIL, Iron Bird, or flight test; P11 adds no second cargo-release path and no weapon/effector/targeting/engagement interface. **No certification, airworthiness, operational release, hardware, HIL/Iron Bird, or flight-test claim is made.**
+
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).

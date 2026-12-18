@@ -1,18 +1,18 @@
 {
-  "generated_utc": "2026-12-18T05:31:52Z",
+  "generated_utc": "2026-12-18T06:36:11Z",
   "phase": "P10",
   "p10_package": "hybrid-vtol-p10",
   "p10_version": "0.1.0",
-  "source_digest_sha256": "0d91e3ec0d407e295a6f6f457f00627ec7593e003b3c9cad0788e41a7e8dedcc",
+  "source_digest_sha256": "0dadec3ce36f4cc7b9fa1b641440e07b3f8f1687540fdf39d257c3dde62671d4",
   "source_digest_scope": "P10 pyproject/README/src/tests/scripts plus P0-P9 baseline inputs listed below",
   "baseline_inputs": [
     {
       "path": "00-program-management/traceability/traceability_matrix.csv",
-      "sha256": "8c44c2756cb160b7cb8cf369aa3fdbf6a0b3343e80d8da649bce5c8b516b5d94"
+      "sha256": "734b3d85e5c07dda7d5d3c290b67f6f125368bddb949b39dee72dba6677e9906"
     },
     {
       "path": "00-program-management/risk-register/risk_register.md",
-      "sha256": "b76d806c58eef9826bb20b800936410b6b915c1aee0295e2ef5d79667afacb65"
+      "sha256": "ccf9c87528dd3a59a8eb39b8908e7a0dfb104f6d2272e1c366cf7146f1d22aa8"
     },
     {
       "path": "01-requirements/system-requirements/system_requirements.md",
@@ -20,11 +20,11 @@
     },
     {
       "path": "01-requirements/software-requirements/software_requirements.md",
-      "sha256": "24ef28aa415c3932c010e920e822d55f011fe0da0c92e22f3533dfd6de386076"
+      "sha256": "afaa3525d294aa35ce45a1478d9327ee84b39c8bd15753036ecbcba7323d3689"
     },
     {
       "path": "01-requirements/safety-requirements/safety_requirements.md",
-      "sha256": "04e29b1d6ac2c4ab08ead2573963ceca52d33cdf83251094ed4480258d48efd1"
+      "sha256": "518648dbe6e7b7608f841a0dadf5bec18df652ce169a818dca9af0974a986ae3"
     },
     {
       "path": "02-architecture/interfaces/ICD.md",
@@ -32,7 +32,7 @@
     },
     {
       "path": "02-architecture/standards/do178c/verification_evidence_matrix.csv",
-      "sha256": "d6359f82768665b24c66e278d69acb47481477d2c08ef1ca7caab0818684f960"
+      "sha256": "a7a7782ed1451f366e16b278020de90c30904772043b4ad1f1bb13cea3f464a3"
     },
     {
       "path": "08-embedded-software/config/fcc_config.ini",
@@ -73,7 +73,7 @@
     "09-verification-and-validation": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
     "10-safety-and-security": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
   },
-  "artifact_index_sha256": "b93f6e363c701da9f6e165ca6fe868de3ed80dde67d82c648a0d807225056335",
+  "artifact_index_sha256": "84ce45dd459a2cadf2f0b3ae3442f28dc37286f140cfbf247da84bdce50be17b",
   "tool_versions": {
     "python": "3.12.3",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",

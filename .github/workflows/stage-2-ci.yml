@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: Stage 2 P0-P10 checks / Python ${{ matrix.python-version }}
+    name: Stage 2 P0-P11 checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install verification tools and P3-P10 scientific stack
+      - name: Install verification tools and P3-P11 scientific stack
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest hypothesis mypy ruff numpy scipy matplotlib pymavlink
@@ -50,6 +50,7 @@ jobs:
           python -m pip install --no-deps -e ./07-mission-autonomy-and-failsafe
           python -m pip install --no-deps -e ./09-verification-and-validation
           python -m pip install --no-deps -e ./10-safety-and-security
+          python -m pip install --no-deps -e ./13-assurance-hardening
 
       - name: Lint
         run: make lint
@@ -63,7 +64,7 @@ jobs:
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P10 tests (including P8 C build and P8/P9/P10 pytest checks)
+      - name: P0-P11 tests (including P8 C build and P8/P9/P10/P11 pytest checks)
         run: make test
 
   p3-evidence:
@@ -413,3 +414,51 @@ jobs:
           test -s 12-results-and-evidence/p10/p10_fta_cut_sets.png
           test -s 12-results-and-evidence/p10/p10_security_risk_heatmap.png
           test -s 12-results-and-evidence/p10/p10_readiness_summary.png
+
+  p11-evidence:
+    name: P11 assurance-hardening evidence regeneration / Python 3.12 + GCC
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stage-2/01-autonomous-aircraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Show GCC/Make toolchain for P11 P8 SIL bridge
+        run: |
+          gcc --version
+          make --version
+
+      - name: Install P11 evidence stack and P3-P6/P11 packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy matplotlib
+          python -m pip install --no-deps -e ./03-flight-dynamics-and-aerodynamics
+          python -m pip install --no-deps -e ./04-environment-and-sensors
+          python -m pip install --no-deps -e ./05-estimation-and-sensor-fusion
+          python -m pip install --no-deps -e ./06-guidance-navigation-control
+          python -m pip install --no-deps -e ./13-assurance-hardening
+
+      - name: Regenerate P11 assurance-hardening evidence
+        run: make p11-evidence
+
+      - name: Verify P11 evidence outputs exist
+        run: |
+          test -s 12-results-and-evidence/p11/p11_results.md
+          test -s 12-results-and-evidence/p11/p11_summary.json
+          test -s 12-results-and-evidence/p11/p11_requirement_traceability.csv
+          test -s 12-results-and-evidence/p11/p11_traceability_summary.json
+          test -s 12-results-and-evidence/p11/p11_sbom.json
+          test -s 12-results-and-evidence/p11/p11_update_envelope.json
+          test -s 12-results-and-evidence/p11/p11_update_verification.json
+          test -s 12-results-and-evidence/p11/p11_sil_bridge_results.csv
+          test -s 12-results-and-evidence/p11/p11_sil_bridge_summary.json
+          test -s 12-results-and-evidence/p11/p11_boundary_audit.json
+          test -s 12-results-and-evidence/p11/p11_artifact_index.csv
+          test -s 12-results-and-evidence/p11/p11_provenance.json

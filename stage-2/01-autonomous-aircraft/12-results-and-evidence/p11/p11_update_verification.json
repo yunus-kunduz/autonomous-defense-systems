@@ -1,0 +1,69 @@
+{
+  "candidate_version": 2,
+  "checks": {
+    "anti_rollback": true,
+    "artifact_list": true,
+    "artifacts": true,
+    "format": true,
+    "payload_digest": true,
+    "signature": true,
+    "trusted_key": true
+  },
+  "envelope_path": "p11_update_envelope.json",
+  "errors": [],
+  "installed_version": 1,
+  "negative_cases": [
+    {
+      "errors": [
+        "payload_sha256 does not match canonical payload",
+        "Ed25519 signature verification failed"
+      ],
+      "expected": "payload digest and signature checks fail",
+      "name": "tampered_payload_without_resign",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "artifact sha256 mismatch: 08-embedded-software/config/fcc_config.ini"
+      ],
+      "expected": "artifact SHA-256 check fails despite valid re-signature",
+      "name": "re_signed_artifact_hash_tamper",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "rollback rejected: candidate version 2 must be greater than installed version 2"
+      ],
+      "expected": "anti_rollback check fails when installed version is 2",
+      "name": "rollback_equal_or_lower_version",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "revoked signing key_id: p11-reference-test-key"
+      ],
+      "expected": "trusted_key check fails for revoked key_id",
+      "name": "revoked_key",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "unsafe artifact path: ../README.md"
+      ],
+      "expected": "build guard rejects ../README.md",
+      "name": "path_traversal_build_guard",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "duplicate artifact path: 08-embedded-software/config/fcc_config.ini"
+      ],
+      "expected": "build guard rejects duplicate artifact path",
+      "name": "duplicate_artifact_path_guard",
+      "rejected": true
+    }
+  ],
+  "reference_key_note": "RFC 8032 test-vector seed/public key used as a public reference-only demo key; not a production signing key.",
+  "trusted_public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+  "valid": true
+}

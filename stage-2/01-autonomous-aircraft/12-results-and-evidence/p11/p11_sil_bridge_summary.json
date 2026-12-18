@@ -1,0 +1,158 @@
+{
+  "checks": {
+    "all_frames_match": true,
+    "all_passed": true,
+    "both_trim_modes_present": true,
+    "build_ok": true,
+    "clamp_path_exercised": true,
+    "health_gate_exercised": true,
+    "p6_scenarios_present": true,
+    "scenario_count": 7
+  },
+  "config_limits": {
+    "aileron_limit_rad": 0.5,
+    "elevator_limit_rad": 0.44999998807907104,
+    "rudder_limit_rad": 0.5,
+    "tilt_max_rad": 1.570796012878418,
+    "tilt_min_rad": 0.0,
+    "watchdog_max_missed_frames": 2,
+    "watchdog_timeout_ms": 150
+  },
+  "decision": "HOST_COMPONENT_SIL_FEASIBILITY_ONLY",
+  "frame_count": 137,
+  "group_frame_counts": {
+    "P3_trim": 6,
+    "P6_scenario": 123,
+    "clamp": 4,
+    "health_gate": 4
+  },
+  "limitations": "Host component SIL feasibility only (P3 trim command extraction, sampled P6 closed-loop commands, P8 C gate/clamp library). Not full P3-P7-to-C SIL, not target RTOS/IMA execution, not HIL/Iron Bird/flight test, and not DO-178C qualified. No cargo-release or weapon/effector interface is bridged.",
+  "matched_frame_count": 137,
+  "max_abs_output_error": 0.0,
+  "mismatch_count": 0,
+  "scenario_count": 7,
+  "scenarios": [
+    {
+      "clamp_events": 0,
+      "description": "P3 hover trim: vtol thrust fraction from hover_trim, zero forward thrust, neutral surfaces and zero tilt.",
+      "frame_count": 3,
+      "gate_closed_frames": 0,
+      "group": "P3_trim",
+      "health_states": [
+        0
+      ],
+      "matched_frames": 3,
+      "max_abs_error": 0.0,
+      "mismatch_count": 0,
+      "name": "p3_hover_trim",
+      "statuses": [
+        0
+      ]
+    },
+    {
+      "clamp_events": 0,
+      "description": "P3 wing trim: forward thrust fraction and elevator trim from wing_trim, zero VTOL thrust, full tilt.",
+      "frame_count": 3,
+      "gate_closed_frames": 0,
+      "group": "P3_trim",
+      "health_states": [
+        0
+      ],
+      "matched_frames": 3,
+      "max_abs_error": 0.0,
+      "mismatch_count": 0,
+      "name": "p3_wing_trim",
+      "statuses": [
+        0
+      ]
+    },
+    {
+      "clamp_events": 0,
+      "description": "P6 closed-loop scenario transition_nominal: 41 command frames sampled from 3751 simulation steps.",
+      "frame_count": 41,
+      "gate_closed_frames": 0,
+      "group": "P6_scenario",
+      "health_states": [
+        0
+      ],
+      "matched_frames": 41,
+      "max_abs_error": 0.0,
+      "mismatch_count": 0,
+      "name": "p6_transition_nominal",
+      "statuses": [
+        0
+      ]
+    },
+    {
+      "clamp_events": 0,
+      "description": "P6 closed-loop scenario landing_nominal: 41 command frames sampled from 2355 simulation steps.",
+      "frame_count": 41,
+      "gate_closed_frames": 0,
+      "group": "P6_scenario",
+      "health_states": [
+        0
+      ],
+      "matched_frames": 41,
+      "max_abs_error": 0.0,
+      "mismatch_count": 0,
+      "name": "p6_landing_nominal",
+      "statuses": [
+        0
+      ]
+    },
+    {
+      "clamp_events": 0,
+      "description": "P6 closed-loop scenario envelope_limits: 41 command frames sampled from 3001 simulation steps.",
+      "frame_count": 41,
+      "gate_closed_frames": 0,
+      "group": "P6_scenario",
+      "health_states": [
+        0
+      ],
+      "matched_frames": 41,
+      "max_abs_error": 0.0,
+      "mismatch_count": 0,
+      "name": "p6_envelope_limits",
+      "statuses": [
+        0
+      ]
+    },
+    {
+      "clamp_events": 2,
+      "description": "In-range and over-limit commands for all six actuator channels; exercises P8 clamp flags and safe-boundary output.",
+      "frame_count": 4,
+      "gate_closed_frames": 0,
+      "group": "clamp",
+      "health_states": [
+        0
+      ],
+      "matched_frames": 4,
+      "max_abs_error": 0.0,
+      "mismatch_count": 0,
+      "name": "saturation_sweep",
+      "statuses": [
+        0
+      ]
+    },
+    {
+      "clamp_events": 0,
+      "description": "Nominal, degraded sensor (accepted), critical navigation (latched safe), and post-latch nominal attempt (rejected).",
+      "frame_count": 4,
+      "gate_closed_frames": 2,
+      "group": "health_gate",
+      "health_states": [
+        0,
+        1,
+        2
+      ],
+      "matched_frames": 4,
+      "max_abs_error": 0.0,
+      "mismatch_count": 0,
+      "name": "health_degraded_gate",
+      "statuses": [
+        -8,
+        0
+      ]
+    }
+  ]
+}

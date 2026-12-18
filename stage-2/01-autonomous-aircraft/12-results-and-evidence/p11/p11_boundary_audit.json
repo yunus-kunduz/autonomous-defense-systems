@@ -1,0 +1,20 @@
+{
+  "p10_boundary_snapshot": {
+    "passed": true,
+    "present": true,
+    "product_files_scanned": 71,
+    "product_finding_count": 0,
+    "second_release_path_added": false,
+    "weapon_effector_targeting_interface_added": false
+  },
+  "p11_package_scan": {
+    "files_scanned": 11,
+    "finding_count": 0,
+    "findings": [],
+    "identifiers_scanned": 6087,
+    "passed": true
+  },
+  "passed": true,
+  "second_release_path_added": false,
+  "weapon_effector_targeting_interface_added": false
+}

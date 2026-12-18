@@ -1,0 +1,420 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p3@0.1.0",
+      "description": "P3 reference 6-DOF hybrid VTOL model and civil relief cargo-release analysis",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114"
+        }
+      ],
+      "name": "hybrid-vtol-p3",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P3"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "03-flight-dynamics-and-aerodynamics"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "22"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p3@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p4@0.1.0",
+      "description": "P4 sensor, fault-injection, health-monitoring, and friendly-zone cue reference models",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9"
+        }
+      ],
+      "name": "hybrid-vtol-p4",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P4"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "04-environment-and-sensors"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "18"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p4@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p5@0.1.0",
+      "description": "P5 estimation, EKF/UKF/particle-filter fusion, IMA schedule prototype, and MAVLink/ROS 2 status adapters",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72"
+        }
+      ],
+      "name": "hybrid-vtol-p5",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P5"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "05-estimation-and-sensor-fusion"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "17"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p5@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p6@0.1.0",
+      "description": "P6 guidance, flight management, envelope protection, hybrid transition, and precision landing baseline",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf"
+        }
+      ],
+      "name": "hybrid-vtol-p6",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P6"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "06-guidance-navigation-control"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "22"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p6@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p7@0.1.0",
+      "description": "P7 mission autonomy, authority/HITL/HOTL, failsafe arbitration, operator HMI, and civil multi-platform sharing baseline",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce"
+        }
+      ],
+      "name": "hybrid-vtol-p7",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P7"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "07-mission-autonomy-and-failsafe"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "21"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p7@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/fcc-embedded@0.1.0",
+      "description": "P8 C11 static flight-software baseline library (no Python package metadata; hash covers C sources/headers)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac"
+        }
+      ],
+      "name": "fcc-embedded",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P8"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "08-embedded-software"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "26"
+        }
+      ],
+      "purl": "pkg:pypi/fcc-embedded@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p9@0.1.0",
+      "description": "P9 MIL/SIL verification harness, Monte Carlo campaigns, test cards, and evidence provenance",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f"
+        }
+      ],
+      "name": "hybrid-vtol-p9",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P9"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "09-verification-and-validation"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "12"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p9@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p10@0.1.0",
+      "description": "P10 safety/security assessment, FMEA/FTA, threat model, regulatory readiness, and release baseline",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
+        }
+      ],
+      "name": "hybrid-vtol-p10",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P10"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "10-safety-and-security"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "13"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p10@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hybrid-vtol-p11@0.1.0",
+      "description": "P11 product-assurance hardening: traceability audit, SBOM, host secure-update verification, and P3-P7 to C SIL bridge feasibility",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "65e47903f2b756c9b23509b738d2389816c077f9ff2f4ccf8e927f340cd8b526"
+        }
+      ],
+      "name": "hybrid-vtol-p11",
+      "properties": [
+        {
+          "name": "hybrid-vtol:phase",
+          "value": "P11"
+        },
+        {
+          "name": "hybrid-vtol:directory",
+          "value": "13-assurance-hardening"
+        },
+        {
+          "name": "hybrid-vtol:source-files",
+          "value": "15"
+        }
+      ],
+      "purl": "pkg:pypi/hybrid-vtol-p11@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/matplotlib",
+      "name": "matplotlib",
+      "properties": [
+        {
+          "name": "hybrid-vtol:version-constraint",
+          "value": ">=3.9,<4"
+        },
+        {
+          "name": "hybrid-vtol:declared-by",
+          "value": "hybrid-vtol-p10, hybrid-vtol-p3, hybrid-vtol-p4, hybrid-vtol-p5, hybrid-vtol-p6, hybrid-vtol-p7, hybrid-vtol-p9"
+        }
+      ],
+      "purl": "pkg:pypi/matplotlib",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg:pypi/numpy",
+      "name": "numpy",
+      "properties": [
+        {
+          "name": "hybrid-vtol:version-constraint",
+          "value": ">=2.0,<3"
+        },
+        {
+          "name": "hybrid-vtol:declared-by",
+          "value": "hybrid-vtol-p3, hybrid-vtol-p4, hybrid-vtol-p5, hybrid-vtol-p6, hybrid-vtol-p9"
+        }
+      ],
+      "purl": "pkg:pypi/numpy",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg:pypi/pymavlink",
+      "name": "pymavlink",
+      "properties": [
+        {
+          "name": "hybrid-vtol:version-constraint",
+          "value": ">=2.4,<3"
+        },
+        {
+          "name": "hybrid-vtol:declared-by",
+          "value": "hybrid-vtol-p5"
+        }
+      ],
+      "purl": "pkg:pypi/pymavlink",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg:pypi/scipy",
+      "name": "scipy",
+      "properties": [
+        {
+          "name": "hybrid-vtol:version-constraint",
+          "value": ">=1.14,<2"
+        },
+        {
+          "name": "hybrid-vtol:declared-by",
+          "value": "hybrid-vtol-p3"
+        }
+      ],
+      "purl": "pkg:pypi/scipy",
+      "type": "library"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "pkg:pypi/fcc-embedded@0.1.0",
+        "pkg:pypi/hybrid-vtol-p10@0.1.0",
+        "pkg:pypi/hybrid-vtol-p11@0.1.0",
+        "pkg:pypi/hybrid-vtol-p3@0.1.0",
+        "pkg:pypi/hybrid-vtol-p4@0.1.0",
+        "pkg:pypi/hybrid-vtol-p5@0.1.0",
+        "pkg:pypi/hybrid-vtol-p6@0.1.0",
+        "pkg:pypi/hybrid-vtol-p7@0.1.0",
+        "pkg:pypi/hybrid-vtol-p9@0.1.0",
+        "pkg:pypi/matplotlib",
+        "pkg:pypi/numpy",
+        "pkg:pypi/pymavlink",
+        "pkg:pypi/scipy"
+      ],
+      "ref": "pkg:generic/hybrid-vtol-aircraft@0.1.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:pypi/matplotlib",
+        "pkg:pypi/numpy",
+        "pkg:pypi/scipy"
+      ],
+      "ref": "pkg:pypi/hybrid-vtol-p3@0.1.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:pypi/matplotlib",
+        "pkg:pypi/numpy"
+      ],
+      "ref": "pkg:pypi/hybrid-vtol-p4@0.1.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:pypi/matplotlib",
+        "pkg:pypi/numpy",
+        "pkg:pypi/pymavlink"
+      ],
+      "ref": "pkg:pypi/hybrid-vtol-p5@0.1.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:pypi/matplotlib",
+        "pkg:pypi/numpy"
+      ],
+      "ref": "pkg:pypi/hybrid-vtol-p6@0.1.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:pypi/matplotlib"
+      ],
+      "ref": "pkg:pypi/hybrid-vtol-p7@0.1.0"
+    },
+    {
+      "dependsOn": [],
+      "ref": "pkg:pypi/fcc-embedded@0.1.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:pypi/matplotlib",
+        "pkg:pypi/numpy"
+      ],
+      "ref": "pkg:pypi/hybrid-vtol-p9@0.1.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:pypi/matplotlib"
+      ],
+      "ref": "pkg:pypi/hybrid-vtol-p10@0.1.0"
+    },
+    {
+      "dependsOn": [],
+      "ref": "pkg:pypi/hybrid-vtol-p11@0.1.0"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pkg:generic/hybrid-vtol-aircraft@0.1.0",
+      "name": "hybrid-vtol-aircraft",
+      "purl": "pkg:generic/hybrid-vtol-aircraft@0.1.0",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    "profile": "reference CycloneDX 1.5 subset generated by P11 stdlib tooling; not produced by a certified/compliant SBOM tool and not a vulnerability assessment",
+    "tools": {
+      "components": [
+        {
+          "name": "p11_assurance_hardening_sbom_generator",
+          "type": "application",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "serialNumber": "urn:uuid:6ea169f1-1dc9-5e93-8998-b0a06fb8e819",
+  "specVersion": "1.5",
+  "version": 1
+}
