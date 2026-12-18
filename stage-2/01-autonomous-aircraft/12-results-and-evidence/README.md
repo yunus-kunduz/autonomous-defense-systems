@@ -183,6 +183,26 @@ make PYTHON=.venv/bin/python p9-evidence
 
 P9 limitations: host/reference MIL and host component SIL only; no full P3–P7-to-C closed-loop SIL, target RTOS/IMA execution, HIL, Iron Bird, flight test, certification, or release authorization; 2000-trial Monte Carlo is reduced-order kinematic screening with P6 managers (bounded weather/fault categories), **not P3 6-DOF Monte Carlo** and not an operational reliability claim; 100% screening pass rate does not imply airworthiness; HIL/Iron Bird/flight cards are procedures only (`RISK-025`); P9 adds no second cargo-release path and no weapon/effector/targeting/engagement interface (AST boundary scan 0 findings); the single FCC-local ADR-0002 cargo-release gate remains in P3.
 
-**P10 has no numerical results yet.**
+## P10 evidence (executed 2026-12-18)
+
+| Artefact | Content | Status |
+| :--- | :--- | :--- |
+| [p10_results.md](p10/p10_results.md) | P10 report: safety-requirement validation, 22-mode FMEA, two exact FTA trees with cut sets/Birnbaum importance, 15-threat STRIDE model, 13 regulatory items, ICD/test-card baseline, boundary audit, release checklist, worked calculations, limitations | Executed (host/reference engineering assessment; Python 3.12.3, Matplotlib 3.11.2; release disposition `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`) |
+| [p10_summary.json](p10/p10_summary.json) / [p10_provenance.json](p10/p10_provenance.json) | Machine-readable checks/counts, source/input SHA-256, phase source digests, tool versions, evidence list | Executed; `all_passed=true`; P10 source/input digest recorded |
+| [p10_safety_case.md](p10/p10_safety_case.md) / [p10_release_checklist.md](p10/p10_release_checklist.md) / [p10_release_notes.md](p10/p10_release_notes.md) | GSN-style safety case with 7 goals, 16-item release checklist, and reference release notes | Executed; checklist PASS 4 / PASS_WITH_LIMITATION 8 / EXTERNAL_ACTION_REQUIRED 4; operational release authorized `false`; certification/airworthiness claimed `false` |
+| [p10_safety_requirements.csv](p10/p10_safety_requirements.csv), [p10_fmea.csv](p10/p10_fmea.csv), [p10_fta_cut_sets.csv](p10/p10_fta_cut_sets.csv), [p10_fta_importance.csv](p10/p10_fta_importance.csv), [p10_threat_model.csv](p10/p10_threat_model.csv), [p10_regulatory_readiness.csv](p10/p10_regulatory_readiness.csv), [p10_release_checklist.csv](p10/p10_release_checklist.csv) | Detailed P10 assessment tables | Executed; 22 SAF (21 reference-evidenced, 1 procedure-only SAF-015, P9 card gap SAF-022); FMEA 22 modes (RPN 3546 -> 1580, 55.44% reduction; residual HIGH FM-12/FM-17); FTA `TOP-LOC` 9.799631e-05/h and `TOP-UNINTENDED-RELEASE` 6.800420e-11/h (min order 2); STRIDE 15 threats (score 231 -> 137, 40.69% reduction; residual HIGH/CRITICAL TH-03/TH-08/TH-09/TH-10/TH-13); regulatory 5 project-ready/8 external |
+| [p10_artifact_index.csv](p10/p10_artifact_index.csv), [p10_boundary_audit.json](p10/p10_boundary_audit.json), [p10_release_manifest.json](p10/p10_release_manifest.json) | 109-artefact SHA-256 index, combined P2/P8/P9/P10 boundary audit, release manifest | Executed; boundary audit PASS (product scan 71 files/48,537 identifiers, P10 package 8 files/3,110 identifiers, 0 findings); no second cargo-release path and no excluded interface |
+| [p10_fmea_rpn.png](p10/p10_fmea_rpn.png), [p10_fta_cut_sets.png](p10/p10_fta_cut_sets.png), [p10_security_risk_heatmap.png](p10/p10_security_risk_heatmap.png), [p10_readiness_summary.png](p10/p10_readiness_summary.png) | FMEA initial/residual RPN, FTA cut-set contributions, STRIDE risk heatmap, readiness/checklist summary | Executed plots |
+
+Reproduction commands from `stage-2/01-autonomous-aircraft/`:
+
+```bash
+.venv/bin/pip install --no-deps -e ./10-safety-and-security
+make PYTHON=.venv/bin/python p10-check
+.venv/bin/python -m pytest 10-safety-and-security/tests -q
+make PYTHON=.venv/bin/python p10-evidence
+```
+
+P10 limitations: reference engineering safety/security assessment only; FMEA RPNs and FTA probabilities are illustrative allocations, not field reliability data; 21/22 safety requirements have reference evidence and SAF-015 is procedure-only (Iron Bird/EMC NOT_EXECUTED); SAF-022 is not explicitly tagged by P9 cards; residual HIGH FMEA modes FM-12/FM-17 and residual HIGH/CRITICAL threats TH-03/TH-08/TH-09/TH-10/TH-13 are escalated external actions; target crypto/TEE, key management/HSM, secure boot/update, signed supply chain, independent penetration testing, target/qualified coverage, target RTOS/IMA timing, hardware watchdog, full P3–P7-to-C SIL, 13 HIL/Iron Bird/flight cards (NOT_EXECUTED), and regulatory/airspace/spectrum approvals remain open (`RISK-026`/`RISK-027`/`RISK-024`/`RISK-025`); P10 adds no second cargo-release path and no weapon/effector/targeting/engagement interface. **No certification, airworthiness, operational release, hardware, HIL/Iron Bird, or flight-test claim is made.**
 
 For the historical P0–P2 document baseline see [p0-p2-baseline-evidence.md](p0-p2-baseline-evidence.md).

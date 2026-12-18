@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "architecture_validator_passed": true,
+  "icd_has_if_cargo": true,
+  "icd_has_excluded_interface_statement": true,
+  "product_python_scan": {
+    "files_scanned": 71,
+    "identifiers_scanned": 48537,
+    "files_per_phase": {
+      "03-flight-dynamics-and-aerodynamics": 9,
+      "04-environment-and-sensors": 9,
+      "05-estimation-and-sensor-fusion": 9,
+      "06-guidance-navigation-control": 13,
+      "07-mission-autonomy-and-failsafe": 12,
+      "08-embedded-software": 2,
+      "09-verification-and-validation": 8,
+      "10-safety-and-security": 9
+    },
+    "findings": [],
+    "finding_count": 0,
+    "passed": true
+  },
+  "p10_package_scan": {
+    "files_scanned": 8,
+    "identifiers_scanned": 3110,
+    "findings": [],
+    "finding_count": 0,
+    "passed": true
+  },
+  "p8_boundary_snapshot": {
+    "present": true,
+    "forbidden_token_hits": [],
+    "second_release_path_added": false,
+    "weapon_effector_targeting_interface_added": false,
+    "actuator_frame_has_cargo_release_field": false,
+    "clean": true
+  },
+  "p9_boundary_snapshot": {
+    "passed": true,
+    "files_scanned": 7,
+    "identifiers_scanned": 2228,
+    "finding_count": 0,
+    "clean": true
+  },
+  "second_release_path_added": false,
+  "weapon_effector_targeting_interface_added": false
+}

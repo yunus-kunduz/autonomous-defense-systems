@@ -25,7 +25,7 @@
 | C2 (mission-critical) | Affects mission safety/decisions but constrained by C1 safety gate; explicit degradation required | `UoP-FMS`/`UoP-FLIGHT-MGR`, `UoP-LAND` decision support, `UoP-AUTONOMY`, `UoP-AVOID`, `UoP-SIT-AWARE`, `UoP-DLINK` |
 | C3 (support) | Operator convenience, planning, payload monitoring, evidence; failure must not compromise C1 | `UoP-PAYLOAD`, `UoP-LOG`, GCS planning views, tooling |
 
-Final assurance levels (for example DAL/IDAL assignments) will be set by the P10 safety case and agreed with the industry partner; they are not claimed here.
+Final assurance levels (for example DAL/IDAL assignments) are not set by the P10 reference safety case; they remain external actions to be agreed with an industry partner and authority. They are not claimed here.
 
 ## 3. UoP port and partition map
 
@@ -66,7 +66,7 @@ not a partitioning proof or WCET claim.
 
 | Service | Responsibilities | Verification note |
 | :--- | :--- | :--- |
-| ARINC 653-style static scheduler profile | Fixed 100 ms major frame, partition windows, per-partition budget/deadline monitoring | P5 Python timing simulator and P8 host C11 port (nominal 300 dispatches, 0 misses; injected `P_NAV` overrun yields 50 misses/10 budget violations/1.0 ms max overrun); P9 host SIL replay passes those checks; certified RTOS target remains P10 |
+| ARINC 653-style static scheduler profile | Fixed 100 ms major frame, partition windows, per-partition budget/deadline monitoring | P5 Python timing simulator and P8 host C11 port (nominal 300 dispatches, 0 misses; injected `P_NAV` overrun yields 50 misses/10 budget violations/1.0 ms max overrun); P9 host SIL replay passes those checks; P10 records target RTOS/IMA/timing as an external action (REL-12/RISK-024) |
 | Watchdog/HSS interface | Heartbeat/deadline checks, output gate control, termination latch, authorised on-ground reset | P8 host fault-injection scenarios/tests (scheduler/timeout/heartbeat/health/config/HAL latches); P9 host SIL replay passes reset/auth checks; HIL and independent gate proof pending |
 | Sensor/actuator I/O drivers | HAL abstraction, range/CRC/timestamp checks, safe defaults; dedicated cargo release output with physical safe/arm feedback | P8 simulated HAL clamp/non-finite rejection/HAL-fault tests with **no cargo-release field**; driver loopback/HIL pending; cargo release remains the separate P3/P2 ADR-0002 gate |
 | Cargo release safety gate | HITL approval/two-step check, release envelope/occupancy/lock/health interlocks, fail-closed output, latch/reset | P3 release-gate scenario tests; P9 Iron Bird (`IB-04`) and flight (`FT-03`) procedures drafted and **NOT_EXECUTED**; no P9 release interface added |

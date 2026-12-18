@@ -2,6 +2,39 @@
 
 All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
 
+## [Unreleased] — P10 safety, security, regulatory-readiness, and release baseline — 2026-12-18
+
+### Added
+
+- P10 Python package `safety_security` (`10-safety-and-security`, distribution `hybrid-vtol-p10 0.1.0`, dependency `matplotlib>=3.9,<4`): FMEA/FTA, safety-requirement/goal validation, STRIDE threat model, regulatory-readiness checklist, ICD/test-card baseline, release checklist/manifest, artifact SHA-256 index/provenance, product-boundary audit, and evidence generator.
+- **Safety requirements validation** (`requirements.py`): **22/22** P1 safety requirements traced (traceability coverage 100%), **7/7** safety goals supported (union covers all 22), 13 evidence paths checked, **21/22 (95.45%)** reference-evidenced, **1** procedure-only (`SAF-015` Iron Bird/EMC NOT_EXECUTED), P9 explicit card coverage **21/22** with recorded gap `SAF-022`; all 22 carry external validation notes.
+- **FMEA** (`hazards.py`): **22** failure modes traced to `SAF-001`..`SAF-022`; initial total RPN **3546** (mean 161.18) -> residual **1580** (mean 71.82, **55.44%** reduction); initial bands LOW 0/MEDIUM 4/HIGH 15/CRITICAL 3, residual LOW 8/MEDIUM 12/HIGH 2/CRITICAL 0; residual HIGH `FM-12` (RPN 160) and `FM-17` (RPN 144) escalated as external validation.
+- **Fault-tree analysis** (`hazards.py`): exact Boolean truth-table solver with minimal cut sets and Birnbaum importance; `TOP-LOC` (14 basic events, 8 gates, **11** minimal cut sets: 8 order-1 + 3 order-2, exact probability **9.799631e-05/h**, 97.9963 per million hours) and `TOP-UNINTENDED-RELEASE` (8 basic events, 5 gates, **4** minimal cut sets, **minimum order 2**, exact probability **6.800420e-11/h**). Probabilities are illustrative per-hour engineering allocations, not field reliability data.
+- **STRIDE threat model** (`security.py`): **15** threats covering all six STRIDE categories; initial total score **231** (mean 15.40) -> residual **137** (mean 9.13, **40.69%** reduction); residual HIGH/CRITICAL **TH-03, TH-08, TH-09, TH-10, TH-13** escalated, **12/15** require external validation; TH-08 (secure boot/update) and TH-09 (key management/HSM/TEE) remain CRITICAL (score 20/15).
+- **Regulatory readiness and release checklist** (`regulatory.py`, `release.py`): **13** regulatory items (**5** project-ready inputs = 38.46%, **8** external actions: REG-06..REG-13); **16-item** release checklist (PASS **4**, PASS_WITH_LIMITATION **8**, EXTERNAL_ACTION_REQUIRED **4**); release disposition `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS` with operational release authorized `false`, certification claimed `false`, airworthiness claimed `false`.
+- **Release package** (`release.py`, `scripts/run_p10_analysis.py`): SHA-256 artifact index for **109** P0–P9 evidence/document/configuration artefacts, phase source digests for P3–P10, P10 source/input digest, release manifest, provenance, release checklist/CSV/JSON/Markdown reports, and four plots (`p10_fmea_rpn.png`, `p10_fta_cut_sets.png`, `p10_security_risk_heatmap.png`, `p10_readiness_summary.png`).
+- **Product-boundary audit** (`boundary.py`): P3–P10 Python production AST scan (**71 files / 48,537 identifiers**), strict P10 package AST scan (**8 files / 3,110 identifiers**), combined P2 architecture validator/P8 boundary snapshot/P9 boundary scan/ICD checks; **PASS** with zero forbidden findings, no second cargo-release path and no excluded interface.
+- P10 pytest suite (`tests/test_safety_security.py`, **16 tests**): safety/FMEA/FTA calculations and validation, fault-tree validation/edge cases, threat model, regulatory/release checklist fail-closed guards, ICD/test-card baseline, boundary scans, artifact index/source digests, and evidence/claim consistency.
+- Root Makefile targets `p10-check` and `p10-evidence`; `lint`, `typecheck`, `test`, and `check` include P10; Stage 2 CI baseline installs/checks P0–P10 and a new `p10-evidence` job regenerates the P10 evidence package.
+- DO-178C matrix updated: `DO178C-SAS-01` executed reference safety assessment, `DO178C-SEC-01` extended with P10 STRIDE assessment, new `DO178C-SAS-02` threat model and `DO178C-CFG-06` release manifest/provenance; `DO178C-COV-02` remains NOT EXECUTED as external action. New `RISK-026` (safety assessment/release assurance) and `RISK-027` (security assurance/supply chain) plus risk/roadmap/acceptance/README/standards/evidence index updates.
+
+### Changed
+
+- `10-safety-and-security/README.md` replaced placeholder with implemented P10 baseline, evidence links, reproduction commands, and explicit limitations.
+- `12-results-and-evidence/README.md` now indexes the P10 evidence package; Stage 2 and Project 01 README status updated to P0–P10 reference baseline complete with external gaps.
+
+### Verification
+
+- Executed locally with Python 3.12.3 / Matplotlib 3.11.2: `checks.all_passed=true` (9/9 checks), safety 22/22 traceability, FMEA 22 modes, FTA 2 trees, threats 15, regulatory 13, release checklist 16 (4/8/4), boundary audit PASS, artifact index 109 entries; **16 P10 pytest tests pass**; Ruff format/check and strict mypy pass.
+- Full P0–P10 pytest suite and local `make PYTHON=.venv/bin/python RUFF=.venv/bin/ruff MYPY=.venv/bin/mypy check` executed before commit (results recorded in final phase report).
+- Evidence outputs are under `12-results-and-evidence/p10/` (`p10_results.md`, `p10_summary.json`, `p10_safety_case.md`, `p10_release_checklist.md/csv`, `p10_release_notes.md`, CSV tables, `p10_artifact_index.csv`, `p10_boundary_audit.json`, `p10_release_manifest.json`, `p10_provenance.json`, four plots).
+- External limitations remain unexecuted: HIL/Iron Bird/flight cards (13 NOT_EXECUTED), target/qualified coverage/timing/watchdog, full P3–P7-to-C SIL, target crypto/TEE/secure boot/update/key management/supply-chain signing/penetration test, regulatory/airspace/spectrum approvals, partner aerodynamic/actuator/sensor/human-factors validation, and independent safety review/DAL-IDAL assignment (`RISK-026`, `RISK-027`, `RISK-024`, `RISK-025`, `RISK-021`). No certification, airworthiness, operational release, hardware, HIL/Iron Bird, or flight-test claim is made.
+
+### Safety
+
+- P10 consumes P3–P9 baselines read-only and adds no second cargo-release path and no weapon/effector/targeting/engagement interface; the single FCC-local ADR-0002 fail-closed cargo-release gate remains in P3.
+- All P10 findings requiring hardware, target, personnel, security implementation, or authority action are labelled EXTERNAL_ACTION_REQUIRED or escalated residual risk rather than accepted for flight.
+
 ## [Unreleased] — P9 integration, MIL/SIL verification, and reduced-order Monte Carlo baseline — 2026-12-17
 
 ### Added

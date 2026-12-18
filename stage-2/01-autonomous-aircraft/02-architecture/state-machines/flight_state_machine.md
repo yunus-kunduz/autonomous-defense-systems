@@ -137,7 +137,7 @@ When multiple triggers are active, the highest priority (lowest number) action i
 | 8 | Cargo release inhibit | Any release interlock invalid/unknown while in `CARGO_RELEASE`; release remains latched inhibited and no actuator command is issued | FCC gate / `UoP-CARGO` |
 | 9 | Nominal mission | No active trigger; normal guidance per `mission.phase` | Mission/GNC |
 
-The final priority ordering and thresholds are safety-case decisions finalized in P6/P7/P10 and verified by scenario tests. Unknown trigger sources are treated as critical until resolved. Every failsafe activation logs trigger source(s), selected action, backup site, and timestamps.
+The final priority ordering and thresholds are safety-case decisions baselined in P6/P7 and reviewed in the P10 reference safety case, verified by scenario tests. Unknown trigger sources are treated as critical until resolved. Every failsafe activation logs trigger source(s), selected action, backup site, and timestamps.
 
 ## 4. Civil relief cargo-release state machine
 
