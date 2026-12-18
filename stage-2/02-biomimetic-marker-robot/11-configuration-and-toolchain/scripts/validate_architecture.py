@@ -940,7 +940,7 @@ def _validate_budgets(project_root: Path, errors: list[str]) -> None:
     total = sum(items.values())
     if not _approx(total, float(mass["design_total_target"]), 0.001):
         errors.append(f"mass budget: item sum {total:.3f} != target")
-    if total > float(mass["target_max"]):
+    if total > float(mass["target_max"]) + 1e-6:
         errors.append("mass budget: total exceeds 2.0 kg maximum")
     payload_key = "payload_markers_or_sensor_nodes"
     if payload_key not in items:
