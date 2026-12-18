@@ -1,6 +1,36 @@
 # Changelog
 
-All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P10).
+All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P11).
+
+## [Unreleased] — P11 assurance hardening: traceability audit, reference SBOM/secure-update, and host SIL bridge feasibility — 2026-12-18
+
+### Added
+
+- P11 stdlib-only Python package `assurance_hardening` (`13-assurance-hardening`, distribution `hybrid-vtol-p11 0.1.0`, `requires-python >=3.10`, no runtime dependencies): end-to-end SYS/SWR/SAF traceability audit, deterministic CycloneDX 1.5-compatible reference SBOM, pure-Python RFC 8032 Ed25519 reference and fail-closed host update-envelope verifier, P3–P7-to-P8 C host component SIL bridge feasibility harness, and AST boundary audit.
+- **Traceability audit** (`traceability.py`, `links.py`): parses P1 SYS/SWR/SAF tables, P1 traceability matrix, P9 test cards and P10 safety-requirement rows; bidirectional parent-column/matrix consistency enforcement; **96/96** requirements covered (**43/43** SYS, **31/31** SWR, **22/22** SAF, 100%); direct P9 card coverage SYS **31/43**, SWR **18/31**, SAF **22/22**; 12 SYS closed via SWR and 13 SWR via registered package-test/evidence links; **31/31** SWR implementation links; 0 gaps, 0 issues, 0 doc/matrix mismatches. P1 SWR/SAF `Parent SYS` columns and `traceability_matrix.csv` were reconciled bidirectionally (`00-program-management/traceability/traceability_matrix.csv`, `01-requirements/software-requirements/software_requirements.md`, `01-requirements/safety-requirements/safety_requirements.md`) and `11-configuration-and-toolchain/scripts/validate_traceability.py` now enforces doc/matrix parent consistency with tests.
+- **Reference SBOM** (`sbom.py`): deterministic CycloneDX 1.5-compatible subset JSON, **13** components (**9** first-party P3–P11 packages/sources including P8 `fcc-embedded`, **4** declared third-party: `matplotlib`, `numpy`, `pymavlink`, `scipy`), SHA-256 source digests and deterministic rebuild; reference tooling only, no vulnerability assessment or certified-tool claim.
+- **Host secure-update reference** (`ed25519.py`, `secure_update.py`): RFC 8032 Ed25519 sign/verify with published test vectors; update envelope release v2 over installed v1 accepted with all **7** checks true (format, trusted key, signature, payload digest, anti-rollback, artifact list, artifact SHA-256); **6/6** negative cases rejected (payload tamper, re-signed artifact hash tamper, rollback, revoked key, path traversal build guard, duplicate path guard); public test-vector key only, not production crypto/HSM/TEE/secure boot/key management.
+- **Host component SIL bridge feasibility** (`sil_bridge.py`, `csrc/p11_sil_driver.c`): fixed-frame little-endian protocol (48-byte input `<II6fIIII`, magic `0x50313153`; 56-byte output `<IIii6fIIII`, magic `0x5031314F`) linking P8 `libfcc_embedded.a` with strict GCC flags; **7** scenarios / **137** frames (P3 hover/wing trim, 3 sampled P6 scenarios, saturation sweep, health/watchdog gate), **137/137** matched, **0** mismatches, max absolute error **0.0**; `HOST_COMPONENT_SIL_FEASIBILITY_ONLY`.
+- **Boundary audit** (`boundary.py`): P11 AST identifier boundary scan **PASS** (0 findings) plus consumed P10 boundary snapshot PASS; no second cargo-release path and no weapon/effector/targeting/engagement interface.
+- P11 evidence generator `scripts/run_p11_analysis.py` and 12 artefacts under `12-results-and-evidence/p11/`: `p11_results.md`, `p11_summary.json`, `p11_requirement_traceability.csv`, `p11_traceability_summary.json`, `p11_sbom.json`, `p11_update_envelope.json`, `p11_update_verification.json`, `p11_sil_bridge_results.csv`, `p11_sil_bridge_summary.json`, `p11_boundary_audit.json`, `p11_artifact_index.csv` (57 entries), `p11_provenance.json`. Disposition `ASSURANCE_HARDENING_REFERENCE_COMPLETE_WITH_EXTERNAL_GAPS`; `operational_release_authorized=false`, `certification_claimed=false`, `airworthiness_claimed=false`.
+- P11 pytest suite (`tests/test_assurance_hardening.py`, **13 tests**): RFC 8032 vectors, Ed25519 tamper/misuse, envelope tamper/rollback/revocation/malformed, build guards, SBOM determinism/structure, traceability counts/synthetic gap/doc-matrix/card/column mismatches, SIL bridge zero mismatch/clamp/health/non-finite, boundary scan PASS + synthetic violation, evidence consistency, stdlib-only imports/metadata.
+- Root Makefile targets `p11-check` and `p11-evidence`; `lint`, `typecheck`, `test`, and `check` include P11; Stage 2 CI baseline installs/checks P0–P11 and a new `p11-evidence` job (Python 3.12 + GCC, P3–P6/P11 packages) regenerates and verifies the 12 P11 evidence files.
+- DO-178C matrix adds `DO178C-SAS-03`, `DO178C-VER-18`, `DO178C-CFG-07`; roadmap, acceptance criteria, risk register (27 risks unchanged), READMEs, standards docs and evidence index updated.
+
+### Changed
+
+- `13-assurance-hardening/README.md` documented with implemented modules, reference results, commands and explicit limitations.
+- `11-configuration-and-toolchain` traceability validator and tests tightened to check SWR/SAF parent columns against the traceability matrix.
+- P10 evidence was regenerated last after P1/doc/traceability/P11 doc changes so hashed baseline inputs/provenance match.
+
+### Verification
+
+- Executed locally with Python 3.12.3, GCC 13.3.0, GNU Make 4.3: P11 validation/analysis `all_passed=true`; traceability 96/96 (0 gaps/issues/mismatches), SBOM 13 components, update envelope 7/7 checks and 6/6 negative cases rejected, host component SIL bridge 137/137 frames matched/0 mismatches, boundary audit PASS, 57-entry artifact index; **13 P11 pytest tests pass**; Ruff format/check and strict mypy pass; full P0–P11 pytest suite and `make check` pass; P10 16 tests and evidence remain consistent.
+- Limitations remain external/unexecuted: certified crypto/HSM/TEE/secure boot/production key management, certified SBOM/vulnerability tooling, full P3–P7-to-C closed-loop SIL, target RTOS/IMA execution/timing/memory/watchdog, 13 HIL/Iron Bird/flight cards, independent penetration test, hardware/partner data, regulatory approvals, and independent safety review/DAL-IDAL assignment (`RISK-024`, `RISK-025`, `RISK-026`, `RISK-027`, `RISK-021`). No certification, airworthiness, operational release, hardware, HIL/Iron Bird, or flight-test claim is made.
+
+### Safety
+
+- P11 consumes P3–P10 baselines read-only and adds no second cargo-release path and no weapon/effector/targeting/engagement interface; the single FCC-local ADR-0002 fail-closed cargo-release gate remains in P3. Traceability closure explicitly distinguishes direct P9 card coverage from 13 registered test/evidence links and 12 via-SWR SYS links; 13 HIL/Iron Bird/flight cards remain NOT_EXECUTED.
 
 ## [Unreleased] — P10 safety, security, regulatory-readiness, and release baseline — 2026-12-18
 

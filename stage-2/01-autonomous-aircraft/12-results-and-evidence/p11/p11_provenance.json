@@ -1,0 +1,334 @@
+{
+  "artifact_index_sha256": "cf272e1e7a6fc50fa9dd2220f06a9c9d1cda88a2b5da398ffeac3726a497a19d",
+  "baseline_inputs": [
+    {
+      "bytes": 6607,
+      "path": "00-program-management/traceability/traceability_matrix.csv",
+      "sha256": "734b3d85e5c07dda7d5d3c290b67f6f125368bddb949b39dee72dba6677e9906"
+    },
+    {
+      "bytes": 5912,
+      "path": "01-requirements/safety-requirements/safety_requirements.md",
+      "sha256": "518648dbe6e7b7608f841a0dadf5bec18df652ce169a818dca9af0974a986ae3"
+    },
+    {
+      "bytes": 8140,
+      "path": "01-requirements/software-requirements/software_requirements.md",
+      "sha256": "afaa3525d294aa35ce45a1478d9327ee84b39c8bd15753036ecbcba7323d3689"
+    },
+    {
+      "bytes": 10212,
+      "path": "01-requirements/system-requirements/system_requirements.md",
+      "sha256": "e269b9ab3212b9ba08d766cc0ef62feda82686537fbaefcd944e6784f319c37f"
+    },
+    {
+      "bytes": 30757,
+      "path": "02-architecture/interfaces/ICD.md",
+      "sha256": "38d36624d6fe7abc3e7cf2fd3aeea68cf9e7ed1eb0e7ad46c95182dfa77f0e13"
+    },
+    {
+      "bytes": 1459,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/__init__.py",
+      "sha256": "b3f8e599fa834ae4ce36babb70a5cd5e7cbde09d6ed9d46c3c05373f5d04280f"
+    },
+    {
+      "bytes": 4961,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/aero.py",
+      "sha256": "fd355efc0420131292ab998ae5a1eafd8dc5043f87c23a514374b8fada78fd0e"
+    },
+    {
+      "bytes": 4787,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/analysis.py",
+      "sha256": "7ef8dc60d3b1140bf9f20f978d5e1c9480ed20b690e5f201ec325f6ee27ba72a"
+    },
+    {
+      "bytes": 1147,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/environment.py",
+      "sha256": "cb6e531dd545045a1524113954e32fe793cf44f0959f5bae7056fcacc96d7cdd"
+    },
+    {
+      "bytes": 3714,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/model.py",
+      "sha256": "9a0e928ad329b10f363f40a10939fd7f919bd29932690f3400e0c1fae61d8fef"
+    },
+    {
+      "bytes": 2600,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/params.py",
+      "sha256": "5565d61a0eb9d2f7a5f4c5ab170f08aecf9b4f5e5b704eca6c0c58326efa36f6"
+    },
+    {
+      "bytes": 16596,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/release.py",
+      "sha256": "da3a2c2536e863535c10c2ab0fbc21e41b1ef67a7a13aeb90a3b81bf20a2bb81"
+    },
+    {
+      "bytes": 11349,
+      "path": "03-flight-dynamics-and-aerodynamics/src/hybrid_vtol/simulation.py",
+      "sha256": "b38c2c9e87bb504e64aa08ea33484b73b2cd10b64486bed6359b2e321af6f478"
+    },
+    {
+      "bytes": 2701,
+      "path": "06-guidance-navigation-control/src/gnc_fms/__init__.py",
+      "sha256": "9f7bf05ec6fd0b6beb6f7c4cf2da75f4bd27a5507a3f4c2e013a9bdbb453515a"
+    },
+    {
+      "bytes": 4614,
+      "path": "06-guidance-navigation-control/src/gnc_fms/adapters.py",
+      "sha256": "e330f0e50a107c4904b5cf1b876cf16063a9343321c45d40003794f1ae5265d0"
+    },
+    {
+      "bytes": 10470,
+      "path": "06-guidance-navigation-control/src/gnc_fms/control.py",
+      "sha256": "7d9894d128b69de930d5596293838a689fcd0e305277c6374f943b26b8fc2619"
+    },
+    {
+      "bytes": 5131,
+      "path": "06-guidance-navigation-control/src/gnc_fms/envelope.py",
+      "sha256": "37a110e328f56d913502f6ccd661cfc67ba0e01af09c2b4129fa4fb293ef3f80"
+    },
+    {
+      "bytes": 12770,
+      "path": "06-guidance-navigation-control/src/gnc_fms/fms.py",
+      "sha256": "d6995f27ae91241f68524f1c7e49971919d7e17105c46dfd16e0875836afe319"
+    },
+    {
+      "bytes": 13528,
+      "path": "06-guidance-navigation-control/src/gnc_fms/guidance.py",
+      "sha256": "ff4867187a305219ecb3b3106db49c7330f548680e30879913d2ce939decb051"
+    },
+    {
+      "bytes": 12624,
+      "path": "06-guidance-navigation-control/src/gnc_fms/landing.py",
+      "sha256": "9584cb7962abdb12ff531006d68029638f1867c10cb10980abe26de58bdb5b9b"
+    },
+    {
+      "bytes": 5745,
+      "path": "06-guidance-navigation-control/src/gnc_fms/models.py",
+      "sha256": "4712f7488595a00809c24a388529327707d5b9fd7a2130bdf452ad99c7441e1f"
+    },
+    {
+      "bytes": 23400,
+      "path": "06-guidance-navigation-control/src/gnc_fms/safety.py",
+      "sha256": "dd5e287a520d0e56a4a87abc6dca389c82949561e680fcbea2d1fafdbfcb1d97"
+    },
+    {
+      "bytes": 9998,
+      "path": "06-guidance-navigation-control/src/gnc_fms/scenarios.py",
+      "sha256": "a90b05c6c5c35f019887125348a5e98f96eb5c733ec6d32427e7acc298577807"
+    },
+    {
+      "bytes": 28561,
+      "path": "06-guidance-navigation-control/src/gnc_fms/simulation.py",
+      "sha256": "46350534e3cca47adbacf53dafedb5a99df4f88eb81c5183146419dcad5a6f46"
+    },
+    {
+      "bytes": 9482,
+      "path": "06-guidance-navigation-control/src/gnc_fms/transition.py",
+      "sha256": "b64d811a5278bd4321ec73d20e23ff116663c26a9712eeb0ae2a1ece5cbaf925"
+    },
+    {
+      "bytes": 559,
+      "path": "08-embedded-software/config/fcc_config.ini",
+      "sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c"
+    },
+    {
+      "bytes": 1217,
+      "path": "08-embedded-software/include/fcc/fcc_config.h",
+      "sha256": "9e6bf44645ce97db6410554b83db220d1d6b326b8fd897355c029c48359ed0ad"
+    },
+    {
+      "bytes": 762,
+      "path": "08-embedded-software/include/fcc/fcc_hal.h",
+      "sha256": "0d51c6626838d39dc41ee3043cb5504b155174591634f425acef2424511b2f63"
+    },
+    {
+      "bytes": 154,
+      "path": "08-embedded-software/include/fcc/fcc_health.h",
+      "sha256": "0e4d1ae987dc0f644f9496f3cf1e4c17a13a07122d613c3467ac4fd27712a6d8"
+    },
+    {
+      "bytes": 1169,
+      "path": "08-embedded-software/include/fcc/fcc_log.h",
+      "sha256": "55d7379290bad57ea980f67600c426197a9e55fa6f48c2319c466b85c1643cb7"
+    },
+    {
+      "bytes": 1409,
+      "path": "08-embedded-software/include/fcc/fcc_scheduler.h",
+      "sha256": "1e2d73547221bec75e2eeda170f8bca93aea9bb0fa85e6f9f57c926f84be6dc7"
+    },
+    {
+      "bytes": 967,
+      "path": "08-embedded-software/include/fcc/fcc_security.h",
+      "sha256": "fb278fa98c89643b3a49b4fe81f069ab50f53dc21784899e82b15034750fb7e2"
+    },
+    {
+      "bytes": 1813,
+      "path": "08-embedded-software/include/fcc/fcc_system.h",
+      "sha256": "ccc298401139d89d41a227f4e10d987bfe258f0605a54ae6a62f126228eaea57"
+    },
+    {
+      "bytes": 2522,
+      "path": "08-embedded-software/include/fcc/fcc_types.h",
+      "sha256": "414e6436cfcfc2002b11179f4ad3b73dc6002560886e3eae95ca0fadf16e926e"
+    },
+    {
+      "bytes": 1367,
+      "path": "08-embedded-software/include/fcc/fcc_watchdog.h",
+      "sha256": "46e9fb7b8f610b3c46437c29ea1a66adbee037bce0773ac3345833526bec506a"
+    },
+    {
+      "bytes": 15068,
+      "path": "08-embedded-software/src/fcc_config.c",
+      "sha256": "3309fb043cae9d1a9988aabd35cec8668226565835017ec08b0b57849e8d31ad"
+    },
+    {
+      "bytes": 3431,
+      "path": "08-embedded-software/src/fcc_hal.c",
+      "sha256": "5259b9e54466095419025044c66b579148a3c4414db16ce7cd50e72ae9ba4a39"
+    },
+    {
+      "bytes": 506,
+      "path": "08-embedded-software/src/fcc_health.c",
+      "sha256": "8f6ce493787a8ea87e6228512c2ccabffdd0d4a67d5588dc7a12c913a957513f"
+    },
+    {
+      "bytes": 3272,
+      "path": "08-embedded-software/src/fcc_log.c",
+      "sha256": "facf0320065b82b6255730d8340e73c2bfdb98e36b5b11ad9cda6872a20da2d9"
+    },
+    {
+      "bytes": 5601,
+      "path": "08-embedded-software/src/fcc_scheduler.c",
+      "sha256": "f19ee2ab356797b707d4a1cea04f11f7b5b0884401b1d44f4c28d6e20d2d017b"
+    },
+    {
+      "bytes": 10600,
+      "path": "08-embedded-software/src/fcc_security.c",
+      "sha256": "1bd763647b286b46c2d1416d0d0bff782212fc87fb4eaf4ce57e186f27281b24"
+    },
+    {
+      "bytes": 8875,
+      "path": "08-embedded-software/src/fcc_system.c",
+      "sha256": "58e76b296710b551d864224e21b708efc9a4b8dd365bd77e28a18f35334b4b4c"
+    },
+    {
+      "bytes": 1352,
+      "path": "08-embedded-software/src/fcc_types.c",
+      "sha256": "b7c516703b29b0c21d1bd571cfe3a5016b07b4c3eb46af99848773678b97cdf8"
+    },
+    {
+      "bytes": 3450,
+      "path": "08-embedded-software/src/fcc_watchdog.c",
+      "sha256": "a15f0687a3c27f5d3ecc234bb907034a643b7242fac0b6af49b456c721706716"
+    },
+    {
+      "bytes": 12479,
+      "path": "12-results-and-evidence/p10/p10_safety_requirements.csv",
+      "sha256": "2433939fa3df32a235c41cd300d1b658ec025c1dbac4251253ce7fd3cf095fa7"
+    },
+    {
+      "bytes": 10354,
+      "path": "12-results-and-evidence/p10/p10_summary.json",
+      "sha256": "c34f04439c35953ac0661ef1a051d3c5fbc7cc48072381f6133823761243cc77"
+    },
+    {
+      "bytes": 3012,
+      "path": "12-results-and-evidence/p3/p3_release_gate_matrix.csv",
+      "sha256": "7da0cef603fdfc88e37f52aa1b389761a7ae7ec02d389fd38fb9ca68d1e955a6"
+    },
+    {
+      "bytes": 6789,
+      "path": "12-results-and-evidence/p9/p9_summary.json",
+      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+    },
+    {
+      "bytes": 56836,
+      "path": "12-results-and-evidence/p9/p9_test_cards.csv",
+      "sha256": "498bc7c051aac13e454d6c0e7dcd1751c38f6d9329ee4661983b05004f1b2dce"
+    }
+  ],
+  "evidence_files": [
+    "p11_results.md",
+    "p11_summary.json",
+    "p11_requirement_traceability.csv",
+    "p11_traceability_summary.json",
+    "p11_sbom.json",
+    "p11_update_envelope.json",
+    "p11_update_verification.json",
+    "p11_sil_bridge_results.csv",
+    "p11_sil_bridge_summary.json",
+    "p11_boundary_audit.json",
+    "p11_artifact_index.csv",
+    "p11_provenance.json"
+  ],
+  "generated_utc": "2026-12-18T06:39:51Z",
+  "limitations": [
+    "P11 is a host/reference assurance-hardening baseline; no certification, airworthiness, operational release, or approval is claimed.",
+    "Traceability closure uses registered package-test/evidence links for 13 SWRs and via-SWR coverage for 12 SYS without direct P9 cards; direct P9 card coverage remains 31/43 SYS, 18/31 SWR, and 22/22 SAF.",
+    "Secure update uses a pure-Python RFC 8032 Ed25519 reference model with a public test seed; it is not a certified crypto library, not side-channel hardened, and not a secure-boot/HSM/TEE target implementation.",
+    "SBOM is a deterministic CycloneDX 1.5-compatible subset generated by stdlib tooling; it is not produced by a certified/compliant SBOM tool and makes no vulnerability claim.",
+    "SIL bridge is host component feasibility only (P3 trim and sampled P6 command frames into P8 fcc_system_step); full P3-P7-to-C SIL, target RTOS/IMA execution, HIL, Iron Bird, and flight testing remain external/NOT_EXECUTED.",
+    "P11 adds no cargo-release command path and no weapon/effector/targeting/engagement interface."
+  ],
+  "p11_package": "hybrid-vtol-p11",
+  "p11_version": "0.1.0",
+  "phase": "P11",
+  "phase_source_digests": {
+    "P10": {
+      "digest_sha256": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3",
+      "directory": "10-safety-and-security",
+      "file_count": 13
+    },
+    "P11": {
+      "digest_sha256": "65e47903f2b756c9b23509b738d2389816c077f9ff2f4ccf8e927f340cd8b526",
+      "directory": "13-assurance-hardening",
+      "file_count": 15
+    },
+    "P3": {
+      "digest_sha256": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114",
+      "directory": "03-flight-dynamics-and-aerodynamics",
+      "file_count": 22
+    },
+    "P4": {
+      "digest_sha256": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
+      "directory": "04-environment-and-sensors",
+      "file_count": 18
+    },
+    "P5": {
+      "digest_sha256": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72",
+      "directory": "05-estimation-and-sensor-fusion",
+      "file_count": 17
+    },
+    "P6": {
+      "digest_sha256": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
+      "directory": "06-guidance-navigation-control",
+      "file_count": 22
+    },
+    "P7": {
+      "digest_sha256": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
+      "directory": "07-mission-autonomy-and-failsafe",
+      "file_count": 21
+    },
+    "P8": {
+      "digest_sha256": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
+      "directory": "08-embedded-software",
+      "file_count": 26
+    },
+    "P9": {
+      "digest_sha256": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
+      "directory": "09-verification-and-validation",
+      "file_count": 12
+    }
+  },
+  "source_digest_scope": "P11 pyproject/README/src/tests/scripts/csrc plus P3-P8 baseline source globs and the baseline input files listed below",
+  "source_digest_sha256": "45a28c7ea8ec998616718dd37b14f087f14b8ff6d489d261ad36b4f8e0bfa4de",
+  "tool_versions": {
+    "assurance_hardening": "0.1.0",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "gnc_fms": "0.1.0",
+    "hybrid_vtol": "0.1.0",
+    "make": "GNU Make 4.3",
+    "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+    "python": "3.12.3"
+  }
+}

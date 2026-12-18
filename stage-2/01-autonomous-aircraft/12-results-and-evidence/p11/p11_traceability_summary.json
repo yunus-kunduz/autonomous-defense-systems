@@ -1,0 +1,50 @@
+{
+  "direct_p9_card_coverage": {
+    "SAF": {
+      "covered": 22,
+      "total": 22
+    },
+    "SWR": {
+      "covered": 18,
+      "total": 31
+    },
+    "SYS": {
+      "covered": 31,
+      "total": 43
+    }
+  },
+  "gaps": [],
+  "issues": [],
+  "summary": {
+    "coverage_pct": 100.0,
+    "doc_matrix_mismatch_count": 0,
+    "gap_count": 0,
+    "implementation_link_count": 31,
+    "issue_count": 0,
+    "p9_card_count": 45,
+    "p9_executed_card_count": 32,
+    "p9_not_executed_card_count": 13,
+    "registered_verification_link_count": 13,
+    "requirement_count": 96,
+    "requirements_covered": 96,
+    "saf_count": 22,
+    "saf_covered_count": 22,
+    "saf_direct_p9_count": 22,
+    "saf_executed_card_count": 17,
+    "saf_not_executed_card_only_count": 5,
+    "swr_count": 31,
+    "swr_covered_count": 31,
+    "swr_direct_p9_count": 18,
+    "swr_registered_only_count": 13,
+    "swr_status_counts": {
+      "CARD_EXECUTED": 18,
+      "REGISTERED_TEST_OR_EVIDENCE": 13
+    },
+    "sys_count": 43,
+    "sys_covered_count": 43,
+    "sys_direct_p9_count": 31,
+    "sys_executed_card_count": 26,
+    "sys_not_executed_card_only_count": 5,
+    "sys_via_swr_count": 12
+  }
+}

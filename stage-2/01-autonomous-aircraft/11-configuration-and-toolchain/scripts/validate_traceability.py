@@ -16,6 +16,7 @@ SYS_DEF_RE = re.compile(r"^\|\s*(SYS-[A-Z]+-\d{3})\s*\|", re.MULTILINE)
 SWR_DEF_RE = re.compile(r"^\|\s*(SWR-[A-Z]+-\d{3})\s*\|", re.MULTILINE)
 SAF_DEF_RE = re.compile(r"^\|\s*(SAF-\d{3})\s*\|", re.MULTILINE)
 REF_RE = re.compile(r"\b(SYS-[A-Z]+-\d{3}|SWR-[A-Z]+-\d{3}|SAF-\d{3})\b")
+TABLE_ROW_RE = re.compile(r"^\|\s*(SWR-[A-Z]+-\d{3}|SAF-\d{3})\s*\|")
 
 EXPECTED_COLUMNS = [
     "sys_id",
@@ -33,6 +34,23 @@ ALLOWED_STATUSES = {"APPROVED_BASELINE", "IN_PROGRESS", "DEPRECATED"}
 def _split_refs(value: str) -> list[str]:
     cleaned = value.replace("—", "")
     return [token.strip() for token in cleaned.split(";") if token.strip()]
+
+
+def _parse_parent_columns(doc: str) -> dict[str, set[str]]:
+    """Parse requirement ID -> Parent SYS column from SWR/SAF markdown tables."""
+
+    parents: dict[str, set[str]] = {}
+    for line in doc.splitlines():
+        match = TABLE_ROW_RE.match(line)
+        if match is None:
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        parents[cells[0]] = {
+            token.strip() for token in cells[2].replace("—", "").split(",") if token.strip()
+        }
+    return parents
 
 
 def validate(project_root: Path) -> list[str]:
@@ -80,6 +98,8 @@ def validate(project_root: Path) -> list[str]:
 
     linked_swr: set[str] = set()
     linked_saf: set[str] = set()
+    matrix_sys_by_swr: dict[str, set[str]] = {}
+    matrix_sys_by_saf: dict[str, set[str]] = {}
 
     for row in rows:
         sys_id = row["sys_id"]
@@ -99,11 +119,40 @@ def validate(project_root: Path) -> list[str]:
             if swr_id not in swr_defs:
                 errors.append(f"{sys_id}: undefined software requirement {swr_id}")
             linked_swr.add(swr_id)
+            matrix_sys_by_swr.setdefault(swr_id, set()).add(sys_id)
 
         for saf_id in _split_refs(row["safety_requirements"]):
             if saf_id not in saf_defs:
                 errors.append(f"{sys_id}: undefined safety requirement {saf_id}")
             linked_saf.add(saf_id)
+            matrix_sys_by_saf.setdefault(saf_id, set()).add(sys_id)
+
+    swr_parents = _parse_parent_columns(software_doc)
+    saf_parents = _parse_parent_columns(safety_doc)
+    for swr_id in sorted(swr_defs):
+        parents = swr_parents.get(swr_id, set())
+        unknown_parents = sorted(parents - sys_defs)
+        if unknown_parents:
+            errors.append(f"{swr_id}: undefined parent SYS IDs {unknown_parents}")
+        matrix_parents = matrix_sys_by_swr.get(swr_id, set())
+        if parents != matrix_parents:
+            errors.append(
+                f"{swr_id}: Parent SYS column does not match traceability matrix "
+                f"(doc-only={sorted(parents - matrix_parents)}, "
+                f"matrix-only={sorted(matrix_parents - parents)})"
+            )
+    for saf_id in sorted(saf_defs):
+        parents = saf_parents.get(saf_id, set())
+        unknown_parents = sorted(parents - sys_defs)
+        if unknown_parents:
+            errors.append(f"{saf_id}: undefined parent SYS IDs {unknown_parents}")
+        matrix_parents = matrix_sys_by_saf.get(saf_id, set())
+        if parents != matrix_parents:
+            errors.append(
+                f"{saf_id}: Parent SYS column does not match traceability matrix "
+                f"(doc-only={sorted(parents - matrix_parents)}, "
+                f"matrix-only={sorted(matrix_parents - parents)})"
+            )
 
     orphan_swr = sorted(swr_defs - linked_swr)
     orphan_saf = sorted(saf_defs - linked_saf)

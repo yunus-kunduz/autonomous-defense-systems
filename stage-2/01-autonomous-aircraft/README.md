@@ -23,6 +23,7 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 | P8 | Embedded C/C++ software, HAL, FACE/IMA and DO-178C-aligned realisation, static analysis | Complete (host/reference C11 baseline; 9 modules, 20-key config schema, 909 C checks, 12 scenarios, 9 pytest tests, 18-file static scan, gcov 97.60% lines/91.16% branches taken; target/certified toolchain and HIL limitations recorded) |
 | P9 | MIL/SIL/HIL verification, Monte Carlo campaigns, Iron Bird procedures | Complete (host/reference baseline; 45 test cards, 27/27 P6/P7 MIL scenarios, P8 host SIL pass, 2000/2000 reduced-order Monte Carlo trials, 50/50 P9-tracked requirements, boundary AST scan 0 findings; HIL/Iron Bird/flight cards NOT_EXECUTED and toolchain limitations recorded) |
 | P10 | Safety, security, regulatory-readiness assessment, release checklist and manifest | Complete (reference baseline; 22-mode FMEA, 2 exact FTA trees, 22/22 safety requirements traced with 21/22 reference-evidenced, SAF-015 procedure-only and SAF-022 tagged by NOT_EXECUTED P9 cards IB-04/FT-03, 15-threat STRIDE model, 13 regulatory items (5 project-ready/8 external actions), 16-item release checklist, 109-artefact SHA-256 index, boundary audit PASS, 16 tests; disposition `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS` — not certified/operational; external gaps recorded) |
+| P11 | Assurance hardening: SYS/SWR/SAF traceability audit, host secure-update/SBOM reference, P3–P7-to-P8 C SIL feasibility | Complete (reference baseline; 96/96 requirements covered (43/43 SYS, 31/31 SWR, 22/22 SAF) with direct P9 card coverage SYS 31/43, SWR 18/31, SAF 22/22 plus 13 registered test/evidence links and 12 via-SWR links, 0 gaps/issues/doc-matrix mismatches; deterministic CycloneDX 1.5-compatible SBOM 13 components; host Ed25519 update envelope valid with 6/6 negative cases rejected; host component SIL bridge 7 scenarios/137 frames zero mismatch; boundary audit PASS, 13 tests; `HOST_COMPONENT_SIL_FEASIBILITY_ONLY` — not certified crypto/secure boot/HSM/certified SBOM/full P3–P7-to-C SIL/target/HIL; external gaps recorded) |
 
 ## Product definition
 
@@ -47,12 +48,13 @@ Industrial baseline for an **unarmed, civil/industrial hybrid fixed-wing/VTOL au
 ├── 09-verification-and-validation/        # P9: MIL/SIL/HIL, Monte Carlo, Iron Bird procedures
 ├── 10-safety-and-security/                # P10: FMEA/FTA, threat model, safety/security case
 ├── 11-configuration-and-toolchain/        # Toolchain checks, configs, scripts, tests
-└── 12-results-and-evidence/               # Generated reports, plots, V&V evidence index
+├── 12-results-and-evidence/               # Generated reports, plots, V&V evidence index
+└── 13-assurance-hardening/                # P11 traceability audit, SBOM, secure-update reference, host SIL bridge
 ```
 
 ## Quick checks
 
-From this directory, using the project virtual environment for the P3–P10 verification/evidence stack:
+From this directory, using the project virtual environment for the P3–P11 verification/evidence stack:
 
 ```bash
 # P3 Python tests and reproducible evidence
@@ -108,12 +110,18 @@ make PYTHON=.venv/bin/python p9-evidence
 make PYTHON=.venv/bin/python p10-check
 .venv/bin/python -m pytest 10-safety-and-security/tests -q
 make PYTHON=.venv/bin/python p10-evidence
+
+# P11 assurance-hardening package, traceability audit, SBOM/update reference, host C SIL bridge, and evidence
+.venv/bin/pip install --no-deps -e ./13-assurance-hardening
+make PYTHON=.venv/bin/python p11-check
+.venv/bin/python -m pytest 13-assurance-hardening/tests -q
+make PYTHON=.venv/bin/python p11-evidence
 ```
 
 The toolchain report is a point-in-time capability probe. In the current environment:
 
 - **Available:** Python 3.12, project `.venv` with NumPy/SciPy/Matplotlib/pytest/Hypothesis/mypy/Ruff/pymavlink, GCC/G++ 13.3.0, GNU Make 4.3, gcov 13.3.0, Git, GNU Octave 8.4.0.
-- **Missing:** MATLAB/Simulink and licence; CMake/Ninja; clang/clang-tidy, cppcheck, valgrind; ROS 2/rclpy/colcon; certified ARINC 653 RTOS/IMA and DO-178C coverage tools; target embedded hardware. MATLAB-compatible `.m` scripts are provided and executed in GNU Octave 8.4.0; the Simulink model builder/runner is provided but **not executed**, and no Simulink, ROS 2 runtime, target-hardware, or certified-tool result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md), [P8 results](12-results-and-evidence/p8/p8_results.md), and [P9 results](12-results-and-evidence/p9/p9_results.md). HIL, Iron Bird, and flight-test cards in P9 are **NOT_EXECUTED** procedures requiring bench/hardware/approvals; the P9 Monte Carlo is reduced-order kinematic screening, not P3 6-DOF Monte Carlo. P10 is a reference safety/security assessment and release package with explicit external gaps (`REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`), not certification, airworthiness, or operational release; see [P10 results](12-results-and-evidence/p10/p10_results.md) and [P10 release notes](12-results-and-evidence/p10/p10_release_notes.md).
+- **Missing:** MATLAB/Simulink and licence; CMake/Ninja; clang/clang-tidy, cppcheck, valgrind; ROS 2/rclpy/colcon; certified ARINC 653 RTOS/IMA and DO-178C coverage tools; target embedded hardware. MATLAB-compatible `.m` scripts are provided and executed in GNU Octave 8.4.0; the Simulink model builder/runner is provided but **not executed**, and no Simulink, ROS 2 runtime, target-hardware, or certified-tool result is claimed; see [P3 MATLAB/Simulink status](12-results-and-evidence/p3/p3_matlab_simulink_status.md), [P8 results](12-results-and-evidence/p8/p8_results.md), and [P9 results](12-results-and-evidence/p9/p9_results.md). HIL, Iron Bird, and flight-test cards in P9 are **NOT_EXECUTED** procedures requiring bench/hardware/approvals; the P9 Monte Carlo is reduced-order kinematic screening, not P3 6-DOF Monte Carlo. P10 is a reference safety/security assessment and release package with explicit external gaps (`REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`), not certification, airworthiness, or operational release; see [P10 results](12-results-and-evidence/p10/p10_results.md) and [P10 release notes](12-results-and-evidence/p10/p10_release_notes.md). P11 is a host/reference assurance-hardening baseline (`ASSURANCE_HARDENING_REFERENCE_COMPLETE_WITH_EXTERNAL_GAPS`): its Ed25519/update verifier is a pure-Python reference model (not certified crypto, HSM/TEE, or secure boot), its SBOM is a stdlib CycloneDX 1.5-compatible subset (not a certified SBOM tool or vulnerability assessment), and its C SIL bridge is host component feasibility only (`HOST_COMPONENT_SIL_FEASIBILITY_ONLY`), not full P3–P7-to-C SIL, target RTOS/IMA execution, HIL, Iron Bird, or flight test; see [P11 results](12-results-and-evidence/p11/p11_results.md).
 - Scientific Python packages are installed in the ignored project `.venv` (`.venv/bin/python`); the system `python3` toolchain probe may still report them missing unless CI has installed them.
 
 P3 evidence: [p3_results.md](12-results-and-evidence/p3/p3_results.md), [p3_summary.json](12-results-and-evidence/p3/p3_summary.json), [p3_octave_results.md](12-results-and-evidence/p3/p3_octave_results.md).
@@ -131,6 +139,8 @@ P8 evidence: [p8_results.md](12-results-and-evidence/p8/p8_results.md), [p8_summ
 P9 evidence: [p9_results.md](12-results-and-evidence/p9/p9_results.md), [p9_summary.json](12-results-and-evidence/p9/p9_summary.json), [p9_provenance.json](12-results-and-evidence/p9/p9_provenance.json), [p9_test_cards.csv](12-results-and-evidence/p9/p9_test_cards.csv), [p9_mil_results.csv](12-results-and-evidence/p9/p9_mil_results.csv), [p9_monte_carlo_summary.csv](12-results-and-evidence/p9/p9_monte_carlo_summary.csv), [p9_monte_carlo_trials.csv](12-results-and-evidence/p9/p9_monte_carlo_trials.csv), [p9_requirement_coverage.csv](12-results-and-evidence/p9/p9_requirement_coverage.csv), [p9_boundary_scan.json](12-results-and-evidence/p9/p9_boundary_scan.json), [p9_hil_iron_bird_procedures.md](12-results-and-evidence/p9/p9_hil_iron_bird_procedures.md), [p9_monte_carlo_rates.png](12-results-and-evidence/p9/p9_monte_carlo_rates.png), [p9_energy_margin.png](12-results-and-evidence/p9/p9_energy_margin.png), [p9_cross_track.png](12-results-and-evidence/p9/p9_cross_track.png).
 
 P10 evidence: [p10_results.md](12-results-and-evidence/p10/p10_results.md), [p10_summary.json](12-results-and-evidence/p10/p10_summary.json), [p10_safety_case.md](12-results-and-evidence/p10/p10_safety_case.md), [p10_release_checklist.md](12-results-and-evidence/p10/p10_release_checklist.md), [p10_release_notes.md](12-results-and-evidence/p10/p10_release_notes.md), [p10_release_manifest.json](12-results-and-evidence/p10/p10_release_manifest.json), [p10_provenance.json](12-results-and-evidence/p10/p10_provenance.json), [p10_artifact_index.csv](12-results-and-evidence/p10/p10_artifact_index.csv), [p10_boundary_audit.json](12-results-and-evidence/p10/p10_boundary_audit.json), [p10_fmea.csv](12-results-and-evidence/p10/p10_fmea.csv), [p10_fta_cut_sets.csv](12-results-and-evidence/p10/p10_fta_cut_sets.csv), [p10_threat_model.csv](12-results-and-evidence/p10/p10_threat_model.csv), [p10_regulatory_readiness.csv](12-results-and-evidence/p10/p10_regulatory_readiness.csv), [p10_release_checklist.csv](12-results-and-evidence/p10/p10_release_checklist.csv), [p10_fmea_rpn.png](12-results-and-evidence/p10/p10_fmea_rpn.png), [p10_fta_cut_sets.png](12-results-and-evidence/p10/p10_fta_cut_sets.png), [p10_security_risk_heatmap.png](12-results-and-evidence/p10/p10_security_risk_heatmap.png), [p10_readiness_summary.png](12-results-and-evidence/p10/p10_readiness_summary.png).
+
+P11 evidence: [p11_results.md](12-results-and-evidence/p11/p11_results.md), [p11_summary.json](12-results-and-evidence/p11/p11_summary.json), [p11_requirement_traceability.csv](12-results-and-evidence/p11/p11_requirement_traceability.csv), [p11_traceability_summary.json](12-results-and-evidence/p11/p11_traceability_summary.json), [p11_sbom.json](12-results-and-evidence/p11/p11_sbom.json), [p11_update_envelope.json](12-results-and-evidence/p11/p11_update_envelope.json), [p11_update_verification.json](12-results-and-evidence/p11/p11_update_verification.json), [p11_sil_bridge_results.csv](12-results-and-evidence/p11/p11_sil_bridge_results.csv), [p11_sil_bridge_summary.json](12-results-and-evidence/p11/p11_sil_bridge_summary.json), [p11_boundary_audit.json](12-results-and-evidence/p11/p11_boundary_audit.json), [p11_artifact_index.csv](12-results-and-evidence/p11/p11_artifact_index.csv), [p11_provenance.json](12-results-and-evidence/p11/p11_provenance.json).
 
 ## Key entry points
 
@@ -171,5 +181,11 @@ P10 evidence: [p10_results.md](12-results-and-evidence/p10/p10_results.md), [p10
 - [P10 safety case](12-results-and-evidence/p10/p10_safety_case.md)
 - [P10 release checklist](12-results-and-evidence/p10/p10_release_checklist.md)
 - [P10 release manifest/provenance](12-results-and-evidence/p10/p10_release_manifest.json)
+- [P11 assurance hardening README](13-assurance-hardening/README.md)
+- [P11 results and evidence](12-results-and-evidence/p11/p11_results.md)
+- [P11 traceability audit](12-results-and-evidence/p11/p11_requirement_traceability.csv)
+- [P11 reference SBOM](12-results-and-evidence/p11/p11_sbom.json)
+- [P11 host secure-update verification](12-results-and-evidence/p11/p11_update_verification.json)
+- [P11 host component SIL bridge summary](12-results-and-evidence/p11/p11_sil_bridge_summary.json)
 - [FACE/IMA/MAVLink/ROS 2/DO-178C standards profiles](02-architecture/standards/README.md)
 - [Toolchain verification report](11-configuration-and-toolchain/toolchain-verification/toolchain_report.md)

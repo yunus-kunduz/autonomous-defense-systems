@@ -1,0 +1,26 @@
+{
+  "payload": {
+    "artifacts": [
+      {
+        "name": "08-embedded-software/config/fcc_config.ini",
+        "sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c",
+        "size": 559
+      },
+      {
+        "name": "12-results-and-evidence/p9/p9_test_cards.csv",
+        "sha256": "498bc7c051aac13e454d6c0e7dcd1751c38f6d9329ee4661983b05004f1b2dce",
+        "size": 56836
+      }
+    ],
+    "generated_utc": "2026-12-18T00:00:00Z",
+    "release_id": "P11-REF-SAMPLE",
+    "release_version": 2,
+    "schema": "p11.update-envelope.v1"
+  },
+  "payload_sha256": "0c2f78dbc8616ec254ef146cadb29d11171e08f9b8f5106d9e330c1bb0f70a8d",
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "p11-reference-test-key",
+    "value_hex": "2c9f59dae9b38e976b8b45846984f9d8d56a7c2e20dfa0d228becd133f2af1f9a04b52d1ed8d7103d15e17c49a5db06474864f7b2c9fccdab71bf53f71ffc304"
+  }
+}
