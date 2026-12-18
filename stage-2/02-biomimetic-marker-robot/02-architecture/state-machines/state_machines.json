@@ -1,0 +1,1484 @@
+{
+  "schema_version": "1.0",
+  "project": "stage-2/02-biomimetic-marker-robot",
+  "phase": "P2",
+  "status": "ARCHITECTURE_BASELINE",
+  "placement_gate": {
+    "title": "Single Placement Gate (only release path)",
+    "machine_id": "SM-PG-001",
+    "owner": "CMP-PAY on the STM32H7 real-time MCU; physical arm switch and latch-rail AND gate in HW-PAYLOAD/HW-POWER",
+    "authority_partition": "The application SoC, operator station, and mission state machine can request and verify but cannot energise the latch rail or issue a release pulse; only CMP-PAY in RELEASE_READY can do so.",
+    "initial": "SAFE_LOCKED",
+    "guard_vocabulary": {
+      "operator_arm_request": "Operator has issued an authenticated arm request for the current gate attempt.",
+      "physical_arm_switch_armed": "Physical key/guard arm switch is in ARMED and its hardware enable to the latch actuator rail is present.",
+      "physical_arm_switch_safe": "Physical key/guard arm switch is in SAFE; hardware enable removes power from the latch actuator rail.",
+      "config_valid": "Configuration, calibration, site list, geofence, firmware, and key material are schema-valid, version-compatible, and checksum-valid.",
+      "no_critical_fault": "No critical health, watchdog, actuator, sensor, or power fault is active.",
+      "tamper_clear": "Tamper/intrusion input is clear and the tamper latch is not set.",
+      "tamper_detected": "Tamper or enclosure intrusion input is asserted.",
+      "bay_closed_seal_ok": "Payload bay is closed and sealed; no water-ingress indication.",
+      "bms_env_in_limits": "Battery, temperature, seal, and environmental state are inside configured limits.",
+      "payload_cell_present_locked": "Target cell is present, uniquely identified, and mechanically locked.",
+      "payload_count_available": "At least one unreleased cell remains and the payload count/mass estimate is valid.",
+      "localization_valid": "Pose-estimate confidence and sensor validity are inside configured limits.",
+      "stationary_stance": "Robot is stationary in a stable stance inside placement stance limits.",
+      "self_test_pass": "Pre-arm self-test, cell map, and non-releasing latch continuity check passed.",
+      "guard_failed_or_stale": "Any arm guard failed, or a required input is missing, stale, ambiguous, or invalid (fail-closed).",
+      "site_verified_within_0p15m": "Selected site ID matches the loaded site list and geofence; position error is <= 0.15 m.",
+      "geofence_valid": "Site and robot position are inside the valid geofence and outside all no-go zones.",
+      "clearance_zone_clear": "Site clearance zone is free of obstacles, people, and animals with valid sensor confidence.",
+      "authority_and_link_valid": "Command/approval authority is valid and the authenticated datalink is healthy (or an active pre-authorised allowlist under HOTL with operator enable and no inhibit).",
+      "hitl_approval_valid_unexpired": "Two-step HITL approval is valid and unexpired, or the pre-authorised site allowlist is active under HOTL with operator enable and inhibit clear.",
+      "health_battery_seal_tamper_ok": "No critical health, battery, seal, tamper, or payload fault is active.",
+      "actuator_rail_enabled_continuity_ok": "Latch actuator rail is enabled through the hardware arm-switch AND gate and cell-driver continuity self-check passes.",
+      "deny_condition_true": "Fail-closed deny condition is true (approval expired/denied, any interlock false, operator inhibit/hold/E-stop, link lost, or stale input).",
+      "fault_condition_true": "Release confirmation failed, payload count mismatch detected, or continuity/hardware fault is present.",
+      "single_cell_target_selected": "Exactly one target cell is selected in a one-hot driver map; all other cell drivers are disabled.",
+      "cell_release_confirmed_one_cell": "Presence sensor confirms exactly the target cell was removed within T_confirm <= 2.0 s and no extra cell was released.",
+      "release_logged_and_latched_out": "Release event, approval, site, pose, marker ID, operator ID, and timestamp are durably logged; target cell is latched out.",
+      "deny_logged": "Deny reason is logged and no actuator energy was applied.",
+      "service_reset_confirmed": "Authorised physical service reset confirms the fault cause is cleared and the cell map is re-verified.",
+      "critical_fault_or_estop": "Critical health fault, E-stop, or watchdog/SoC-loss safe-stop is active."
+    },
+    "required_release_interlocks": [
+      "site_verified_within_0p15m",
+      "geofence_valid",
+      "clearance_zone_clear",
+      "payload_cell_present_locked",
+      "physical_arm_switch_armed",
+      "hitl_approval_valid_unexpired",
+      "authority_and_link_valid",
+      "health_battery_seal_tamper_ok",
+      "localization_valid",
+      "stationary_stance",
+      "actuator_rail_enabled_continuity_ok"
+    ],
+    "max_pulse_s": 1.0,
+    "release_confirmation_timeout_s": 2.0,
+    "states": [
+      {
+        "id": "SAFE_LOCKED",
+        "kind": "safe",
+        "description": "Latch actuator rail de-energised; all cell latches closed; initial state and required state after every release, deny, or non-tamper abort."
+      },
+      {
+        "id": "ARM_REQUESTED",
+        "kind": "armed",
+        "description": "Operator requested arming; physical arm switch must be ARMED; no actuator energy applied; pre-arm self-test pending."
+      },
+      {
+        "id": "ARMED",
+        "kind": "armed",
+        "description": "Self-test and cell map validated; gate waits for arrival at a verified site; no cell selected."
+      },
+      {
+        "id": "APPROVAL_PENDING",
+        "kind": "pending",
+        "description": "Robot stationary at a verified site; two-step HITL approval requested (or pre-authorised allowlist evaluated under HOTL); all interlocks continuously evaluated."
+      },
+      {
+        "id": "RELEASE_READY",
+        "kind": "ready",
+        "description": "Approval valid and all requisites satisfied; exactly one target cell selected and one-hot driver armed; bounded pulse about to be issued."
+      },
+      {
+        "id": "RELEASED",
+        "kind": "released",
+        "description": "Exactly one cell actuator pulsed within limits; presence sensor confirmed exactly one target cell removed; cell latched out and logged; fresh arming required for any further release."
+      },
+      {
+        "id": "DENIED",
+        "kind": "denied",
+        "description": "Fail-closed refusal of the current arm or placement attempt; no actuator energy applied; automatically returns to SAFE_LOCKED after logging."
+      },
+      {
+        "id": "FAULT_LOCKED",
+        "kind": "fault",
+        "description": "Latched safe fault (unconfirmed release, count mismatch, tamper, continuity/hardware fault); actuator rail disabled; exits only through authorised service reset."
+      }
+    ],
+    "transitions": [
+      {
+        "id": "PG-T01",
+        "from": "SAFE_LOCKED",
+        "to": "ARM_REQUESTED",
+        "trigger": "operator_arm_request",
+        "guard_ids": [
+          "operator_arm_request",
+          "physical_arm_switch_armed",
+          "config_valid",
+          "no_critical_fault",
+          "tamper_clear",
+          "bay_closed_seal_ok",
+          "bms_env_in_limits",
+          "payload_cell_present_locked",
+          "payload_count_available",
+          "localization_valid",
+          "stationary_stance"
+        ],
+        "actions": [
+          "Create gate attempt ID",
+          "Log ARM_REQUESTED with operator identity and configuration hash"
+        ]
+      },
+      {
+        "id": "PG-T02",
+        "from": "ARM_REQUESTED",
+        "to": "ARMED",
+        "trigger": "self_test_pass",
+        "guard_ids": [
+          "self_test_pass",
+          "physical_arm_switch_armed",
+          "config_valid",
+          "no_critical_fault",
+          "tamper_clear"
+        ],
+        "actions": [
+          "Run non-releasing latch continuity and cell-presence check",
+          "Snapshot cell map, site list, and geofence hash",
+          "Enable latch rail through the hardware arm-switch AND gate",
+          "Log ARMED"
+        ]
+      },
+      {
+        "id": "PG-T03",
+        "from": "ARM_REQUESTED",
+        "to": "DENIED",
+        "trigger": "guard_failed_or_stale",
+        "guard_ids": [
+          "guard_failed_or_stale"
+        ],
+        "actions": [
+          "Log deny reason",
+          "Apply no actuator energy"
+        ]
+      },
+      {
+        "id": "PG-T04",
+        "from": "ARMED",
+        "to": "APPROVAL_PENDING",
+        "trigger": "arrived_at_verified_site",
+        "guard_ids": [
+          "site_verified_within_0p15m",
+          "geofence_valid",
+          "clearance_zone_clear",
+          "stationary_stance",
+          "physical_arm_switch_armed",
+          "no_critical_fault",
+          "localization_valid",
+          "payload_cell_present_locked",
+          "authority_and_link_valid"
+        ],
+        "actions": [
+          "Select exactly one target cell from the loaded site/cell map",
+          "Request two-step HITL approval, or evaluate the pre-authorised allowlist under HOTL with operator enable and inhibit clear",
+          "Start approval countdown (default 30 s, default-deny on expiry)"
+        ]
+      },
+      {
+        "id": "PG-T05",
+        "from": "ARMED",
+        "to": "DENIED",
+        "trigger": "guard_failed_or_operator_cancel",
+        "guard_ids": [
+          "guard_failed_or_stale"
+        ],
+        "actions": [
+          "Log deny reason",
+          "Apply no actuator energy"
+        ]
+      },
+      {
+        "id": "PG-T06",
+        "from": "APPROVAL_PENDING",
+        "to": "RELEASE_READY",
+        "trigger": "all_interlocks_valid",
+        "guard_ids": [
+          "site_verified_within_0p15m",
+          "geofence_valid",
+          "clearance_zone_clear",
+          "payload_cell_present_locked",
+          "physical_arm_switch_armed",
+          "hitl_approval_valid_unexpired",
+          "authority_and_link_valid",
+          "health_battery_seal_tamper_ok",
+          "localization_valid",
+          "stationary_stance",
+          "actuator_rail_enabled_continuity_ok"
+        ],
+        "actions": [
+          "Latch approval token and countdown state",
+          "Select one-hot target cell; disable all other cell drivers",
+          "Arm driver for a single bounded pulse (<= 1.0 s)"
+        ]
+      },
+      {
+        "id": "PG-T07",
+        "from": "APPROVAL_PENDING",
+        "to": "DENIED",
+        "trigger": "approval_expired_denied_or_interlock_lost",
+        "guard_ids": [
+          "deny_condition_true"
+        ],
+        "actions": [
+          "Clear target selection",
+          "Apply no actuator energy",
+          "Log deny reason"
+        ]
+      },
+      {
+        "id": "PG-T08",
+        "from": "RELEASE_READY",
+        "to": "RELEASED",
+        "trigger": "single_cell_pulse_and_confirmation",
+        "guard_ids": [
+          "single_cell_target_selected",
+          "physical_arm_switch_armed",
+          "cell_release_confirmed_one_cell"
+        ],
+        "actions": [
+          "Energise only the selected cell actuator for <= 1.0 s at <= 0.5 A",
+          "Poll presence sensors and confirm exactly the target cell is removed within T_confirm <= 2.0 s",
+          "Update payload count and mass estimate; latch out the released cell",
+          "Write UTC release log with site ID, pose, marker ID, operator ID, approval token, and configuration hash",
+          "Disable actuator rail and require a fresh arm request for the next placement"
+        ]
+      },
+      {
+        "id": "PG-T09",
+        "from": "RELEASE_READY",
+        "to": "DENIED",
+        "trigger": "interlock_lost_before_actuation",
+        "guard_ids": [
+          "deny_condition_true"
+        ],
+        "actions": [
+          "Clear one-hot driver before any pulse",
+          "Apply no actuator energy",
+          "Log deny reason"
+        ]
+      },
+      {
+        "id": "PG-T10",
+        "from": "RELEASE_READY",
+        "to": "FAULT_LOCKED",
+        "trigger": "release_unconfirmed_or_count_mismatch_or_hardware_fault",
+        "guard_ids": [
+          "fault_condition_true"
+        ],
+        "actions": [
+          "Terminate pulse immediately",
+          "Remove latch rail power and latch FAULT_LOCKED",
+          "Log fault; authorised service reset required"
+        ]
+      },
+      {
+        "id": "PG-T11",
+        "from": "RELEASED",
+        "to": "SAFE_LOCKED",
+        "trigger": "release_logged_and_latched_out",
+        "guard_ids": [
+          "release_logged_and_latched_out"
+        ],
+        "actions": [
+          "Keep latch rail disabled until a fresh ARM_REQUESTED",
+          "Latch out released cell",
+          "Clear one-hot driver",
+          "Log SAFE_LOCKED"
+        ]
+      },
+      {
+        "id": "PG-T12",
+        "from": "DENIED",
+        "to": "SAFE_LOCKED",
+        "trigger": "deny_logged",
+        "guard_ids": [
+          "deny_logged"
+        ],
+        "actions": [
+          "Ensure no actuator energy",
+          "Log SAFE_LOCKED"
+        ]
+      },
+      {
+        "id": "PG-T13",
+        "from": "FAULT_LOCKED",
+        "to": "SAFE_LOCKED",
+        "trigger": "service_reset",
+        "guard_ids": [
+          "service_reset_confirmed",
+          "physical_arm_switch_safe"
+        ],
+        "actions": [
+          "Clear fault latch only after authorised physical service reset",
+          "Re-verify cell map and latch hardware",
+          "Require a fresh ARM_REQUESTED before any future release"
+        ]
+      }
+    ],
+    "global_transitions": [
+      {
+        "id": "PG-G01",
+        "from": [
+          "ARM_REQUESTED",
+          "ARMED",
+          "APPROVAL_PENDING",
+          "RELEASE_READY",
+          "RELEASED",
+          "DENIED"
+        ],
+        "to": "SAFE_LOCKED",
+        "trigger": "physical_arm_switch_safe",
+        "guard_ids": [
+          "physical_arm_switch_safe"
+        ],
+        "actions": [
+          "Remove latch actuator rail immediately in hardware",
+          "Clear one-hot driver",
+          "Keep all latches closed",
+          "Log event"
+        ]
+      },
+      {
+        "id": "PG-G02",
+        "from": [
+          "ARM_REQUESTED",
+          "ARMED",
+          "APPROVAL_PENDING",
+          "RELEASE_READY"
+        ],
+        "to": "SAFE_LOCKED",
+        "trigger": "critical_fault_or_estop",
+        "guard_ids": [
+          "critical_fault_or_estop"
+        ],
+        "actions": [
+          "Remove latch actuator rail",
+          "Clear one-hot driver",
+          "Keep all latches closed",
+          "Log event and abort attempt"
+        ]
+      },
+      {
+        "id": "PG-G03",
+        "from": [
+          "SAFE_LOCKED",
+          "ARM_REQUESTED",
+          "ARMED",
+          "APPROVAL_PENDING",
+          "RELEASE_READY",
+          "RELEASED",
+          "DENIED"
+        ],
+        "to": "FAULT_LOCKED",
+        "trigger": "tamper_detected",
+        "guard_ids": [
+          "tamper_detected"
+        ],
+        "actions": [
+          "Zeroize cryptographic keys",
+          "Remove actuator power and keep payload latched",
+          "Latch FAULT_LOCKED; authorised service reset required",
+          "Log event"
+        ]
+      }
+    ],
+    "invariants": [
+      "The only path to energising a cell actuator is APPROVAL_PENDING -> RELEASE_READY -> RELEASED.",
+      "RELEASE_READY requires all required_release_interlocks simultaneously valid.",
+      "There is no bypass, test-only release command, or second release path.",
+      "Exactly one cell is selected one-hot and at most one cell actuator is energised, for <= 1.0 s at <= 0.5 A.",
+      "Physical arm switch in SAFE removes latch rail power in hardware from every state.",
+      "After RELEASED, DENIED, or non-tamper abort, a fresh ARM_REQUESTED from SAFE_LOCKED is required before any further release.",
+      "FAULT_LOCKED exits only through authorised service reset with the physical arm switch SAFE.",
+      "Any missing, stale, ambiguous, or invalid interlock resolves to DENIED or SAFE_LOCKED (fail-closed)."
+    ]
+  },
+  "mission_authority": {
+    "title": "Mission, Mode and Human Authority State Machine",
+    "machine_id": "SM-MA-001",
+    "owner": "CMP-MODE and CMP-NAV on the STM32H7 real-time MCU; CMP-HMI on the operator station mirrors and requests transitions",
+    "placement_authority": "PLACING delegates to the single placement gate (placement_gate); this state machine cannot energise the latch rail or command release.",
+    "initial": "BOOT",
+    "authority_rules": {
+      "modes": [
+        "HOTL",
+        "HITL"
+      ],
+      "hitl_approval_steps": 2,
+      "approval_countdown_default_s": 30,
+      "approval_expiry_action": "DENY",
+      "batch_allowlist_requires": [
+        "pre_authorised_site_allowlist_active",
+        "operator_hotl_enabled",
+        "operator_inhibit_clear",
+        "all_release_interlocks_valid"
+      ],
+      "authority_transfer": "Explicit, time-bounded, and confirmed; ambiguous or invalid authority resolves to SAFE_STOP, never to release.",
+      "emergency_actions": [
+        "HOLD",
+        "RTH",
+        "EMERGENCY_STOP"
+      ]
+    },
+    "states": [
+      {
+        "id": "BOOT",
+        "description": "Power-on reset; hardware safe state; payload rail unpowered."
+      },
+      {
+        "id": "SELF_TEST",
+        "description": "POST/self-test of boards, sensors, actuators, seal, tamper, payload interlock, and configuration."
+      },
+      {
+        "id": "IDLE_SAFE",
+        "description": "Standby on the ground with mission disarmed and payload gate SAFE_LOCKED."
+      },
+      {
+        "id": "PREFLIGHT",
+        "description": "Operator loads/validates configuration, site list, geofence, keys, payload cell map, and launches mission."
+      },
+      {
+        "id": "ARMED_MISSION",
+        "description": "Mission accepted and armed; awaiting valid route and walk command; payload gate remains SAFE_LOCKED until separately armed."
+      },
+      {
+        "id": "NAVIGATING",
+        "description": "Autonomous waypoint following under HOTL/HITL supervision with terrain-adaptive gait and obstacle avoidance."
+      },
+      {
+        "id": "SITE_STOPPED",
+        "description": "Stopped in a stable stance at a verified or rejected site; awaits placement handoff, skip, or next waypoint."
+      },
+      {
+        "id": "PLACING",
+        "description": "Placement gate owns the release sequence; mission state machine waits and cannot command release."
+      },
+      {
+        "id": "HOLD",
+        "description": "Operator hold or obstacle stop; motors may remain enabled in stable stance; placement inhibited."
+      },
+      {
+        "id": "RETURNING",
+        "description": "Autonomous return to launch point or pre-approved safe point; placement inhibited."
+      },
+      {
+        "id": "MISSION_COMPLETE",
+        "description": "At launch/return point, stationary; payload gate SAFE_LOCKED; awaits disarm."
+      },
+      {
+        "id": "STANDBY",
+        "description": "Low-power standby with scheduled/radio wake; payload rail unpowered."
+      },
+      {
+        "id": "SAFE_STOP",
+        "description": "E-stop, watchdog, SoC loss, link loss or low-energy unable to return: motor power removed, actuators safe, payload locks closed, beacon if available; local reset required."
+      },
+      {
+        "id": "FAULT",
+        "description": "Latched critical fault or tamper: keys zeroized if tamper, actuators safe, payload locked; service mode required."
+      },
+      {
+        "id": "SERVICE",
+        "description": "Authorised maintenance/service mode; release inhibited; requires service reset to leave."
+      }
+    ],
+    "transitions": [
+      {
+        "id": "MT-01",
+        "from": "BOOT",
+        "to": "SELF_TEST",
+        "trigger": "power_on_reset",
+        "guard_ids": [],
+        "actions": [
+          "Keep motor and latch rails off",
+          "Log boot"
+        ]
+      },
+      {
+        "id": "MT-02",
+        "from": "SELF_TEST",
+        "to": "IDLE_SAFE",
+        "trigger": "self_test_pass",
+        "guard_ids": [
+          "self_test_pass"
+        ],
+        "actions": [
+          "Announce ready",
+          "Log self-test hash"
+        ]
+      },
+      {
+        "id": "MT-03",
+        "from": "SELF_TEST",
+        "to": "FAULT",
+        "trigger": "self_test_fail",
+        "guard_ids": [
+          "self_test_fail"
+        ],
+        "actions": [
+          "Latch fault",
+          "Block arming"
+        ]
+      },
+      {
+        "id": "MT-04",
+        "from": "IDLE_SAFE",
+        "to": "PREFLIGHT",
+        "trigger": "operator_start_preflight",
+        "guard_ids": [
+          "authority_valid"
+        ],
+        "actions": [
+          "Start configuration and mission validation"
+        ]
+      },
+      {
+        "id": "MT-05",
+        "from": "PREFLIGHT",
+        "to": "ARMED_MISSION",
+        "trigger": "mission_start_authorized",
+        "guard_ids": [
+          "config_valid",
+          "geofence_valid",
+          "bms_env_in_limits",
+          "payload_count_available",
+          "health_ok",
+          "authority_valid",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Record mission plan hash",
+          "Enable navigation"
+        ]
+      },
+      {
+        "id": "MT-06",
+        "from": "PREFLIGHT",
+        "to": "IDLE_SAFE",
+        "trigger": "operator_cancel",
+        "guard_ids": [],
+        "actions": [
+          "Discard preflight"
+        ]
+      },
+      {
+        "id": "MT-07",
+        "from": "ARMED_MISSION",
+        "to": "NAVIGATING",
+        "trigger": "route_valid_and_walk_command",
+        "guard_ids": [
+          "route_valid",
+          "geofence_valid",
+          "stationary_stance"
+        ],
+        "actions": [
+          "Start mission clock",
+          "Enable gait controller"
+        ]
+      },
+      {
+        "id": "MT-08",
+        "from": "ARMED_MISSION",
+        "to": "IDLE_SAFE",
+        "trigger": "operator_abort_before_walk",
+        "guard_ids": [
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Disarm mission"
+        ]
+      },
+      {
+        "id": "MT-09",
+        "from": "NAVIGATING",
+        "to": "SITE_STOPPED",
+        "trigger": "arrived_at_site_stable_stance",
+        "guard_ids": [
+          "localization_valid",
+          "stationary_stance"
+        ],
+        "actions": [
+          "Enter stable stance",
+          "Lock site context"
+        ]
+      },
+      {
+        "id": "MT-10",
+        "from": "NAVIGATING",
+        "to": "RETURNING",
+        "trigger": "mission_complete_or_low_energy_or_operator_rth",
+        "guard_ids": [
+          "rth_feasible",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop placement",
+          "Plan return to home/safe point"
+        ]
+      },
+      {
+        "id": "MT-11",
+        "from": "NAVIGATING",
+        "to": "HOLD",
+        "trigger": "operator_hold_or_obstacle_stop",
+        "guard_ids": [],
+        "actions": [
+          "Stop walking in stable stance",
+          "Inhibit placement"
+        ]
+      },
+      {
+        "id": "MT-12",
+        "from": "NAVIGATING",
+        "to": "RETURNING",
+        "trigger": "link_loss_timeout_rth_feasible",
+        "guard_ids": [
+          "link_loss_timeout_10s",
+          "localization_valid",
+          "energy_reserve_ok",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop placement",
+          "Execute autonomous return-to-home failsafe"
+        ]
+      },
+      {
+        "id": "MT-13",
+        "from": "NAVIGATING",
+        "to": "SAFE_STOP",
+        "trigger": "link_loss_timeout_rth_not_feasible",
+        "guard_ids": [
+          "link_loss_timeout_10s",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop motion safely",
+          "Keep payload locks closed",
+          "Beacon when link permits"
+        ]
+      },
+      {
+        "id": "MT-14",
+        "from": "NAVIGATING",
+        "to": "SAFE_STOP",
+        "trigger": "perception_invalid_or_rth_not_feasible",
+        "guard_ids": [
+          "perception_invalid_or_low_energy_not_feasible"
+        ],
+        "actions": [
+          "Stop motors safely",
+          "Keep payload locks closed"
+        ]
+      },
+      {
+        "id": "MT-15",
+        "from": "SITE_STOPPED",
+        "to": "PLACING",
+        "trigger": "placement_armed_and_site_handoff",
+        "guard_ids": [
+          "static_stance_stable",
+          "physical_arm_switch_armed",
+          "no_critical_fault",
+          "placement_gate_armed"
+        ],
+        "actions": [
+          "Hand off to placement gate and wait; no release command from mission state machine"
+        ]
+      },
+      {
+        "id": "MT-16",
+        "from": "SITE_STOPPED",
+        "to": "NAVIGATING",
+        "trigger": "placement_complete_or_skipped_and_more_sites",
+        "guard_ids": [
+          "placement_gate_safe_locked",
+          "static_stance_stable"
+        ],
+        "actions": [
+          "Resume route to next site"
+        ]
+      },
+      {
+        "id": "MT-17",
+        "from": "SITE_STOPPED",
+        "to": "RETURNING",
+        "trigger": "mission_complete_or_low_energy_or_operator_rth",
+        "guard_ids": [
+          "rth_feasible",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Leave site without placement"
+        ]
+      },
+      {
+        "id": "MT-18",
+        "from": "SITE_STOPPED",
+        "to": "HOLD",
+        "trigger": "operator_hold_or_obstacle_stop",
+        "guard_ids": [],
+        "actions": [
+          "Inhibit placement"
+        ]
+      },
+      {
+        "id": "MT-19",
+        "from": "SITE_STOPPED",
+        "to": "RETURNING",
+        "trigger": "link_loss_timeout_rth_feasible",
+        "guard_ids": [
+          "link_loss_timeout_10s",
+          "localization_valid",
+          "energy_reserve_ok",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop placement",
+          "Execute autonomous return-to-home failsafe"
+        ]
+      },
+      {
+        "id": "MT-20",
+        "from": "SITE_STOPPED",
+        "to": "SAFE_STOP",
+        "trigger": "link_loss_timeout_rth_not_feasible",
+        "guard_ids": [
+          "link_loss_timeout_10s",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop motion safely",
+          "Keep payload locks closed"
+        ]
+      },
+      {
+        "id": "MT-21",
+        "from": "PLACING",
+        "to": "SITE_STOPPED",
+        "trigger": "gate_returned_safe_or_fault",
+        "guard_ids": [
+          "placement_gate_safe_locked_or_fault_locked"
+        ],
+        "actions": [
+          "Read placement outcome from CMP-PAY and log; mission state machine never commands release"
+        ]
+      },
+      {
+        "id": "MT-22",
+        "from": "HOLD",
+        "to": "NAVIGATING",
+        "trigger": "operator_resume",
+        "guard_ids": [
+          "authority_valid",
+          "localization_valid",
+          "obstacle_clear",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Resume route"
+        ]
+      },
+      {
+        "id": "MT-23",
+        "from": "HOLD",
+        "to": "RETURNING",
+        "trigger": "operator_rth_or_low_energy_or_hold_timeout",
+        "guard_ids": [
+          "rth_feasible",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Plan return to home/safe point"
+        ]
+      },
+      {
+        "id": "MT-24",
+        "from": "HOLD",
+        "to": "RETURNING",
+        "trigger": "link_loss_timeout_rth_feasible",
+        "guard_ids": [
+          "link_loss_timeout_10s",
+          "localization_valid",
+          "energy_reserve_ok",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Execute autonomous return-to-home failsafe"
+        ]
+      },
+      {
+        "id": "MT-25",
+        "from": "HOLD",
+        "to": "SAFE_STOP",
+        "trigger": "link_loss_timeout_or_hold_timeout_rth_not_feasible",
+        "guard_ids": [
+          "rth_not_feasible",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop motion safely",
+          "Keep payload locks closed"
+        ]
+      },
+      {
+        "id": "MT-26",
+        "from": "RETURNING",
+        "to": "MISSION_COMPLETE",
+        "trigger": "at_home_or_safe_point_stationary",
+        "guard_ids": [
+          "home_or_safe_point_reached",
+          "stationary_stance",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop motors safely",
+          "Log mission summary"
+        ]
+      },
+      {
+        "id": "MT-27",
+        "from": "RETURNING",
+        "to": "HOLD",
+        "trigger": "operator_hold_or_obstacle_stop",
+        "guard_ids": [],
+        "actions": [
+          "Stop walking in stable stance",
+          "Inhibit placement"
+        ]
+      },
+      {
+        "id": "MT-28",
+        "from": "RETURNING",
+        "to": "SAFE_STOP",
+        "trigger": "localization_lost_or_path_blocked",
+        "guard_ids": [
+          "localization_invalid_or_path_blocked",
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Stop motion safely",
+          "Keep payload locks closed"
+        ]
+      },
+      {
+        "id": "MT-29",
+        "from": "MISSION_COMPLETE",
+        "to": "IDLE_SAFE",
+        "trigger": "operator_disarm",
+        "guard_ids": [
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Disarm mission"
+        ]
+      },
+      {
+        "id": "MT-30",
+        "from": "IDLE_SAFE",
+        "to": "STANDBY",
+        "trigger": "operator_standby_or_idle_timeout",
+        "guard_ids": [
+          "placement_gate_safe_locked"
+        ],
+        "actions": [
+          "Enter low-power standby with scheduled/radio wake"
+        ]
+      },
+      {
+        "id": "MT-31",
+        "from": "STANDBY",
+        "to": "IDLE_SAFE",
+        "trigger": "wake_source_valid",
+        "guard_ids": [
+          "wake_source_valid"
+        ],
+        "actions": [
+          "Restore safe idle state"
+        ]
+      },
+      {
+        "id": "MT-32",
+        "from": "SAFE_STOP",
+        "to": "SELF_TEST",
+        "trigger": "local_reset",
+        "guard_ids": [
+          "estop_released",
+          "local_reset_confirmed",
+          "fault_cause_cleared"
+        ],
+        "actions": [
+          "Run fresh self-test; remote station alone cannot reset"
+        ]
+      },
+      {
+        "id": "MT-33",
+        "from": "FAULT",
+        "to": "SERVICE",
+        "trigger": "service_entry",
+        "guard_ids": [
+          "service_auth_valid",
+          "estop_released"
+        ],
+        "actions": [
+          "Inhibit motion and placement; log service session"
+        ]
+      },
+      {
+        "id": "MT-34",
+        "from": "SERVICE",
+        "to": "SELF_TEST",
+        "trigger": "service_complete_and_reset",
+        "guard_ids": [
+          "service_reset_confirmed",
+          "fault_cause_cleared"
+        ],
+        "actions": [
+          "Run fresh self-test"
+        ]
+      }
+    ],
+    "global_transitions": [
+      {
+        "id": "MG-01",
+        "from": [
+          "SELF_TEST",
+          "IDLE_SAFE",
+          "PREFLIGHT",
+          "ARMED_MISSION",
+          "NAVIGATING",
+          "SITE_STOPPED",
+          "PLACING",
+          "HOLD",
+          "RETURNING",
+          "MISSION_COMPLETE",
+          "STANDBY",
+          "SERVICE"
+        ],
+        "to": "SAFE_STOP",
+        "trigger": "estop_or_watchdog_or_soc_loss",
+        "guard_ids": [
+          "estop_or_watchdog_or_soc_loss"
+        ],
+        "actions": [
+          "Remove motor power through hardware path",
+          "Stop placement and clear latch driver",
+          "Keep payload locks closed",
+          "Log event; local reset required"
+        ]
+      },
+      {
+        "id": "MG-02",
+        "from": [
+          "SELF_TEST",
+          "IDLE_SAFE",
+          "PREFLIGHT",
+          "ARMED_MISSION",
+          "NAVIGATING",
+          "SITE_STOPPED",
+          "PLACING",
+          "HOLD",
+          "RETURNING",
+          "MISSION_COMPLETE",
+          "STANDBY",
+          "SAFE_STOP",
+          "SERVICE"
+        ],
+        "to": "FAULT",
+        "trigger": "tamper_detected",
+        "guard_ids": [
+          "tamper_detected"
+        ],
+        "actions": [
+          "Zeroize keys",
+          "Safe-lock actuators and payload",
+          "Log event; service mode required"
+        ]
+      }
+    ],
+    "invariants": [
+      "No state or transition in this machine energises the payload latch rail; release is owned exclusively by the single placement gate.",
+      "E-stop, watchdog timeout, or SoC loss always reaches SAFE_STOP from any operational state through the independent hardware path.",
+      "Link loss > 10 s never causes placement and triggers RETURNING when feasible, otherwise SAFE_STOP.",
+      "Low energy reserve triggers RETURNING when feasible, otherwise SAFE_STOP, with priority over mission completion.",
+      "Geofence breach or predicted breach triggers containment/RETURNING with priority over mission completion.",
+      "SAFE_STOP and FAULT cannot be left by remote command alone.",
+      "HITL approval expires after the countdown and resolves to deny; an expired or invalid approval is never permission."
+    ]
+  },
+  "gait": {
+    "title": "Terrain-Adaptive Tripod Gait State Machine",
+    "machine_id": "SM-GAIT-001",
+    "owner": "CMP-GAIT and CMP-MOTOR on the STM32H7 real-time MCU",
+    "initial": "GAIT_DISABLED",
+    "legs": 6,
+    "dof_per_leg": 3,
+    "tripod_groups": {
+      "A": [
+        "FL",
+        "RL",
+        "MR"
+      ],
+      "B": [
+        "FR",
+        "RR",
+        "ML"
+      ]
+    },
+    "cycle_rate_hz": 200,
+    "gait_period_s": 0.6,
+    "nominal_stance_radius_mm": 155,
+    "safety_invariants": {
+      "min_stance_legs_during_swing": 3,
+      "min_static_margin_mm": 30,
+      "stance_recovery_timeout_s": 2.0,
+      "safe_lower_timeout_s": 1.0
+    },
+    "states": [
+      {
+        "id": "GAIT_DISABLED",
+        "active": false,
+        "stance_legs": 0,
+        "swing_legs": 0,
+        "controlled": false,
+        "description": "Motors disabled/braked; payload locked; initial state."
+      },
+      {
+        "id": "GAIT_STAND",
+        "active": true,
+        "stance_legs": 6,
+        "swing_legs": 0,
+        "controlled": true,
+        "description": "Six-leg stable stance; body height and attitude regulated."
+      },
+      {
+        "id": "GAIT_SWING_A",
+        "active": true,
+        "stance_legs": 3,
+        "swing_legs": 3,
+        "controlled": true,
+        "description": "Tripod A (FL, RL, MR) swings while tripod B (FR, RR, ML) supports."
+      },
+      {
+        "id": "GAIT_STANCE_B",
+        "active": true,
+        "stance_legs": 6,
+        "swing_legs": 0,
+        "controlled": true,
+        "description": "Tripod A landed; all six feet support while body advances and tripod B unloads."
+      },
+      {
+        "id": "GAIT_SWING_B",
+        "active": true,
+        "stance_legs": 3,
+        "swing_legs": 3,
+        "controlled": true,
+        "description": "Tripod B (FR, RR, ML) swings while tripod A (FL, RL, MR) supports."
+      },
+      {
+        "id": "GAIT_STANCE_A",
+        "active": true,
+        "stance_legs": 6,
+        "swing_legs": 0,
+        "controlled": true,
+        "description": "Tripod B landed; all six feet support; next cycle or stop."
+      },
+      {
+        "id": "GAIT_ADAPT",
+        "active": true,
+        "stance_legs": 6,
+        "swing_legs": 0,
+        "controlled": true,
+        "description": "All feet planted; step height, stride, and body posture adjusted to terrain/slope within joint limits."
+      },
+      {
+        "id": "GAIT_SLIP_RECOVERY",
+        "active": true,
+        "stance_legs": 6,
+        "swing_legs": 0,
+        "controlled": true,
+        "description": "Swing frozen and all feet held/braked after detected foot slip; odometry reset and posture re-stabilised."
+      },
+      {
+        "id": "GAIT_STUCK_RECOVERY",
+        "active": true,
+        "stance_legs": 5,
+        "swing_legs": 1,
+        "controlled": true,
+        "description": "Single stuck swing leg retracted and replanted while the other five legs support."
+      },
+      {
+        "id": "GAIT_INSTABILITY_STOP",
+        "active": true,
+        "stance_legs": 6,
+        "swing_legs": 0,
+        "controlled": false,
+        "description": "Walking stopped on instability/overload; no new swing command; transition to safe lowering."
+      },
+      {
+        "id": "GAIT_SAFE_LOWER",
+        "active": true,
+        "stance_legs": 6,
+        "swing_legs": 0,
+        "controlled": true,
+        "description": "Body lowered into a stable posture with payload locks closed."
+      },
+      {
+        "id": "GAIT_FAULT",
+        "active": false,
+        "stance_legs": 0,
+        "swing_legs": 0,
+        "controlled": false,
+        "description": "Motors disabled/dynamically braked after E-stop, watchdog, SoC loss, or critical fault; reset required."
+      }
+    ],
+    "transitions": [
+      {
+        "id": "GT-01",
+        "from": "GAIT_DISABLED",
+        "to": "GAIT_STAND",
+        "trigger": "enable_stance",
+        "guard_ids": [
+          "motors_enabled",
+          "no_critical_fault",
+          "estop_released",
+          "stance_target_valid"
+        ],
+        "actions": [
+          "Move all feet to neutral stance",
+          "Regulate body height"
+        ]
+      },
+      {
+        "id": "GT-02",
+        "from": "GAIT_STAND",
+        "to": "GAIT_SWING_A",
+        "trigger": "walk_command",
+        "guard_ids": [
+          "walk_command_active",
+          "static_margin_ge_30mm",
+          "terrain_within_limits"
+        ],
+        "actions": [
+          "Lift and advance tripod A",
+          "Transfer weight to tripod B"
+        ]
+      },
+      {
+        "id": "GT-03",
+        "from": "GAIT_SWING_A",
+        "to": "GAIT_STANCE_B",
+        "trigger": "group_a_touchdown",
+        "guard_ids": [
+          "group_a_contact_confirmed",
+          "force_sensors_valid",
+          "pose_within_limits"
+        ],
+        "actions": [
+          "Confirm tripod A contact",
+          "Begin stance-phase body advance"
+        ]
+      },
+      {
+        "id": "GT-04",
+        "from": "GAIT_STANCE_B",
+        "to": "GAIT_SWING_B",
+        "trigger": "body_advance_complete",
+        "guard_ids": [
+          "stance_phase_complete",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Unload and lift tripod B"
+        ]
+      },
+      {
+        "id": "GT-05",
+        "from": "GAIT_SWING_B",
+        "to": "GAIT_STANCE_A",
+        "trigger": "group_b_touchdown",
+        "guard_ids": [
+          "group_b_contact_confirmed",
+          "force_sensors_valid",
+          "pose_within_limits"
+        ],
+        "actions": [
+          "Confirm tripod B contact",
+          "Begin stance-phase body advance"
+        ]
+      },
+      {
+        "id": "GT-06",
+        "from": "GAIT_STANCE_A",
+        "to": "GAIT_SWING_A",
+        "trigger": "next_cycle_walk_command",
+        "guard_ids": [
+          "walk_command_active",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Start next tripod cycle"
+        ]
+      },
+      {
+        "id": "GT-07",
+        "from": "GAIT_STANCE_A",
+        "to": "GAIT_STAND",
+        "trigger": "stop_command",
+        "guard_ids": [
+          "stop_command",
+          "robot_stationary"
+        ],
+        "actions": [
+          "Square feet to neutral stance",
+          "Hold"
+        ]
+      },
+      {
+        "id": "GT-08",
+        "from": [
+          "GAIT_STAND",
+          "GAIT_STANCE_A",
+          "GAIT_STANCE_B"
+        ],
+        "to": "GAIT_ADAPT",
+        "trigger": "terrain_or_posture_adaptation_needed",
+        "guard_ids": [
+          "all_feet_contact_valid",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Adjust step height, stride, and body posture within workspace and joint limits"
+        ]
+      },
+      {
+        "id": "GT-09",
+        "from": "GAIT_ADAPT",
+        "to": "GAIT_STAND",
+        "trigger": "adaptation_complete",
+        "guard_ids": [
+          "all_feet_contact_valid",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Hold adapted stance; await walk or stop command"
+        ]
+      },
+      {
+        "id": "GT-10",
+        "from": [
+          "GAIT_SWING_A",
+          "GAIT_STANCE_B",
+          "GAIT_SWING_B",
+          "GAIT_STANCE_A",
+          "GAIT_ADAPT"
+        ],
+        "to": "GAIT_SLIP_RECOVERY",
+        "trigger": "foot_slip_detected",
+        "guard_ids": [
+          "slip_detected",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Freeze swing command",
+          "Set down swinging feet only if within stable workspace",
+          "Reset leg odometry and re-level body"
+        ]
+      },
+      {
+        "id": "GT-11",
+        "from": "GAIT_SLIP_RECOVERY",
+        "to": "GAIT_STAND",
+        "trigger": "slip_recovered",
+        "guard_ids": [
+          "all_feet_contact_valid",
+          "force_sensors_valid",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Resume only on a fresh walk command"
+        ]
+      },
+      {
+        "id": "GT-12",
+        "from": "GAIT_SLIP_RECOVERY",
+        "to": "GAIT_SAFE_LOWER",
+        "trigger": "slip_persists_or_margin_lost",
+        "guard_ids": [
+          "static_margin_lt_30mm"
+        ],
+        "actions": [
+          "Stop walking",
+          "Lower body safely"
+        ]
+      },
+      {
+        "id": "GT-13",
+        "from": [
+          "GAIT_SWING_A",
+          "GAIT_SWING_B"
+        ],
+        "to": "GAIT_STUCK_RECOVERY",
+        "trigger": "stuck_leg_detected",
+        "guard_ids": [
+          "stuck_leg_detected",
+          "five_legs_stable",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Retract stuck leg within limits",
+          "Replant nearby; log event"
+        ]
+      },
+      {
+        "id": "GT-14",
+        "from": "GAIT_STUCK_RECOVERY",
+        "to": "GAIT_STAND",
+        "trigger": "stuck_leg_recovered",
+        "guard_ids": [
+          "all_feet_contact_valid",
+          "pose_within_limits"
+        ],
+        "actions": [
+          "Resume only on a fresh walk command"
+        ]
+      },
+      {
+        "id": "GT-15",
+        "from": "GAIT_STUCK_RECOVERY",
+        "to": "GAIT_SAFE_LOWER",
+        "trigger": "recovery_failed_or_2s_timeout",
+        "guard_ids": [
+          "recovery_timeout_2s"
+        ],
+        "actions": [
+          "Stop walking",
+          "Lower body safely"
+        ]
+      },
+      {
+        "id": "GT-16",
+        "from": [
+          "GAIT_STAND",
+          "GAIT_SWING_A",
+          "GAIT_STANCE_B",
+          "GAIT_SWING_B",
+          "GAIT_STANCE_A",
+          "GAIT_ADAPT",
+          "GAIT_SLIP_RECOVERY",
+          "GAIT_STUCK_RECOVERY"
+        ],
+        "to": "GAIT_INSTABILITY_STOP",
+        "trigger": "instability_or_overload",
+        "guard_ids": [
+          "instability_or_joint_overload"
+        ],
+        "actions": [
+          "Stop walking and cancel swing",
+          "Keep payload locks closed",
+          "Log event"
+        ]
+      },
+      {
+        "id": "GT-17",
+        "from": "GAIT_INSTABILITY_STOP",
+        "to": "GAIT_SAFE_LOWER",
+        "trigger": "stop_confirmed",
+        "guard_ids": [
+          "robot_braked_safely"
+        ],
+        "actions": [
+          "Lower body into a stable posture"
+        ]
+      },
+      {
+        "id": "GT-18",
+        "from": "GAIT_SAFE_LOWER",
+        "to": "GAIT_STAND",
+        "trigger": "stable_posture_recovered",
+        "guard_ids": [
+          "body_stable",
+          "static_margin_ge_30mm"
+        ],
+        "actions": [
+          "Hold stance; await fresh walk command"
+        ]
+      },
+      {
+        "id": "GT-19",
+        "from": "GAIT_SAFE_LOWER",
+        "to": "GAIT_FAULT",
+        "trigger": "lower_complete_or_timeout",
+        "guard_ids": [
+          "safe_lower_timeout_or_complete"
+        ],
+        "actions": [
+          "Disable/brake motors; remain latched until reset"
+        ]
+      }
+    ],
+    "global_transitions": [
+      {
+        "id": "GG-01",
+        "from": [
+          "GAIT_STAND",
+          "GAIT_SWING_A",
+          "GAIT_STANCE_B",
+          "GAIT_SWING_B",
+          "GAIT_STANCE_A",
+          "GAIT_ADAPT",
+          "GAIT_SLIP_RECOVERY",
+          "GAIT_STUCK_RECOVERY",
+          "GAIT_INSTABILITY_STOP",
+          "GAIT_SAFE_LOWER"
+        ],
+        "to": "GAIT_FAULT",
+        "trigger": "estop_or_watchdog_or_soc_loss_or_critical_fault",
+        "guard_ids": [
+          "estop_or_watchdog_or_soc_loss_or_critical_fault"
+        ],
+        "actions": [
+          "Remove motor power/brake safely per hardware state",
+          "Keep payload locks closed",
+          "Log event"
+        ]
+      },
+      {
+        "id": "GG-02",
+        "from": [
+          "GAIT_DISABLED",
+          "GAIT_STAND",
+          "GAIT_SWING_A",
+          "GAIT_STANCE_B",
+          "GAIT_SWING_B",
+          "GAIT_STANCE_A",
+          "GAIT_ADAPT",
+          "GAIT_SLIP_RECOVERY",
+          "GAIT_STUCK_RECOVERY",
+          "GAIT_INSTABILITY_STOP",
+          "GAIT_SAFE_LOWER"
+        ],
+        "to": "GAIT_FAULT",
+        "trigger": "tamper_detected",
+        "guard_ids": [
+          "tamper_detected"
+        ],
+        "actions": [
+          "Disable motors",
+          "Safe-lock payload; keys zeroized by CMP-SEC",
+          "Log event"
+        ]
+      }
+    ],
+    "invariants": [
+      "At least three legs remain in stance during any swing; baseline tripod gait uses exactly three.",
+      "Static stability margin (CoM projection to support-polygon edge) is >= 30 mm during controlled motion; nominal symmetric margin is 77.5 mm, 57.5 mm with 20 mm CoM offset.",
+      "Tripod A = {FL, RL, MR} and Tripod B = {FR, RR, ML} alternate; no swing starts until the previous swing group reports contact and valid force.",
+      "Foot slip or a single stuck leg is detected and recovered (or safely lowered) within 2 s.",
+      "On instability or joint overload the robot stops walking, lowers the body where possible, and keeps payload locks closed.",
+      "E-stop, watchdog, SoC loss, or tamper immediately disables motor output and requires reset/self-test."
+    ]
+  }
+}

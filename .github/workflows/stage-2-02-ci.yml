@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: P0-P1 baseline checks / Python ${{ matrix.python-version }}
+    name: P0-P2 baseline checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,13 +50,13 @@ jobs:
       - name: Type check
         run: make typecheck
 
-      - name: Traceability and baseline/boundary checks
+      - name: Traceability, baseline/boundary and architecture checks
         run: make validate
 
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0/P1 tests
+      - name: P0-P2 tests
         run: make test
 
       - name: Verify generated toolchain evidence exists
@@ -79,10 +79,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run boundary and traceability validators
+      - name: Run boundary, traceability and architecture validators
         run: |
           python3 11-configuration-and-toolchain/scripts/validate_baseline.py
           python3 11-configuration-and-toolchain/scripts/validate_traceability.py
+          python3 11-configuration-and-toolchain/scripts/validate_architecture.py
 
       - name: Confirm excluded-scope statements remain present
         run: |
