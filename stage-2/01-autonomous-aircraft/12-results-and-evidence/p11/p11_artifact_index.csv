@@ -6,7 +6,7 @@ P11-ART-0004,baseline_input,01-requirements/system-requirements/system_requireme
 P11-ART-0005,baseline_input,02-architecture/interfaces/ICD.md,30757,38d36624d6fe7abc3e7cf2fd3aeea68cf9e7ed1eb0e7ad46c95182dfa77f0e13
 P11-ART-0006,baseline_input,08-embedded-software/config/fcc_config.ini,559,3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c
 P11-ART-0007,baseline_input,12-results-and-evidence/p10/p10_safety_requirements.csv,12479,2433939fa3df32a235c41cd300d1b658ec025c1dbac4251253ce7fd3cf095fa7
-P11-ART-0008,baseline_input,12-results-and-evidence/p10/p10_summary.json,10354,c34f04439c35953ac0661ef1a051d3c5fbc7cc48072381f6133823761243cc77
+P11-ART-0008,baseline_input,12-results-and-evidence/p10/p10_summary.json,10354,b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c
 P11-ART-0009,baseline_input,12-results-and-evidence/p3/p3_release_gate_matrix.csv,3012,7da0cef603fdfc88e37f52aa1b389761a7ae7ec02d389fd38fb9ca68d1e955a6
 P11-ART-0010,baseline_input,12-results-and-evidence/p9/p9_summary.json,6789,77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23
 P11-ART-0011,baseline_input,12-results-and-evidence/p9/p9_test_cards.csv,56836,498bc7c051aac13e454d6c0e7dcd1751c38f6d9329ee4661983b05004f1b2dce

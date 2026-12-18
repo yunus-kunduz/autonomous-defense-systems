@@ -1,0 +1,24 @@
+{
+  "p10_boundary_snapshot": {
+    "passed": true,
+    "present": true,
+    "second_release_path_added": false,
+    "weapon_effector_targeting_interface_added": false
+  },
+  "p11_boundary_snapshot": {
+    "passed": true,
+    "present": true,
+    "second_release_path_added": false,
+    "weapon_effector_targeting_interface_added": false
+  },
+  "p12_package_scan": {
+    "files_scanned": 11,
+    "finding_count": 0,
+    "findings": [],
+    "identifiers_scanned": 3429,
+    "passed": true
+  },
+  "passed": true,
+  "second_release_path_added": false,
+  "weapon_effector_targeting_interface_added": false
+}

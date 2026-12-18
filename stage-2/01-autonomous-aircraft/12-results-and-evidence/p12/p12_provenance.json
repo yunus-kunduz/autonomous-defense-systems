@@ -1,0 +1,137 @@
+{
+  "artifact_index_sha256": "9cd54a5f8cb7ec4390f230b9bb1fa162c047adeff7c47e65a7bfc118e2c345d5",
+  "baseline_inputs": [
+    {
+      "bytes": 21896,
+      "path": "00-program-management/risk-register/risk_register.md",
+      "sha256": "2a14384a12b190a941914f8b694d198d06767648a85be542fa09f30bea946869"
+    },
+    {
+      "bytes": 13164,
+      "path": "02-architecture/standards/do178c/verification_evidence_matrix.csv",
+      "sha256": "a7a7782ed1451f366e16b278020de90c30904772043b4ad1f1bb13cea3f464a3"
+    },
+    {
+      "bytes": 56836,
+      "path": "12-results-and-evidence/p9/p9_test_cards.csv",
+      "sha256": "498bc7c051aac13e454d6c0e7dcd1751c38f6d9329ee4661983b05004f1b2dce"
+    },
+    {
+      "bytes": 6789,
+      "path": "12-results-and-evidence/p9/p9_summary.json",
+      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+    },
+    {
+      "bytes": 18609,
+      "path": "12-results-and-evidence/p9/p9_hil_iron_bird_procedures.md",
+      "sha256": "4642a4256df0d9a70c37c88855108b537ff647299a1d1b71c4df8c44d1e4b936"
+    },
+    {
+      "bytes": 4661,
+      "path": "12-results-and-evidence/p10/p10_regulatory_readiness.csv",
+      "sha256": "ddc5cfb72b127902731c0b2c8d4c54090b0c567b73b29ce242bee42bf7c268a5"
+    },
+    {
+      "bytes": 5537,
+      "path": "12-results-and-evidence/p10/p10_release_checklist.csv",
+      "sha256": "761e07feae8bd2af0bbb675d6aeb9e536c191c05f1daa80dae29da8a30419aa4"
+    },
+    {
+      "bytes": 8980,
+      "path": "12-results-and-evidence/p10/p10_threat_model.csv",
+      "sha256": "0c789fde046ebafd7c7050a667d712efe393d5ed9b3499288a57987b7dcee6fc"
+    },
+    {
+      "bytes": 11901,
+      "path": "12-results-and-evidence/p10/p10_fmea.csv",
+      "sha256": "34826fbb59d597f157e192fa5a1cca298746281341ba47548ed7b956250df2c7"
+    },
+    {
+      "bytes": 12479,
+      "path": "12-results-and-evidence/p10/p10_safety_requirements.csv",
+      "sha256": "2433939fa3df32a235c41cd300d1b658ec025c1dbac4251253ce7fd3cf095fa7"
+    },
+    {
+      "bytes": 10354,
+      "path": "12-results-and-evidence/p10/p10_summary.json",
+      "sha256": "b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c"
+    },
+    {
+      "bytes": 11384,
+      "path": "12-results-and-evidence/p10/p10_release_manifest.json",
+      "sha256": "f85bd8b6629188c17c8036175c4fd3e5dbd80860e706026906fb7b5d94e13855"
+    },
+    {
+      "bytes": 12826,
+      "path": "12-results-and-evidence/p11/p11_summary.json",
+      "sha256": "d4dedfbc4c4a375a04bf34f4932958044beb60f09c39df8e3dbd1b0089317bb4"
+    },
+    {
+      "bytes": 13042,
+      "path": "12-results-and-evidence/p11/p11_provenance.json",
+      "sha256": "e5ec499161e4ca2e2552d234f02952bcc3782468633ef458688a77c50967e062"
+    },
+    {
+      "bytes": 11420,
+      "path": "12-results-and-evidence/p11/p11_sbom.json",
+      "sha256": "2108ac3b6861b61f67df312421e406ec59442abfca1ae917d6ee8317dc2716dd"
+    },
+    {
+      "bytes": 2081,
+      "path": "12-results-and-evidence/p11/p11_update_verification.json",
+      "sha256": "c5840ffc43eed98d1fd1347a0ea6a8170075fbfc1527889d7393f475e3eb069e"
+    },
+    {
+      "bytes": 4328,
+      "path": "12-results-and-evidence/p11/p11_sil_bridge_summary.json",
+      "sha256": "4b20e0e0904abb2306ceb637e1e56c918d1769fcac9037ca3de74b3d3e8cd411"
+    }
+  ],
+  "consumed_phase_evidence": [
+    {
+      "path": "12-results-and-evidence/p9/p9_summary.json",
+      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+    },
+    {
+      "path": "12-results-and-evidence/p10/p10_summary.json",
+      "sha256": "b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c"
+    },
+    {
+      "path": "12-results-and-evidence/p11/p11_summary.json",
+      "sha256": "d4dedfbc4c4a375a04bf34f4932958044beb60f09c39df8e3dbd1b0089317bb4"
+    }
+  ],
+  "evidence_files": [
+    "p12_results.md",
+    "p12_summary.json",
+    "p12_campaign_plan.csv",
+    "p12_campaign_readiness.json",
+    "p12_toolchain_plan.csv",
+    "p12_security_roadmap.csv",
+    "p12_regulatory_actions.csv",
+    "p12_readiness_gates.csv",
+    "p12_readiness_evaluation.json",
+    "p12_boundary_audit.json",
+    "p12_artifact_index.csv",
+    "p12_provenance.json"
+  ],
+  "generated_utc": "2026-12-18T07:29:51Z",
+  "limitations": [
+    "P12 is a local planning/evidence-readiness package only; no HIL, Iron Bird, flight, target-toolchain, impact-level, penetration-test, certification, airworthiness or operational release execution is claimed.",
+    "All 13 P9 NOT_EXECUTED cards remain NOT_EXECUTED; P12 only adds campaign dossiers (facility, article, instrumentation, personnel, approvals, data, entry/exit/abort criteria) and execution stays blocked on external prerequisites.",
+    "Toolchain/coverage, security and regulatory actions are planned external actions; P11 SBOM/update/SIL outputs remain host/reference only and are consumed read-only.",
+    "Duration, cost, named personnel and named partner/authority assignments are not defined because no partner, facility, operator or certification authority is engaged.",
+    "P12 adds no second cargo-release path and no weapon/effector/targeting/engagement interface; the single ADR-0002 civil cargo-release gate remains in P3."
+  ],
+  "p12_package": "hybrid-vtol-p12",
+  "p12_version": "0.1.0",
+  "phase": "P12",
+  "source_digest_scope": "P12 pyproject/README/src/tests/scripts plus the P9/P10/P11 baseline input files listed below",
+  "source_digest_sha256": "46399f30f2702b508d896d8258e720b7ff6b42b7b4ec2bf2abbdb4bf2b69dfbe",
+  "tool_versions": {
+    "assurance_hardening": "0.1.0",
+    "external_validation": "0.1.0",
+    "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
+    "python": "3.12.3"
+  }
+}

@@ -1,6 +1,35 @@
 # Changelog
 
-All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P11).
+All notable changes to Stage 2 / Project 01 are recorded here. The project follows a phase-based baseline (P0–P12).
+
+## [Unreleased] — P12 external-validation readiness: HIL/Iron Bird/flight, toolchain, security and regulatory plans — 2026-12-18
+
+### Added
+
+- P12 stdlib-only Python package `external_validation` (`14-external-validation-readiness`, distribution `hybrid-vtol-p12 0.1.0`, `requires-python >=3.10`, no runtime dependencies): campaign dossier, target toolchain/coverage/SIL plan, security remediation roadmap, regulatory/partner action tracker, readiness-gate matrix/evaluation, and AST boundary audit.
+- **Campaign dossier** (`campaigns.py`): **13/13** P9 `NOT_EXECUTED` cards covered once (HIL **4**, IRON_BIRD **5**, FLIGHT **4**) with objective, local evidence, facility, article, instrumentation, personnel, approvals, data package, entry/exit/abort criteria, dependencies and linked risks; all `PLANNED_NOT_EXECUTED` / `EXECUTION_BLOCKED_EXTERNAL`, **0** executed and **0** execution claims; P9 remains 45 cards = **32 EXECUTED / 13 NOT_EXECUTED**. Fail-closed builder rejects card-count, level-count or metadata drift.
+- **Target toolchain and verification plan** (`toolchain.py`): **7** items `TC-01`..`TC-07` covering target compiler/BSP/tool qualification, certified ARINC 653 RTOS/IMA, qualified MC/DC coverage, target WCET/memory/stack/ABI and hardware watchdog, full P3–P7-to-C SIL, native MATLAB/Simulink and ROS 2, and DO-178C DAL/IDAL/independent review; **0** execution claims; linked DO-178C objectives and risk IDs resolve.
+- **Security remediation roadmap** (`security.py`): **7** actions `SEC-01`..`SEC-07` covering secure boot/update, key management/HSM/TEE, signed supply chain/SBOM, independent penetration test, target replay/RF-link validation, security operations/incident response, and supplier/binary/runtime boundary audit; **0** execution claims; covers residual HIGH/CRITICAL **TH-03/TH-08/TH-09/TH-10/TH-13** and all **12** P10 `EXTERNAL_VALIDATION_REQUIRED` threats (14/15 threats referenced, TH-07 remains host-reference control).
+- **External action tracker** (`regulatory.py`): **14** actions = **8** P10 external regulatory rows (**REG-06..REG-13**) + **6** programme actions (**EXT-01..EXT-06**: independent safety review/DAL-IDAL, partner aero/actuator/sensor/human-factors data, target toolchain/coverage campaign, HIL/Iron Bird/flight campaign execution, target security validation/penetration test, certification/authority engagement); **0** completed / **0** execution claims; linked campaigns and risks resolve; fail-closed builder rejects regulatory-row count or metadata drift.
+- **Readiness gates** (`readiness.py`): **9** gates — `P12-G1`..`P12-G5` `PLANNING_COMPLETE_EXECUTION_BLOCKED`, `P12-G6`..`P12-G8` `PASS_REFERENCE` (evidence/provenance, boundary, no false execution claim), `P12-G9` `BLOCKED_EXTERNAL`; fail-closed evaluation passes with `external_validation_executed=false`.
+- **Boundary audit** (`boundary.py`): P12 AST identifier scan **PASS** (11 files/3,429 identifiers/0 findings) plus consumed P10 and P11 boundary snapshots PASS; no second cargo-release path and no weapon/effector/targeting/engagement interface.
+- P12 evidence generator `scripts/run_p12_analysis.py` and 12 artefacts under `12-results-and-evidence/p12/`: `p12_results.md`, `p12_summary.json`, `p12_campaign_plan.csv`, `p12_campaign_readiness.json`, `p12_toolchain_plan.csv`, `p12_security_roadmap.csv`, `p12_regulatory_actions.csv`, `p12_readiness_gates.csv`, `p12_readiness_evaluation.json`, `p12_boundary_audit.json`, `p12_artifact_index.csv` (38 entries: 17 baseline inputs, 13 P12 sources, 8 core evidence files), `p12_provenance.json`. Disposition `EXTERNAL_VALIDATION_READINESS_PACKAGE_COMPLETE_EXECUTION_BLOCKED`; `operational_release_authorized=false`, `certification_claimed=false`, `airworthiness_claimed=false`, `external_validation_executed=false`.
+- P12 pytest suite (`tests/test_external_validation.py`, **13 tests**): campaign counts/levels/ordering/fields/drift, toolchain baseline references, security residual/external threat coverage, regulatory/programme actions and drift, readiness gates/evaluation, boundary scan PASS + synthetic violation, consumed-baseline invariants, evidence consistency, artifact index/provenance/source digest, stdlib-only imports/metadata.
+- Root Makefile targets `p12-check` and `p12-evidence`; `lint`, `typecheck`, `test`, and `check` include P12; Stage 2 CI baseline installs/checks P0–P12 and a new `p12-evidence` job (Python 3.12) regenerates and verifies the 12 P12 evidence files.
+- Roadmap, acceptance criteria, risk register (27 risks unchanged), project/Stage 2/root READMEs, standards README and evidence index updated for P12.
+
+### Changed
+
+- P11/P10 baselines are consumed read-only by P12; P10 and P11 evidence were re-ordered/regenerated only because documentation/risk-register inputs changed (P10 → P11 → P12) so hashed provenance stays consistent.
+
+### Verification
+
+- Executed locally with Python 3.12.3: P12 analysis `all_passed=true`; 13 campaigns (4/5/4, 0 executed), 7 toolchain items, 7 security actions (all residual HIGH/CRITICAL + 12 external-validation threats covered), 14 external actions (8 regulatory + 6 programme), 9 gates (5 planning-complete/execution-blocked, 3 reference-pass, 1 external-blocked), 38-entry artifact index, boundary audit PASS; **13 P12 pytest tests pass**; Ruff format/check and strict mypy pass; full P0–P12 pytest suite and `make check` pass; P10/P11 tests and evidence remain consistent after regeneration.
+- Limitations remain external/unexecuted: all 13 HIL/Iron Bird/flight cards, target toolchain/RTOS/coverage/full-SIL/native-tool actions, target secure boot/update/key management/HSM/TEE/signed supply chain/penetration test, partner data, regulatory/airspace/spectrum/drop-zone/insurance approvals, and independent safety review/DAL-IDAL (`RISK-021`, `RISK-024`, `RISK-025`, `RISK-026`, `RISK-027`). Duration, cost, named personnel and named partner/authority assignments are undefined. No HIL, Iron Bird, flight, target-toolchain, penetration-test, certification, airworthiness or operational-release claim is made.
+
+### Safety
+
+- P12 is planning-only: it consumes P9/P10/P11 baselines read-only, marks no card executed, and adds no second cargo-release path and no weapon/effector/targeting/engagement interface; the single FCC-local ADR-0002 fail-closed cargo-release gate remains in P3.
 
 ## [Unreleased] — P11 assurance hardening: traceability audit, reference SBOM/secure-update, and host SIL bridge feasibility — 2026-12-18
 
