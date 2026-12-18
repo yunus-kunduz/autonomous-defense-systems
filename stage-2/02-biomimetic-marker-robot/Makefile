@@ -1,0 +1,31 @@
+# Stage 2 / Project 02 — Autonomous Biomimetic Marker Robot
+# P0/P1 baseline entry points. Targets are extended as phases P2-P12 are added.
+
+PYTHON ?= python3
+RUFF ?= ruff
+MYPY ?= mypy
+
+TOOLCHAIN_DIR := 11-configuration-and-toolchain
+
+.PHONY: check-toolchain validate lint typecheck test check
+
+check-toolchain:
+	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/check_toolchain.py \
+		--output $(TOOLCHAIN_DIR)/toolchain-verification/toolchain_report.md \
+		--json-output $(TOOLCHAIN_DIR)/toolchain-verification/toolchain_report.json
+
+validate:
+	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/validate_traceability.py
+	$(PYTHON) $(TOOLCHAIN_DIR)/scripts/validate_baseline.py
+
+lint:
+	$(RUFF) check $(TOOLCHAIN_DIR)
+	$(RUFF) format --check $(TOOLCHAIN_DIR)
+
+typecheck:
+	$(MYPY) --strict $(TOOLCHAIN_DIR)/scripts $(TOOLCHAIN_DIR)/tests
+
+test:
+	$(PYTHON) -m pytest $(TOOLCHAIN_DIR)/tests -q
+
+check: check-toolchain validate lint typecheck test
