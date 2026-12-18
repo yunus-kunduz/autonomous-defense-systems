@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: P0-P4 baseline checks / Python ${{ matrix.python-version }}
+    name: P0-P5 baseline checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,7 +50,7 @@ jobs:
       - name: Type check
         run: make typecheck
 
-      - name: Traceability, baseline/boundary, architecture, mechanical and power checks
+      - name: Traceability, baseline/boundary, architecture, mechanical, power and embedded checks
         run: make validate
 
       - name: Regenerate P3 outputs and verify determinism
@@ -65,10 +65,21 @@ jobs:
           python3 04-power-and-energy/analysis/run_p4_analysis.py
           git diff --exit-code -- 04-power-and-energy
 
+      - name: Regenerate P5 analysis outputs and verify determinism
+        run: |
+          python3 05-embedded-control-and-avionics/analysis/run_p5_analysis.py
+          git diff --exit-code -- 05-embedded-control-and-avionics/data
+
+      - name: Run P5 host firmware checks
+        run: |
+          python3 05-embedded-control-and-avionics/firmware/scripts/run_host_checks.py
+          test -s 05-embedded-control-and-avionics/firmware/reports/host_verification.json
+          test -s 05-embedded-control-and-avionics/firmware/reports/host_verification.md
+
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P4 tests
+      - name: P0-P5 tests
         run: make test
 
       - name: Verify generated toolchain evidence exists
@@ -91,13 +102,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run boundary, traceability, architecture, mechanical and power validators
+      - name: Run boundary, traceability, architecture, mechanical, power and embedded validators
         run: |
           python3 11-configuration-and-toolchain/scripts/validate_baseline.py
           python3 11-configuration-and-toolchain/scripts/validate_traceability.py
           python3 11-configuration-and-toolchain/scripts/validate_architecture.py
           python3 11-configuration-and-toolchain/scripts/validate_mechanical.py
           python3 11-configuration-and-toolchain/scripts/validate_power.py
+          python3 11-configuration-and-toolchain/scripts/validate_embedded.py
 
       - name: Confirm excluded-scope statements remain present
         run: |
@@ -111,3 +123,8 @@ jobs:
           grep -qi "srs baseline unchanged" 01-requirements/change-requests/ECR-0001-thermal-discharge-limit.md
           grep -qi "no payload authority" 04-power-and-energy/battery_bms/bms_state_machine.md
           grep -qi "not approved" 04-power-and-energy/thermal/thermal_analysis_report.md
+          grep -qi "single placement gate" 05-embedded-control-and-avionics/README.md
+          grep -qi "blocked_not_executed" 05-embedded-control-and-avionics/firmware/README.md
+          grep -qi "no payload authority" 05-embedded-control-and-avionics/architecture/firmware_architecture.md
+          grep -qi "not implemented" 05-embedded-control-and-avionics/architecture/dual_processor_partition_and_ipc.md
+          grep -qi "not released for production" 05-embedded-control-and-avionics/electronics/pcb_design_intent.md

@@ -1,0 +1,752 @@
+{
+  "schema_version": "1.0",
+  "phase": "P5",
+  "baseline": "P5-RevA",
+  "evidence_level": "HOST_REFERENCE_ONLY_NOT_TARGET_BENCH_HIL_EMC_FIELD",
+  "inputs": {
+    "parameters_sha256": "0321685242b5d436fc1a23f0eacbc345944b8aaad94565edeb891c6d48c439b9",
+    "analysis_script_sha256": "13c0ca4fe11b68680311e0d8493a7213d3ab9c2d125c57cd2fb9a561eeaf209d",
+    "firmware_tree_sha256": "6350304a5335dd2261ac420732927c8d0be7e2cc8bade32235db4e28e0b3abbf"
+  },
+  "firmware": {
+    "standard": "C11",
+    "runtime_model": "cyclic executive with 200 Hz base tick and deterministic fixed-rate task dispatch",
+    "dynamic_allocation": false,
+    "inventory": {
+      "counts": {
+        "production_sources": 12,
+        "headers": 14,
+        "test_sources": 10,
+        "test_headers": 2,
+        "target_files": 2
+      },
+      "files": [
+        {
+          "group": "production_sources",
+          "path": "src/app.c",
+          "lines": 503,
+          "sha256": "541970b1bb833f77061d0683c3aff12b33775ba525d8e777d1a4ee8e70b8d346"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/bms.c",
+          "lines": 436,
+          "sha256": "56dfebccda19c25839ce06573e6550f85124075684e876709923a89134d1314b"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/config_store.c",
+          "lines": 189,
+          "sha256": "997a6a7b7cf4bdf0735d97fe58e4f5b5841f28628b879cf4693d3177fed38ac3"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/crc.c",
+          "lines": 46,
+          "sha256": "643127d3f9cc5a9804a97561e7a3b1be6eb0c41e81c27c00702d217dfb2a7e6b"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/gait.c",
+          "lines": 406,
+          "sha256": "496668c3066ace15317546ae11b8a9be451fe2bf62717df22c9e2880c57c19a4"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/hal_sim.c",
+          "lines": 181,
+          "sha256": "6ba349e71135daced9084c9d984271e841f7110efc2654d92d70b72d7d56c4c8"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/ipc.c",
+          "lines": 359,
+          "sha256": "ec6f72fbce3397eae09609d003d75b7d7ee2292493d245fdfad3bb3ac9dca289"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/log.c",
+          "lines": 175,
+          "sha256": "fe18b70ab0af88f862ff3b8ce0d4a2d3e60ca4bcdce9184ea046d4754349d173"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/motor.c",
+          "lines": 242,
+          "sha256": "b9f92c130a8fe31c5d1dc4674e278d0adb7f4d8f4178ab2b692d93cd872656f8"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/payload_gate.c",
+          "lines": 535,
+          "sha256": "60bf883a391b1617beb5d0ad3c4c68ace8c773b3d8331584fb130a009bf6f63f"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/scheduler.c",
+          "lines": 100,
+          "sha256": "e17e005ed283a709df6f580ac81e7ea1cf65248118e1470c33adab1d312a880f"
+        },
+        {
+          "group": "production_sources",
+          "path": "src/watchdog.c",
+          "lines": 55,
+          "sha256": "4feabe2503689bbb305867a50c1c9fa79445f503ac546189147b24b8d0a9a8ae"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_app.h",
+          "lines": 97,
+          "sha256": "879d4af5176e884e8d22f518484fbc8e61db83ea666ce3f4ae01305c56c6c56b"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_bms.h",
+          "lines": 78,
+          "sha256": "939e7263f071a7df80f7681dd0a3cccb382eac5575ec210e29c6ffb5b8cf98da"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_config.h",
+          "lines": 71,
+          "sha256": "bc41f1efa5adb978efdf41694a7b6378248199b85bbcbb730615135758e1bb2d"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_config_store.h",
+          "lines": 51,
+          "sha256": "125c816aafd517644451b99a3d23c85fd12eab4e29887e0be1407b5badb98614"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_crc.h",
+          "lines": 13,
+          "sha256": "a9ed415e4f98fbf49c5aa69cc819f565a7b985f9f281e462ea180ba8fe8ff1d0"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_gait.h",
+          "lines": 85,
+          "sha256": "15f3bcd8be32ec19cfdbba94542ff723f924e5bc6d2d84a99e466bba351a8775"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_hal.h",
+          "lines": 58,
+          "sha256": "f9b6768e2e23611824a2d1b44b5366650fe97c07785a541b45196ec9e715b64b"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_ipc.h",
+          "lines": 108,
+          "sha256": "a584fdd3443d5a6c5badd8ce21a45af568201f1e62a5f0633dfe7c17ba5fde63"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_log.h",
+          "lines": 66,
+          "sha256": "ef581f2759b97c71b65b109c93061f48848cd7960729d0d93f4e7ef0122d6e5f"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_motor.h",
+          "lines": 73,
+          "sha256": "0a5f57fc14cc2c9b29b912129061bd9e142fa81c54594213a4fecd7fef3eab23"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_payload_gate.h",
+          "lines": 139,
+          "sha256": "dec685d7470e840325c410a860114f82508f2b6b79ba018a726f724ca7c3067f"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_scheduler.h",
+          "lines": 45,
+          "sha256": "009ad6c16ccf1b16a4dc638c589dfbe4e1b5d6ead960e339571544047a17b578"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_types.h",
+          "lines": 45,
+          "sha256": "9d3e83d8d32a401454ecabff6bb5301656cd93bd404382aa1267b9acc19b5e1e"
+        },
+        {
+          "group": "headers",
+          "path": "include/mkr_watchdog.h",
+          "lines": 26,
+          "sha256": "35cf52fee23a9f44f39112a17568e80854e8987e89c582120d4b05a0203cb435"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_app.c",
+          "lines": 557,
+          "sha256": "ec936e69a9f7128f89970072307b5781ac7ac8d566cfb9ba29e67d15f32359a1"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_bms.c",
+          "lines": 279,
+          "sha256": "1e9b93f7b2fc9be9b38130946df4153e93f50e32cd6dbf7884438f9a00861a2e"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_config.c",
+          "lines": 178,
+          "sha256": "975708714b0379c7cc52f20fbdba494d6877b59ee102067c1916650047715bc4"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_gait.c",
+          "lines": 230,
+          "sha256": "163384536b873d2072fb672a3303281d9d8d466753d9f26aaa9b202acb248584"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_ipc.c",
+          "lines": 291,
+          "sha256": "36c45872b80dc185f4d95f09d7968c97406539753bf116c05fd4501d73a54589"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_log.c",
+          "lines": 92,
+          "sha256": "e91863078bac7e3cc564d847059cf7ddf9c4481cbc7f95089c004d95c8fdc224"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_main.c",
+          "lines": 69,
+          "sha256": "52ae849d1fb32f1bef2f5ce634fdfb9fd38401e7651c09ee4d51249cabed5ad1"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_motor.c",
+          "lines": 190,
+          "sha256": "a4e48906b6c81ebb37f658c33dc2be5817415530ba5eaba248bbfa07d52b463b"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_payload_gate.c",
+          "lines": 953,
+          "sha256": "66a2e1b666a2079725fa9e82d901937edccee44ccbd500327c9ce2e53f40331a"
+        },
+        {
+          "group": "test_sources",
+          "path": "tests/test_scheduler.c",
+          "lines": 150,
+          "sha256": "19d6942b06fc44c1eb41652cf80970e84960c2591f36fa77b0dc662a34e96fe0"
+        },
+        {
+          "group": "test_headers",
+          "path": "tests/test_runner.h",
+          "lines": 36,
+          "sha256": "5ad799defa5bde90ffbca1fe87b43317d057815d8762f9761082f24e9abcf5a9"
+        },
+        {
+          "group": "test_headers",
+          "path": "tests/test_support.h",
+          "lines": 47,
+          "sha256": "434dd5b51a6cddc29bb3183deb2540bd24120aee89a1fb3e7e08e8cf24b2d732"
+        },
+        {
+          "group": "target_files",
+          "path": "target/hal_target_stm32h7.c",
+          "lines": 443,
+          "sha256": "507a0f7a3cfa57bf3e8b2bb8b3c23a0455a3f467eed097e12b947865c6fd0c78"
+        },
+        {
+          "group": "target_files",
+          "path": "target/target_pinmap.h",
+          "lines": 58,
+          "sha256": "6c02292fc6903bb48062eaf83976ad5ac5473d2f7683d95ba1b545aade5e3413"
+        }
+      ],
+      "total_files": 40,
+      "total_lines": 7755,
+      "tree_sha256": "6350304a5335dd2261ac420732927c8d0be7e2cc8bade32235db4e28e0b3abbf"
+    },
+    "tests": {
+      "registered": [
+        "test_scheduler_basic",
+        "test_scheduler_deadline_budget",
+        "test_watchdog_service",
+        "test_crc_vectors",
+        "test_log_capacity_and_corruption",
+        "test_config_store_validation",
+        "test_config_store_atomic_commit",
+        "test_bms_crc_and_ingest",
+        "test_bms_state_flow",
+        "test_bms_faults_and_service",
+        "test_bms_telemetry_loss",
+        "test_ipc_codec",
+        "test_ipc_validation",
+        "test_ipc_heartbeat",
+        "test_gait_ik_fk",
+        "test_gait_plan_and_margin",
+        "test_gait_invalid_inputs",
+        "test_motor_limits_and_step",
+        "test_motor_faults_and_reset",
+        "test_pg_interlock_table",
+        "test_pg_happy_path_and_fresh_arm",
+        "test_pg_arm_guards",
+        "test_pg_site_and_approval_guards",
+        "test_pg_release_ready_no_actuation_on_loss",
+        "test_pg_confirmation_faults",
+        "test_pg_tamper_fault_and_reset",
+        "test_app_boot_and_scheduler",
+        "test_app_active_soc_and_bms",
+        "test_app_estop_and_tamper",
+        "test_app_watchdog_fault"
+      ],
+      "defined": [
+        "test_app_active_soc_and_bms",
+        "test_app_boot_and_scheduler",
+        "test_app_estop_and_tamper",
+        "test_app_watchdog_fault",
+        "test_bms_crc_and_ingest",
+        "test_bms_faults_and_service",
+        "test_bms_state_flow",
+        "test_bms_telemetry_loss",
+        "test_config_store_atomic_commit",
+        "test_config_store_validation",
+        "test_crc_vectors",
+        "test_gait_ik_fk",
+        "test_gait_invalid_inputs",
+        "test_gait_plan_and_margin",
+        "test_ipc_codec",
+        "test_ipc_heartbeat",
+        "test_ipc_validation",
+        "test_log_capacity_and_corruption",
+        "test_motor_faults_and_reset",
+        "test_motor_limits_and_step",
+        "test_pg_arm_guards",
+        "test_pg_confirmation_faults",
+        "test_pg_happy_path_and_fresh_arm",
+        "test_pg_interlock_table",
+        "test_pg_release_ready_no_actuation_on_loss",
+        "test_pg_site_and_approval_guards",
+        "test_pg_tamper_fault_and_reset",
+        "test_scheduler_basic",
+        "test_scheduler_deadline_budget",
+        "test_watchdog_service"
+      ],
+      "registered_count": 30,
+      "defined_count": 30,
+      "missing_from_runner": [],
+      "missing_definition": [],
+      "passes": true
+    }
+  },
+  "task_timing": {
+    "base_rate_hz": 200,
+    "base_period_us": 5000,
+    "hyperperiod_us": 100000,
+    "hyperperiod_ms": 100.0,
+    "budget_used_us": 41900,
+    "budget_headroom_us": 58100,
+    "budget_utilization_percent": 41.9,
+    "headroom_percent": 58.1,
+    "all_periods_multiple_of_base": true,
+    "rows": [
+      {
+        "task": "env_bms",
+        "component": "CMP-ENV",
+        "rate_hz": 10,
+        "period_us": 100000,
+        "budget_us": 600,
+        "response_margin_us": 99400,
+        "cpu_utilization_percent": 0.6,
+        "safety_relevant": true,
+        "responsibility": "BMS temperature window, seal/bay health and reserve/stop SoC gating",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 1
+      },
+      {
+        "task": "gait",
+        "component": "CMP-GAIT",
+        "rate_hz": 200,
+        "period_us": 5000,
+        "budget_us": 500,
+        "response_margin_us": 4500,
+        "cpu_utilization_percent": 10.0,
+        "safety_relevant": true,
+        "responsibility": "Tripod gait phase, 18-joint IK/FK, reachability and static-margin monitor",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 20
+      },
+      {
+        "task": "link",
+        "component": "CMP-LINK",
+        "rate_hz": 20,
+        "period_us": 50000,
+        "budget_us": 400,
+        "response_margin_us": 49600,
+        "cpu_utilization_percent": 0.8,
+        "safety_relevant": false,
+        "responsibility": "Advisory velocity clamp against active configuration limit; stale-advisory fault",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 2
+      },
+      {
+        "task": "motor",
+        "component": "CMP-MOTOR",
+        "rate_hz": 200,
+        "period_us": 5000,
+        "budget_us": 700,
+        "response_margin_us": 4300,
+        "cpu_utilization_percent": 14.0,
+        "safety_relevant": true,
+        "responsibility": "18-joint position/velocity/current/temperature limiting and PWM step",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 20
+      },
+      {
+        "task": "placement_gate",
+        "component": "CMP-PAY",
+        "rate_hz": 50,
+        "period_us": 20000,
+        "budget_us": 500,
+        "response_margin_us": 19500,
+        "cpu_utilization_percent": 2.5,
+        "safety_relevant": true,
+        "responsibility": "SM-PG-001 evaluation; sole path to latch rail and one-hot cell driver",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 5
+      },
+      {
+        "task": "safety",
+        "component": "CMP-SAFE",
+        "rate_hz": 200,
+        "period_us": 5000,
+        "budget_us": 500,
+        "response_margin_us": 4500,
+        "cpu_utilization_percent": 10.0,
+        "safety_relevant": true,
+        "responsibility": "E-stop/tamper/bay/watchdog/motor/gate fault aggregation and safe-state latching",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 20
+      },
+      {
+        "task": "supervisor",
+        "component": "CMP-MODE",
+        "rate_hz": 50,
+        "period_us": 20000,
+        "budget_us": 400,
+        "response_margin_us": 19600,
+        "cpu_utilization_percent": 2.0,
+        "safety_relevant": true,
+        "responsibility": "IPC heartbeat/frame supervision, BMS state step, SoC/BMS health gating",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 5
+      },
+      {
+        "task": "watchdog",
+        "component": "CMP-SAFE",
+        "rate_hz": 200,
+        "period_us": 5000,
+        "budget_us": 100,
+        "response_margin_us": 4900,
+        "cpu_utilization_percent": 2.0,
+        "safety_relevant": true,
+        "responsibility": "Service independent watchdog only when all deadlines and safety conditions are healthy",
+        "budget_fits_period": true,
+        "executions_per_hyperperiod": 20
+      }
+    ],
+    "passes": true
+  },
+  "watchdog": {
+    "timeout_ms": 20,
+    "base_period_ms": 5.0,
+    "margin_ms": 15.0,
+    "margin_percent": 75.0,
+    "base_cycles_per_timeout": 4.0,
+    "service_condition": "service only after all task deadlines met, no motor fault, no gate FAULT_LOCKED and mode not FAULT/SAFE_STOP",
+    "hardware": "external independent watchdog with internal IWDG as secondary; target mapping not run",
+    "passes": true
+  },
+  "ipc": {
+    "version": 1,
+    "header_bytes": 16,
+    "crc_bytes": 4,
+    "max_payload_bytes": 42,
+    "max_frame_bytes": 64,
+    "largest_payload_bytes": 24,
+    "largest_frame_bytes": 44,
+    "heartbeat_rate_hz": 10,
+    "heartbeat_edges_required": 2,
+    "heartbeat_window_ms": 300,
+    "heartbeat_timeout_ms": 300,
+    "heartbeat_edge_margin_ms": 100.0,
+    "frame_timeout_ms": 100,
+    "frame_timeout_margin_ms": 80.0,
+    "max_timestamp_age_ms": 100,
+    "sequence_bits": 16,
+    "timestamp_bits": 64,
+    "flags_mask": 255,
+    "advisory_ranges": {
+      "velocity_limit_m_s": {
+        "min": 0.0,
+        "max": 0.6
+      },
+      "site_confidence": {
+        "min": 0.0,
+        "max": 1.0
+      },
+      "clearance_m": {
+        "min": 0.0,
+        "max": 3.0
+      },
+      "site_id_max": 4095
+    },
+    "planned_spi_clock_hz": 8000000,
+    "implemented_bandwidth_bytes_s": 4000.0,
+    "implemented_bandwidth_kbit_s": 32.0,
+    "spi_load_percent": 0.4,
+    "messages": [
+      {
+        "message": "ACK",
+        "enum": "MKR_IPC_MSG_ACK",
+        "direction": "MCU -> SoC",
+        "rate_hz": 0,
+        "payload_bytes": 8,
+        "frame_bytes": 28,
+        "bandwidth_bytes_s": 0,
+        "bandwidth_kbit_s": 0.0,
+        "timeout_ms": 0,
+        "implemented": false,
+        "authority": "reserved typed frame for P6/P8; not encoded by the P5 baseline",
+        "fits_max_frame": true
+      },
+      {
+        "message": "ADVISORY",
+        "enum": "MKR_IPC_MSG_ADVISORY",
+        "direction": "SoC -> MCU",
+        "rate_hz": 50,
+        "payload_bytes": 16,
+        "frame_bytes": 36,
+        "bandwidth_bytes_s": 1800,
+        "bandwidth_kbit_s": 14.4,
+        "timeout_ms": 100,
+        "implemented": true,
+        "authority": "advisory only; MCU validates ranges, freshness, sequence and active configuration",
+        "fits_max_frame": true
+      },
+      {
+        "message": "SITE_STATUS",
+        "enum": "MKR_IPC_MSG_SITE_STATUS",
+        "direction": "SoC -> MCU",
+        "rate_hz": 0,
+        "payload_bytes": 24,
+        "frame_bytes": 44,
+        "bandwidth_bytes_s": 0,
+        "bandwidth_kbit_s": 0.0,
+        "timeout_ms": 0,
+        "implemented": false,
+        "authority": "reserved typed frame for P6/P8; not encoded by the P5 baseline",
+        "fits_max_frame": true
+      },
+      {
+        "message": "TELEMETRY",
+        "enum": "MKR_IPC_MSG_TELEMETRY",
+        "direction": "MCU -> SoC",
+        "rate_hz": 50,
+        "payload_bytes": 24,
+        "frame_bytes": 44,
+        "bandwidth_bytes_s": 2200,
+        "bandwidth_kbit_s": 17.6,
+        "timeout_ms": 100,
+        "implemented": true,
+        "authority": "read-only telemetry; never grants actuator or payload authority",
+        "fits_max_frame": true
+      }
+    ],
+    "passes": true
+  },
+  "memory": {
+    "sram_budget_bytes": 1048576,
+    "flash_budget_bytes": 2097152,
+    "host_reference_state_bytes": 4624,
+    "stack_reservation_bytes": 32768,
+    "heap_bytes": 0,
+    "planned_total_bytes": 37392,
+    "sram_utilization_percent": 3.565979,
+    "structs": [
+      {
+        "symbol": "mkr_app_t",
+        "bytes": 4624,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_bms_t",
+        "bytes": 112,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_bms_telemetry_t",
+        "bytes": 24,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_config_image_t",
+        "bytes": 48,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_config_store_t",
+        "bytes": 116,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_gait_frame_t",
+        "bytes": 376,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_gait_t",
+        "bytes": 92,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_ipc_advisory_t",
+        "bytes": 16,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_ipc_frame_t",
+        "bytes": 64,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_ipc_t",
+        "bytes": 112,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_ipc_telemetry_t",
+        "bytes": 24,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_log_record_t",
+        "bytes": 32,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_log_t",
+        "bytes": 2072,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_motor_joint_t",
+        "bytes": 72,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_motor_t",
+        "bytes": 1304,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_pg_inputs_t",
+        "bytes": 44,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_pg_t",
+        "bytes": 88,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_scheduler_t",
+        "bytes": 40,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_task_t",
+        "bytes": 72,
+        "note": "host x86-64 sizeof() reference"
+      },
+      {
+        "symbol": "mkr_watchdog_t",
+        "bytes": 16,
+        "note": "host x86-64 sizeof() reference"
+      }
+    ],
+    "target_measurement": "NOT_EXECUTED",
+    "passes": true
+  },
+  "payload_gate": {
+    "states": 8,
+    "transitions": 13,
+    "global_transitions": 3,
+    "interlocks": 11,
+    "cells": 8,
+    "one_hot_max_active": 1,
+    "one_hot_mask": 255,
+    "latch_rail_v": 5.0,
+    "max_pulse_current_a": 0.5,
+    "max_pulse_s": 1.0,
+    "max_pulse_energy_j": 2.5,
+    "confirmation_timeout_s": 2.0,
+    "approval_timeout_s": 30.0,
+    "approval_timeout_ge_confirmation": true,
+    "passes": true
+  },
+  "bms_interface": {
+    "states": 10,
+    "transitions": 24,
+    "telemetry_timeout_ms": 300,
+    "telemetry_rate_hz": 10,
+    "telemetry_frame_period_ms": 100.0,
+    "missed_frames": 3,
+    "timeout_matches_missed_frames": true,
+    "precharge_timeout_s": 2.0,
+    "precharge_min_bus_v": 18.0,
+    "discharge_min_c": -20.0,
+    "discharge_derate_c": 50.0,
+    "discharge_warning_c": 55.0,
+    "discharge_cutoff_c": 60.0,
+    "charge_min_c": 0.0,
+    "charge_max_c": 45.0,
+    "reserve_soc_pct": 20.0,
+    "safe_stop_soc_pct": 5.0,
+    "temperature_order_ok": true,
+    "charge_window_ok": true,
+    "soc_order_ok": true,
+    "passes": true
+  },
+  "host_verification_policy": {
+    "report_dir": "05-embedded-control-and-avionics/firmware/reports",
+    "json": "host_verification.json",
+    "markdown": "host_verification.md",
+    "script": "05-embedded-control-and-avionics/firmware/scripts/run_host_checks.py",
+    "required_results": [
+      "build",
+      "tests",
+      "static_analysis",
+      "ubsan",
+      "stack_usage",
+      "coverage",
+      "rule_scan"
+    ],
+    "line_coverage_threshold_percent": 90.0,
+    "branch_taken_threshold_percent": 70.0,
+    "expected_test_count": 30,
+    "expected_checks": 4449,
+    "target_build_expected": "BLOCKED_NOT_EXECUTED"
+  },
+  "checks": {
+    "task_budget": true,
+    "watchdog_margin": true,
+    "ipc_contract": true,
+    "memory_budget": true,
+    "payload_gate": true,
+    "bms_interface": true,
+    "firmware_inventory": true,
+    "test_inventory": true,
+    "traceability": true
+  },
+  "overall": "PASS_HOST_REFERENCE"
+}

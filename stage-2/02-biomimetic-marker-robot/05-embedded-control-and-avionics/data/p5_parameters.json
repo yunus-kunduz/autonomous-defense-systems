@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "phase": "P5",
+  "baseline": "P5-RevA",
+  "evidence_level": "HOST_REFERENCE_ONLY_NOT_TARGET_BENCH_HIL_EMC_FIELD",
+  "firmware": {
+    "standard": "C11",
+    "root": "05-embedded-control-and-avionics/firmware",
+    "production_sources": 12,
+    "headers": 14,
+    "test_sources": 10,
+    "test_headers": 2,
+    "target_files": [
+      "target/hal_target_stm32h7.c",
+      "target/target_pinmap.h"
+    ],
+    "target_hal_mapping": "design intent only; ARM toolchain and STM32CubeH7 package absent; target build BLOCKED_NOT_EXECUTED",
+    "dynamic_allocation": false,
+    "runtime_model": "cyclic executive with 200 Hz base tick and deterministic fixed-rate task dispatch"
+  },
+  "firmware_constants": {
+    "MKR_LEG_COUNT": 6,
+    "MKR_JOINTS_PER_LEG": 3,
+    "MKR_JOINT_COUNT": 18,
+    "MKR_CELL_COUNT": 8,
+    "MKR_PG_STATE_COUNT": 8,
+    "MKR_PG_TRANSITION_COUNT": 13,
+    "MKR_PG_GLOBAL_TRANSITION_COUNT": 3,
+    "MKR_PG_INTERLOCK_COUNT": 11,
+    "MKR_PG_MAX_PULSE_S": 1.0,
+    "MKR_PG_MAX_PULSE_CURRENT_A": 0.5,
+    "MKR_PG_CONFIRMATION_TIMEOUT_S": 2.0,
+    "MKR_PG_APPROVAL_TIMEOUT_S": 30.0,
+    "MKR_PG_LATCH_RAIL_V": 5.0,
+    "MKR_BMS_STATE_COUNT": 10,
+    "MKR_BMS_TRANSITION_COUNT": 24,
+    "MKR_BMS_TELEMETRY_TIMEOUT_MS": 300,
+    "MKR_BMS_MISSED_FRAMES": 3,
+    "MKR_BMS_PRECHARGE_TIMEOUT_S": 2.0,
+    "MKR_BMS_PRECHARGE_MIN_BUS_V": 18.0,
+    "MKR_BMS_DISCHARGE_MIN_C": -20.0,
+    "MKR_BMS_DISCHARGE_DERATE_C": 50.0,
+    "MKR_BMS_DISCHARGE_WARNING_C": 55.0,
+    "MKR_BMS_DISCHARGE_CUTOFF_C": 60.0,
+    "MKR_BMS_CHARGE_MIN_C": 0.0,
+    "MKR_BMS_CHARGE_MAX_C": 45.0,
+    "MKR_BMS_RESERVE_SOC_PCT": 20.0,
+    "MKR_BMS_SAFE_STOP_SOC_PCT": 5.0,
+    "MKR_IPC_VERSION": 1,
+    "MKR_IPC_MAX_FRAME_BYTES": 64,
+    "MKR_IPC_MAX_PAYLOAD_BYTES": 42,
+    "MKR_IPC_HEARTBEAT_TIMEOUT_MS": 300,
+    "MKR_IPC_FRAME_TIMEOUT_MS": 100,
+    "MKR_WATCHDOG_TIMEOUT_MS": 20,
+    "MKR_SCHEDULER_BASE_RATE_HZ": 200,
+    "MKR_TASK_SAFETY_RATE_HZ": 200,
+    "MKR_TASK_SAFETY_BUDGET_US": 500,
+    "MKR_TASK_GAIT_RATE_HZ": 200,
+    "MKR_TASK_GAIT_BUDGET_US": 500,
+    "MKR_TASK_MOTOR_RATE_HZ": 200,
+    "MKR_TASK_MOTOR_BUDGET_US": 700,
+    "MKR_TASK_GATE_RATE_HZ": 50,
+    "MKR_TASK_GATE_BUDGET_US": 500,
+    "MKR_TASK_SUPERVISOR_RATE_HZ": 50,
+    "MKR_TASK_SUPERVISOR_BUDGET_US": 400,
+    "MKR_TASK_ENV_RATE_HZ": 10,
+    "MKR_TASK_ENV_BUDGET_US": 600,
+    "MKR_TASK_LINK_RATE_HZ": 20,
+    "MKR_TASK_LINK_BUDGET_US": 400,
+    "MKR_TASK_WATCHDOG_RATE_HZ": 200,
+    "MKR_TASK_WATCHDOG_BUDGET_US": 100,
+    "MKR_TASK_COUNT": 8,
+    "MKR_LOG_CAPACITY": 64,
+    "MKR_CONFIG_SCHEMA_VERSION": 1,
+    "MKR_CONFIG_MAGIC": 1296781891
+  },
+  "constant_notes": {
+    "MKR_CONFIG_MAGIC": "0x4D4B5243 ('MKRC')",
+    "time_bases": "All rates are integers dividing 200 Hz; hyperperiod 100 ms."
+  },
+  "task_plan": [
+    {
+      "name": "safety",
+      "component": "CMP-SAFE",
+      "rate_macro": "MKR_TASK_SAFETY_RATE_HZ",
+      "budget_macro": "MKR_TASK_SAFETY_BUDGET_US",
+      "safety_relevant": true,
+      "responsibility": "E-stop/tamper/bay/watchdog/motor/gate fault aggregation and safe-state latching"
+    },
+    {
+      "name": "gait",
+      "component": "CMP-GAIT",
+      "rate_macro": "MKR_TASK_GAIT_RATE_HZ",
+      "budget_macro": "MKR_TASK_GAIT_BUDGET_US",
+      "safety_relevant": true,
+      "responsibility": "Tripod gait phase, 18-joint IK/FK, reachability and static-margin monitor"
+    },
+    {
+      "name": "motor",
+      "component": "CMP-MOTOR",
+      "rate_macro": "MKR_TASK_MOTOR_RATE_HZ",
+      "budget_macro": "MKR_TASK_MOTOR_BUDGET_US",
+      "safety_relevant": true,
+      "responsibility": "18-joint position/velocity/current/temperature limiting and PWM step"
+    },
+    {
+      "name": "placement_gate",
+      "component": "CMP-PAY",
+      "rate_macro": "MKR_TASK_GATE_RATE_HZ",
+      "budget_macro": "MKR_TASK_GATE_BUDGET_US",
+      "safety_relevant": true,
+      "responsibility": "SM-PG-001 evaluation; sole path to latch rail and one-hot cell driver"
+    },
+    {
+      "name": "supervisor",
+      "component": "CMP-MODE",
+      "rate_macro": "MKR_TASK_SUPERVISOR_RATE_HZ",
+      "budget_macro": "MKR_TASK_SUPERVISOR_BUDGET_US",
+      "safety_relevant": true,
+      "responsibility": "IPC heartbeat/frame supervision, BMS state step, SoC/BMS health gating"
+    },
+    {
+      "name": "env_bms",
+      "component": "CMP-ENV",
+      "rate_macro": "MKR_TASK_ENV_RATE_HZ",
+      "budget_macro": "MKR_TASK_ENV_BUDGET_US",
+      "safety_relevant": true,
+      "responsibility": "BMS temperature window, seal/bay health and reserve/stop SoC gating"
+    },
+    {
+      "name": "link",
+      "component": "CMP-LINK",
+      "rate_macro": "MKR_TASK_LINK_RATE_HZ",
+      "budget_macro": "MKR_TASK_LINK_BUDGET_US",
+      "safety_relevant": false,
+      "responsibility": "Advisory velocity clamp against active configuration limit; stale-advisory fault"
+    },
+    {
+      "name": "watchdog",
+      "component": "CMP-SAFE",
+      "rate_macro": "MKR_TASK_WATCHDOG_RATE_HZ",
+      "budget_macro": "MKR_TASK_WATCHDOG_BUDGET_US",
+      "safety_relevant": true,
+      "responsibility": "Service independent watchdog only when all deadlines and safety conditions are healthy"
+    }
+  ],
+  "watchdog": {
+    "timeout_macro": "MKR_WATCHDOG_TIMEOUT_MS",
+    "base_rate_macro": "MKR_SCHEDULER_BASE_RATE_HZ",
+    "hardware": "external independent watchdog with internal IWDG as secondary; target mapping not run",
+    "service_rule": "service only after all task deadlines met, no motor fault, no gate FAULT_LOCKED and mode not FAULT/SAFE_STOP",
+    "missed_deadline_rule": "any task invocation after next_run_us or budget overrun increments deadline counters and blocks watchdog service"
+  },
+  "ipc": {
+    "transport": "SPI mode 0, MCU slave / SoC master, framed byte stream with magic, version, sequence, timestamp and CRC-32",
+    "header_bytes": 16,
+    "crc_bytes": 4,
+    "version_macro": "MKR_IPC_VERSION",
+    "max_payload_macro": "MKR_IPC_MAX_PAYLOAD_BYTES",
+    "max_frame_macro": "MKR_IPC_MAX_FRAME_BYTES",
+    "heartbeat_timeout_macro": "MKR_IPC_HEARTBEAT_TIMEOUT_MS",
+    "frame_timeout_macro": "MKR_IPC_FRAME_TIMEOUT_MS",
+    "planned_spi_clock_hz": 8000000,
+    "heartbeat_rate_hz": 10,
+    "heartbeat_edges_required": 2,
+    "heartbeat_window_ms": 300,
+    "max_timestamp_age_ms": 100,
+    "sequence_bits": 16,
+    "timestamp_bits": 64,
+    "flags_mask": 255,
+    "advisory_ranges": {
+      "velocity_limit_m_s": {
+        "min": 0.0,
+        "max": 0.6
+      },
+      "site_confidence": {
+        "min": 0.0,
+        "max": 1.0
+      },
+      "clearance_m": {
+        "min": 0.0,
+        "max": 3.0
+      },
+      "site_id_max": 4095
+    },
+    "messages": [
+      {
+        "message": "ADVISORY",
+        "enum": "MKR_IPC_MSG_ADVISORY",
+        "direction": "SoC -> MCU",
+        "rate_hz": 50,
+        "payload_bytes": 16,
+        "authority": "advisory only; MCU validates ranges, freshness, sequence and active configuration",
+        "timeout_ms": 100,
+        "implemented": true
+      },
+      {
+        "message": "TELEMETRY",
+        "enum": "MKR_IPC_MSG_TELEMETRY",
+        "direction": "MCU -> SoC",
+        "rate_hz": 50,
+        "payload_bytes": 24,
+        "authority": "read-only telemetry; never grants actuator or payload authority",
+        "timeout_ms": 100,
+        "implemented": true
+      },
+      {
+        "message": "SITE_STATUS",
+        "enum": "MKR_IPC_MSG_SITE_STATUS",
+        "direction": "SoC -> MCU",
+        "rate_hz": 0,
+        "payload_bytes": 24,
+        "authority": "reserved typed frame for P6/P8; not encoded by the P5 baseline",
+        "timeout_ms": 0,
+        "implemented": false
+      },
+      {
+        "message": "ACK",
+        "enum": "MKR_IPC_MSG_ACK",
+        "direction": "MCU -> SoC",
+        "rate_hz": 0,
+        "payload_bytes": 8,
+        "authority": "reserved typed frame for P6/P8; not encoded by the P5 baseline",
+        "timeout_ms": 0,
+        "implemented": false
+      }
+    ]
+  },
+  "memory": {
+    "sram_budget_kib": 1024,
+    "flash_budget_kib": 2048,
+    "stack_reservation_bytes": 32768,
+    "heap_bytes": 0,
+    "structs_bytes": {
+      "mkr_app_t": 4624,
+      "mkr_scheduler_t": 40,
+      "mkr_task_t": 72,
+      "mkr_watchdog_t": 16,
+      "mkr_gait_t": 92,
+      "mkr_motor_t": 1304,
+      "mkr_bms_t": 112,
+      "mkr_pg_t": 88,
+      "mkr_config_store_t": 116,
+      "mkr_ipc_t": 112,
+      "mkr_log_t": 2072,
+      "mkr_log_record_t": 32,
+      "mkr_pg_inputs_t": 44,
+      "mkr_motor_joint_t": 72,
+      "mkr_gait_frame_t": 376,
+      "mkr_ipc_frame_t": 64,
+      "mkr_ipc_telemetry_t": 24,
+      "mkr_ipc_advisory_t": 16,
+      "mkr_bms_telemetry_t": 24,
+      "mkr_config_image_t": 48
+    },
+    "note": "sizeof() values are host x86-64 GCC C11 reference measurements; target Cortex-M7 ABI may differ slightly. No target RAM/flash measurement is claimed."
+  },
+  "host_verification": {
+    "report_dir": "05-embedded-control-and-avionics/firmware/reports",
+    "json": "host_verification.json",
+    "markdown": "host_verification.md",
+    "script": "05-embedded-control-and-avionics/firmware/scripts/run_host_checks.py",
+    "required_results": [
+      "build",
+      "tests",
+      "static_analysis",
+      "ubsan",
+      "stack_usage",
+      "coverage",
+      "rule_scan"
+    ],
+    "line_coverage_threshold_percent": 90.0,
+    "branch_taken_threshold_percent": 70.0,
+    "expected_test_count": 30,
+    "expected_checks": 4449,
+    "target_build_expected": "BLOCKED_NOT_EXECUTED"
+  }
+}
