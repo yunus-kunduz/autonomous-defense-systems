@@ -336,3 +336,28 @@ def test_thermal_csv_tamper_is_rejected(tmp_path: Path) -> None:
     completed = _run_validator(project)
     assert completed.returncode == 1
     assert "thermal_nodes.csv: nominal@55.0 battery_c mismatch" in completed.stderr
+
+
+def test_mission_csv_energy_and_cumulative_tamper_is_rejected(tmp_path: Path) -> None:
+    project = _copy_project(tmp_path)
+    path = project / POWER / "data" / "mission_profiles.csv"
+    rows = _read_csv(path)
+    rows[2]["energy_wh"] = "99.0"
+    rows[3]["cumulative_energy_wh"] = "99.0"
+    _rewrite_csv(path, rows)
+    completed = _run_validator(project)
+    assert completed.returncode == 1
+    assert "mission_profiles.csv" in completed.stderr
+    assert "energy_wh mismatch" in completed.stderr
+    assert "cumulative_energy_wh mismatch" in completed.stderr
+
+
+def test_mission_csv_profile_tamper_is_rejected(tmp_path: Path) -> None:
+    project = _copy_project(tmp_path)
+    path = project / POWER / "data" / "mission_profiles.csv"
+    rows = _read_csv(path)
+    rows[0]["profile"] = "M45_forged"
+    _rewrite_csv(path, rows)
+    completed = _run_validator(project)
+    assert completed.returncode == 1
+    assert "profile/segment name or order mismatch" in completed.stderr

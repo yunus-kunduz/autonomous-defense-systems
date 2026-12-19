@@ -20,6 +20,8 @@
 
 #define MKR_RCC_BASE UINT32_C(0x58024400)
 #define MKR_RCC_AHB4ENR_OFFSET UINT32_C(0xE0)
+#define MKR_RCC_APB1LENR_OFFSET UINT32_C(0xE8)
+#define MKR_RCC_APB2ENR_OFFSET UINT32_C(0xF0)
 #define MKR_GPIO_BASE UINT32_C(0x58020000)
 #define MKR_GPIO_STRIDE UINT32_C(0x0400)
 #define MKR_GPIO_MODER_OFFSET UINT32_C(0x00)
@@ -33,6 +35,7 @@
 #define MKR_IWDG_PR_OFFSET UINT32_C(0x04)
 #define MKR_IWDG_RLR_OFFSET UINT32_C(0x08)
 #define MKR_IWDG_SR_OFFSET UINT32_C(0x0C)
+#define MKR_IWDG_KEY_UNLOCK UINT32_C(0x5555)
 #define MKR_IWDG_KEY_START UINT32_C(0xCCCC)
 #define MKR_IWDG_KEY_RELOAD UINT32_C(0xAAAA)
 #define MKR_IWDG_PRESCALER_DIV64 UINT32_C(4)
@@ -47,8 +50,24 @@
 #define MKR_CPU_CYCLES_PER_US UINT32_C(480)
 
 #define MKR_TIMER_BASE_COUNT 7u
+#define MKR_TIMER_CR1_OFFSET UINT32_C(0x00)
+#define MKR_TIMER_EGR_OFFSET UINT32_C(0x14)
+#define MKR_TIMER_CCMR1_OFFSET UINT32_C(0x18)
+#define MKR_TIMER_CCMR2_OFFSET UINT32_C(0x1C)
+#define MKR_TIMER_CCER_OFFSET UINT32_C(0x20)
+#define MKR_TIMER_PSC_OFFSET UINT32_C(0x28)
+#define MKR_TIMER_ARR_OFFSET UINT32_C(0x2C)
+#define MKR_TIMER_BDTR_OFFSET UINT32_C(0x44)
 #define MKR_TIMER_CCR1_OFFSET UINT32_C(0x34)
 #define MKR_TIMER_CCR_STRIDE UINT32_C(0x04)
+#define MKR_TIMER_CR1_CEN UINT32_C(0x0001)
+#define MKR_TIMER_CR1_ARPE UINT32_C(0x0080)
+#define MKR_TIMER_EGR_UG UINT32_C(0x0001)
+#define MKR_TIMER_CCMR_OCM_PWM1 UINT32_C(0x0060)
+#define MKR_TIMER_CCMR_OCPE UINT32_C(0x0008)
+#define MKR_TIMER_CCER_CCE UINT32_C(0x0001)
+#define MKR_TIMER_BDTR_MOE UINT32_C(0x8000)
+#define MKR_TIMER_ADVANCED_COUNT 2u
 
 static const uint32_t k_timer_base[MKR_TIMER_BASE_COUNT] = {
     UINT32_C(0x40010000), /* TIM1 */
@@ -69,6 +88,9 @@ static mkr_time_us_t g_now_us;
 static uint32_t g_last_cycles;
 static uint32_t g_cycle_remainder;
 static bool g_initialized;
+/* Sticky record that a reverse command was refused because the pin map has no
+ * motor direction channel. Read by debugger/latched-fault integration later. */
+static bool g_motor_direction_fault;
 
 static volatile uint32_t *reg32(uint32_t address)
 {
@@ -172,17 +194,74 @@ static bool pin_map(hal_pin_t pin, uint32_t *port, uint32_t *bit)
     return mapped;
 }
 
+static void timer_clock_enable(uint32_t timer)
+{
+    /* TIM1/TIM8 (APB2 bits 0-1), TIM2-TIM5 (APB1L bits 0-3), TIM15 (APB2 bit 16). */
+    if (timer < MKR_TIMER_ADVANCED_COUNT) {
+        *reg32(MKR_RCC_BASE + MKR_RCC_APB2ENR_OFFSET) |= UINT32_C(1) << timer;
+    } else if (timer == 6u) {
+        *reg32(MKR_RCC_BASE + MKR_RCC_APB2ENR_OFFSET) |= UINT32_C(1) << 16u;
+    } else {
+        *reg32(MKR_RCC_BASE + MKR_RCC_APB1LENR_OFFSET) |= UINT32_C(1) << (timer - 2u);
+    }
+}
+
+static void timer_configure_channel(uint32_t base, uint32_t channel)
+{
+    uint32_t ccmr_offset = (channel < 2u) ? MKR_TIMER_CCMR1_OFFSET : MKR_TIMER_CCMR2_OFFSET;
+    uint32_t shift = (channel % 2u) * 8u;
+    volatile uint32_t *ccmr = reg32(base + ccmr_offset);
+
+    /* PWM mode 1 (OCxM = 110) with output compare preload (OCxPE). */
+    *ccmr = *ccmr | (MKR_TIMER_CCMR_OCM_PWM1 << shift) | (MKR_TIMER_CCMR_OCPE << shift);
+    *reg32(base + MKR_TIMER_CCER_OFFSET) |= MKR_TIMER_CCER_CCE << (channel * 4u);
+}
+
+static void timer_pwm_init(uint32_t timer)
+{
+    uint32_t base = k_timer_base[timer];
+    uint32_t channel = 0u;
+
+    timer_clock_enable(timer);
+    *reg32(base + MKR_TIMER_PSC_OFFSET) = 0u;
+    *reg32(base + MKR_TIMER_ARR_OFFSET) = MKR_PWM_TIMER_ARR;
+    for (channel = 0u; channel < 3u; ++channel) {
+        timer_configure_channel(base, channel);
+    }
+    if (timer < MKR_TIMER_ADVANCED_COUNT) {
+        *reg32(base + MKR_TIMER_BDTR_OFFSET) |= MKR_TIMER_BDTR_MOE;
+    }
+    *reg32(base + MKR_TIMER_EGR_OFFSET) = MKR_TIMER_EGR_UG;
+    *reg32(base + MKR_TIMER_CR1_OFFSET) |= MKR_TIMER_CR1_ARPE | MKR_TIMER_CR1_CEN;
+
+    /* TODO(FWR-HAL-DIR): target_pinmap.h defines no PWM GPIO alternate-function
+     * pins, so the timer channels are configured but not routed to pads. Add
+     * the AF pin definitions (and AFRL/AFRH programming) when the board pin
+     * map is released; do not guess pin numbers here. */
+}
+
 static void pwm_write(uint8_t joint, float duty)
 {
     uint32_t timer = (uint32_t)joint / 3u;
     uint32_t channel = (uint32_t)joint % 3u;
-    uint32_t compare = (uint32_t)(duty * (float)MKR_PWM_TIMER_ARR);
+    uint32_t compare = 0u;
+    volatile uint32_t *ccr = NULL;
 
     if (timer >= MKR_TIMER_BASE_COUNT) {
         return;
     }
-    *reg32(k_timer_base[timer] + MKR_TIMER_CCR1_OFFSET + (channel * MKR_TIMER_CCR_STRIDE)) =
-        compare;
+    /* Signed HAL contract: magnitude goes to the compare register. */
+    compare = (uint32_t)(mkr_absf(duty) * (float)MKR_PWM_TIMER_ARR);
+    ccr = reg32(k_timer_base[timer] + MKR_TIMER_CCR1_OFFSET + (channel * MKR_TIMER_CCR_STRIDE));
+    *ccr = compare;
+    if (duty < 0.0f) {
+        /* No motor direction pin or driver direction field exists in the
+         * target pin map. Driving the magnitude anyway would move the joint
+         * the wrong way, so refuse the reverse request (CCR = 0) and record a
+         * direction fault until the hardware channel is defined. */
+        *ccr = 0u;
+        g_motor_direction_fault = true;
+    }
 }
 
 void hal_init(void)
@@ -196,6 +275,7 @@ void hal_init(void)
     g_now_us = 0u;
     g_last_cycles = 0u;
     g_cycle_remainder = 0u;
+    g_motor_direction_fault = false;
 
     for (index = 0u; index < (size_t)MKR_GPIO_PORT_D + 1u; ++index) {
         gpio_clock_enable((uint32_t)index);
@@ -223,13 +303,22 @@ void hal_init(void)
     hal_write_pin(HAL_PIN_PRECHARGE_ENABLE, false);
     hal_write_pin(HAL_PIN_CONTACTOR_CLOSE, false);
     hal_write_pin(HAL_PIN_STATUS_LED, false);
-    for (index = 0u; index < (size_t)MKR_JOINT_COUNT; ++index) {
-        g_motor_pwm[index] = 0.0f;
-        pwm_write((uint8_t)index, 0.0f);
+    /* The eight one-hot cell-select lines are GPIO outputs, not inputs. */
+    for (index = 0u; index < (size_t)MKR_CELL_DRIVER_PIN_COUNT; ++index) {
+        gpio_configure_output(MKR_CELL_DRIVER_PORT,
+                              MKR_CELL_DRIVER_FIRST_PIN + (uint32_t)index);
     }
     *gpio_reg(MKR_CELL_DRIVER_PORT, MKR_GPIO_ODR_OFFSET) =
         *gpio_reg(MKR_CELL_DRIVER_PORT, MKR_GPIO_ODR_OFFSET) &
         ~((uint32_t)MKR_CELL_DRIVER_MASK);
+    /* PWM timers actually addressed by pwm_write (joint / 3 = 0..5). */
+    for (index = 0u; index < 6u; ++index) {
+        timer_pwm_init((uint32_t)index);
+    }
+    for (index = 0u; index < (size_t)MKR_JOINT_COUNT; ++index) {
+        g_motor_pwm[index] = 0.0f;
+        pwm_write((uint8_t)index, 0.0f);
+    }
 
     /* DWT cycle counter for the microsecond timebase. */
     *reg32(MKR_DEMCR_ADDR) = *reg32(MKR_DEMCR_ADDR) | MKR_DEMCR_TRCENA;
@@ -405,18 +494,26 @@ void hal_watchdog_set_timeout_ms(uint32_t timeout_ms)
         timeout_ms = 1u;
     }
     g_watchdog_timeout_ms = timeout_ms;
+    /* IWDG timeout = (reload + 1) * prescaler / LSI clock. With the 32 kHz LSI
+     * and /64 prescaler the tick is 500 Hz (2 ms), so the 12-bit reload covers
+     * 2 ms .. 8.192 s. The default 20 ms timeout is 10 ticks (reload = 9). */
     ticks = (timeout_ms * MKR_IWDG_TICK_HZ) / UINT32_C(1000);
     if (ticks == 0u) {
         ticks = 1u;
     }
     reload = (ticks > UINT32_C(4096)) ? UINT32_C(4095) : (ticks - 1u);
-    *reg32(MKR_IWDG_BASE + MKR_IWDG_KR_OFFSET) = MKR_IWDG_KEY_START;
+    /* PR/RLR are write-protected until 0x5555 is written to KR. */
+    *reg32(MKR_IWDG_BASE + MKR_IWDG_KR_OFFSET) = MKR_IWDG_KEY_UNLOCK;
     *reg32(MKR_IWDG_BASE + MKR_IWDG_PR_OFFSET) = MKR_IWDG_PRESCALER_DIV64;
     *reg32(MKR_IWDG_BASE + MKR_IWDG_RLR_OFFSET) = reload;
     while ((*reg32(MKR_IWDG_BASE + MKR_IWDG_SR_OFFSET) &
             (UINT32_C(3))) != 0u) {
         /* Wait for PR/RLR update (bounded by hardware). */
     }
+    /* Start the watchdog, then load the configured reload value. Once started
+     * the IWDG cannot be stopped; hal_watchdog_kick() must keep refreshing it. */
+    *reg32(MKR_IWDG_BASE + MKR_IWDG_KR_OFFSET) = MKR_IWDG_KEY_START;
+    *reg32(MKR_IWDG_BASE + MKR_IWDG_KR_OFFSET) = MKR_IWDG_KEY_RELOAD;
 }
 
 void hal_watchdog_kick(void)

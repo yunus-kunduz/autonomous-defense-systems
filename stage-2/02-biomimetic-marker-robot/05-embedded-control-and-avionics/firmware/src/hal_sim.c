@@ -146,7 +146,7 @@ bool hal_motor_braked(void)
 void hal_motor_set_pwm(uint8_t joint, float duty)
 {
     if (joint < (uint8_t)MKR_JOINT_COUNT) {
-        g_hal.pwm[joint] = mkr_clampf(duty, 0.0f, 1.0f);
+        g_hal.pwm[joint] = mkr_clampf(duty, -1.0f, 1.0f);
     }
 }
 

@@ -11,7 +11,7 @@
 | Relative drift ≤2 % of path length in mapped 20 m × 20 m reference scenario | `S1_gnss_denied_mapped_loop`: 0.022 % on 60.566 m | PASS (host simulation) |
 | Loop-closure error ≤0.10 m | `S1`: 0.0133 m; loop gate 0.192 m / 3.666° | PASS (host simulation) |
 | Obstacle stop/avoid with ≥0.20 m clearance | O1 0.35 m; O2 0.567 m | PASS (host simulation) |
-| Emergency stop within 0.15 m | O3 initial 0.14 m → 40 ms; final clearance 0.132 m | PASS (host simulation) |
+| Emergency stop within 0.15 m | O3 initial 0.14 m → 40 ms; clearance 0.132 m optimistic / 0.092 m braking-aware (0.05–0.15 m envelope) | PASS (host simulation) |
 | Terrain-adaptive gait/slip recovery scenarios pass | Flat 36.699 mm; 10° 37.473 mm; 20° 40 mm stride 37.463 mm, full stride 11.482 mm prohibited; slip 1.0 s; stuck-leg safe stop 0.8 s | PASS (kinematic/static host simulation) |
 | Negative site-verification cases fail closed | 12/12 negative cases rejected; 3/3 positive accepted | PASS (host simulation) |
 | Simulation scenarios, matrix, JSON/summary, plots and limitations recorded | 15-row matrix, results JSON, CSVs, 3 SVG plots, reports and limitations | PASS |

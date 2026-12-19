@@ -90,6 +90,11 @@ class HealthMonitor:
                 self._healthy_counts[name] = 0
                 continue
             if name in self._latched_faults:
+                if not status.fresh:
+                    # Held/stale data never counts as recovery: only a fresh
+                    # valid sample may clear a latched fault.
+                    self._healthy_counts[name] = 0
+                    continue
                 self._healthy_counts[name] += 1
                 if self._healthy_counts[name] >= self.recovery_samples:
                     del self._latched_faults[name]

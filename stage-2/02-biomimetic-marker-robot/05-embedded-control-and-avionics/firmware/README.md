@@ -9,7 +9,7 @@
 | :--- | :--- |
 | `include/` | Public module headers and compile-time configuration (`mkr_config.h`, 14 headers) |
 | `src/` | 12 production C11 sources: scheduler, watchdog, gait/IK, motor, BMS interface, placement gate, configuration, IPC, log, CRC, HAL simulation, application integration |
-| `tests/` | 30 host tests across 10 test sources and 2 test headers |
+| `tests/` | 35 host tests across 10 test sources and 2 test headers |
 | `target/` | STM32H743/H747 pin map and target HAL mapping (design intent; not target-built) |
 | `scripts/run_host_checks.py` | Stdlib-only strict build, test, analyzer, UBSan, coverage, stack-usage and rule-scan runner |
 | `reports/` | Generated `host_verification.json` and `host_verification.md` |

@@ -220,6 +220,35 @@ def test_out_of_sequence_measurement_rejected_without_corrupting_metrics() -> No
     assert nav.update(live).reason == "ACCEPTED"
 
 
+def test_rejected_measurement_does_not_poison_sequence_watermark() -> None:
+    nav = NavigationEKF()
+    truth = initial_state()
+    assert nav.update(_gnss_measurement(0.0, tuple(float(v) for v in truth[:6]))).accepted
+    # A future-timestamped outlier is gated out by the innovation gate...
+    spoof = _gnss_measurement(500.0, (80.0, 20.0, -40.0, 20.0, 0.0, 0.0))
+    result = nav.update(spoof)
+    assert not result.accepted
+    assert result.reason == "GATED"
+    # ...and must not advance the watermark: a later valid measurement with a
+    # lower timestamp is still processed instead of being rejected.
+    assert nav.metrics.last_measurement_timestamp_s == pytest.approx(0.0)
+    baro = Measurement("baro", 10.0, (50.0,), True, "test")
+    assert nav.update(baro).accepted
+
+
+def test_accepted_measurement_defines_sequence_watermark() -> None:
+    nav = NavigationEKF()
+    truth = initial_state()
+    assert nav.update(_gnss_measurement(500.0, tuple(float(v) for v in truth[:6]))).accepted
+    assert nav.metrics.last_measurement_timestamp_s == pytest.approx(500.0)
+    # The watermark follows the last *accepted* timestamp, so an older sample
+    # is still out of sequence even when the accepted one was in the future.
+    older = Measurement("baro", 10.0, (50.0,), True, "test")
+    result = nav.update(older)
+    assert not result.accepted
+    assert result.reason == "OUT_OF_SEQUENCE"
+
+
 def test_innovation_gate_rejects_large_spoof_and_keeps_covariance_bounded() -> None:
     nav = NavigationEKF()
     truth = initial_state()

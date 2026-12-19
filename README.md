@@ -1,14 +1,15 @@
-# Autonomous Systems, Passive Sensor Integrity and Defense Research
+# Embedded Autonomy and Passive Sensor Integrity
 
 Research and engineering prototypes for autonomous perception, terminal guidance,
 counter-UAS (C-UAS), ground patrol, passive RF perimeter awareness, passive navigation integrity monitoring,
 passive timing-integrity/holdover monitoring, passive acoustic-bearing/microphone-channel integrity monitoring,
 passive magnetic-heading/magnetometer-channel integrity monitoring, passive
 altitude/barometric-channel integrity monitoring, and passive attitude/inertial-channel
-integrity monitoring. The repository contains ten independent projects with separate
-hardware, software, and test procedures.
+integrity monitoring. The repository is organized in two stages: ten independent subsystem
+projects under [`stage-1/`](stage-1/README.md) and two integrated vehicle programs under
+[`stage-2/`](stage-2/README.md), each with separate hardware, software, and test procedures.
 
-**Project page:** [yunus-kunduz.github.io/autonomous-defense-systems](https://yunus-kunduz.github.io/autonomous-defense-systems/)
+**Project page:** [yunus-kunduz.github.io/embedded-autonomy-systems](https://yunus-kunduz.github.io/embedded-autonomy-systems/)
 
 > **Safety and scope**
 >
@@ -51,20 +52,20 @@ hardware, software, and test procedures.
 
 ---
 
-## Projects
+## Stage 1 projects
 
 | Project | Purpose | Main hardware / stack |
 | :--- | :--- | :--- |
-| [01 — Autonomous IBVS UAV](01-autonomous-ibvs-uav/) | YOLOv8 target detection, MAVLink telemetry, image-based visual servoing (IBVS), terminal dive guidance, and a two-stage inert payload simulator. | Cube Orange+ / ArduPilot, Jetson Orin Nano, Python, OpenCV, pymavlink, Gazebo Harmonic SITL |
-| [02 — Helmet C-UAS Net Launcher](02-helmet-cuas-net-launcher/) | Helmet-mounted detection of fast incoming drones using a global-shutter camera, looming-effect analysis, and VL53L1X range/time-to-collision gates; triggers a CO₂ net launcher. | Raspberry Pi Zero 2 W, Arducam global-shutter camera, VL53L1X, MG90S servo, Python, OpenCV |
-| [03 — Autonomous Ground Patrol UGV](03-autonomous-ground-patrol-ugv/) | Differential-drive waypoint patrol with obstacle stop, geofence, battery/tilt/telemetry safety gates, deterministic kinematic simulation, and a serial adapter seam. | Pure Python, pyserial (optional), microcontroller serial link with fused local pose and range; hardware not yet validated |
-| [04 — Passive RF Perimeter Fusion Network](04-passive-rf-perimeter/) | Receive-only bearing-only sensor fusion, robust multi-sensor triangulation, multi-target tracking, and uncertainty-aware perimeter alerts with no RF transmitter or effector. | Pure Python standard library, deterministic bearing simulation, receive-only UDP gateway seam; RF hardware/field not validated |
-| [05 — Navigation Integrity and GNSS Fault-Exclusion Monitor](05-navigation-integrity-monitor/) | Read-only planar GNSS/odometry fusion with a bounded Kalman filter, innovation gating, fault exclusion, quarantine/recovery, protection-level monitoring, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic GNSS/odometry simulation; no receiver, RF hardware, actuator, or control interface |
-| [06 — Passive Timing-Integrity and Holdover Monitor](06-passive-timing-integrity-monitor/) | Read-only local timing-offset monitoring with a bounded two-state clock filter, innovation gating, source exclusion, quarantine/recovery, bounded `HOLDOVER` reporting, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic PPS/TOD offset simulation; no PPS/NTP, RF hardware, system-clock write, actuator, or control output |
-| [07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor](07-passive-acoustic-bearing-monitor/) | Read-only planar-wavefront TDOA bearing solving with a robust pair-seeded far-field solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic TDOA scalar simulation; no audio-capture, raw-audio storage, microphone/array hardware, network, RF, actuator, or control output |
-| [08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor](08-passive-magnetic-heading-monitor/) | Read-only planar horizontal-field heading solving with a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic horizontal magnetic-field vector simulation; no magnetometer driver, I2C/SPI, field generation/cancellation, anomaly targeting, network, RF, actuator, or control output |
-| [09 — Passive Altitude and Barometric-Channel Integrity Monitor](09-passive-altitude-integrity-monitor/) | Read-only local scalar-altitude solving with a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, altitude uncertainty/jump limits, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic scalar-altitude simulation; no barometer/pressure-sensor driver, I2C/SPI, radar/lidar, GNSS, terrain database, flight-controller, network, RF, actuator, or control output |
-| [10 — Passive Attitude and Inertial-Channel Integrity Monitor](10-passive-attitude-integrity-monitor/) | Read-only local quaternion-attitude solving with intrinsic Z-Y-X yaw-pitch-roll observations, geodesic residuals, a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, attitude uncertainty/jump limits, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic quaternion-attitude simulation; no IMU/gyroscope/accelerometer/magnetometer driver, I2C/SPI, raw inertial acquisition, calibration/AHRS fusion, magnetometer/GNSS aiding, flight-controller, network, RF, actuator, or control output |
+| [01 — Autonomous IBVS UAV](stage-1/01-autonomous-ibvs-uav/) | YOLOv8 target detection, MAVLink telemetry, image-based visual servoing (IBVS), terminal dive guidance, and a two-stage inert payload simulator. | Cube Orange+ / ArduPilot, Jetson Orin Nano, Python, OpenCV, pymavlink, Gazebo Harmonic SITL |
+| [02 — Helmet C-UAS Net Launcher](stage-1/02-helmet-cuas-net-launcher/) | Helmet-mounted detection of fast incoming drones using a global-shutter camera, looming-effect analysis, and VL53L1X range/time-to-collision gates; triggers a CO₂ net launcher. | Raspberry Pi Zero 2 W, Arducam global-shutter camera, VL53L1X, MG90S servo, Python, OpenCV |
+| [03 — Autonomous Ground Patrol UGV](stage-1/03-autonomous-ground-patrol-ugv/) | Differential-drive waypoint patrol with obstacle stop, geofence, battery/tilt/telemetry safety gates, deterministic kinematic simulation, and a serial adapter seam. | Pure Python, pyserial (optional), microcontroller serial link with fused local pose and range; hardware not yet validated |
+| [04 — Passive RF Perimeter Fusion Network](stage-1/04-passive-rf-perimeter/) | Receive-only bearing-only sensor fusion, robust multi-sensor triangulation, multi-target tracking, and uncertainty-aware perimeter alerts with no RF transmitter or effector. | Pure Python standard library, deterministic bearing simulation, receive-only UDP gateway seam; RF hardware/field not validated |
+| [05 — Navigation Integrity and GNSS Fault-Exclusion Monitor](stage-1/05-navigation-integrity-monitor/) | Read-only planar GNSS/odometry fusion with a bounded Kalman filter, innovation gating, fault exclusion, quarantine/recovery, protection-level monitoring, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic GNSS/odometry simulation; no receiver, RF hardware, actuator, or control interface |
+| [06 — Passive Timing-Integrity and Holdover Monitor](stage-1/06-passive-timing-integrity-monitor/) | Read-only local timing-offset monitoring with a bounded two-state clock filter, innovation gating, source exclusion, quarantine/recovery, bounded `HOLDOVER` reporting, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic PPS/TOD offset simulation; no PPS/NTP, RF hardware, system-clock write, actuator, or control output |
+| [07 — Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor](stage-1/07-passive-acoustic-bearing-monitor/) | Read-only planar-wavefront TDOA bearing solving with a robust pair-seeded far-field solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic TDOA scalar simulation; no audio-capture, raw-audio storage, microphone/array hardware, network, RF, actuator, or control output |
+| [08 — Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor](stage-1/08-passive-magnetic-heading-monitor/) | Read-only planar horizontal-field heading solving with a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic horizontal magnetic-field vector simulation; no magnetometer driver, I2C/SPI, field generation/cancellation, anomaly targeting, network, RF, actuator, or control output |
+| [09 — Passive Altitude and Barometric-Channel Integrity Monitor](stage-1/09-passive-altitude-integrity-monitor/) | Read-only local scalar-altitude solving with a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, altitude uncertainty/jump limits, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic scalar-altitude simulation; no barometer/pressure-sensor driver, I2C/SPI, radar/lidar, GNSS, terrain database, flight-controller, network, RF, actuator, or control output |
+| [10 — Passive Attitude and Inertial-Channel Integrity Monitor](stage-1/10-passive-attitude-integrity-monitor/) | Read-only local quaternion-attitude solving with intrinsic Z-Y-X yaw-pitch-roll observations, geodesic residuals, a robust pair-seeded multi-channel solver, measurement gating, channel fault declaration/quarantine/recovery, channel health, attitude uncertainty/jump limits, and latched fail-closed `UNTRUSTED` state. | Pure Python standard library, deterministic quaternion-attitude simulation; no IMU/gyroscope/accelerometer/magnetometer driver, I2C/SPI, raw inertial acquisition, calibration/AHRS fusion, magnetometer/GNSS aiding, flight-controller, network, RF, actuator, or control output |
 
 ---
 
@@ -86,132 +87,134 @@ Stage 2 / Project 02 is an unarmed civil/industrial marker robot baseline. It ex
 ## Repository layout
 
 ```text
-autonomous-defense-systems/
-├── 01-autonomous-ibvs-uav/
-│   ├── assets/                  # SITL, Jetson HUD, and Mission Planner screenshots
-│   ├── config/                  # ArduCopter parameters and fixed SITL settings
-│   ├── docs/                    # Architecture/math and preflight safety checklist
-│   ├── hardware/                # Inert payload enclosure (SCAD) and assembly manual
-│   ├── scripts/                 # Headless Gazebo, ArduPilot SITL, and run/metrics helpers
-│   ├── scenarios/               # Synthetic replay fixtures (not field data)
-│   ├── src/
-│   │   ├── ibvs_uav/core/       # Pure geometry, guidance, payload, mission state
-│   │   ├── ibvs_uav/runtime/    # Clock, config, events, supervisor, runtime session
-│   │   ├── ibvs_uav/adapters.py # Telemetry/payload protocols and fakes
-│   │   ├── ibvs_uav/hardware_io.py # MAVLink and OpenCV adapters
-│   │   ├── ibvs_uav/metrics.py  # Strict JSONL event-log summary helper
-│   │   ├── ibvs_uav/scenario.py # Deterministic mission scenario harness
-│   │   ├── sim_ibvs_strike.py
-│   │   └── hardware_ibvs_strike.py
-│   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 02-helmet-cuas-net-launcher/
-│   ├── assets/                  # Detector HUD and trigger-terminal screenshots
-│   ├── hardware/                # Launcher enclosure (SCAD) and assembly manual
-│   ├── scenarios/               # Synthetic replay fixtures (not field data)
-│   ├── src/
-│   │   ├── helmet_cuas/core/    # Pure looming, distance, trigger, launcher state
-│   │   ├── helmet_cuas/runtime/ # Clock, config, events, supervisor, runtime session
-│   │   ├── helmet_cuas/adapters.py  # Frame/range/launcher protocols and fakes
-│   │   ├── helmet_cuas/hardware_io.py # OpenCV, VL53L1X, and GPIO servo adapters
-│   │   ├── helmet_cuas/scenario.py  # Deterministic intercept harness
-│   │   └── helmet_cuas_detector.py
-│   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 03-autonomous-ground-patrol-ugv/
-│   ├── docs/                    # Bench bring-up and safety checklist
-│   ├── src/
-│   │   ├── patrol_ugv/core/     # Pure kinematics, guidance, route, geofence, obstacle, safety, mission
-│   │   ├── patrol_ugv/runtime/  # Clock, config, events, supervisor, runtime session
-│   │   ├── patrol_ugv/adapters.py    # RoverPlant protocol, scripted and kinematic plants
-│   │   ├── patrol_ugv/hardware_io.py # Optional pyserial rover adapter
-│   │   ├── patrol_ugv/scenario.py    # Closed-loop patrol scenario and event logging
-│   │   ├── sim_patrol.py             # Dependency-free kinematic simulation
-│   │   └── hardware_patrol.py        # Serial entry point (fake-tested only)
-│   ├── tests/                   # Core, runtime, scenario, simulation, hardware, property tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 04-passive-rf-perimeter/
-│   ├── docs/                    # Receive-only bring-up and safety checklist
-│   ├── src/
-│   │   ├── rf_perimeter/core/   # Geometry, measurement gate, triangulation, tracker, perimeter
-│   │   ├── rf_perimeter/runtime/ # Clock, config, events, supervisor, runtime session
-│   │   ├── rf_perimeter/adapters.py    # SensorFeed protocol and deterministic RF environment
-│   │   ├── rf_perimeter/network_io.py  # Receive-only stdlib UDP gateway adapter
-│   │   ├── rf_perimeter/scenario.py    # Passive perimeter watch loop and event logging
-│   │   ├── sim_perimeter.py            # Dependency-free bearing simulation
-│   │   └── gateway_perimeter.py        # Receive-only UDP entry point (fake-tested only)
-│   ├── tests/                   # Core, tracker, perimeter, runtime, UDP, simulation, property tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 05-navigation-integrity-monitor/
-│   ├── docs/                    # Passive bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── nav_integrity/core/       # Geometry, measurement gate, Kalman filter, integrity monitor
-│   │   ├── nav_integrity/runtime/    # Clock, config, events, supervisor, runtime session
-│   │   ├── nav_integrity/adapters.py # Read-only sensor protocol and GNSS/odometry simulation
-│   │   ├── nav_integrity/scenario.py # Finite monitor loop and event logging
-│   │   └── sim_nav_integrity.py      # Dependency-free navigation simulation entry point
-│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 06-passive-timing-integrity-monitor/
-│   ├── docs/                    # Passive timing bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── timing_integrity/core/       # Clock math, measurement gate, clock filter, integrity monitor
-│   │   ├── timing_integrity/runtime/    # Clock, config, events, supervisor, runtime session
-│   │   ├── timing_integrity/adapters.py # Read-only timing protocol and PPS/TOD offset simulation
-│   │   ├── timing_integrity/scenario.py # Finite holdover/trust loop and event logging
-│   │   └── sim_timing_integrity.py      # Dependency-free timing simulation entry point
-│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 07-passive-acoustic-bearing-monitor/
-│   ├── docs/                    # Passive acoustic bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── acoustic_bearing/core/       # Clock math, planar array geometry/solver, measurement gate, integrity monitor
-│   │   ├── acoustic_bearing/runtime/    # Clock, config, events, supervisor, runtime session
-│   │   ├── acoustic_bearing/adapters.py # Read-only TDOA protocol and deterministic planar-wavefront simulation
-│   │   ├── acoustic_bearing/scenario.py # Finite acoustic-bearing watch loop and event logging
-│   │   └── sim_acoustic_bearing.py      # Dependency-free acoustic simulation entry point
-│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 08-passive-magnetic-heading-monitor/
-│   ├── docs/                    # Passive magnetic bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── magnetic_heading/core/       # Clock math, horizontal-field geometry/solver, measurement gate, integrity monitor
-│   │   ├── magnetic_heading/runtime/    # Clock, config, events, supervisor, runtime session
-│   │   ├── magnetic_heading/adapters.py # Read-only field-vector protocol and deterministic horizontal-field simulation
-│   │   ├── magnetic_heading/scenario.py # Finite magnetic-heading watch loop and event logging
-│   │   └── sim_magnetic_heading.py      # Dependency-free magnetic-heading simulation entry point
-│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 09-passive-altitude-integrity-monitor/
-│   ├── docs/                    # Passive altitude bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── altitude_integrity/core/       # Clock math, vertical helpers/solver, measurement gate, integrity monitor
-│   │   ├── altitude_integrity/runtime/    # Clock, config, events, supervisor, runtime session
-│   │   ├── altitude_integrity/adapters.py # Read-only altitude protocol and deterministic scalar-altitude simulation
-│   │   ├── altitude_integrity/scenario.py # Finite altitude-integrity watch loop and event logging
-│   │   └── sim_altitude_integrity.py      # Dependency-free altitude simulation entry point
-│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
-│   ├── pyproject.toml
-│   └── README.md
-├── 10-passive-attitude-integrity-monitor/
-│   ├── docs/                    # Passive attitude bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── attitude_integrity/core/       # Clock math, quaternion attitude solver, measurement gate, integrity monitor
-│   │   ├── attitude_integrity/runtime/    # Clock, config, events, supervisor, runtime session
-│   │   ├── attitude_integrity/adapters.py # Read-only attitude protocol and deterministic Euler-attitude simulation
-│   │   ├── attitude_integrity/scenario.py # Finite attitude-integrity watch loop and event logging
-│   │   └── sim_attitude_integrity.py      # Dependency-free attitude simulation entry point
-│   ├── tests/                   # Core, scenario, simulation, runtime, property tests
-│   ├── pyproject.toml
-│   └── README.md
+embedded-autonomy-systems/
+├── stage-1/                     # ten independent subsystem projects
+│   ├── 01-autonomous-ibvs-uav/
+│   │   ├── assets/                  # SITL, Jetson HUD, and Mission Planner screenshots
+│   │   ├── config/                  # ArduCopter parameters and fixed SITL settings
+│   │   ├── docs/                    # Architecture/math and preflight safety checklist
+│   │   ├── hardware/                # Inert payload enclosure (SCAD) and assembly manual
+│   │   ├── scripts/                 # Headless Gazebo, ArduPilot SITL, and run/metrics helpers
+│   │   ├── scenarios/               # Synthetic replay fixtures (not field data)
+│   │   ├── src/
+│   │   │   ├── ibvs_uav/core/       # Pure geometry, guidance, payload, mission state
+│   │   │   ├── ibvs_uav/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   │   ├── ibvs_uav/adapters.py # Telemetry/payload protocols and fakes
+│   │   │   ├── ibvs_uav/hardware_io.py # MAVLink and OpenCV adapters
+│   │   │   ├── ibvs_uav/metrics.py  # Strict JSONL event-log summary helper
+│   │   │   ├── ibvs_uav/scenario.py # Deterministic mission scenario harness
+│   │   │   ├── sim_ibvs_strike.py
+│   │   │   └── hardware_ibvs_strike.py
+│   │   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 02-helmet-cuas-net-launcher/
+│   │   ├── assets/                  # Detector HUD and trigger-terminal screenshots
+│   │   ├── hardware/                # Launcher enclosure (SCAD) and assembly manual
+│   │   ├── scenarios/               # Synthetic replay fixtures (not field data)
+│   │   ├── src/
+│   │   │   ├── helmet_cuas/core/    # Pure looming, distance, trigger, launcher state
+│   │   │   ├── helmet_cuas/runtime/ # Clock, config, events, supervisor, runtime session
+│   │   │   ├── helmet_cuas/adapters.py  # Frame/range/launcher protocols and fakes
+│   │   │   ├── helmet_cuas/hardware_io.py # OpenCV, VL53L1X, and GPIO servo adapters
+│   │   │   ├── helmet_cuas/scenario.py  # Deterministic intercept harness
+│   │   │   └── helmet_cuas_detector.py
+│   │   ├── tests/                   # Core, replay, runtime, scenario, property, architecture tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 03-autonomous-ground-patrol-ugv/
+│   │   ├── docs/                    # Bench bring-up and safety checklist
+│   │   ├── src/
+│   │   │   ├── patrol_ugv/core/     # Pure kinematics, guidance, route, geofence, obstacle, safety, mission
+│   │   │   ├── patrol_ugv/runtime/  # Clock, config, events, supervisor, runtime session
+│   │   │   ├── patrol_ugv/adapters.py    # RoverPlant protocol, scripted and kinematic plants
+│   │   │   ├── patrol_ugv/hardware_io.py # Optional pyserial rover adapter
+│   │   │   ├── patrol_ugv/scenario.py    # Closed-loop patrol scenario and event logging
+│   │   │   ├── sim_patrol.py             # Dependency-free kinematic simulation
+│   │   │   └── hardware_patrol.py        # Serial entry point (fake-tested only)
+│   │   ├── tests/                   # Core, runtime, scenario, simulation, hardware, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 04-passive-rf-perimeter/
+│   │   ├── docs/                    # Receive-only bring-up and safety checklist
+│   │   ├── src/
+│   │   │   ├── rf_perimeter/core/   # Geometry, measurement gate, triangulation, tracker, perimeter
+│   │   │   ├── rf_perimeter/runtime/ # Clock, config, events, supervisor, runtime session
+│   │   │   ├── rf_perimeter/adapters.py    # SensorFeed protocol and deterministic RF environment
+│   │   │   ├── rf_perimeter/network_io.py  # Receive-only stdlib UDP gateway adapter
+│   │   │   ├── rf_perimeter/scenario.py    # Passive perimeter watch loop and event logging
+│   │   │   ├── sim_perimeter.py            # Dependency-free bearing simulation
+│   │   │   └── gateway_perimeter.py        # Receive-only UDP entry point (fake-tested only)
+│   │   ├── tests/                   # Core, tracker, perimeter, runtime, UDP, simulation, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 05-navigation-integrity-monitor/
+│   │   ├── docs/                    # Passive bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── nav_integrity/core/       # Geometry, measurement gate, Kalman filter, integrity monitor
+│   │   │   ├── nav_integrity/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   │   ├── nav_integrity/adapters.py # Read-only sensor protocol and GNSS/odometry simulation
+│   │   │   ├── nav_integrity/scenario.py # Finite monitor loop and event logging
+│   │   │   └── sim_nav_integrity.py      # Dependency-free navigation simulation entry point
+│   │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 06-passive-timing-integrity-monitor/
+│   │   ├── docs/                    # Passive timing bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── timing_integrity/core/       # Clock math, measurement gate, clock filter, integrity monitor
+│   │   │   ├── timing_integrity/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   │   ├── timing_integrity/adapters.py # Read-only timing protocol and PPS/TOD offset simulation
+│   │   │   ├── timing_integrity/scenario.py # Finite holdover/trust loop and event logging
+│   │   │   └── sim_timing_integrity.py      # Dependency-free timing simulation entry point
+│   │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 07-passive-acoustic-bearing-monitor/
+│   │   ├── docs/                    # Passive acoustic bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── acoustic_bearing/core/       # Clock math, planar array geometry/solver, measurement gate, integrity monitor
+│   │   │   ├── acoustic_bearing/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   │   ├── acoustic_bearing/adapters.py # Read-only TDOA protocol and deterministic planar-wavefront simulation
+│   │   │   ├── acoustic_bearing/scenario.py # Finite acoustic-bearing watch loop and event logging
+│   │   │   └── sim_acoustic_bearing.py      # Dependency-free acoustic simulation entry point
+│   │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 08-passive-magnetic-heading-monitor/
+│   │   ├── docs/                    # Passive magnetic bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── magnetic_heading/core/       # Clock math, horizontal-field geometry/solver, measurement gate, integrity monitor
+│   │   │   ├── magnetic_heading/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   │   ├── magnetic_heading/adapters.py # Read-only field-vector protocol and deterministic horizontal-field simulation
+│   │   │   ├── magnetic_heading/scenario.py # Finite magnetic-heading watch loop and event logging
+│   │   │   └── sim_magnetic_heading.py      # Dependency-free magnetic-heading simulation entry point
+│   │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 09-passive-altitude-integrity-monitor/
+│   │   ├── docs/                    # Passive altitude bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── altitude_integrity/core/       # Clock math, vertical helpers/solver, measurement gate, integrity monitor
+│   │   │   ├── altitude_integrity/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   │   ├── altitude_integrity/adapters.py # Read-only altitude protocol and deterministic scalar-altitude simulation
+│   │   │   ├── altitude_integrity/scenario.py # Finite altitude-integrity watch loop and event logging
+│   │   │   └── sim_altitude_integrity.py      # Dependency-free altitude simulation entry point
+│   │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+│   ├── 10-passive-attitude-integrity-monitor/
+│   │   ├── docs/                    # Passive attitude bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── attitude_integrity/core/       # Clock math, quaternion attitude solver, measurement gate, integrity monitor
+│   │   │   ├── attitude_integrity/runtime/    # Clock, config, events, supervisor, runtime session
+│   │   │   ├── attitude_integrity/adapters.py # Read-only attitude protocol and deterministic Euler-attitude simulation
+│   │   │   ├── attitude_integrity/scenario.py # Finite attitude-integrity watch loop and event logging
+│   │   │   └── sim_attitude_integrity.py      # Dependency-free attitude simulation entry point
+│   │   ├── tests/                   # Core, scenario, simulation, runtime, property tests
+│   │   ├── pyproject.toml
+│   │   └── README.md
+├── stage-2/                     # integrated vehicle programs (see stage-2/README.md)
 ├── docs/                        # Requirements, architecture, validation, risks, ADR, Pages
 ├── .github/workflows/ci.yml     # Lint, type check, coverage tests, package builds
 ├── CITATION.cff                 # Citation metadata (also shown in GitHub "Cite this repository")
@@ -230,14 +233,14 @@ autonomous-defense-systems/
 Prerequisites: Ubuntu 22.04 (native or WSL2), ArduPilot SITL, Gazebo Harmonic, and Python 3.10+.
 
 ```bash
-cd 01-autonomous-ibvs-uav
+cd stage-1/01-autonomous-ibvs-uav
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[sim]"
 ```
 
 Then follow the three-terminal procedure in
-[01-autonomous-ibvs-uav/README.md](01-autonomous-ibvs-uav/README.md):
+[stage-1/01-autonomous-ibvs-uav/README.md](stage-1/01-autonomous-ibvs-uav/README.md):
 
 1. Start the headless Gazebo physics server with `scripts/start_headless_sim.sh`.
 2. Start ArduCopter SITL with `scripts/start_ardupilot_sitl.sh`.
@@ -249,7 +252,7 @@ processes. The helpers are dry-run tested; no live SITL result is claimed for th
 runtime-wired revision.
 
 Hardware deployment uses `src/hardware_ibvs_strike.py`; read the
-[preflight and safety checklist](01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md)
+[preflight and safety checklist](stage-1/01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md)
 before connecting a flight battery or camera.
 
 ### 2. Helmet C-UAS Net Launcher
@@ -257,7 +260,7 @@ before connecting a flight battery or camera.
 Desktop test (no Raspberry Pi hardware required):
 
 ```bash
-cd 02-helmet-cuas-net-launcher
+cd stage-1/02-helmet-cuas-net-launcher
 python3 -m pip install -e ".[hardware]"
 python3 src/helmet_cuas_detector.py
 ```
@@ -265,13 +268,13 @@ python3 src/helmet_cuas_detector.py
 Raspberry Pi deployment:
 
 ```bash
-cd 02-helmet-cuas-net-launcher
+cd stage-1/02-helmet-cuas-net-launcher
 python3 -m pip install -e ".[hardware]"
 python3 src/helmet_cuas_detector.py
 ```
 
 Before any powered test, remove the CO₂ cartridge and set the side-rail Safe/Arm switch
-to **OFF**. See [02-helmet-cuas-net-launcher/README.md](02-helmet-cuas-net-launcher/README.md)
+to **OFF**. See [stage-1/02-helmet-cuas-net-launcher/README.md](stage-1/02-helmet-cuas-net-launcher/README.md)
 for the trigger logic, weight distribution, and hardware notes.
 
 ### 3. Autonomous Ground Patrol UGV (simulation)
@@ -279,7 +282,7 @@ for the trigger logic, weight distribution, and hardware notes.
 The UGV package and simulation have no third-party runtime dependencies:
 
 ```bash
-cd 03-autonomous-ground-patrol-ugv
+cd stage-1/03-autonomous-ground-patrol-ugv
 python3 -m pip install -e ".[dev]"
 python3 src/sim_patrol.py --steps 800
 ```
@@ -289,8 +292,8 @@ summary and JSONL events. Fault-injection flags such as `--battery-v 10.0`,
 `--tilt-rad 0.9`, `--range-m 0.3`, and `--no-range` stop before any motor command and exit
 non-zero. This is pure kinematic simulation evidence (`sim`), not hardware, bench, or field
 validation. The optional serial entry point is documented in
-[03-autonomous-ground-patrol-ugv/README.md](03-autonomous-ground-patrol-ugv/README.md); read
-the [bring-up checklist](03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
+[stage-1/03-autonomous-ground-patrol-ugv/README.md](stage-1/03-autonomous-ground-patrol-ugv/README.md); read
+the [bring-up checklist](stage-1/03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
 before connecting a motor driver or battery.
 
 ### 4. Passive RF Perimeter Fusion Network (simulation)
@@ -298,7 +301,7 @@ before connecting a motor driver or battery.
 The passive RF package, simulation, and UDP gateway use only the Python standard library:
 
 ```bash
-cd 04-passive-rf-perimeter
+cd stage-1/04-passive-rf-perimeter
 python3 -m pip install -e ".[dev]"
 python3 src/sim_perimeter.py --steps 80
 ```
@@ -309,7 +312,7 @@ outages demonstrate fail-closed rejection with no tracks or alerts. This is pass
 bearing-only simulation evidence (`sim`), not RF hardware, bench, or field validation. The
 receive-only UDP gateway has no transmitter or effector interface and is tested only with
 fake sockets; read the
-[bring-up checklist](04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md) before
+[bring-up checklist](stage-1/04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md) before
 connecting real receivers or network interfaces.
 
 ### 5. Navigation Integrity and GNSS Fault-Exclusion Monitor (simulation)
@@ -317,7 +320,7 @@ connecting real receivers or network interfaces.
 The navigation monitor package and simulation use only the Python standard library:
 
 ```bash
-cd 05-navigation-integrity-monitor
+cd stage-1/05-navigation-integrity-monitor
 python3 -m pip install -e ".[dev]"
 python3 src/sim_nav_integrity.py --steps 80
 ```
@@ -330,7 +333,7 @@ exit, and a covariance violation latches `UNTRUSTED`. This is passive planar
 GNSS/odometry simulation evidence (`sim`) only: no receiver, antenna, RF, odometry
 hardware, bench, field, or flight validation exists. The monitor is read-only with no
 actuator, network, or control-command interface; read the
-[bring-up and evidence-boundary checklist](05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+[bring-up and evidence-boundary checklist](stage-1/05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real source integration.
 
 ### 6. Passive Timing-Integrity and Holdover Monitor (simulation)
@@ -338,7 +341,7 @@ before considering any real source integration.
 The timing monitor package and simulation use only the Python standard library:
 
 ```bash
-cd 06-passive-timing-integrity-monitor
+cd stage-1/06-passive-timing-integrity-monitor
 python3 -m pip install -e ".[dev]"
 python3 src/sim_timing_integrity.py --steps 80
 ```
@@ -352,7 +355,7 @@ holdover-horizon violations latch `UNTRUSTED`. This is simulated timing-offset e
 (`sim`) only: no PPS/GNSS timing receiver, NTP/PTP network capture, oscillator, RF,
 system-clock write, bench, or field validation exists. The monitor is read-only with no
 system-clock, network, or actuator/control interface; read the
-[bring-up and evidence-boundary checklist](06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+[bring-up and evidence-boundary checklist](stage-1/06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real timing-source integration.
 
 ### 7. Passive Acoustic-Bearing and Microphone-Channel Integrity Monitor (simulation)
@@ -360,7 +363,7 @@ before considering any real timing-source integration.
 The acoustic-bearing package and simulation use only the Python standard library:
 
 ```bash
-cd 07-passive-acoustic-bearing-monitor
+cd stage-1/07-passive-acoustic-bearing-monitor
 python3 -m pip install -e ".[dev]"
 python3 src/sim_acoustic_bearing.py --steps 100
 ```
@@ -374,7 +377,7 @@ closed with a non-zero exit; uncertainty/jump/solver violations latch `UNTRUSTED
 simulated TDOA scalar evidence (`sim`) only: no audio capture, waveform processing,
 microphone/acoustic-array hardware, RF, bench, field, or localization validation exists. The
 monitor is read-only with no raw-audio, network, or actuator/control interface; read the
-[bring-up and evidence-boundary checklist](07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md)
+[bring-up and evidence-boundary checklist](stage-1/07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real acoustic-array or TDOA-source integration.
 
 ### 8. Passive Magnetic-Heading and Magnetometer-Channel Integrity Monitor (simulation)
@@ -382,7 +385,7 @@ before considering any real acoustic-array or TDOA-source integration.
 The magnetic-heading package and simulation use only the Python standard library:
 
 ```bash
-cd 08-passive-magnetic-heading-monitor
+cd stage-1/08-passive-magnetic-heading-monitor
 python3 -m pip install -e ".[dev]"
 python3 src/sim_magnetic_heading.py --steps 100
 ```
@@ -398,7 +401,7 @@ sensor calibration, hard/soft-iron or tilt modeling, magnetic-field generation/c
 anomaly detection, RF, bench, field, or navigation validation exists. The monitor is
 read-only with no magnetometer-driver, field-generation, network, or actuator/control
 interface; read the
-[bring-up and evidence-boundary checklist](08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md)
+[bring-up and evidence-boundary checklist](stage-1/08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real magnetometer-channel or field-vector source integration.
 
 ### 9. Passive Altitude and Barometric-Channel Integrity Monitor (simulation)
@@ -406,7 +409,7 @@ before considering any real magnetometer-channel or field-vector source integrat
 The altitude-integrity package and simulation use only the Python standard library:
 
 ```bash
-cd 09-passive-altitude-integrity-monitor
+cd stage-1/09-passive-altitude-integrity-monitor
 python3 -m pip install -e ".[dev]"
 python3 src/sim_altitude_integrity.py --steps 100
 ```
@@ -422,7 +425,7 @@ pressure-sensor hardware, pressure-to-altitude conversion, temperature compensat
 sensor calibration, radar/lidar, GNSS, terrain, RF, bench, field, or certified
 vertical-navigation validation exists. The monitor is read-only with no barometer-driver,
 flight-controller, network, or actuator/control interface; read the
-[bring-up and evidence-boundary checklist](09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+[bring-up and evidence-boundary checklist](stage-1/09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real altitude-channel or barometric source integration.
 
 ### 10. Passive Attitude and Inertial-Channel Integrity Monitor (simulation)
@@ -430,7 +433,7 @@ before considering any real altitude-channel or barometric source integration.
 The attitude-integrity package and simulation use only the Python standard library:
 
 ```bash
-cd 10-passive-attitude-integrity-monitor
+cd stage-1/10-passive-attitude-integrity-monitor
 python3 -m pip install -e ".[dev]"
 python3 src/sim_attitude_integrity.py --steps 100
 ```
@@ -447,7 +450,7 @@ no IMU, gyroscope, accelerometer, or magnetometer hardware, raw inertial acquisi
 integration, calibration/AHRS fusion, magnetometer/GNSS aiding, inertial bench, field, or
 certified attitude/navigation validation exists. The monitor is read-only with no
 IMU-driver, flight-controller, network, or actuator/control interface; read the
-[bring-up and evidence-boundary checklist](10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+[bring-up and evidence-boundary checklist](stage-1/10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
 before considering any real attitude-channel or inertial source integration.
 
 ---
@@ -471,27 +474,27 @@ before considering any real attitude-channel or inertial source integration.
 - [Hardware calibration and BOM practice](docs/hardware/calibration_and_bom.md)
 - [Model/replay evaluation protocol](docs/ml/evaluation_protocol.md)
 - [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
-- [IBVS architecture and control math](01-autonomous-ibvs-uav/docs/architecture_and_math.md)
-- [UAV preflight and safety checklist](01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md)
-- [UAV assembly and wiring manual](01-autonomous-ibvs-uav/hardware/Otonom_IHA_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
-- [Helmet launcher assembly and wiring manual](02-helmet-cuas-net-launcher/hardware/Kask_Ustu_Anti_Drone_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
-- [Ground patrol UGV README](03-autonomous-ground-patrol-ugv/README.md) and
-  [bring-up and safety checklist](03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
-- [Passive RF perimeter README](04-passive-rf-perimeter/README.md) and
-  [receive-only bring-up and safety checklist](04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md)
-- [Navigation integrity monitor README](05-navigation-integrity-monitor/README.md) and
-  [passive bring-up and evidence-boundary checklist](05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md)
-- [Timing integrity monitor README](06-passive-timing-integrity-monitor/README.md) and
-  [passive timing bring-up and evidence-boundary checklist](06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md)
-- [Acoustic-bearing monitor README](07-passive-acoustic-bearing-monitor/README.md) and
-  [passive acoustic bring-up and evidence-boundary checklist](07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md)
-- [Magnetic-heading monitor README](08-passive-magnetic-heading-monitor/README.md) and
-  [passive magnetic bring-up and evidence-boundary checklist](08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md)
-- [Altitude-integrity monitor README](09-passive-altitude-integrity-monitor/README.md) and
-  [passive altitude bring-up and evidence-boundary checklist](09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
-- [Attitude-integrity monitor README](10-passive-attitude-integrity-monitor/README.md) and
-  [passive attitude bring-up and evidence-boundary checklist](10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
-- [ArduCopter parameter set](01-autonomous-ibvs-uav/config/cube_orange_plus_kamikaze.param)
+- [IBVS architecture and control math](stage-1/01-autonomous-ibvs-uav/docs/architecture_and_math.md)
+- [UAV preflight and safety checklist](stage-1/01-autonomous-ibvs-uav/docs/preflight_and_safety_checklist.md)
+- [UAV assembly and wiring manual](stage-1/01-autonomous-ibvs-uav/hardware/Otonom_IHA_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
+- [Helmet launcher assembly and wiring manual](stage-1/02-helmet-cuas-net-launcher/hardware/Kask_Ustu_Anti_Drone_Baglanti_Semasi_ve_Montaj_Kilavuzu.docx)
+- [Ground patrol UGV README](stage-1/03-autonomous-ground-patrol-ugv/README.md) and
+  [bring-up and safety checklist](stage-1/03-autonomous-ground-patrol-ugv/docs/bringup_and_safety_checklist.md)
+- [Passive RF perimeter README](stage-1/04-passive-rf-perimeter/README.md) and
+  [receive-only bring-up and safety checklist](stage-1/04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md)
+- [Navigation integrity monitor README](stage-1/05-navigation-integrity-monitor/README.md) and
+  [passive bring-up and evidence-boundary checklist](stage-1/05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+- [Timing integrity monitor README](stage-1/06-passive-timing-integrity-monitor/README.md) and
+  [passive timing bring-up and evidence-boundary checklist](stage-1/06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+- [Acoustic-bearing monitor README](stage-1/07-passive-acoustic-bearing-monitor/README.md) and
+  [passive acoustic bring-up and evidence-boundary checklist](stage-1/07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md)
+- [Magnetic-heading monitor README](stage-1/08-passive-magnetic-heading-monitor/README.md) and
+  [passive magnetic bring-up and evidence-boundary checklist](stage-1/08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md)
+- [Altitude-integrity monitor README](stage-1/09-passive-altitude-integrity-monitor/README.md) and
+  [passive altitude bring-up and evidence-boundary checklist](stage-1/09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+- [Attitude-integrity monitor README](stage-1/10-passive-attitude-integrity-monitor/README.md) and
+  [passive attitude bring-up and evidence-boundary checklist](stage-1/10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md)
+- [ArduCopter parameter set](stage-1/01-autonomous-ibvs-uav/config/cube_orange_plus_kamikaze.param)
 
 ---
 
@@ -504,16 +507,16 @@ without a camera, flight controller, Raspberry Pi, or motor controller.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
-                      -e "02-helmet-cuas-net-launcher[dev]" \
-                      -e "03-autonomous-ground-patrol-ugv[dev]" \
-                      -e "04-passive-rf-perimeter[dev]" \
-                      -e "05-navigation-integrity-monitor[dev]" \
-                      -e "06-passive-timing-integrity-monitor[dev]" \
-                      -e "07-passive-acoustic-bearing-monitor[dev]" \
-                      -e "08-passive-magnetic-heading-monitor[dev]" \
-                      -e "09-passive-altitude-integrity-monitor[dev]" \
-                      -e "10-passive-attitude-integrity-monitor[dev]"
+python -m pip install -e "stage-1/01-autonomous-ibvs-uav[dev]" \
+                      -e "stage-1/02-helmet-cuas-net-launcher[dev]" \
+                      -e "stage-1/03-autonomous-ground-patrol-ugv[dev]" \
+                      -e "stage-1/04-passive-rf-perimeter[dev]" \
+                      -e "stage-1/05-navigation-integrity-monitor[dev]" \
+                      -e "stage-1/06-passive-timing-integrity-monitor[dev]" \
+                      -e "stage-1/07-passive-acoustic-bearing-monitor[dev]" \
+                      -e "stage-1/08-passive-magnetic-heading-monitor[dev]" \
+                      -e "stage-1/09-passive-altitude-integrity-monitor[dev]" \
+                      -e "stage-1/10-passive-attitude-integrity-monitor[dev]"
 make check          # Ruff + strict mypy + coverage-gated tests
 make mutation       # optional manual mutation run (install [dev,mutation] extras)
 ```

@@ -151,6 +151,13 @@ def test_obstacle_and_person_scenarios() -> None:
     assert o3["initial_range_m"] <= o3["estop_range_threshold_m"] <= 0.15
     assert o3["estop_triggered"] is True
     assert o3["estop_latency_ms"] <= 80
+    assert o3["braking_distance_m"] > 0.0
+    assert o3["braking_aware_clearance_m"] < o3["final_clearance_m"]
+    assert (
+        abs(o3["braking_aware_clearance_m"] - (o3["final_clearance_m"] - o3["braking_distance_m"]))
+        <= 0.001
+    )
+    assert 0.05 <= o3["braking_aware_clearance_m"] <= 0.15
     o4 = scenarios["O4_perception_loss_safe_stop"]
     assert o4["action"] == "SAFE_STOP"
     assert o4["placement_inhibited"] is True
@@ -161,7 +168,8 @@ def test_obstacle_and_person_scenarios() -> None:
 
 
 def test_gait_slope_adaptation() -> None:
-    gait = _results()["gait"]["scenarios"]
+    results = _results()
+    gait = results["gait"]["scenarios"]
     assert gait["G1_flat_nominal"]["static_margin_mm"] == 36.699
     assert gait["G1_flat_nominal"]["speed_m_s"] == 0.3333
     assert gait["G2_slope_10deg"]["slope_deg"] == 10.0
@@ -182,6 +190,17 @@ def test_gait_slope_adaptation() -> None:
     rows = _read_csv(PROJECT_ROOT / DATA / "gait_adaptation_events.csv")
     assert len(rows) == 16
     assert any(row["action"] == "PROHIBIT_FULL_STRIDE" for row in rows)
+    active_margins = [
+        gait["G1_flat_nominal"]["static_margin_mm"],
+        gait["G2_slope_10deg"]["static_margin_mm"],
+        gait["G3_slope_20deg_adapted"]["static_margin_mm"],
+        gait["G4_mixed_slope"]["min_static_margin_mm"],
+        gait["G5_foot_slip_recovery"]["recovery_static_margin_mm"],
+        gait["G6_stuck_leg_safe_stop"]["standing_static_margin_mm"],
+    ]
+    assert results["gait"]["summary"]["min_active_static_margin_mm"] == round(
+        min(active_margins), 3
+    )
 
 
 def test_slip_and_stuck_recovery() -> None:
@@ -370,3 +389,50 @@ def test_safety_flag_tamper_is_rejected(tmp_path: Path) -> None:
     completed2 = _run_validator(project2)
     assert completed2.returncode == 1
     assert "summary.release_authority mismatch" in completed2.stderr
+
+
+def test_summary_overall_reflects_subflags() -> None:
+    summary = _results()["summary"]
+    flags = [
+        summary["localization_pass"],
+        summary["obstacle_pass"],
+        summary["gait_active_pass"],
+        summary["site_verification_pass"],
+        summary["site_fail_closed"],
+    ]
+    expected = "PASS_HOST_REFERENCE" if all(flags) else "FAIL_HOST_REFERENCE"
+    assert summary["overall"] == expected
+
+
+def test_inconsistent_overall_status_is_rejected(tmp_path: Path) -> None:
+    project = _copy_project(tmp_path)
+    results_path = project / DATA / "p6_analysis_results.json"
+    results = _load_json(results_path)
+    results["summary"]["gait_active_pass"] = False
+    results["summary"]["overall"] = "PASS_HOST_REFERENCE"
+    _save_json(results_path, results)
+    completed = _run_validator(project)
+    assert completed.returncode == 1
+    assert "summary.overall inconsistent with sub-suite pass flags" in completed.stderr
+
+
+def test_gait_summary_minimum_margin_tamper_is_rejected(tmp_path: Path) -> None:
+    project = _copy_project(tmp_path)
+    results_path = project / DATA / "p6_analysis_results.json"
+    results = _load_json(results_path)
+    results["gait"]["summary"]["min_active_static_margin_mm"] = 40.0
+    _save_json(results_path, results)
+    completed = _run_validator(project)
+    assert completed.returncode == 1
+    assert "gait: summary minimum static margin mismatch with G1-G6" in completed.stderr
+
+
+def test_o3_braking_clearance_tamper_is_rejected(tmp_path: Path) -> None:
+    project = _copy_project(tmp_path)
+    results_path = project / DATA / "p6_analysis_results.json"
+    results = _load_json(results_path)
+    results["obstacles"]["scenarios"]["O3_sudden_person_estop"]["braking_aware_clearance_m"] = 0.2
+    _save_json(results_path, results)
+    completed = _run_validator(project)
+    assert completed.returncode == 1
+    assert "obstacles O3: braking-aware clearance" in completed.stderr

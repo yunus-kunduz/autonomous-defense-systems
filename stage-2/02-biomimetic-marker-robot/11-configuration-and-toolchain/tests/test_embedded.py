@@ -140,8 +140,8 @@ def test_memory_payload_gate_and_bms_summary() -> None:
 def test_host_report_matches_policy() -> None:
     report = _load_json(PROJECT_ROOT / FIRMWARE / "reports" / "host_verification.json")
     assert report["build"]["result"] == "PASS"
-    assert report["tests"]["passed"] == 30
-    assert report["tests"]["checks"] == 4449
+    assert report["tests"]["passed"] == 35
+    assert report["tests"]["checks"] == 4587
     assert report["tests"]["failures"] == 0
     assert report["static_analysis"]["warnings"] == 0
     assert report["ubsan"]["result"] == "PASS"

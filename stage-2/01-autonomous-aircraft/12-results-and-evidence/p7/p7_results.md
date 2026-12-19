@@ -7,12 +7,12 @@ remains the FCC-local fail-closed ADR-0002 gate in P3.
 
 ## Tooling and reproducibility
 
-- Generated (UTC): `2026-12-17T12:00:54.798061+00:00`
+- Generated (UTC): `2026-12-19T00:36:03.478582+00:00`
 - Python: `3.12.3`; platform: `Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39`
-- matplotlib `3.11.2`, pytest `9.2.0`, mypy `2.5.0`, ruff `0.17.7`
+- matplotlib `3.11.2`, pytest `9.2.0`, mypy `2.5.0`, ruff `not-installed`
 - GNU Octave: `GNU Octave, version 8.4.0`; native MATLAB/Simulink was not executed locally
 - Source digest (SHA-256): `1194d862515312cd3a8de6dfac64bc2f03cde7411741c1c33494e4a67a4d661b`
-- Installable package: `hybrid-vtol-p7 0.1.0`, import package `mission_autonomy`
+- Installable package: `hybrid-vtol-p7 not-installed`, import package `mission_autonomy`
 - Reproduce: `make p7-octave` then `make p7-evidence`; tests: `.venv/bin/python -m pytest 07-mission-autonomy-and-failsafe/tests -q`
 
 ## Configuration and equations

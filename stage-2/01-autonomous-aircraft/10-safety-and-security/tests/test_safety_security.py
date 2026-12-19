@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import csv
+import hashlib
 import json
 import re
 import tempfile
@@ -50,6 +51,7 @@ from safety_security.models import (
     FaultTree,
     FaultTreeGate,
     RegulatoryItem,
+    ReleaseCheckItem,
     SafetyRequirementRecord,
     Threat,
 )
@@ -607,6 +609,38 @@ def test_release_checklist_dispositions_and_fail_closed_guards() -> None:
             build_release_checklist(**{**common, key: False})
 
 
+def test_release_status_derived_from_gates_and_checklist_counts() -> None:
+    def item(item_id: str, status: str) -> ReleaseCheckItem:
+        return ReleaseCheckItem(
+            id=item_id,
+            area="area",
+            check="check",
+            status=status,
+            evidence="evidence",
+            limitation="limitation",
+        )
+
+    def summary(items: tuple[ReleaseCheckItem, ...], *, gates: bool) -> dict[str, Any]:
+        return release_checklist_summary(
+            items,
+            p8_all_passed=gates,
+            p9_all_passed=gates,
+            boundary_passed=gates,
+            manifest_complete=gates,
+            safety_reference_pct=95.45,
+            security_high_critical_residual_count=5,
+        )
+
+    blocked = summary((item("REL-T1", "PASS"),), gates=False)
+    assert blocked["overall_release_status"] == "REFERENCE_BASELINE_INCOMPLETE"
+    gapped = summary(
+        (item("REL-T1", "PASS"), item("REL-T2", "EXTERNAL_ACTION_REQUIRED")), gates=True
+    )
+    assert gapped["overall_release_status"] == "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS"
+    complete = summary((item("REL-T1", "PASS"),), gates=True)
+    assert complete["overall_release_status"] == "REFERENCE_BASELINE_COMPLETE"
+
+
 def test_icd_and_p9_test_card_baseline() -> None:
     icd_text = ICD_PATH.read_text(encoding="utf-8")
     groups = sorted(set(re.findall(r"^\| `(IF-[A-Z]+)`", icd_text, flags=re.MULTILINE)))
@@ -651,6 +685,28 @@ def test_product_and_package_boundary_scans() -> None:
         assert bad_result["passed"] is False
         findings = cast(list[dict[str, str]], bad_result["findings"])
         assert findings[0]["identifier"] == "release_command"
+
+
+def test_package_boundary_scan_checks_import_components_asnames_and_keywords(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "fixture.py").write_text(
+        "import weapon_system.core\n"
+        "from weapon_system import helper\n"
+        "import foo as effector\n"
+        "from bar import baz as targeting\n"
+        "g(targeting=1)\n",
+        encoding="utf-8",
+    )
+    result = scan_package_boundary(source)
+    assert result["passed"] is False
+    findings = cast(list[dict[str, str]], result["findings"])
+    assert sorted(finding["identifier"] for finding in findings) == sorted(
+        ["weapon_system", "weapon_system", "effector", "targeting", "targeting"]
+    )
+    assert {finding["kind"] for finding in findings} == {"import", "keyword"}
 
 
 def test_product_boundary_audit_passes_and_fails_closed() -> None:
@@ -734,6 +790,23 @@ def test_artifact_index_and_source_digests() -> None:
     digest = p10_analysis_source_digest(PROJECT_ROOT)
     assert re.fullmatch(r"[0-9a-f]{64}", digest)
     assert p10_analysis_source_digest(PROJECT_ROOT) == digest
+
+
+def test_phase_source_digest_ignores_build_only_below_root(tmp_path: Path) -> None:
+    def populate(root: Path) -> Path:
+        source = root / "10-safety-and-security" / "src"
+        source.mkdir(parents=True)
+        (source / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+        return root
+
+    plain = populate(tmp_path / "plain")
+    under_build = populate(tmp_path / "build" / "project")
+    phase_dirs = ("10-safety-and-security",)
+    assert phase_source_digests(under_build, phase_dirs) == phase_source_digests(plain, phase_dirs)
+    assert (
+        phase_source_digests(plain, phase_dirs)["10-safety-and-security"]
+        != hashlib.sha256(b"").hexdigest()
+    )
 
 
 def test_evidence_package_is_complete_and_consistent() -> None:

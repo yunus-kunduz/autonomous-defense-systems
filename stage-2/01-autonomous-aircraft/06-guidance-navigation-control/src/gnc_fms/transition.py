@@ -138,6 +138,22 @@ class TransitionManager:
                 flags=tuple(flags),
             )
 
+        # A cross request during an active transition must not strand the state
+        # machine: reverse the transition target so the state still resolves from
+        # eta alone. The reversed leg is measured from the reversal point.
+        if self.requested == "HOVER" and self.state == "TRANSITION_TO_WING":
+            self.state = "TRANSITION_TO_HOVER"
+            self.target_eta = 0.0
+            self._transition_start_s = time_s
+            self._start_altitude_m = nav.altitude_m
+            flags.append("TRANSITION_REQUEST_REVERSED")
+        elif self.requested == "WING" and self.state == "TRANSITION_TO_HOVER":
+            self.state = "TRANSITION_TO_WING"
+            self.target_eta = 1.0
+            self._transition_start_s = time_s
+            self._start_altitude_m = nav.altitude_m
+            flags.append("TRANSITION_REQUEST_REVERSED")
+
         if self.requested == "WING":
             if self.state == "HOVER":
                 if nav.altitude_m < env.transition_min_altitude_m:

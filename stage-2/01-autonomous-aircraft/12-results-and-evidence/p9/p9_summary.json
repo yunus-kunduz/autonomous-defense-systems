@@ -1,6 +1,6 @@
 {
   "phase": "P9",
-  "generated_utc": "2026-12-18T05:28:41Z",
+  "generated_utc": "2026-12-19T00:36:05Z",
   "seed": 20261217,
   "checks": {
     "mil_all_pass": true,
@@ -112,9 +112,9 @@
         "trials": 333,
         "passed": 333,
         "success_rate": 1.0,
-        "mean_final_energy_wh": 296.398,
-        "worst_energy_margin_m": 220.595,
-        "mean_max_cross_track_m": 283.039,
+        "mean_final_energy_wh": 295.914,
+        "worst_energy_margin_m": 154.329,
+        "mean_max_cross_track_m": 284.532,
         "geofence_breaches": 0,
         "geofence_triggered": 17,
         "rtb_triggered": 269,
@@ -192,12 +192,12 @@
   },
   "boundary_scan": {
     "files_scanned": 7,
-    "identifiers_scanned": 2228,
+    "identifiers_scanned": 2673,
     "finding_count": 0,
     "passed": true
   },
   "provenance": {
-    "source_digest_sha256": "d9f3e9ab7991c5b4ab20f43cfb16e54d94f64035b27e5e0039dd7ba0567910c7",
+    "source_digest_sha256": "c6d6c85437446be28d6c86243709ae3a54773d9c51f370b249b9369321c3157b",
     "p8_config_sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c",
     "tool_versions": {
       "python": "3.12.3",

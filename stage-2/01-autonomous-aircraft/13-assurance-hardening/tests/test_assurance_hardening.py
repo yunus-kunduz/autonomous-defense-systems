@@ -25,6 +25,7 @@ from assurance_hardening import (
     file_sha256,
     generate_bridge_scenarios,
     p11_source_digest,
+    phase_source_digests,
     public_key_from_seed,
     run_sil_bridge,
     sbom_digest,
@@ -35,7 +36,9 @@ from assurance_hardening import (
 from assurance_hardening.boundary import scan_p11_sources
 from assurance_hardening.sil_bridge import (
     BRIDGE_DECISION,
+    WATCHDOG_FAULT_HEARTBEAT,
     BridgeFrame,
+    ReferenceFccModel,
     build_bridge_driver,
     parse_fcc_config,
 )
@@ -703,3 +706,69 @@ def canonical_json_bytes_for_test() -> bytes:
     from assurance_hardening import canonical_json_bytes
 
     return canonical_json_bytes({"b": 1, "a": 2})
+
+
+def test_sil_bridge_reference_zero_required_mask_requires_all_heartbeats() -> None:
+    limits = parse_fcc_config(P8_CONFIG)
+    model = ReferenceFccModel(limits)
+    frame = BridgeFrame(sequence=0, heartbeat_mask=0, required_mask=0, frame_elapsed_ms=0)
+    assert model.step(frame).gate_ok is True
+    assert model.step(frame).gate_ok is True
+    faulted = model.step(frame)
+    assert faulted.gate_ok is False
+    assert faulted.watchdog_fault_flags & WATCHDOG_FAULT_HEARTBEAT
+
+
+def test_boundary_scan_checks_import_components_asnames_and_keywords(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    source = project / "13-assurance-hardening" / "src"
+    source.mkdir(parents=True)
+    (source / "fixture.py").write_text(
+        "import weapon_system.core\n"
+        "from weapon_system import helper\n"
+        "import foo as effector\n"
+        "from bar import baz as targeting\n"
+        "g(targeting=1)\n",
+        encoding="utf-8",
+    )
+    result = scan_p11_sources(project)
+    assert result["passed"] is False
+    findings = cast(list[dict[str, str]], result["findings"])
+    assert sorted(finding["identifier"] for finding in findings) == sorted(
+        ["weapon_system", "weapon_system", "effector", "targeting", "targeting"]
+    )
+
+
+def test_boundary_snapshot_requires_real_bool(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    source = project / "13-assurance-hardening" / "src"
+    source.mkdir(parents=True)
+    (source / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+    snapshot = project / "12-results-and-evidence" / "p10" / "p10_boundary_audit.json"
+    snapshot.parent.mkdir(parents=True)
+    payload = {
+        "passed": "false",
+        "second_release_path_added": False,
+        "weapon_effector_targeting_interface_added": False,
+    }
+    snapshot.write_text(json.dumps(payload), encoding="utf-8")
+    result = audit_p11_boundary(project)
+    p10_snapshot = cast(dict[str, Any], result["p10_boundary_snapshot"])
+    assert p10_snapshot["passed"] is False
+    assert result["passed"] is False
+
+    snapshot.write_text(json.dumps({**payload, "passed": True}), encoding="utf-8")
+    assert audit_p11_boundary(project)["passed"] is True
+
+
+def test_source_digest_ignores_build_only_below_project_root(tmp_path: Path) -> None:
+    def populate(root: Path) -> Path:
+        source = root / "13-assurance-hardening" / "src"
+        source.mkdir(parents=True)
+        (source / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+        return root
+
+    plain = populate(tmp_path / "plain")
+    under_build = populate(tmp_path / "build" / "project")
+    assert phase_source_digests(under_build) == phase_source_digests(plain)
+    assert phase_source_digests(plain)["P11"]["file_count"] == 1

@@ -480,6 +480,14 @@ def release_checklist_summary(
     counts = {status: 0 for status in RELEASE_CHECK_STATUSES}
     for item in items:
         counts[item.status] += 1
+    gates_passed = p8_all_passed and p9_all_passed and boundary_passed and manifest_complete
+    external_gaps = counts.get("EXTERNAL_ACTION_REQUIRED", 0) > 0
+    if not gates_passed:
+        overall_status = "REFERENCE_BASELINE_INCOMPLETE"
+    elif external_gaps:
+        overall_status = "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS"
+    else:
+        overall_status = "REFERENCE_BASELINE_COMPLETE"
     return {
         "item_count": len(items),
         "status_counts": counts,
@@ -489,7 +497,7 @@ def release_checklist_summary(
         "manifest_complete": manifest_complete,
         "safety_reference_coverage_pct": safety_reference_pct,
         "security_high_critical_residual_count": security_high_critical_residual_count,
-        "overall_release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
+        "overall_release_status": overall_status,
         "operational_release_authorized": False,
         "certification_claimed": False,
         "airworthiness_claimed": False,

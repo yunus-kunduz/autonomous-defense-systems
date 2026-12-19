@@ -2,120 +2,122 @@
 
 ## 1. Repository shape
 
-The repository stays a ten-project monorepo because the projects share safety
-philosophy, documentation conventions, and CI, but have different hardware and deployment
-targets.
+The repository is a staged monorepo: Stage 1 holds ten independent subsystem projects
+and Stage 2 holds integrated vehicle programs. The projects share safety philosophy,
+documentation conventions, and CI, but have different hardware and deployment targets.
 
 ```text
-autonomous-defense-systems/
-├── 01-autonomous-ibvs-uav/
-│   ├── src/
-│   │   ├── ibvs_uav/              # installable package
-│   │   │   ├── core/              # pure geometry, guidance, state, payload policy
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # protocol seams and deterministic fakes
-│   │   │   ├── hardware_io.py     # MAVLink/OpenCV adapters
-│   │   │   └── scenario.py        # deterministic mission harness
-│   │   ├── sim_ibvs_strike.py     # SITL entry point
-│   │   └── hardware_ibvs_strike.py
-│   ├── scenarios/                 # synthetic replay fixtures
-│   └── tests/
-├── 02-helmet-cuas-net-launcher/
-│   ├── src/
-│   │   ├── helmet_cuas/           # installable package
-│   │   │   ├── core/              # looming, distance, trigger, state
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # protocol seams and deterministic fakes
-│   │   │   ├── hardware_io.py     # OpenCV/VL53L1X/GPIO adapters
-│   │   │   └── scenario.py        # deterministic intercept harness
-│   │   ├── helmet_cuas_detector.py
-│   │   └── ...
-│   ├── scenarios/                 # synthetic replay fixtures
-│   └── tests/
-├── 03-autonomous-ground-patrol-ugv/
-│   ├── docs/                      # bench bring-up and safety checklist
-│   ├── src/
-│   │   ├── patrol_ugv/            # installable package
-│   │   │   ├── core/              # kinematics, guidance, route, geofence, obstacle, safety, mission
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # RoverPlant protocol, scripted/kinematic plants
-│   │   │   ├── hardware_io.py     # optional pyserial rover adapter
-│   │   │   └── scenario.py        # closed-loop patrol loop and event logging
-│   │   ├── sim_patrol.py          # dependency-free kinematic simulation
-│   │   └── hardware_patrol.py     # serial entry point (fake-tested only)
-│   └── tests/
-├── 04-passive-rf-perimeter/
-│   ├── docs/                      # receive-only bring-up and safety checklist
-│   ├── src/
-│   │   ├── rf_perimeter/          # installable package
-│   │   │   ├── core/              # geometry, measurement gate, triangulation, tracker, perimeter
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # SensorFeed protocol and deterministic RF environment
-│   │   │   ├── network_io.py      # receive-only stdlib UDP gateway seam (lazy socket import)
-│   │   │   └── scenario.py        # passive perimeter watch loop and event logging
-│   │   ├── sim_perimeter.py       # dependency-free bearing simulation
-│   │   └── gateway_perimeter.py   # receive-only UDP entry point (fake-tested only)
-│   └── tests/
-├── 05-navigation-integrity-monitor/
-│   ├── docs/                      # passive bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── nav_integrity/         # installable package
-│   │   │   ├── core/              # geometry, measurement gate, Kalman filter, integrity monitor
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # read-only sensor source and deterministic GNSS/odometry sim
-│   │   │   └── scenario.py        # finite monitor loop and event logging
-│   │   └── sim_nav_integrity.py   # dependency-free navigation simulation entry point
-│   └── tests/
-├── 06-passive-timing-integrity-monitor/
-│   ├── docs/                      # passive timing bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── timing_integrity/      # installable package
-│   │   │   ├── core/              # clock math, measurement gate, clock filter, integrity monitor
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # read-only timing source and deterministic PPS/TOD offset sim
-│   │   │   └── scenario.py        # finite holdover/trust loop and event logging
-│   │   └── sim_timing_integrity.py # dependency-free timing simulation entry point
-│   └── tests/
-├── 07-passive-acoustic-bearing-monitor/
-│   ├── docs/                      # passive acoustic bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── acoustic_bearing/      # installable package
-│   │   │   ├── core/              # clock math, array geometry/solver, measurement gate, integrity monitor
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # read-only TDOA source and deterministic planar-wavefront sim
-│   │   │   └── scenario.py        # finite acoustic-bearing watch loop and event logging
-│   │   └── sim_acoustic_bearing.py # dependency-free acoustic simulation entry point
-│   └── tests/
-├── 08-passive-magnetic-heading-monitor/
-│   ├── docs/                      # passive magnetic bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── magnetic_heading/      # installable package
-│   │   │   ├── core/              # clock math, field/heading geometry/solver, measurement gate, integrity monitor
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # read-only field-vector source and deterministic horizontal-field sim
-│   │   │   └── scenario.py        # finite magnetic-heading watch loop and event logging
-│   │   └── sim_magnetic_heading.py # dependency-free magnetic-heading simulation entry point
-│   └── tests/
-├── 09-passive-altitude-integrity-monitor/
-│   ├── docs/                      # passive altitude bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── altitude_integrity/    # installable package
-│   │   │   ├── core/              # clock math, vertical helpers/solver, measurement gate, integrity monitor
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # read-only altitude source and deterministic scalar-altitude sim
-│   │   │   └── scenario.py        # finite altitude-integrity watch loop and event logging
-│   │   └── sim_altitude_integrity.py # dependency-free altitude simulation entry point
-│   └── tests/
-├── 10-passive-attitude-integrity-monitor/
-│   ├── docs/                      # passive attitude/inertial bring-up and evidence-boundary checklist
-│   ├── src/
-│   │   ├── attitude_integrity/    # installable package
-│   │   │   ├── core/              # clock math, attitude quaternion/solver, measurement gate, integrity monitor
-│   │   │   ├── runtime/           # clock, config, events, supervisor, session
-│   │   │   ├── adapters.py        # read-only attitude source and deterministic Euler-attitude sim
-│   │   │   └── scenario.py        # finite attitude-integrity watch loop and event logging
-│   │   └── sim_attitude_integrity.py # dependency-free attitude simulation entry point
-│   └── tests/
+embedded-autonomy-systems/
+├── stage-1/                       # ten independent subsystem projects
+│   ├── 01-autonomous-ibvs-uav/
+│   │   ├── src/
+│   │   │   ├── ibvs_uav/              # installable package
+│   │   │   │   ├── core/              # pure geometry, guidance, state, payload policy
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # protocol seams and deterministic fakes
+│   │   │   │   ├── hardware_io.py     # MAVLink/OpenCV adapters
+│   │   │   │   └── scenario.py        # deterministic mission harness
+│   │   │   ├── sim_ibvs_strike.py     # SITL entry point
+│   │   │   └── hardware_ibvs_strike.py
+│   │   ├── scenarios/                 # synthetic replay fixtures
+│   │   └── tests/
+│   ├── 02-helmet-cuas-net-launcher/
+│   │   ├── src/
+│   │   │   ├── helmet_cuas/           # installable package
+│   │   │   │   ├── core/              # looming, distance, trigger, state
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # protocol seams and deterministic fakes
+│   │   │   │   ├── hardware_io.py     # OpenCV/VL53L1X/GPIO adapters
+│   │   │   │   └── scenario.py        # deterministic intercept harness
+│   │   │   ├── helmet_cuas_detector.py
+│   │   │   └── ...
+│   │   ├── scenarios/                 # synthetic replay fixtures
+│   │   └── tests/
+│   ├── 03-autonomous-ground-patrol-ugv/
+│   │   ├── docs/                      # bench bring-up and safety checklist
+│   │   ├── src/
+│   │   │   ├── patrol_ugv/            # installable package
+│   │   │   │   ├── core/              # kinematics, guidance, route, geofence, obstacle, safety, mission
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # RoverPlant protocol, scripted/kinematic plants
+│   │   │   │   ├── hardware_io.py     # optional pyserial rover adapter
+│   │   │   │   └── scenario.py        # closed-loop patrol loop and event logging
+│   │   │   ├── sim_patrol.py          # dependency-free kinematic simulation
+│   │   │   └── hardware_patrol.py     # serial entry point (fake-tested only)
+│   │   └── tests/
+│   ├── 04-passive-rf-perimeter/
+│   │   ├── docs/                      # receive-only bring-up and safety checklist
+│   │   ├── src/
+│   │   │   ├── rf_perimeter/          # installable package
+│   │   │   │   ├── core/              # geometry, measurement gate, triangulation, tracker, perimeter
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # SensorFeed protocol and deterministic RF environment
+│   │   │   │   ├── network_io.py      # receive-only stdlib UDP gateway seam (lazy socket import)
+│   │   │   │   └── scenario.py        # passive perimeter watch loop and event logging
+│   │   │   ├── sim_perimeter.py       # dependency-free bearing simulation
+│   │   │   └── gateway_perimeter.py   # receive-only UDP entry point (fake-tested only)
+│   │   └── tests/
+│   ├── 05-navigation-integrity-monitor/
+│   │   ├── docs/                      # passive bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── nav_integrity/         # installable package
+│   │   │   │   ├── core/              # geometry, measurement gate, Kalman filter, integrity monitor
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # read-only sensor source and deterministic GNSS/odometry sim
+│   │   │   │   └── scenario.py        # finite monitor loop and event logging
+│   │   │   └── sim_nav_integrity.py   # dependency-free navigation simulation entry point
+│   │   └── tests/
+│   ├── 06-passive-timing-integrity-monitor/
+│   │   ├── docs/                      # passive timing bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── timing_integrity/      # installable package
+│   │   │   │   ├── core/              # clock math, measurement gate, clock filter, integrity monitor
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # read-only timing source and deterministic PPS/TOD offset sim
+│   │   │   │   └── scenario.py        # finite holdover/trust loop and event logging
+│   │   │   └── sim_timing_integrity.py # dependency-free timing simulation entry point
+│   │   └── tests/
+│   ├── 07-passive-acoustic-bearing-monitor/
+│   │   ├── docs/                      # passive acoustic bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── acoustic_bearing/      # installable package
+│   │   │   │   ├── core/              # clock math, array geometry/solver, measurement gate, integrity monitor
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # read-only TDOA source and deterministic planar-wavefront sim
+│   │   │   │   └── scenario.py        # finite acoustic-bearing watch loop and event logging
+│   │   │   └── sim_acoustic_bearing.py # dependency-free acoustic simulation entry point
+│   │   └── tests/
+│   ├── 08-passive-magnetic-heading-monitor/
+│   │   ├── docs/                      # passive magnetic bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── magnetic_heading/      # installable package
+│   │   │   │   ├── core/              # clock math, field/heading geometry/solver, measurement gate, integrity monitor
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # read-only field-vector source and deterministic horizontal-field sim
+│   │   │   │   └── scenario.py        # finite magnetic-heading watch loop and event logging
+│   │   │   └── sim_magnetic_heading.py # dependency-free magnetic-heading simulation entry point
+│   │   └── tests/
+│   ├── 09-passive-altitude-integrity-monitor/
+│   │   ├── docs/                      # passive altitude bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── altitude_integrity/    # installable package
+│   │   │   │   ├── core/              # clock math, vertical helpers/solver, measurement gate, integrity monitor
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # read-only altitude source and deterministic scalar-altitude sim
+│   │   │   │   └── scenario.py        # finite altitude-integrity watch loop and event logging
+│   │   │   └── sim_altitude_integrity.py # dependency-free altitude simulation entry point
+│   │   └── tests/
+│   ├── 10-passive-attitude-integrity-monitor/
+│   │   ├── docs/                      # passive attitude/inertial bring-up and evidence-boundary checklist
+│   │   ├── src/
+│   │   │   ├── attitude_integrity/    # installable package
+│   │   │   │   ├── core/              # clock math, attitude quaternion/solver, measurement gate, integrity monitor
+│   │   │   │   ├── runtime/           # clock, config, events, supervisor, session
+│   │   │   │   ├── adapters.py        # read-only attitude source and deterministic Euler-attitude sim
+│   │   │   │   └── scenario.py        # finite attitude-integrity watch loop and event logging
+│   │   │   └── sim_attitude_integrity.py # dependency-free attitude simulation entry point
+│   │   └── tests/
+├── stage-2/                       # integrated vehicle programs (see stage-2/README.md)
 └── docs/                          # shared requirements, validation, risks, ADRs
 ```
 

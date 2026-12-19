@@ -30,9 +30,9 @@
     "stderr": ""
   },
   "tests": {
-    "passed": 30,
+    "passed": 35,
     "failed_tests": 0,
-    "checks": 4449,
+    "checks": 4587,
     "failures": 0,
     "result": "PASS"
   },
@@ -47,19 +47,19 @@
     "tool": "gcc -fsanitize=undefined -fno-sanitize-recover=all",
     "compile_ok": true,
     "executed": true,
-    "checks": 4449,
+    "checks": 4587,
     "failures": 0,
     "result": "PASS"
   },
   "coverage": {
     "tool": "gcov",
     "scope": "firmware/src/*.c host test harness",
-    "line_percent": 94.74,
-    "lines_covered": 1982,
-    "lines_total": 2092,
-    "branch_taken_percent": 80.99,
-    "branches_taken": 1214,
-    "branches_total": 1499,
+    "line_percent": 94.7,
+    "lines_covered": 2001,
+    "lines_total": 2113,
+    "branch_taken_percent": 81.09,
+    "branches_taken": 1222,
+    "branches_total": 1507,
     "line_threshold_percent": 90.0,
     "branch_taken_threshold_percent": 70.0,
     "files": [
@@ -68,14 +68,14 @@
         "line_percent": 89.33,
         "lines_covered": 293,
         "lines_total": 328,
-        "branch_taken_percent": 72.83
+        "branch_taken_percent": 73.2
       },
       {
         "file": "src/bms.c",
-        "line_percent": 86.33,
-        "lines_covered": 259,
-        "lines_total": 300,
-        "branch_taken_percent": 69.36
+        "line_percent": 86.86,
+        "lines_covered": 271,
+        "lines_total": 312,
+        "branch_taken_percent": 69.96
       },
       {
         "file": "src/config_store.c",
@@ -121,17 +121,17 @@
       },
       {
         "file": "src/motor.c",
-        "line_percent": 100.0,
-        "lines_covered": 164,
-        "lines_total": 164,
-        "branch_taken_percent": 90.74
+        "line_percent": 98.83,
+        "lines_covered": 169,
+        "lines_total": 171,
+        "branch_taken_percent": 90.0
       },
       {
         "file": "src/payload_gate.c",
-        "line_percent": 96.71,
-        "lines_covered": 323,
-        "lines_total": 334,
-        "branch_taken_percent": 92.31
+        "line_percent": 96.73,
+        "lines_covered": 325,
+        "lines_total": 336,
+        "branch_taken_percent": 92.36
       },
       {
         "file": "src/scheduler.c",

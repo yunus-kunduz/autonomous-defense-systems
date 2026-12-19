@@ -722,6 +722,13 @@ def _surface_clearance(
     return max(0.0, _distance(robot_x, robot_y, target_x, target_y) - robot_radius - target_radius)
 
 
+def _braking_distance(speed_m_s: float, decel_m_s2: float) -> float:
+    """Distance travelled from speed_m_s to rest at a constant deceleration."""
+    if decel_m_s2 <= 0.0:
+        return float("inf")
+    return speed_m_s * speed_m_s / (2.0 * decel_m_s2)
+
+
 def _run_obstacle_scenarios(
     params: dict[str, Any],
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -906,6 +913,8 @@ def _run_obstacle_scenarios(
     }
 
     # O3: sudden close-range person; emergency stop must command within 0.15 m.
+    # The optimistic clearance assumes an instantaneous stop after the latency;
+    # the braking-aware clearance also removes the stopping distance v^2/(2a).
     cfg = scenarios["O3_sudden_person_estop"]
     speed = float(cfg["speed_m_s"])
     initial_range = float(cfg["initial_range_m"])
@@ -913,11 +922,13 @@ def _run_obstacle_scenarios(
     cycle_ms = int(obstacle_params["estop_cycle_ms"])
     latency_s = cycle_ms / 1000.0
     travel_before_stop = speed * latency_s
+    braking_distance = _braking_distance(speed, decel)
     final_clearance = initial_range - travel_before_stop
+    braking_aware_clearance = final_clearance - braking_distance
     estop_triggered = initial_range <= estop_range
     passes_o3 = (
         estop_triggered
-        and final_clearance >= 0.0
+        and braking_aware_clearance >= 0.0
         and latency_s <= float(obstacle_params["max_sensor_latency_ms"]) / 1000.0
     )
     event_rows.append(
@@ -927,7 +938,7 @@ def _run_obstacle_scenarios(
             "time_s": _round(latency_s, 3),
             "target_type": "person",
             "range_m": _round(initial_range, 3),
-            "clearance_m": _round(final_clearance, 3),
+            "clearance_m": _round(braking_aware_clearance, 3),
             "speed_m_s": 0.0,
             "action": "EMERGENCY_STOP",
             "passes": passes_o3,
@@ -939,7 +950,11 @@ def _run_obstacle_scenarios(
         "estop_range_threshold_m": _round(estop_range, 3),
         "estop_triggered": estop_triggered,
         "estop_latency_ms": cycle_ms,
+        "latency_travel_m": _round(travel_before_stop, 4),
+        "stopping_decel_m_s2": _round(decel, 3),
+        "braking_distance_m": _round(braking_distance, 4),
         "final_clearance_m": _round(final_clearance, 3),
+        "braking_aware_clearance_m": _round(braking_aware_clearance, 3),
         "person_radius_m": _round(person_radius, 3),
         "action": "EMERGENCY_STOP",
         "passes": passes_o3,
@@ -951,7 +966,7 @@ def _run_obstacle_scenarios(
     loss_time = float(cfg["loss_time_s"])
     detection_latency = cycle_ms / 1000.0
     stop_time = speed / decel
-    stopping_distance = 0.5 * speed * stop_time
+    stopping_distance = _braking_distance(speed, decel)
     safe_stop_time = loss_time + detection_latency + stop_time
     passes_o4 = bool(params["safety"]["perception_loss_stops_motion"]) and detection_latency <= 0.2
     event_rows.append(
@@ -1404,10 +1419,21 @@ def _run_gait_scenarios(
         "G5_foot_slip_recovery",
         "G6_stuck_leg_safe_stop",
     )
+    # Each active scenario's worst static margin: flat/slope scenarios use the
+    # per-cycle minimum; G4 uses its profile minimum, G5 the recovery stride and
+    # G6 the five-leg standing posture used during the safe stop.
+    active_margins_mm = (
+        float(results["G1_flat_nominal"]["static_margin_mm"]),
+        float(results["G2_slope_10deg"]["static_margin_mm"]),
+        float(results["G3_slope_20deg_adapted"]["static_margin_mm"]),
+        float(results["G4_mixed_slope"]["min_static_margin_mm"]),
+        float(results["G5_foot_slip_recovery"]["recovery_static_margin_mm"]),
+        float(results["G6_stuck_leg_safe_stop"]["standing_static_margin_mm"]),
+    )
     summary = {
         "scenario_count": 7,
         "all_active_pass": all(bool(results[name]["passes"]) for name in active_names),
-        "min_active_static_margin_mm": _round(margin_flat, 3),
+        "min_active_static_margin_mm": _round(min(active_margins_mm), 3),
         "margin_target_mm": _round(margin_target, 3),
         "flat_speed_m_s": _round(speed_flat, 4),
         "slope_20_speed_m_s": _round(speed_20, 4),
@@ -1709,7 +1735,7 @@ def _scenario_matrix(
             "domain": "obstacle",
             "metric": "emergency stop range and latency",
             "threshold": "<= 0.15 m; stop command issued",
-            "result": f"{obs['O3_sudden_person_estop']['initial_range_m']:.3f} m -> E-stop {obs['O3_sudden_person_estop']['estop_latency_ms']} ms; final clearance {obs['O3_sudden_person_estop']['final_clearance_m']:.3f} m",
+            "result": f"{obs['O3_sudden_person_estop']['initial_range_m']:.3f} m -> E-stop {obs['O3_sudden_person_estop']['estop_latency_ms']} ms; clearance optimistic {obs['O3_sudden_person_estop']['final_clearance_m']:.3f} m / braking-aware {obs['O3_sudden_person_estop']['braking_aware_clearance_m']:.3f} m",
             "seed": obs["O3_sudden_person_estop"]["seed"],
             "passes": obs["O3_sudden_person_estop"]["passes"],
             "evidence": "data/obstacle_events.csv",
@@ -2181,13 +2207,16 @@ def main() -> int:
         curve_data.append({"slope_deg": slope, "points": points})
     gait_result["curve_data"] = curve_data
 
-    summary = {
-        "overall": "PASS_HOST_REFERENCE",
+    suite_flags = {
         "localization_pass": bool(localization["summary"]["all_pass"]),
         "obstacle_pass": bool(obstacles["summary"]["all_pass"]),
         "gait_active_pass": bool(gait_result["summary"]["all_active_pass"]),
         "site_verification_pass": bool(site_result["summary"]["all_pass"]),
         "site_fail_closed": bool(site_result["summary"]["fail_closed_all_negative"]),
+    }
+    summary = {
+        "overall": ("PASS_HOST_REFERENCE" if all(suite_flags.values()) else "FAIL_HOST_REFERENCE"),
+        **suite_flags,
         "scenario_count": len(scenario_rows),
         "sensor_model_count": len(sensor_rows),
         "traceability_rows": len(traceability_rows),

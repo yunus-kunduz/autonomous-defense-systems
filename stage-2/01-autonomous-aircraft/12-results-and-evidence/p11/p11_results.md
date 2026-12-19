@@ -1,6 +1,6 @@
 # P11 Assurance Hardening Evidence (Reference Baseline)
 
-- **Generated (UTC):** 2026-12-18T07:29:37Z
+- **Generated (UTC):** 2026-12-19T00:38:10Z
 - **Status:** `ASSURANCE_HARDENING_REFERENCE_COMPLETE_WITH_EXTERNAL_GAPS`
 - **Flags:** `operational_release_authorized=false`, `certification_claimed=false`, `airworthiness_claimed=false`
 - **Scope:** SYS/SWR/SAF traceability audit, deterministic reference SBOM, host secure-update reference verifier, and P3-P7-to-P8 host component SIL bridge feasibility.
@@ -29,7 +29,7 @@
 ## Reference SBOM
 
 - CycloneDX-compatible subset: spec **1.5**, components **13** (first-party **9**, third-party **4**).
-- Canonical SHA-256: `28f40cafa3ff7800cca8223ca3d6ba566f850525374ad6ff14b763594216043b`; deterministic on rebuild: **True**.
+- Canonical SHA-256: `f76436171040c88fc963a45ca29ce14219d242a1f66dc05b356b2a5081d4e3b5`; deterministic on rebuild: **True**.
 - First-party: `hybrid-vtol-p3`, `hybrid-vtol-p4`, `hybrid-vtol-p5`, `hybrid-vtol-p6`, `hybrid-vtol-p7`, `fcc-embedded`, `hybrid-vtol-p9`, `hybrid-vtol-p10`, `hybrid-vtol-p11`.
 - Third-party: `matplotlib`, `numpy`, `pymavlink`, `scipy`.
 - Not produced by a certified CycloneDX tool; no vulnerability assessment claim.
@@ -65,13 +65,13 @@
 
 ## Boundary Audit
 
-- Passed: **True**; P11 AST scan **11** files, **6087** identifiers, findings **0**.
+- Passed: **True**; P11 AST scan **11** files, **6649** identifiers, findings **0**.
 - P10 consumed boundary snapshot passed: **True**; no second cargo-release path and no weapon/effector/targeting/engagement interface.
 
 ## Provenance and Limitations
 
-- Source digest SHA-256: `691200dd9932ecd2c830e64b7597673c86d31b6a067a8a284813abc6494e04c7`.
-- Artifact index: **57** entries, SHA-256 `f944a58f2d6d42895667dfca0eb3d2944a0e5c22c321f713656975ad84ebd889`.
+- Source digest SHA-256: `ade93ac695d04c79a0c7be1f857eaf3ecc374be4548c38615b63fcddbc3c8dce`.
+- Artifact index: **57** entries, SHA-256 `aaff609dc10b629a9bb2f26b0470f617578e7ed15a77f51bdd63a24ff2fe1cb5`.
 - Tools: Python 3.12.3, gcc `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`, make `GNU Make 4.3`.
 
 - P11 is a host/reference assurance-hardening baseline; no certification, airworthiness, operational release, or approval is claimed.

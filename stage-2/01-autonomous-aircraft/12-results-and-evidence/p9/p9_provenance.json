@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-18T05:28:41Z",
+  "generated_utc": "2026-12-19T00:36:05Z",
   "phase": "P9",
   "p9_package": "hybrid-vtol-p9",
-  "p9_version": "0.1.0",
+  "p9_version": "not-installed",
   "seed": 20261217,
   "monte_carlo_trials": 2000,
   "monte_carlo_dt_s": 2.0,
@@ -15,7 +15,7 @@
     "geofence_intrusion",
     "traffic_conflict"
   ],
-  "source_digest_sha256": "d9f3e9ab7991c5b4ab20f43cfb16e54d94f64035b27e5e0039dd7ba0567910c7",
+  "source_digest_sha256": "c6d6c85437446be28d6c86243709ae3a54773d9c51f370b249b9369321c3157b",
   "p8_config_sha256": "3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c",
   "tool_versions": {
     "python": "3.12.3",

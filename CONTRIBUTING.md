@@ -20,23 +20,23 @@ needed for the core tests.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -e "01-autonomous-ibvs-uav[dev]" \
-                      -e "02-helmet-cuas-net-launcher[dev]" \
-                      -e "03-autonomous-ground-patrol-ugv[dev]" \
-                      -e "04-passive-rf-perimeter[dev]" \
-                      -e "05-navigation-integrity-monitor[dev]" \
-                      -e "06-passive-timing-integrity-monitor[dev]" \
-                      -e "07-passive-acoustic-bearing-monitor[dev]" \
-                      -e "08-passive-magnetic-heading-monitor[dev]" \
-                      -e "09-passive-altitude-integrity-monitor[dev]" \
-                      -e "10-passive-attitude-integrity-monitor[dev]"
+python -m pip install -e "stage-1/01-autonomous-ibvs-uav[dev]" \
+                      -e "stage-1/02-helmet-cuas-net-launcher[dev]" \
+                      -e "stage-1/03-autonomous-ground-patrol-ugv[dev]" \
+                      -e "stage-1/04-passive-rf-perimeter[dev]" \
+                      -e "stage-1/05-navigation-integrity-monitor[dev]" \
+                      -e "stage-1/06-passive-timing-integrity-monitor[dev]" \
+                      -e "stage-1/07-passive-acoustic-bearing-monitor[dev]" \
+                      -e "stage-1/08-passive-magnetic-heading-monitor[dev]" \
+                      -e "stage-1/09-passive-altitude-integrity-monitor[dev]" \
+                      -e "stage-1/10-passive-attitude-integrity-monitor[dev]"
 make check
 ```
 
 Install the full runtime dependency set separately when working on a specific project:
 
 ```bash
-cd 01-autonomous-ibvs-uav
+cd stage-1/01-autonomous-ibvs-uav
 python -m pip install -r requirements.txt
 
 cd ../02-helmet-cuas-net-launcher

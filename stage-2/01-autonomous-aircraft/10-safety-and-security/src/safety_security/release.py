@@ -110,9 +110,10 @@ def _phase_files(phase_root: Path) -> list[Path]:
     for path in sorted(phase_root.rglob("*")):
         if not path.is_file():
             continue
-        if any(part in EXCLUDED_SOURCE_DIR_NAMES for part in path.parts):
+        relative_parts = path.relative_to(phase_root).parts
+        if any(part in EXCLUDED_SOURCE_DIR_NAMES for part in relative_parts):
             continue
-        if any(part.endswith(".egg-info") for part in path.parts):
+        if any(part.endswith(".egg-info") for part in relative_parts):
             continue
         files.append(path)
     return files

@@ -8,7 +8,7 @@
     },
     "entry_count": 38,
     "path": "p12_artifact_index.csv",
-    "sha256": "9cd54a5f8cb7ec4390f230b9bb1fa162c047adeff7c47e65a7bfc118e2c345d5"
+    "sha256": "8bf7cb7371969213fab3ffea264ee993bc510d47c85e0a52363d579394481fd8"
   },
   "boundary_audit": {
     "checks": {
@@ -35,7 +35,7 @@
       "files_scanned": 11,
       "finding_count": 0,
       "findings": [],
-      "identifiers_scanned": 3429,
+      "identifiers_scanned": 4019,
       "passed": true
     },
     "passed": true,
@@ -133,15 +133,15 @@
     "phase_evidence": [
       {
         "path": "12-results-and-evidence/p9/p9_summary.json",
-        "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+        "sha256": "e7a4cb5199c51941344f36c58274a5dca3e13c11c85c6e5c37e91f5002caf0c8"
       },
       {
         "path": "12-results-and-evidence/p10/p10_summary.json",
-        "sha256": "b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c"
+        "sha256": "3a891a2f4a07c76209b13cf30408a4d873e455c5a58fa8dd57a7d128a7f5d769"
       },
       {
         "path": "12-results-and-evidence/p11/p11_summary.json",
-        "sha256": "d4dedfbc4c4a375a04bf34f4932958044beb60f09c39df8e3dbd1b0089317bb4"
+        "sha256": "58267d8e68d728fe6731af499b4b62dc03b32eb75c4559b82e0bfd84d1ffebcf"
       }
     ],
     "risk_register_count": 27
@@ -193,7 +193,7 @@
     "P12 adds no second cargo-release path and no weapon/effector/targeting/engagement interface; the single ADR-0002 civil cargo-release gate remains in P3."
   ],
   "external_validation_executed": false,
-  "generated_utc": "2026-12-18T07:29:51Z",
+  "generated_utc": "2026-12-19T00:38:28Z",
   "operational_release_authorized": false,
   "package": {
     "name": "hybrid-vtol-p12",
@@ -289,7 +289,7 @@
       "total": 7
     }
   },
-  "source_digest_sha256": "46399f30f2702b508d896d8258e720b7ff6b42b7b4ec2bf2abbdb4bf2b69dfbe",
+  "source_digest_sha256": "62bab0278cf4f0e1619501f7337d1ae300c06451e50b8d099cbad4de61ea25ab",
   "status": "EXTERNAL_VALIDATION_READINESS_PACKAGE_COMPLETE_EXECUTION_BLOCKED",
   "toolchain": {
     "checks": {

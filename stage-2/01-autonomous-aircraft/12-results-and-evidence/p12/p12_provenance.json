@@ -1,5 +1,5 @@
 {
-  "artifact_index_sha256": "9cd54a5f8cb7ec4390f230b9bb1fa162c047adeff7c47e65a7bfc118e2c345d5",
+  "artifact_index_sha256": "8bf7cb7371969213fab3ffea264ee993bc510d47c85e0a52363d579394481fd8",
   "baseline_inputs": [
     {
       "bytes": 21896,
@@ -19,7 +19,7 @@
     {
       "bytes": 6789,
       "path": "12-results-and-evidence/p9/p9_summary.json",
-      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+      "sha256": "e7a4cb5199c51941344f36c58274a5dca3e13c11c85c6e5c37e91f5002caf0c8"
     },
     {
       "bytes": 18609,
@@ -54,27 +54,27 @@
     {
       "bytes": 10354,
       "path": "12-results-and-evidence/p10/p10_summary.json",
-      "sha256": "b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c"
+      "sha256": "3a891a2f4a07c76209b13cf30408a4d873e455c5a58fa8dd57a7d128a7f5d769"
     },
     {
       "bytes": 11384,
       "path": "12-results-and-evidence/p10/p10_release_manifest.json",
-      "sha256": "f85bd8b6629188c17c8036175c4fd3e5dbd80860e706026906fb7b5d94e13855"
+      "sha256": "5accbb803cfc8faed68c5fdec4b4e05b950f325602070307d18d54e3004441e7"
     },
     {
       "bytes": 12826,
       "path": "12-results-and-evidence/p11/p11_summary.json",
-      "sha256": "d4dedfbc4c4a375a04bf34f4932958044beb60f09c39df8e3dbd1b0089317bb4"
+      "sha256": "58267d8e68d728fe6731af499b4b62dc03b32eb75c4559b82e0bfd84d1ffebcf"
     },
     {
-      "bytes": 13042,
+      "bytes": 13067,
       "path": "12-results-and-evidence/p11/p11_provenance.json",
-      "sha256": "e5ec499161e4ca2e2552d234f02952bcc3782468633ef458688a77c50967e062"
+      "sha256": "91c4b84fee8ea5d35a4caa6cff6b9dfbf9346a517ae2b7f8a4e96d17ed0dbab3"
     },
     {
       "bytes": 11420,
       "path": "12-results-and-evidence/p11/p11_sbom.json",
-      "sha256": "2108ac3b6861b61f67df312421e406ec59442abfca1ae917d6ee8317dc2716dd"
+      "sha256": "cc760e8eec3a20892a02f17663181f7f29de19ce958474ac4f0da171a7980d44"
     },
     {
       "bytes": 2081,
@@ -90,15 +90,15 @@
   "consumed_phase_evidence": [
     {
       "path": "12-results-and-evidence/p9/p9_summary.json",
-      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+      "sha256": "e7a4cb5199c51941344f36c58274a5dca3e13c11c85c6e5c37e91f5002caf0c8"
     },
     {
       "path": "12-results-and-evidence/p10/p10_summary.json",
-      "sha256": "b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c"
+      "sha256": "3a891a2f4a07c76209b13cf30408a4d873e455c5a58fa8dd57a7d128a7f5d769"
     },
     {
       "path": "12-results-and-evidence/p11/p11_summary.json",
-      "sha256": "d4dedfbc4c4a375a04bf34f4932958044beb60f09c39df8e3dbd1b0089317bb4"
+      "sha256": "58267d8e68d728fe6731af499b4b62dc03b32eb75c4559b82e0bfd84d1ffebcf"
     }
   ],
   "evidence_files": [
@@ -115,7 +115,7 @@
     "p12_artifact_index.csv",
     "p12_provenance.json"
   ],
-  "generated_utc": "2026-12-18T07:29:51Z",
+  "generated_utc": "2026-12-19T00:38:28Z",
   "limitations": [
     "P12 is a local planning/evidence-readiness package only; no HIL, Iron Bird, flight, target-toolchain, impact-level, penetration-test, certification, airworthiness or operational release execution is claimed.",
     "All 13 P9 NOT_EXECUTED cards remain NOT_EXECUTED; P12 only adds campaign dossiers (facility, article, instrumentation, personnel, approvals, data, entry/exit/abort criteria) and execution stays blocked on external prerequisites.",
@@ -127,10 +127,10 @@
   "p12_version": "0.1.0",
   "phase": "P12",
   "source_digest_scope": "P12 pyproject/README/src/tests/scripts plus the P9/P10/P11 baseline input files listed below",
-  "source_digest_sha256": "46399f30f2702b508d896d8258e720b7ff6b42b7b4ec2bf2abbdb4bf2b69dfbe",
+  "source_digest_sha256": "62bab0278cf4f0e1619501f7337d1ae300c06451e50b8d099cbad4de61ea25ab",
   "tool_versions": {
-    "assurance_hardening": "0.1.0",
-    "external_validation": "0.1.0",
+    "assurance_hardening": "not-installed",
+    "external_validation": "not-installed",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
     "python": "3.12.3"
   }

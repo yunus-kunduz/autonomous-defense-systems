@@ -87,12 +87,12 @@ The electrical pulse envelope is ≤ 5.0 V latch rail, ≤ 0.5 A and ≤ 1.0 s o
 
 ## 7. Host verification and target status
 
-`firmware/scripts/run_host_checks.py` recreates `firmware/build/`, compiles all 12 production and 10 test sources with strict C11 flags (`-std=c11 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wdouble-promotion -Wundef -Wformat=2 -Wcast-qual -Wswitch-enum`), runs 30 host tests, runs GCC `-fanalyzer` on every production source, runs a UBSan build, measures gcov structural coverage and runs the boundary/single-release-path source scan. At this baseline:
+`firmware/scripts/run_host_checks.py` recreates `firmware/build/`, compiles all 12 production and 10 test sources with strict C11 flags (`-std=c11 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wdouble-promotion -Wundef -Wformat=2 -Wcast-qual -Wswitch-enum`), runs 35 host tests, runs GCC `-fanalyzer` on every production source, runs a UBSan build, measures gcov structural coverage and runs the boundary/single-release-path source scan. At this baseline:
 
-- Strict host build **PASS**; **30/30 tests**, **4,449 checks**, **0 failures**.
+- Strict host build **PASS**; **35/35 tests**, **4,587 checks**, **0 failures**.
 - GCC `-fanalyzer`: **0 warnings** across 12 production sources.
-- UBSan (`-fsanitize=undefined -fno-sanitize-recover=all`): **PASS**, 4,449 checks, 0 failures. AddressSanitizer is unusable in this container (`kSpaceBeg` runtime check failure) and is not claimed.
-- gcov: **94.74 % line coverage** (1,982/2,092) and **80.99 % branch-taken** (1,214/1,499), above the 90 % / 70 % gates. This is host structural coverage, not target coverage or MC/DC.
+- UBSan (`-fsanitize=undefined -fno-sanitize-recover=all`): **PASS**, 4,587 checks, 0 failures. AddressSanitizer is unusable in this container (`kSpaceBeg` runtime check failure) and is not claimed.
+- gcov: **94.7 % line coverage** (2,001/2,113) and **81.09 % branch-taken** (1,222/1,507), above the 90 % / 70 % gates. This is host structural coverage, not target coverage or MC/DC.
 - Host `-fstack-usage` reference: 139 functions, largest single frame **448 bytes** (`app_task_gait`); x86-64 reference only, not Cortex-M7 stack measurement.
 - Rule scan: 0 forbidden identifiers, 0 unauthorized protected-HAL calls; protected functions are defined only in `src/hal_sim.c` and `target/hal_target_stm32h7.c` and called only from `src/payload_gate.c` (plus the HAL definitions themselves).
 

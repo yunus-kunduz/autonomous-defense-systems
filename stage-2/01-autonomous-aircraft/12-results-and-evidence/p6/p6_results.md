@@ -7,11 +7,11 @@ cargo-release gate remains the FCC-local fail-closed ADR-0002 gate in P3.
 
 ## Tooling and reproducibility
 
-- Generated (UTC): `2026-12-17T10:14:56.931211+00:00`
+- Generated (UTC): `2026-12-19T00:35:52.875883+00:00`
 - Python: `3.12.3`; platform: `Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39`
-- numpy `2.5.5`, matplotlib `3.11.2`, pytest `9.2.0`, mypy `2.5.0`, ruff `0.17.7`
+- numpy `2.5.5`, matplotlib `3.11.2`, pytest `9.2.0`, mypy `2.5.0`, ruff `not-installed`
 - GNU Octave: `GNU Octave, version 8.4.0`; native MATLAB/Simulink was not executed locally
-- Source digest (SHA-256): `bfe450fc4b3ebf336b3765a966ba6b0e5d6e64a60ef92c56cbe5d50bd0e8c664`
+- Source digest (SHA-256): `ee90f39079cde4f944ea8ba0c1d8757e9f8fa8c0162a1ed4c8f0966dd0222559`
 - Installable package: `hybrid-vtol-p6 0.1.0`, import package `gnc_fms`
 - Reproduce: `make p6-octave` then `make p6-evidence`; tests: `.venv/bin/python -m pytest 06-guidance-navigation-control/tests -q`
 
@@ -53,7 +53,7 @@ over mission tracking in `FlightManager`.
 | crosswind_route | route | 7001 | 9 | PASS | 0 | 0/0 | 0/0/0 | — | 0/0 | PASS | TRACK_ROUTE |
 | geofence_containment | route | 6001 | 78 | PASS | 948 | 1767/0 | 0/0/0 | — | 0/0 | FAIL | CONTAINMENT, TRACK_ROUTE |
 | low_energy_rtb | route | 5001 | 17 | PASS | 2748 | 16/0 | 0/0/0 | — | 0/0 | FAIL | CONTAINMENT, RTB, TRACK_ROUTE |
-| traffic_daa_avoid | route | 4001 | 24 | PASS | 0 | 0/0 | 1180/373/52 | 22.108 | 0/0 | PASS | DAA_AVOID, TRACK_ROUTE |
+| traffic_daa_avoid | route | 4001 | 26 | PASS | 51 | 0/0 | 1159/393/46 | 25.655 | 0/0 | PASS | DAA_AVOID, TRACK_ROUTE |
 | envelope_limits | route | 3001 | 10 | PASS | 3001 | 0/0 | 0/0/0 | — | 0/0 | PASS | TRACK_ROUTE |
 | nav_invalid_failsafe | route | 4001 | 15 | PASS | 2501 | 0/0 | 0/0/2501 | — | 2501/0 | FAIL | HOLD, TRACK_ROUTE |
 | transition_nominal | transition | 3751 | 12 | PASS | 0 | 0/0 | 0/0/0 | — | 0/0 | FAIL | TRACK_ROUTE |
@@ -69,7 +69,7 @@ over mission tracking in `FlightManager`.
 | crosswind_route | 59.049/61.918 | 22.689 | 0.457 | 117.276 | 0.350 | 751 | 0 | 0 | 0 | NONE | — (expected) | —/—/—/— |
 | geofence_containment | 57.030/60.810 | 22.877 | 0.534 | 841.513 | 0.350 | 476 | 0 | 0 | 0 | NONE | — (expected) | —/—/—/— |
 | low_energy_rtb | 59.765/60.267 | 22.363 | 0.478 | 656.301 | 0.350 | 180 | 3509 | 0 | 0 | NONE | — (expected) | —/—/—/— |
-| traffic_daa_avoid | 59.482/68.473 | 22.150 | 0.493 | 167.664 | 0.350 | 573 | 0 | 0 | 0 | NONE | — (expected) | —/—/—/— |
+| traffic_daa_avoid | 48.675/60.595 | 22.300 | 0.496 | 171.933 | 0.350 | 568 | 0 | 0 | 0 | NONE | — (expected) | —/—/—/— |
 | envelope_limits | 119.028/124.221 | 30.009 | 0.000 | 0.000 | 0.350 | 1318 | 0 | 0 | 0 | NONE | — (expected) | —/—/—/— |
 | nav_invalid_failsafe | 59.170/60.508 | 22.010 | 0.000 | 102.777 | 0.350 | 574 | 0 | 2501 | 0 | NONE | — (expected) | —/—/—/— |
 | transition_nominal | 59.818/60.249 | 22.010 | 0.000 | 0.000 | 0.350 | 192 | 0 | 0 | 0 | NONE | — (expected) | —/—/—/— |
@@ -106,7 +106,7 @@ over mission tracking in `FlightManager`.
   `reserve = capacity*reserve_fraction`; `usable = max(E-reserve,0)`; `range = usable*specific_range*density_factor*wind_factor`; `margin = range - distance_to_home`; status transitions `NOMINAL -> RESERVE_LOW -> RTB_REQUIRED` at
   1000 m and 500 m margins; alternate divert is selected only when its distance is within range.
 - `traffic_daa_avoid`: crossing intruder active from 12 s to 45 s at (300,-260,-60) m moving east at
-  20 m/s. Alerts advisory/corrective/warning = 1180/373/52 steps; minimum predicted CPA = 22.108 m; peak altitude = 68.473 m.
+  20 m/s. Alerts advisory/corrective/warning = 1159/393/46 steps; minimum predicted CPA = 25.655 m; peak altitude = 60.595 m.
   DAA uses horizontal/vertical CPA, lookahead filtering, separation-vector override, and terrain clearance.
   Alert levels: WARNING `cpa_h<40 && cpa_v<25`, CORRECTIVE `cpa_h<80 && cpa_v<25`, ADVISORY `cpa_h<150 || cpa_v<25`; resolution uses away vector with horizontal gap `max(40-cpa_h,0)+40*0.25`
   and vertical gap `max(25-cpa_v,0)`. No weapon, effector, or targeting selection exists in DAA.

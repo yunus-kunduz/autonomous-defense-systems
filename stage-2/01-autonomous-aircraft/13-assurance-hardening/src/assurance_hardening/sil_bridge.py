@@ -250,7 +250,10 @@ class ReferenceFccModel:
         if frame.frame_elapsed_ms > limits.watchdog_timeout_ms:
             state.watchdog_fault_flags |= WATCHDOG_FAULT_TIMEOUT
             state.fault_latched = True
-        missing_mask = (frame.required_mask & (~frame.heartbeat_mask)) & 0xFFFFFFFF
+        # Mirror the flight-code default: a zero required mask means all six
+        # heartbeat bits are required (08-embedded-software/src/fcc_system.c).
+        required_mask = frame.required_mask if frame.required_mask != 0 else 0x3F
+        missing_mask = (required_mask & (~frame.heartbeat_mask)) & 0xFFFFFFFF
         if missing_mask != 0:
             state.consecutive_missed += 1
             if state.consecutive_missed > limits.watchdog_max_missed_frames:

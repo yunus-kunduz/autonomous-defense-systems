@@ -277,3 +277,51 @@ void test_bms_telemetry_loss(void)
     CHECK(!bms_health_ok(&bms));
     CHECK(!bms_arming_permitted(&bms));
 }
+
+void test_bms_discharge_requires_contactor(void)
+{
+    mkr_bms_t bms;
+    uint32_t seq = 0u;
+    uint64_t now = 5000000u;
+
+    hal_init();
+    CHECK_EQ_INT(bms_init(&bms), MKR_OK);
+    CHECK_EQ_INT(feed(&bms, &seq, now, 22.2f, 0.0f, 25.0f, 80.0f), MKR_OK);
+    CHECK_EQ_INT(bms_request_charge(&bms, now), MKR_OK);
+    CHECK_EQ_INT(bms.state, BMS_STATE_CHARGE);
+    CHECK(!bms.contactor_closed);
+    CHECK(!hal_read_pin(HAL_PIN_CONTACTOR_CLOSE));
+
+    /* Charge complete returns to READY with the main contactor still open. */
+    CHECK_EQ_INT(feed(&bms, &seq, now + 100000u, 25.2f, -0.02f, 25.0f, 95.0f), MKR_OK);
+    bms_step(&bms, now + 100000u, 25.2f, false);
+    CHECK_EQ_INT(bms.state, BMS_STATE_READY);
+    CHECK(!bms.charge_fet);
+    CHECK(!bms.contactor_closed);
+
+    /* T05: load enable must not enable the discharge FET while the main
+     * contactor is open. */
+    CHECK_EQ_INT(feed(&bms, &seq, now + 200000u, 25.2f, -0.02f, 25.0f, 95.0f), MKR_OK);
+    bms_step(&bms, now + 200000u, 25.2f, true);
+    CHECK_EQ_INT(bms.state, BMS_STATE_READY);
+    CHECK(!bms.discharge_fet);
+
+    /* A READY discharge request with an open contactor re-runs precharge
+     * instead of energising the FET on an open path. */
+    CHECK_EQ_INT(bms_request_discharge(&bms, now + 200000u), MKR_OK);
+    CHECK_EQ_INT(bms.state, BMS_STATE_PRECHARGE);
+    CHECK(bms.precharge_enabled);
+    CHECK(!bms.discharge_fet);
+    CHECK(hal_read_pin(HAL_PIN_PRECHARGE_ENABLE));
+
+    /* Precharge completion closes the contactor; only then may the FET turn on. */
+    CHECK_EQ_INT(feed(&bms, &seq, now + 250000u, 25.2f, 0.0f, 25.0f, 95.0f), MKR_OK);
+    bms_step(&bms, now + 250000u, 22.2f, true);
+    CHECK_EQ_INT(bms.state, BMS_STATE_READY);
+    CHECK(bms.contactor_closed);
+    CHECK(!bms.discharge_fet);
+    CHECK_EQ_INT(feed(&bms, &seq, now + 300000u, 25.2f, 0.0f, 25.0f, 95.0f), MKR_OK);
+    bms_step(&bms, now + 300000u, 22.2f, true);
+    CHECK_EQ_INT(bms.state, BMS_STATE_DISCHARGE);
+    CHECK(bms.discharge_fet);
+}

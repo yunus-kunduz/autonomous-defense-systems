@@ -17,9 +17,9 @@ P4 provides a reproducible reference baseline for sensor models, deterministic f
 ## Equations and rules
 
 - Sensor noise: `y(t_k) = x(t_k) + n_k`, `n_k ~ N(0, sigma^2)` with seeded per-sensor PCG64 streams (seed `20261217`, offsets of 101). Faults are time-windowed deterministic transformations `F(y)` applied before validation.
-- Freshness: `age = t_now - t_last_valid`; a held sample remains valid while `age <= timeout`, otherwise the sensor is invalid with `STALE_TIMEOUT`.
-- Freeze: a repeated value dictionary for `>= 0.25 s` is `STUCK`; GNSS horizontal jump `> 20 m` is `GNSS_POSITION_JUMP`; magnetometer norm outside `20..100 µT` is `MAG_INTERFERENCE`; duplicate ADS-B track IDs are `DUPLICATE_TRACK`; duplicate camera frames without a `frame_counter` increment are `STUCK`.
-- Health: immediate fault classification (IMU/pitot loss and critical mechanical/payload faults are `CRITICAL`; other faults are `DEGRADED`), latched until `N_recovery = 3` consecutive healthy samples. At `dt = 0.02 s`, `t_clear = t_end + (N_recovery - 1)·dt = t_end + 0.04 s`.
+- Freshness: `age = t_now - t_last_valid` where `t_last_valid` is the last accepted **sample** time; a held sample keeps its value while `age <= timeout` but is never `fresh`, otherwise the sensor is invalid with `STALE_TIMEOUT`.
+- Freeze: a repeated value dictionary for `>= 0.25 s` is `STUCK`; GNSS horizontal jump `> 20 m` is `GNSS_POSITION_JUMP` (a single jump never moves the reference; a sustained new position re-anchors only when it is consistent with reported horizontal velocity or the reference is older than the bounded reacquire window); magnetometer norm outside `20..100 µT` is `MAG_INTERFERENCE`; duplicate ADS-B track IDs are `DUPLICATE_TRACK`; duplicate camera frames without a `frame_counter` increment are `STUCK`.
+- Health: immediate fault classification (IMU/pitot loss and critical mechanical/payload faults are `CRITICAL`; other faults are `DEGRADED`), latched until `N_recovery = 3` consecutive **fresh** healthy samples (held/stale data never counts). At `dt = 0.02 s`, `t_clear = t_end + (N_recovery - 1)·dt = t_end + 0.04 s`.
 - Friendly-zone confidence and mandatory cues:
 
 ```text

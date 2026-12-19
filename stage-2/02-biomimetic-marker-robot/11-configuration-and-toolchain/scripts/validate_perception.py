@@ -621,6 +621,7 @@ def _validate_obstacles(params: dict[str, Any], results: dict[str, Any], errors:
     if not isinstance(scen, dict) or set(scen) != set(EXPECTED_OBSTACLE_SCENARIOS):
         errors.append("obstacles: expected O1-O4 scenarios")
         return
+    obst_params = params.get("obstacle", {})
     o1 = scen["O1_static_obstacle_avoid"]
     if not isinstance(o1, dict):
         errors.append("obstacles: malformed O1")
@@ -661,9 +662,35 @@ def _validate_obstacles(params: dict[str, Any], results: dict[str, Any], errors:
         latency = o3.get("estop_latency_ms")
         if not isinstance(latency, (int, float)) or float(latency) > 80.0:
             errors.append("obstacles O3: e-stop latency exceeds sensor latency budget")
-        final = o3.get("final_clearance_m")
-        if not isinstance(final, (int, float)) or float(final) < 0.10 or float(final) > 0.15:
-            errors.append("obstacles O3: final clearance outside expected 0.10-0.15 m envelope")
+        braking = o3.get("braking_aware_clearance_m")
+        if not isinstance(braking, (int, float)) or not (0.05 <= float(braking) <= 0.15):
+            errors.append(
+                "obstacles O3: braking-aware clearance outside 0.05-0.15 m envelope "
+                "(contact risk or beyond e-stop range)"
+            )
+        scenario_params = obst_params.get("scenarios", {}) if isinstance(obst_params, dict) else {}
+        o3_params = (
+            scenario_params.get("O3_sudden_person_estop", {})
+            if isinstance(scenario_params, dict)
+            else {}
+        )
+        speed = o3_params.get("speed_m_s") if isinstance(o3_params, dict) else None
+        decel = obst_params.get("stopping_decel_m_s2") if isinstance(obst_params, dict) else None
+        cycle = obst_params.get("estop_cycle_ms") if isinstance(obst_params, dict) else None
+        if (
+            all(isinstance(value, (int, float)) for value in (initial, speed, decel, cycle))
+            and float(decel) > 0.0
+        ):
+            expected_optimistic = float(initial) - float(speed) * float(cycle) / 1000.0
+            expected_braking = expected_optimistic - float(speed) ** 2 / (2.0 * float(decel))
+            if not _approx(o3.get("final_clearance_m"), expected_optimistic, 0.001):
+                errors.append("obstacles O3: optimistic clearance inconsistent with v*latency")
+            if not _approx(braking, expected_braking, 0.001):
+                errors.append("obstacles O3: braking-aware clearance inconsistent with v^2/(2a)")
+            if not _approx(o3.get("stopping_decel_m_s2"), float(decel), 0.001):
+                errors.append("obstacles O3: stopping deceleration must match obstacle parameters")
+            if not _approx(o3_params.get("initial_range_m"), float(initial), 0.001):
+                errors.append("obstacles O3: initial range must match perception_parameters.json")
     o4 = scen["O4_perception_loss_safe_stop"]
     if not isinstance(o4, dict):
         errors.append("obstacles: malformed O4")
@@ -683,7 +710,6 @@ def _validate_obstacles(params: dict[str, Any], results: dict[str, Any], errors:
             errors.append("obstacles: summary minimum clearance below 0.20 m")
         if not _approx(summary.get("estop_range_requirement_m"), 0.15):
             errors.append("obstacles: summary e-stop range requirement must be 0.15 m")
-    obst_params = params.get("obstacle", {})
     if isinstance(obst_params, dict):
         scenarios = obst_params.get("scenarios", {})
         if isinstance(scenarios, dict):
@@ -814,8 +840,28 @@ def _validate_gait(params: dict[str, Any], results: dict[str, Any], errors: list
             errors.append("gait: summary count/pass mismatch")
         if summary.get("dynamic_step_traversal") != "NOT_EXECUTED":
             errors.append("gait: summary dynamic_step_traversal must be NOT_EXECUTED")
-        if not _approx(summary.get("min_active_static_margin_mm"), 36.699, 1e-3):
-            errors.append("gait: summary minimum static margin mismatch")
+        active_margin_fields = {
+            "G1_flat_nominal": "static_margin_mm",
+            "G2_slope_10deg": "static_margin_mm",
+            "G3_slope_20deg_adapted": "static_margin_mm",
+            "G4_mixed_slope": "min_static_margin_mm",
+            "G5_foot_slip_recovery": "recovery_static_margin_mm",
+            "G6_stuck_leg_safe_stop": "standing_static_margin_mm",
+        }
+        active_margins: list[float] = []
+        for name, field in active_margin_fields.items():
+            item = scen.get(name)
+            value = item.get(field) if isinstance(item, dict) else None
+            if not isinstance(value, (int, float)):
+                errors.append(f"gait: missing {name}.{field} for minimum-margin recomputation")
+            else:
+                active_margins.append(float(value))
+        if len(active_margins) == len(active_margin_fields):
+            recomputed_min = round(min(active_margins), 3)
+            if not _approx(summary.get("min_active_static_margin_mm"), recomputed_min, 1e-6):
+                errors.append("gait: summary minimum static margin mismatch with G1-G6")
+            if recomputed_min < 30.0:
+                errors.append("gait: minimum active static margin below 30 mm")
     p3_path = PROJECT_ROOT / "03-mechanical-design-and-manufacturing/data/p3_analysis_results.json"
     if p3_path.is_file():
         p3 = json.loads(p3_path.read_text(encoding="utf-8"))
@@ -1002,7 +1048,6 @@ def _validate_results(
         errors.append("p6_analysis_results.json: missing summary")
     else:
         expected_summary = {
-            "overall": "PASS_HOST_REFERENCE",
             "localization_pass": True,
             "obstacle_pass": True,
             "gait_active_pass": True,
@@ -1025,6 +1070,22 @@ def _validate_results(
                     errors.append(f"p6_analysis_results.json: summary.{key} mismatch")
             elif actual != expected:
                 errors.append(f"p6_analysis_results.json: summary.{key} mismatch")
+        sub_flags = (
+            summary.get("localization_pass"),
+            summary.get("obstacle_pass"),
+            summary.get("gait_active_pass"),
+            summary.get("site_verification_pass"),
+            summary.get("site_fail_closed"),
+        )
+        expected_overall = (
+            "PASS_HOST_REFERENCE"
+            if all(flag is True for flag in sub_flags)
+            else "FAIL_HOST_REFERENCE"
+        )
+        if summary.get("overall") != expected_overall:
+            errors.append(
+                "p6_analysis_results.json: summary.overall inconsistent with sub-suite pass flags"
+            )
         loc = results.get("localization", {})
         s1 = loc.get("S1_gnss_denied_mapped_loop", {}) if isinstance(loc, dict) else {}
         if isinstance(s1, dict):

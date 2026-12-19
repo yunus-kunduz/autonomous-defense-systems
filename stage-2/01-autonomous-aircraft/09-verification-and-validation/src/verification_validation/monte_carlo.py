@@ -13,11 +13,15 @@ import random
 import numpy as np
 from gnc_fms import (
     DAAManager,
+    DAAStatus,
     EnergyManager,
+    EnergyStatus,
     EnvelopeProtector,
     FlightEnvelope,
     GeofenceConfig,
     GeofenceMonitor,
+    GeofenceStatus,
+    GuidanceCommand,
     NavSolution,
     RouteGuidance,
     SituationalPicture,
@@ -65,6 +69,37 @@ def _norm_xy(vector: Vec3) -> float:
 
 def _direction_to_home(position: Vec3) -> float:
     return math.atan2(-float(position[1]), -float(position[0]))
+
+
+def _resolve_desired_command(
+    guide: GuidanceCommand,
+    geo: GeofenceStatus,
+    daa_status: DAAStatus,
+    energy_status: EnergyStatus,
+    position: Vec3,
+    altitude_m: float,
+    heading_rad: float,
+    mission_complete: bool,
+) -> tuple[float, float, float]:
+    """Return desired altitude/speed/heading under the documented safety priority.
+
+    Geofence containment outranks energy RTB/DIVERT, which outranks DAA avoidance.
+    """
+
+    desired_altitude = guide.desired_altitude_m if guide.valid else altitude_m
+    desired_speed = guide.desired_speed_mps if guide.valid else 0.0
+    desired_heading = guide.desired_heading_rad if guide.valid else heading_rad
+    if geo.action in {"CONTAINMENT", "CONTAINMENT_REQUIRED"}:
+        desired_heading = geo.containment_heading_rad
+        desired_speed = max(desired_speed, 16.0)
+    elif energy_status.action in {"RTB", "DIVERT"} and not mission_complete:
+        desired_heading = _direction_to_home(position)
+        desired_speed = 22.0
+        desired_altitude = 60.0
+    elif daa_status.action == "AVOID":
+        desired_heading = daa_status.recommended_heading_rad
+        desired_speed = max(desired_speed, 18.0)
+    return desired_altitude, desired_speed, desired_heading
 
 
 def _draw_parameters(
@@ -270,19 +305,9 @@ def simulate_trial(
             if min_intruder_separation_m is None or separation < min_intruder_separation_m:
                 min_intruder_separation_m = separation
 
-        desired_altitude = guide.desired_altitude_m if guide.valid else alt
-        desired_speed = guide.desired_speed_mps if guide.valid else 0.0
-        desired_heading = guide.desired_heading_rad if guide.valid else heading
-        if geo.action in {"CONTAINMENT", "CONTAINMENT_REQUIRED"}:
-            desired_heading = geo.containment_heading_rad
-            desired_speed = max(desired_speed, 16.0)
-        elif daa_status.action == "AVOID":
-            desired_heading = daa_status.recommended_heading_rad
-            desired_speed = max(desired_speed, 18.0)
-        if energy_status.action in {"RTB", "DIVERT"} and not mission_complete:
-            desired_heading = _direction_to_home(position)
-            desired_speed = 22.0
-            desired_altitude = 60.0
+        desired_altitude, desired_speed, desired_heading = _resolve_desired_command(
+            guide, geo, daa_status, energy_status, position, alt, heading, mission_complete
+        )
         if returned_home or rtb_triggered and _norm_xy(position) <= 40.0:
             desired_speed = 0.0
 

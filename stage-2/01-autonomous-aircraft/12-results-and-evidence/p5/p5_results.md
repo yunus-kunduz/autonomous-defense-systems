@@ -1,8 +1,8 @@
 # P5 Estimation and Sensor Fusion Evidence
 
-Generated UTC: 2026-12-17T08:01:29.898404+00:00  
+Generated UTC: 2026-12-19T00:12:35.041022+00:00  
 Config SHA-256: `6adb760b9bcb215e26c82eaa080c2d34fdcaac3443c11e98a1b266ba7a247d85`  
-Tool versions: `{"matlab": "not-installed", "matplotlib": "3.11.2", "numpy": "2.5.5", "octave": "/usr/bin/octave", "pymavlink": "2.4.50", "python": "3.12.3", "ros2": "not-installed"}`  
+Tool versions: `{"matlab": "not-installed", "matplotlib": "3.11.2", "numpy": "2.5.5", "octave": "/usr/bin/octave", "pymavlink": "not-installed", "python": "3.12.3", "ros2": "not-installed"}`  
 Reference-only baseline; no certification/HIL/flight claim. Civil cargo release remains the single FCC-local ADR-0002 gate; P5 publishes navigation/health/drop-zone status only and has no release command path.
 
 ## 1. Model, filtering and consistency equations

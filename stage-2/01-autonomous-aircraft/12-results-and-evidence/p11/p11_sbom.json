@@ -35,7 +35,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9"
+          "content": "914826da41c5bc1a489d99f6e864513114afb5774a8bb48b6aa2b6c8e423a15f"
         }
       ],
       "name": "hybrid-vtol-p4",
@@ -50,7 +50,7 @@
         },
         {
           "name": "hybrid-vtol:source-files",
-          "value": "18"
+          "value": "19"
         }
       ],
       "purl": "pkg:pypi/hybrid-vtol-p4@0.1.0",
@@ -63,7 +63,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72"
+          "content": "0c9be65ce54b26a30096a7a196b50ac35b2266d75927a3869fcbca68155195a0"
         }
       ],
       "name": "hybrid-vtol-p5",
@@ -91,7 +91,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf"
+          "content": "a3bd78b4de4188d443316dfd7de2186e15629ed9218071617325b195d89fd285"
         }
       ],
       "name": "hybrid-vtol-p6",
@@ -119,7 +119,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce"
+          "content": "904f15dd9aa2b4228a49dfc3098d5f6940817bbdf37ae85af4920b5941f416cf"
         }
       ],
       "name": "hybrid-vtol-p7",
@@ -134,7 +134,7 @@
         },
         {
           "name": "hybrid-vtol:source-files",
-          "value": "21"
+          "value": "22"
         }
       ],
       "purl": "pkg:pypi/hybrid-vtol-p7@0.1.0",
@@ -175,7 +175,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f"
+          "content": "16388377d93ae732e570b4baeb4d549a148d19526d08459bed366208b416e1b0"
         }
       ],
       "name": "hybrid-vtol-p9",
@@ -203,7 +203,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
+          "content": "d256d24d833e6da1be3c5c61ec93a4abbc8c60bd4c09fc4908594595c4be675b"
         }
       ],
       "name": "hybrid-vtol-p10",
@@ -231,7 +231,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "65e47903f2b756c9b23509b738d2389816c077f9ff2f4ccf8e927f340cd8b526"
+          "content": "e2314e03316a5a9f0b2a68a4f055b79bb7df2e22c9c152212862e7fe54c0d946"
         }
       ],
       "name": "hybrid-vtol-p11",
@@ -414,7 +414,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:6ea169f1-1dc9-5e93-8998-b0a06fb8e819",
+  "serialNumber": "urn:uuid:fd573b55-3d16-5f10-afcf-2dbbf5def364",
   "specVersion": "1.5",
   "version": 1
 }

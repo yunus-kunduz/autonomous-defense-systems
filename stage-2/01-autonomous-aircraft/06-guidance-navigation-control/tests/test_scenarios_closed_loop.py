@@ -209,7 +209,11 @@ def test_nav_invalid_and_traffic_daa_scenarios(results: dict[str, ScenarioResult
     min_sep = _optional_f(traffic, "min_daa_separation_m")
     assert min_sep is not None and min_sep >= 20.0
     assert _i(traffic, "geofence_breach_steps") == 0
-    assert _f(traffic, "max_altitude_m") >= 63.0
+    # The intruder crosses slightly above the route altitude, so the vertical
+    # escape now descends away from it instead of always climbing; the escape
+    # remains bounded and recovers toward the route altitude.
+    assert _f(traffic, "min_altitude_m") <= 55.0
+    assert _f(traffic, "min_altitude_m") >= 40.0
     assert _f(traffic, "max_altitude_m") <= 75.0
     assert _i(traffic, "transition_abort_steps") == 0
 

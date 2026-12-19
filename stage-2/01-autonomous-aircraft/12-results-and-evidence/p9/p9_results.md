@@ -1,6 +1,6 @@
 # P9 Integration and Verification Results
 
-Generated (UTC): 2026-12-18T05:28:41Z
+Generated (UTC): 2026-12-19T00:36:05Z
 
 ## 1. Scope and environment
 
@@ -8,12 +8,12 @@ P9 consumes the P3-P8 reference baselines read-only. It adds no cargo-release co
 second release path, weapon/effector path, or targeting/engagement interface; the single
 ADR-0002 civil relief cargo-release gate remains in P3.
 
-- Package: `hybrid-vtol-p9` version `0.1.0`
+- Package: `hybrid-vtol-p9` version `not-installed`
 - Seed: `20261217`; Monte Carlo trials: `2000`; dt: `2.0` s; max time: `180.0` s
 - Python `3.12.3`; NumPy `2.5.5`; Matplotlib `3.11.2`
 - GCC: `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`
 - GNU Make: `GNU Make 4.3`; gcov: `gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`
-- Source digest (SHA-256): `d9f3e9ab7991c5b4ab20f43cfb16e54d94f64035b27e5e0039dd7ba0567910c7`
+- Source digest (SHA-256): `c6d6c85437446be28d6c86243709ae3a54773d9c51f370b249b9369321c3157b`
 - P8 configuration SHA-256: `3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c`
 
 ## 2. Verification checks
@@ -92,7 +92,7 @@ by the P9 SIL wrapper, not target timing evidence.
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | nominal | 334 | 334 | 100.00% | 1374.9 | 10462.5 | 102.5 | 0 | rtb=0, gnss=0, geofence=0, daa=0 |
 | wind | 334 | 334 | 100.00% | 1264.1 | 5486.0 | 131.0 | 0 | rtb=0, gnss=0, geofence=14, daa=0 |
-| low_energy | 333 | 333 | 100.00% | 296.4 | 220.6 | 283.0 | 0 | rtb=269, gnss=0, geofence=17, daa=0 |
+| low_energy | 333 | 333 | 100.00% | 295.9 | 154.3 | 284.5 | 0 | rtb=269, gnss=0, geofence=17, daa=0 |
 | gnss_outage | 333 | 333 | 100.00% | 1328.6 | 8912.2 | 103.1 | 0 | rtb=0, gnss=333, geofence=0, daa=0 |
 | geofence_intrusion | 333 | 333 | 100.00% | 1160.1 | 7430.8 | 357.0 | 0 | rtb=0, gnss=0, geofence=333, daa=0 |
 | traffic_conflict | 333 | 333 | 100.00% | 1297.4 | 8601.4 | 113.4 | 0 | rtb=0, gnss=0, geofence=297, daa=333 |
@@ -119,7 +119,7 @@ does not establish operational reliability, airworthiness, or certification.
 
 ## 7. Boundary scan
 
-- Files scanned: **7**; identifiers scanned: **2228**; findings: **0**
+- Files scanned: **7**; identifiers scanned: **2673**; findings: **0**
 - Executable identifiers only (AST function/class/attribute/name/argument/import aliases);
   prose may describe the safety boundary.
 - Boundary scan passed: **True**

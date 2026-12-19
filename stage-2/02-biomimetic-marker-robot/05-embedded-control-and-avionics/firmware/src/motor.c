@@ -4,7 +4,40 @@
 #include <math.h>
 #include <string.h>
 
+#include "mkr_gait.h"
 #include "mkr_hal.h"
+
+typedef struct {
+    float min_deg;
+    float max_deg;
+} motor_joint_limit_t;
+
+/* Per-joint-type travel limits from the P3 mechanical baseline
+ * (03-mechanical-design-and-manufacturing/data/design_parameters.json,
+ * joint_limits_deg): yaw +/-45, femur -20..100, tibia -160..-30. The joint
+ * index inside a leg follows MKR_JOINT_YAW/FEMUR/TIBIA. */
+static const motor_joint_limit_t k_joint_limits[MKR_JOINTS_PER_LEG] = {
+    {-45.0f, 45.0f},
+    {-20.0f, 100.0f},
+    {-160.0f, -30.0f},
+};
+
+/* Generic fallback for a future joint type without a table entry; the
+ * P3-verified per-type table above is always preferred. */
+static const motor_joint_limit_t k_joint_limit_fallback = {-160.0f, 160.0f};
+
+static void apply_joint_limits(mkr_motor_joint_t *joint, uint8_t joint_index)
+{
+    uint8_t kind = (uint8_t)(joint_index % (uint8_t)MKR_JOINTS_PER_LEG);
+
+    if (kind < (uint8_t)MKR_ARRAY_LEN(k_joint_limits)) {
+        joint->min_position_deg = k_joint_limits[kind].min_deg;
+        joint->max_position_deg = k_joint_limits[kind].max_deg;
+    } else {
+        joint->min_position_deg = k_joint_limit_fallback.min_deg;
+        joint->max_position_deg = k_joint_limit_fallback.max_deg;
+    }
+}
 
 static bool joint_index_valid(uint8_t joint)
 {
@@ -63,8 +96,7 @@ mkr_status_t motor_init(mkr_motor_t *motor, const mkr_motor_config_t *config)
         joint->max_temp_c = config->max_temp_c;
         joint->max_velocity_dps = config->max_velocity_dps;
         joint->max_pwm_slew_per_s = config->max_pwm_slew_per_s;
-        joint->min_position_deg = -160.0f;
-        joint->max_position_deg = 160.0f;
+        apply_joint_limits(joint, index);
         joint->enabled = false;
         joint->braked = true;
         joint->fault_code = MOTOR_FAULT_NONE;
@@ -162,7 +194,9 @@ mkr_status_t motor_step(mkr_motor_t *motor, float dt_s)
         max_delta = joint->max_pwm_slew_per_s * dt_s;
         joint->pwm_duty += mkr_clampf(desired_duty - joint->pwm_duty, -max_delta, max_delta);
         joint->pwm_duty = mkr_clampf(joint->pwm_duty, -1.0f, 1.0f);
-        hal_motor_set_pwm(index, mkr_absf(joint->pwm_duty));
+        /* Keep the sign: the HAL contract is signed [-1, 1] so a reverse
+         * command is not turned into positive feedback. */
+        hal_motor_set_pwm(index, joint->pwm_duty);
     }
     return any_fault ? MKR_ERR_FAULT : MKR_OK;
 }

@@ -4,7 +4,7 @@ P6,S2_gnss_spoofing_rejected,localization,spoof fixes accepted,0 accepted; pose 
 P6,S3_sensor_dropout_failsafe,localization,localization loss detected -> safe stop,failsafe and placement inhibit,detected 3.50 s after dropout; SAFE_STOP,603,True,data/p6_analysis_results.json
 P6,O1_static_obstacle_avoid,obstacle,minimum clearance,>= 0.20 m,0.350 m at detected range 2.958 m,611,True,data/obstacle_events.csv
 P6,O2_person_crossing_stop,obstacle,minimum clearance,>= 0.20 m,0.567 m; stop complete 15.95 s,612,True,data/obstacle_events.csv
-P6,O3_sudden_person_estop,obstacle,emergency stop range and latency,<= 0.15 m; stop command issued,0.140 m -> E-stop 40 ms; final clearance 0.132 m,613,True,data/obstacle_events.csv
+P6,O3_sudden_person_estop,obstacle,emergency stop range and latency,<= 0.15 m; stop command issued,0.140 m -> E-stop 40 ms; clearance optimistic 0.132 m / braking-aware 0.092 m,613,True,data/obstacle_events.csv
 P6,O4_perception_loss_safe_stop,obstacle,perception loss safe stop,safe stop and placement inhibited,safe stop at 1.71 s; placement inhibited,614,True,data/obstacle_events.csv
 P6,G1_flat_nominal,gait,static margin / speed,>= 30 mm; >= 0.3 m/s,36.699 mm; 0.333 m/s,621,True,data/gait_adaptation_events.csv
 P6,G2_slope_10deg,gait,static margin,>= 30 mm,37.473 mm at 70.0 mm stride,622,True,data/gait_adaptation_events.csv

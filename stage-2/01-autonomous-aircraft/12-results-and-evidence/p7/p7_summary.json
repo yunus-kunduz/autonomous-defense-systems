@@ -1,16 +1,16 @@
 {
   "phase": "P7",
   "schema": "p7-evidence-v1",
-  "generated_utc": "2026-12-17T12:00:54.798061+00:00",
+  "generated_utc": "2026-12-19T00:36:03.478582+00:00",
   "source_sha256": "1194d862515312cd3a8de6dfac64bc2f03cde7411741c1c33494e4a67a4d661b",
   "versions": {
     "python": "3.12.3",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
-    "package": "0.1.0",
+    "package": "not-installed",
     "matplotlib": "3.11.2",
     "pytest": "9.2.0",
     "mypy": "2.5.0",
-    "ruff": "0.17.7",
+    "ruff": "not-installed",
     "octave": "GNU Octave, version 8.4.0"
   },
   "safety_boundary": {

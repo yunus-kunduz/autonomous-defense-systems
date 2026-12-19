@@ -1,7 +1,7 @@
 symbol,bytes,note
 mkr_app_t,4624,host x86-64 sizeof() reference
 mkr_bms_t,112,host x86-64 sizeof() reference
-mkr_bms_telemetry_t,24,host x86-64 sizeof() reference
+mkr_bms_telemetry_t,48,host x86-64 sizeof() reference
 mkr_config_image_t,48,host x86-64 sizeof() reference
 mkr_config_store_t,116,host x86-64 sizeof() reference
 mkr_gait_frame_t,376,host x86-64 sizeof() reference

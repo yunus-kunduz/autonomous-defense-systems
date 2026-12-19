@@ -19,7 +19,7 @@ Seeds: S1 601, S2 602, S3 603; O1 611, O2 612, O3 613, O4 614; G1 621, G2 622, G
 | Localization | `S3_sensor_dropout_failsafe` | Failsafe and placement inhibit | Detected 3.5 s after dropout; `SAFE_STOP`; placement inhibited | PASS |
 | Obstacle | `O1_static_obstacle_avoid` | ≥0.20 m clearance | 0.350 m at detection range 2.958 m | PASS |
 | Obstacle | `O2_person_crossing_stop` | ≥0.20 m clearance; stop | 0.567 m; stop complete 15.95 s | PASS |
-| Obstacle | `O3_sudden_person_estop` | Emergency stop ≤0.15 m | 0.140 m → 40 ms; final clearance 0.132 m | PASS |
+| Obstacle | `O3_sudden_person_estop` | Emergency stop ≤0.15 m | 0.140 m → 40 ms; clearance 0.132 m optimistic / 0.092 m braking-aware | PASS |
 | Obstacle | `O4_perception_loss_safe_stop` | Safe stop and placement inhibited | Safe stop 1.707 s; placement inhibited | PASS |
 | Gait | `G1_flat_nominal` | ≥30 mm; ≥0.3 m/s | 36.699 mm; 0.333 m/s | PASS |
 | Gait | `G2_slope_10deg` | ≥30 mm | 37.473 mm at 70 mm stride | PASS |

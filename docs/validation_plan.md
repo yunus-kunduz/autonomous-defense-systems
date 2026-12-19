@@ -127,16 +127,16 @@ targets are configured in each `pyproject.toml`; install the optional extras and
 root target:
 
 ```bash
-python3 -m pip install -e "01-autonomous-ibvs-uav[dev,mutation]" \
-                      -e "02-helmet-cuas-net-launcher[dev,mutation]" \
-                      -e "03-autonomous-ground-patrol-ugv[dev,mutation]" \
-                      -e "04-passive-rf-perimeter[dev,mutation]" \
-                      -e "05-navigation-integrity-monitor[dev,mutation]" \
-                      -e "06-passive-timing-integrity-monitor[dev,mutation]" \
-                      -e "07-passive-acoustic-bearing-monitor[dev,mutation]" \
-                      -e "08-passive-magnetic-heading-monitor[dev,mutation]" \
-                      -e "09-passive-altitude-integrity-monitor[dev,mutation]" \
-                      -e "10-passive-attitude-integrity-monitor[dev,mutation]"
+python3 -m pip install -e "stage-1/01-autonomous-ibvs-uav[dev,mutation]" \
+                      -e "stage-1/02-helmet-cuas-net-launcher[dev,mutation]" \
+                      -e "stage-1/03-autonomous-ground-patrol-ugv[dev,mutation]" \
+                      -e "stage-1/04-passive-rf-perimeter[dev,mutation]" \
+                      -e "stage-1/05-navigation-integrity-monitor[dev,mutation]" \
+                      -e "stage-1/06-passive-timing-integrity-monitor[dev,mutation]" \
+                      -e "stage-1/07-passive-acoustic-bearing-monitor[dev,mutation]" \
+                      -e "stage-1/08-passive-magnetic-heading-monitor[dev,mutation]" \
+                      -e "stage-1/09-passive-altitude-integrity-monitor[dev,mutation]" \
+                      -e "stage-1/10-passive-attitude-integrity-monitor[dev,mutation]"
 make mutation
 ```
 
@@ -293,7 +293,7 @@ timing, acoustic, magnetic, barometric-altitude, inertial/attitude, or field saf
 
 This is pure software simulation, not SITL, bench, or field evidence.
 
-1. From `03-autonomous-ground-patrol-ugv/`, install the dev extra and run:
+1. From `stage-1/03-autonomous-ground-patrol-ugv/`, install the dev extra and run:
    ```bash
    python3 src/sim_patrol.py --steps 800 --output logs/sim/summary.json
    ```
@@ -314,7 +314,7 @@ This is a deterministic bearing-only software simulation, not RF front-end, benc
 evidence. The package and simulation use only the Python standard library and never access a
 radio or transmit.
 
-1. From `04-passive-rf-perimeter/`, install the dev extra and run:
+1. From `stage-1/04-passive-rf-perimeter/`, install the dev extra and run:
    ```bash
    python3 src/sim_perimeter.py --steps 80 --dt 0.5 --output logs/sim/summary.json
    ```
@@ -354,7 +354,7 @@ node, packet timing, antenna geometry, or network-security deployment has been v
      --bind 127.0.0.1 --port 5055 --steps 120 --evidence-level bench
    ```
 4. Feed only authorized passive bearing-node datagrams using the strict JSON schema in
-   `04-passive-rf-perimeter/README.md`; sensor positions remain locally configured.
+   `stage-1/04-passive-rf-perimeter/README.md`; sensor positions remain locally configured.
 5. Record decode-error counts, socket/port, evidence level, events, tracks, alerts, and any
    failure exit codes. Do not connect transmit-capable hardware, a jammer, or an effector.
 
@@ -369,7 +369,7 @@ odometry hardware, RF interference, bench, field, or flight evidence. The packag
 simulation use only the Python standard library and have no receiver, network, RF, or
 control/actuator interface.
 
-1. From `05-navigation-integrity-monitor/`, install the dev extra and run:
+1. From `stage-1/05-navigation-integrity-monitor/`, install the dev extra and run:
    ```bash
    python3 src/sim_nav_integrity.py --steps 80 --dt 0.5 --output logs/sim/summary.json
    ```
@@ -394,7 +394,7 @@ Acceptance: the default run recovers to `NOMINAL` after exclusion; invalid/stale
 insufficient-sensor runs fail closed; no actuator/network/RF output exists; geometry is
 local planar north/east metres, and no receiver or geodesic navigation claim is made.
 GNSS/odometry bench work must follow the
-[bring-up and evidence-boundary checklist](../05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+[bring-up and evidence-boundary checklist](../stage-1/05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 3.4 Timing integrity simulation (Project 06)
 
@@ -403,7 +403,7 @@ GNSS/timing receiver, oscillator, antenna, RF, system-clock write, bench, field,
 certification evidence. The package and simulation use only the Python standard library
 and have no receiver, network, RF, system-clock or control/actuator interface.
 
-1. From `06-passive-timing-integrity-monitor/`, install the dev extra and run:
+1. From `stage-1/06-passive-timing-integrity-monitor/`, install the dev extra and run:
    ```bash
    python3 src/sim_timing_integrity.py --steps 80 --dt 0.5 --output logs/sim/summary.json
    ```
@@ -430,7 +430,7 @@ Acceptance: the default run returns to `LOCKED` after exclusion/recovery; stale/
 outage runs fail closed; no system-clock write, network, RF, or actuator output exists;
 offsets are local offset seconds and no PPS/NTP/traceable-time/clock-discipline claim is
 made. Timing bench work must follow the
-[bring-up and evidence-boundary checklist](../06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+[bring-up and evidence-boundary checklist](../stage-1/06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 3.5 Acoustic-bearing simulation (Project 07)
 
@@ -439,7 +439,7 @@ microphone/array, RF, bench, field, SITL, or localization-certification evidence
 package and simulation use only the Python standard library and have no audio-capture,
 raw-audio persistence, microphone, network, RF, or control/actuator interface.
 
-1. From `07-passive-acoustic-bearing-monitor/`, install the dev extra and run:
+1. From `stage-1/07-passive-acoustic-bearing-monitor/`, install the dev extra and run:
    ```bash
    python3 src/sim_acoustic_bearing.py --steps 100 --dt 0.25 --output logs/sim/summary.json
    ```
@@ -468,7 +468,7 @@ stale/future, persistent fault, jump, and uncertainty runs fail closed; no audio
 raw-audio storage, network, RF, or actuator output exists; coordinates are local planar
 east/north metres, TDOA observations are local scalars, and no waveform/microphone/array or
 localization claim is made. Acoustic bench work must follow the
-[bring-up and evidence-boundary checklist](../07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
+[bring-up and evidence-boundary checklist](../stage-1/07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 3.6 Magnetic-heading simulation (Project 08)
 
@@ -478,7 +478,7 @@ navigation-certification evidence. The package and simulation use only the Pytho
 library and have no magnetometer-driver, I2C/SPI, field-generation/cancellation, coil,
 anomaly-targeting, network, RF, or control/actuator interface.
 
-1. From `08-passive-magnetic-heading-monitor/`, install the dev extra and run:
+1. From `stage-1/08-passive-magnetic-heading-monitor/`, install the dev extra and run:
    ```bash
    python3 src/sim_magnetic_heading.py --steps 100 --dt 0.25 --output logs/sim/summary.json
    ```
@@ -509,7 +509,7 @@ driver, I2C/SPI, field generation/cancellation, raw sensor dump, network, RF, or
 output exists; field vectors are local body-frame horizontal components in microtesla,
 declination is east-positive, and no calibrated-compass/magnetometer/field-generation or
 navigation claim is made. Magnetic bench work must follow the
-[bring-up and evidence-boundary checklist](../08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
+[bring-up and evidence-boundary checklist](../stage-1/08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 3.7 Altitude-integrity simulation (Project 09)
 
@@ -524,7 +524,7 @@ network, or actuator seam.
 
 To reproduce the default run:
 
-1. From `09-passive-altitude-integrity-monitor/`, install the dev extra and run:
+1. From `stage-1/09-passive-altitude-integrity-monitor/`, install the dev extra and run:
 
    ```bash
    python3 src/sim_altitude_integrity.py --steps 100 --dt 0.25 --output logs/sim/summary.json
@@ -554,7 +554,7 @@ To reproduce the default run:
 A successful run is `sim` evidence only; no barometer, pressure-sensor, calibrated-altimeter,
 radar/lidar, GNSS, vertical-navigation, bench, field, or certified claim is made. Barometric
 bench work must follow the
-[bring-up and evidence-boundary checklist](../09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+[bring-up and evidence-boundary checklist](../stage-1/09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 3.8 Attitude-integrity simulation (Project 10)
 
@@ -569,7 +569,7 @@ bias, and has no IMU driver, I2C/SPI, raw-inertial persistence, network, or actu
 
 To reproduce the default run:
 
-1. From `10-passive-attitude-integrity-monitor/`, install the dev extra and run:
+1. From `stage-1/10-passive-attitude-integrity-monitor/`, install the dev extra and run:
 
    ```bash
    python3 src/sim_attitude_integrity.py --steps 100 --dt 0.25 --output logs/sim/summary.json
@@ -603,14 +603,14 @@ To reproduce the default run:
 A successful run is `sim` evidence only; no IMU, gyroscope, accelerometer, magnetometer,
 calibrated-AHRS, attitude/navigation, bench, field, or certified claim is made. Inertial
 bench work must follow the
-[bring-up and evidence-boundary checklist](../10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+[bring-up and evidence-boundary checklist](../stage-1/10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 4. SITL validation (Project 01)
 
 The checked-in helpers pin the connection endpoint, parameter file, sysid, and speedup so a
 run can be reproduced. They do not themselves prove a run happened.
 
-1. From `01-autonomous-ibvs-uav/`, check the launch commands without starting processes:
+1. From `stage-1/01-autonomous-ibvs-uav/`, check the launch commands without starting processes:
    ```bash
    ./scripts/start_headless_sim.sh --dry-run
    ./scripts/start_ardupilot_sitl.sh --dry-run
@@ -647,7 +647,7 @@ helmet-cuas-replay replay.csv
 ```
 
 The repository currently ships **synthetic** positive/negative fixtures under
-`02-helmet-cuas-net-launcher/scenarios/` and `01-autonomous-ibvs-uav/scenarios/`; these are
+`stage-1/02-helmet-cuas-net-launcher/scenarios/` and `stage-1/01-autonomous-ibvs-uav/scenarios/`; these are
 software regression inputs, not recorded sensor or flight data. Replace or supplement them
 with licensed recordings when camera/SITL data collection is available.
 
@@ -721,7 +721,7 @@ targets/stale ToF never trigger.
       coasting, and over-uncertain tracks never alert; record observed outputs only after
       they occur.
 - [ ] Follow the full
-      [receive-only bring-up checklist](../04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md).
+      [receive-only bring-up checklist](../stage-1/04-passive-rf-perimeter/docs/bringup_and_safety_checklist.md).
 
 ### Project 05 (passive, read-only; no receiver/odometry hardware validated)
 
@@ -741,7 +741,7 @@ targets/stale ToF never trigger.
       event evidence labelled `bench` only when a real bench run occurs; do not mislabel
       simulation or replay.
 - [ ] Follow the full
-      [passive bring-up and evidence-boundary checklist](../05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+      [passive bring-up and evidence-boundary checklist](../stage-1/05-navigation-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ### Project 06 (passive, read-only; no timing receiver/oscillator/system clock validated)
 
@@ -764,7 +764,7 @@ targets/stale ToF never trigger.
       real passive bench run occurs; do not mislabel simulation or replay. Never connect the
       monitor to an oscillator or system-clock control API.
 - [ ] Follow the full
-      [passive timing bring-up and evidence-boundary checklist](../06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+      [passive timing bring-up and evidence-boundary checklist](../stage-1/06-passive-timing-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ### Project 07 (passive, read-only; no audio/microphone/array hardware validated)
 
@@ -788,7 +788,7 @@ targets/stale ToF never trigger.
       real passive scalar-TDOA bench run occurs; do not mislabel simulation or replay. Never
       connect the monitor to audio capture, raw-audio storage, network, or effector/control.
 - [ ] Follow the full
-      [passive acoustic bring-up and evidence-boundary checklist](../07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
+      [passive acoustic bring-up and evidence-boundary checklist](../stage-1/07-passive-acoustic-bearing-monitor/docs/bringup_and_evidence_boundary.md).
 
 ### Project 08 (passive, read-only; no magnetometer/magnetic-bench hardware validated)
 
@@ -814,7 +814,7 @@ targets/stale ToF never trigger.
       replay. Never connect the monitor to field generation/cancellation, a network, or an
       effector/control loop.
 - [ ] Follow the full
-      [passive magnetic bring-up and evidence-boundary checklist](../08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
+      [passive magnetic bring-up and evidence-boundary checklist](../stage-1/08-passive-magnetic-heading-monitor/docs/bringup_and_evidence_boundary.md).
 
 ### Project 09 (passive, read-only; no barometer/pressure-sensor/barometric-bench hardware validated)
 
@@ -843,7 +843,7 @@ targets/stale ToF never trigger.
       Never connect the monitor to a flight controller, autopilot, network, or effector/control
       loop.
 - [ ] Follow the full
-      [passive altitude bring-up and evidence-boundary checklist](../09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+      [passive altitude bring-up and evidence-boundary checklist](../stage-1/09-passive-altitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ### Project 10 (passive, read-only; no IMU/gyroscope/accelerometer/magnetometer/inertial-bench hardware validated)
 
@@ -875,7 +875,7 @@ targets/stale ToF never trigger.
       Never connect the monitor to a flight controller, autopilot, network, or effector/control
       loop.
 - [ ] Follow the full
-      [passive attitude bring-up and evidence-boundary checklist](../10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
+      [passive attitude bring-up and evidence-boundary checklist](../stage-1/10-passive-attitude-integrity-monitor/docs/bringup_and_evidence_boundary.md).
 
 ## 7. Release checklist
 

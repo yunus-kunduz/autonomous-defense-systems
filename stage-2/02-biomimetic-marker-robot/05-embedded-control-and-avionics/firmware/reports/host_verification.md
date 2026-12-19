@@ -7,33 +7,33 @@
 
 - Build: **PASS** with `gcc` `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0`, 12 production sources and 10 test sources.
 - Flags: `-std=c11 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wdouble-promotion -Wundef -Wformat=2 -Wcast-qual -Wswitch-enum`.
-- Host tests: **PASS** — 30 passed, 0 failed, 4449 checks, 0 failures.
+- Host tests: **PASS** — 35 passed, 0 failed, 4587 checks, 0 failures.
 
 ## 2. Static analysis
 
 - Tool: `gcc -fanalyzer` over 12 production source files.
 - Result: **PASS**, warnings: 0.
-- UBSan host run (`gcc -fsanitize=undefined -fno-sanitize-recover=all`): **PASS** (4449 checks, 0 failures).
+- UBSan host run (`gcc -fsanitize=undefined -fno-sanitize-recover=all`): **PASS** (4587 checks, 0 failures).
 - Host stack usage (`gcc -O1 -fstack-usage`, x86-64 reference only): max 448 bytes per function across 139 functions, result **PASS**.
 
 ## 3. Host structural coverage
 
-- Tool: `gcov`; lines 1982/2092 = **94.74%** (threshold 90.0%), result **PASS**.
-- Branches taken at least once: **80.99%** (threshold 70.0%).
+- Tool: `gcov`; lines 2001/2113 = **94.7%** (threshold 90.0%), result **PASS**.
+- Branches taken at least once: **81.09%** (threshold 70.0%).
 - Host structural coverage only; not target coverage and not qualified MC/DC.
 
 | Source file | Lines | Line % | Branch taken % |
 | :--- | :---: | :---: | :---: |
-| `src/app.c` | 293/328 | 89.33 | 72.83 |
-| `src/bms.c` | 259/300 | 86.33 | 69.36 |
+| `src/app.c` | 293/328 | 89.33 | 73.2 |
+| `src/bms.c` | 271/312 | 86.86 | 69.96 |
 | `src/config_store.c` | 125/128 | 97.66 | 86.49 |
 | `src/crc.c` | 26/26 | 100.0 | 100.0 |
 | `src/gait.c` | 278/288 | 96.53 | 75.77 |
 | `src/hal_sim.c` | 87/93 | 93.55 | 60.42 |
 | `src/ipc.c` | 229/231 | 99.13 | 86.03 |
 | `src/log.c` | 107/108 | 99.07 | 86.54 |
-| `src/motor.c` | 164/164 | 100.0 | 90.74 |
-| `src/payload_gate.c` | 323/334 | 96.71 | 92.31 |
+| `src/motor.c` | 169/171 | 98.83 | 90.0 |
+| `src/payload_gate.c` | 325/336 | 96.73 | 92.36 |
 | `src/scheduler.c` | 59/60 | 98.33 | 87.5 |
 | `src/watchdog.c` | 32/32 | 100.0 | 90.91 |
 

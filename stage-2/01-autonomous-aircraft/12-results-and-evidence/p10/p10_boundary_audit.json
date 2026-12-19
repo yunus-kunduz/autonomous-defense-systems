@@ -5,7 +5,7 @@
   "icd_has_excluded_interface_statement": true,
   "product_python_scan": {
     "files_scanned": 71,
-    "identifiers_scanned": 48537,
+    "identifiers_scanned": 54076,
     "files_per_phase": {
       "03-flight-dynamics-and-aerodynamics": 9,
       "04-environment-and-sensors": 9,
@@ -22,7 +22,7 @@
   },
   "p10_package_scan": {
     "files_scanned": 8,
-    "identifiers_scanned": 3110,
+    "identifiers_scanned": 4122,
     "findings": [],
     "finding_count": 0,
     "passed": true
@@ -38,7 +38,7 @@
   "p9_boundary_snapshot": {
     "passed": true,
     "files_scanned": 7,
-    "identifiers_scanned": 2228,
+    "identifiers_scanned": 2673,
     "finding_count": 0,
     "clean": true
   },

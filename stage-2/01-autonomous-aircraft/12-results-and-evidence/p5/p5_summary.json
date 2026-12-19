@@ -1,7 +1,7 @@
 {
   "certification_claim": false,
   "config_sha256": "6adb760b9bcb215e26c82eaa080c2d34fdcaac3443c11e98a1b266ba7a247d85",
-  "generated_utc": "2026-12-17T08:01:29.898404+00:00",
+  "generated_utc": "2026-12-19T00:12:35.041022+00:00",
   "ima": {
     "nav_overrun_fault": {
       "budget_violations": 10,
@@ -1538,7 +1538,7 @@
     "matplotlib": "3.11.2",
     "numpy": "2.5.5",
     "octave": "/usr/bin/octave",
-    "pymavlink": "2.4.50",
+    "pymavlink": "not-installed",
     "python": "3.12.3",
     "ros2": "not-installed"
   },
