@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "phase": "P7",
+  "revision": "P7-RevA",
+  "baseline_date": "2026-12-18",
+  "status": "HOST_SIMULATION_REFERENCE_NOT_BENCH_VERIFIED",
+  "units": {
+    "length": "m",
+    "speed": "m/s",
+    "time": "s",
+    "rate": "Hz",
+    "energy": "Wh",
+    "power": "W",
+    "angle": "deg"
+  },
+  "world": {
+    "width_m": 20.0,
+    "height_m": 20.0,
+    "home": [2.0, 2.0],
+    "geofence": {
+      "x_min": 1.0,
+      "x_max": 19.0,
+      "y_min": 1.0,
+      "y_max": 19.0
+    },
+    "no_go_zones": [
+      {
+        "id": "Z1",
+        "x_min": 7.0,
+        "x_max": 9.0,
+        "y_min": 6.0,
+        "y_max": 8.0
+      },
+      {
+        "id": "Z2",
+        "x_min": 12.5,
+        "x_max": 14.5,
+        "y_min": 9.5,
+        "y_max": 11.5
+      }
+    ],
+    "sites": [
+      {"id": "S1", "x_m": 4.0, "y_m": 3.0},
+      {"id": "S2", "x_m": 6.0, "y_m": 5.0},
+      {"id": "S3", "x_m": 10.0, "y_m": 4.0},
+      {"id": "S4", "x_m": 14.0, "y_m": 5.0},
+      {"id": "S5", "x_m": 16.0, "y_m": 8.0},
+      {"id": "S6", "x_m": 15.0, "y_m": 12.0},
+      {"id": "S7", "x_m": 11.0, "y_m": 15.0},
+      {"id": "S8", "x_m": 5.0, "y_m": 14.0}
+    ],
+    "nominal_speed_m_s": 0.3333,
+    "placement_dwell_s": 8.0
+  },
+  "planner": {
+    "spacing_min_m": 1.0,
+    "spacing_max_m": 10.0,
+    "grid_resolution_m": 0.25,
+    "obstacle_inflation_m": 0.3,
+    "mission_available_wh": 43.29,
+    "reserve_floor_wh": 13.32,
+    "nominal_power_w": 36.0,
+    "placement_power_w": 45.0,
+    "placement_dwell_s": 8.0,
+    "nominal_speed_m_s": 0.3333,
+    "low_energy_budget_wh": 1.6,
+    "infeasible_budget_wh": 0.05,
+    "raw_replan_start": [2.0, 2.0],
+    "raw_replan_goal": [15.0, 12.0],
+    "geofence_violation_point": [20.5, 10.0],
+    "spacing_violation_sites": [
+      {"id": "S1", "x_m": 4.0, "y_m": 3.0},
+      {"id": "S2", "x_m": 4.5, "y_m": 3.3}
+    ],
+    "scenario_seeds": {
+      "PL1_nominal_route_plan": 701,
+      "PL2_nogo_replan": 702,
+      "PL3_geofence_reject": 703,
+      "PL4_site_spacing_reject": 704,
+      "PL5_low_energy_skip_replan": 705,
+      "PL6_energy_infeasible_deny": 706
+    }
+  },
+  "authority": {
+    "default_mode": "HITL",
+    "modes": ["HITL", "HOTL"],
+    "hitl_approval_steps": 2,
+    "approval_countdown_s": 30.0,
+    "expiry_action": "DENY",
+    "approval_step1_s": 0.0,
+    "approval_step2_s": 12.0,
+    "expiry_step2_attempt_s": 30.1,
+    "hotl_allowlist": ["S2", "S3", "S4", "S5"],
+    "hotl_required_conditions": [
+      "pre_authorised_site_allowlist_active",
+      "operator_hotl_enabled",
+      "operator_inhibit_clear",
+      "all_release_interlocks_valid"
+    ],
+    "transfer_timeout_s": 5.0,
+    "transfer_request_s": 100.0,
+    "transfer_confirm_s": 102.0,
+    "reclaim_request_s": 200.0,
+    "reclaim_confirm_s": 201.5,
+    "invalid_transfer_delays_s": {
+      "unconfirmed": null,
+      "expired": 5.1,
+      "session_mismatch": 1.0,
+      "ambiguous_target": 1.0
+    },
+    "scenario_seeds": {
+      "AU1_hitl_two_step_approval": 711,
+      "AU2_hitl_countdown_expiry": 712,
+      "AU3_invalid_approval_sequence": 713,
+      "AU4_hotl_allowlist_gate": 714,
+      "AU5_authority_transfer_reclaim": 715,
+      "AU6_invalid_authority_transfer": 716
+    }
+  },
+  "hmi": {
+    "required_display_fields": [
+      "map",
+      "route",
+      "sites",
+      "pose",
+      "payload_count_lock",
+      "battery",
+      "link_health",
+      "camera_view",
+      "alerts"
+    ],
+    "action_latency_s": {
+      "approval_step_1": 1.0,
+      "approval_step_2": 1.2,
+      "hold": 0.7,
+      "rth": 0.8,
+      "rth_confirm": 0.6,
+      "estop": 0.5
+    },
+    "ui_render_s": 0.2,
+    "command_ack_s": 0.15,
+    "approval_action_limit": 2,
+    "approval_time_limit_s": 5.0,
+    "emergency_action_limit": 2,
+    "emergency_time_limit_s": 3.0,
+    "stale_telemetry_ms": 2000,
+    "alert_priority_order": [
+      "safety_critical",
+      "security",
+      "failsafe",
+      "payload",
+      "power",
+      "link",
+      "navigation",
+      "info"
+    ],
+    "scenario_seeds": {
+      "HMI1_two_step_approval_benchmark": 721,
+      "HMI2_hold_rth_estop_benchmark": 722,
+      "HMI3_display_alerts_staleness": 723
+    }
+  },
+  "comms": {
+    "reference_aead": "REFERENCE_AEAD_STANDIN_NOT_AES_GCM",
+    "key_bytes": 32,
+    "nonce_bytes": 12,
+    "tag_bytes": 16,
+    "crc_bits": 32,
+    "max_payload_bytes": 128,
+    "frame_bytes": 64,
+    "telemetry_rate_hz": 2.0,
+    "command_rate_hz": 10.0,
+    "max_telemetry_period_ms": 500.0,
+    "command_latency_ms": 180.0,
+    "max_command_latency_ms": 500.0,
+    "command_timeout_ms": 1000.0,
+    "max_clock_skew_ms": 100.0,
+    "replay_window": 64,
+    "key_rotation_frames": 50,
+    "nominal_range_m": 500.0,
+    "link_rate_hz": 10.0,
+    "bitrate_bps": 250000.0,
+    "max_duty_cycle_percent": 5.0,
+    "max_eirp_dbm": 20.0,
+    "nominal_eirp_dbm": 18.0,
+    "channel_count": 16,
+    "link_health_frames": 200,
+    "packet_loss_probability": 0.01,
+    "good_rssi_dbm": -78.0,
+    "rssi_noise_db": 2.0,
+    "latency_jitter_ms": 15.0,
+    "min_link_health_score": 0.7,
+    "scenario_seeds": {
+      "LK1_aead_frame_integrity": 731,
+      "LK2_replay_stale_unauthorized_reject": 732,
+      "LK3_key_rotation_revocation_zeroization": 733,
+      "LK4_link_health_hopping_duty_latency": 734
+    }
+  },
+  "failsafe": {
+    "link_loss_timeout_s": 10.0,
+    "reserve_trigger_wh": 15.0,
+    "reserve_floor_wh": 13.32,
+    "rth_power_w": 36.0,
+    "nominal_speed_m_s": 0.3333,
+    "cases": [
+      {
+        "id": "FS1_link_loss_rth",
+        "trigger": "LINK_LOSS",
+        "site": "S4",
+        "remaining_energy_wh": 30.0,
+        "localization_valid": true,
+        "critical_fault": false
+      },
+      {
+        "id": "FS2_link_loss_no_rth",
+        "trigger": "LINK_LOSS",
+        "site": "S4",
+        "remaining_energy_wh": 13.5,
+        "localization_valid": true,
+        "critical_fault": false
+      },
+      {
+        "id": "FS3_low_energy_rth",
+        "trigger": "LOW_ENERGY",
+        "site": "S6",
+        "remaining_energy_wh": 14.0,
+        "localization_valid": true,
+        "critical_fault": false
+      },
+      {
+        "id": "FS4_low_energy_no_rth",
+        "trigger": "LOW_ENERGY",
+        "site": "S6",
+        "remaining_energy_wh": 13.6,
+        "localization_valid": true,
+        "critical_fault": false
+      },
+      {
+        "id": "FS5_localization_loss",
+        "trigger": "LOCALIZATION_LOSS",
+        "site": "S5",
+        "remaining_energy_wh": 25.0,
+        "localization_valid": false,
+        "critical_fault": false
+      },
+      {
+        "id": "FS6_critical_fault",
+        "trigger": "CRITICAL_FAULT",
+        "site": "S6",
+        "remaining_energy_wh": 25.0,
+        "localization_valid": true,
+        "critical_fault": true
+      }
+    ],
+    "scenario_seeds": {
+      "FS1_link_loss_rth": 741,
+      "FS2_link_loss_no_rth": 742,
+      "FS3_low_energy_rth": 743,
+      "FS4_low_energy_no_rth": 744,
+      "FS5_localization_loss": 745,
+      "FS6_critical_fault": 746
+    }
+  },
+  "safety": {
+    "no_direct_release_authority": true,
+    "single_placement_gate_remains_only_release_path": true,
+    "soc_advisory_only": true,
+    "operator_cannot_bypass_gate_or_arm_switch": true,
+    "fail_closed_authority_and_approval": true,
+    "no_auto_arm_on_relink": true,
+    "placement_inhibited_in_failsafe": true,
+    "payload_locks_closed_in_failsafe": true,
+    "visible_operation_only": true,
+    "reference_aead_standin_not_aes_gcm": true,
+    "no_excluded_functionality": true
+  }
+}

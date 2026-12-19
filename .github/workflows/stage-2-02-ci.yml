@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   baseline:
-    name: P0-P6 baseline checks / Python ${{ matrix.python-version }}
+    name: P0-P7 baseline checks / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,7 +50,7 @@ jobs:
       - name: Type check
         run: make typecheck
 
-      - name: Traceability, baseline/boundary, architecture, mechanical, power, embedded and perception checks
+      - name: Traceability, baseline/boundary, architecture, mechanical, power, embedded, perception and mission checks
         run: make validate
 
       - name: Regenerate P3 outputs and verify determinism
@@ -81,10 +81,15 @@ jobs:
           python3 06-perception-and-autonomy/analysis/run_p6_analysis.py
           git diff --exit-code -- 06-perception-and-autonomy/data 06-perception-and-autonomy/plots
 
+      - name: Regenerate P7 mission/comms/HMI outputs and verify determinism
+        run: |
+          python3 07-mission-comms-and-hmi/analysis/run_p7_analysis.py
+          git diff --exit-code -- 07-mission-comms-and-hmi/data 07-mission-comms-and-hmi/plots
+
       - name: Toolchain probe
         run: make check-toolchain
 
-      - name: P0-P6 tests
+      - name: P0-P7 tests
         run: make test
 
       - name: Verify generated toolchain evidence exists
@@ -107,7 +112,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run boundary, traceability, architecture, mechanical, power, embedded and perception validators
+      - name: Run boundary, traceability, architecture, mechanical, power, embedded, perception and mission validators
         run: |
           python3 11-configuration-and-toolchain/scripts/validate_baseline.py
           python3 11-configuration-and-toolchain/scripts/validate_traceability.py
@@ -116,6 +121,7 @@ jobs:
           python3 11-configuration-and-toolchain/scripts/validate_power.py
           python3 11-configuration-and-toolchain/scripts/validate_embedded.py
           python3 11-configuration-and-toolchain/scripts/validate_perception.py
+          python3 11-configuration-and-toolchain/scripts/validate_mission.py
 
       - name: Confirm excluded-scope statements remain present
         run: |
@@ -140,3 +146,12 @@ jobs:
           grep -qi "not executed" 06-perception-and-autonomy/autonomy/terrain_adaptive_gait.md
           grep -qi "single placement gate" 06-perception-and-autonomy/README.md
           grep -qi "NONE_ADVISORY_ONLY_TO_P5_PLACEMENT_GATE" 06-perception-and-autonomy/data/p6_analysis_results.json
+          grep -qi "host-simulation" 07-mission-comms-and-hmi/README.md
+          grep -qi "not executed" 07-mission-comms-and-hmi/README.md
+          grep -qi "no bench" 07-mission-comms-and-hmi/README.md
+          grep -qi "not aes-256-gcm" 07-mission-comms-and-hmi/README.md
+          grep -qi "reference aead stand-in" 07-mission-comms-and-hmi/communications/encrypted_datalink_and_link_manager.md
+          grep -qi "single placement gate" 07-mission-comms-and-hmi/operator/authority_and_hmi.md
+          grep -qi "no direct release authority" 07-mission-comms-and-hmi/operator/authority_and_hmi.md
+          grep -q "NONE_ADVISORY_ONLY_TO_P5_PLACEMENT_GATE" 07-mission-comms-and-hmi/data/p7_analysis_results.json
+          grep -q "REFERENCE_AEAD_STANDIN_NOT_AES_GCM" 07-mission-comms-and-hmi/data/p7_analysis_results.json

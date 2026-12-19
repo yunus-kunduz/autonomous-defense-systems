@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="700" viewBox="0 0 680 700">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="28" font-family="sans-serif" font-size="16" font-weight="bold">P7 route, geofence and no-go zones — host simulation reference</text>
+<rect x="70.0" y="70.0" width="540.0" height="540.0" fill="#f7f9fc" stroke="#334155" stroke-width="1"/>
+<rect x="97.0" y="97.0" width="486.0" height="486.0" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="103.0" y="113.0" font-family="sans-serif" font-size="11" fill="#2563eb">GEOFENCE 1-19 m</text>
+<rect x="259.0" y="394.0" width="54.0" height="54.0" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="264.0" y="410.0" font-family="sans-serif" font-size="11" fill="#7f1d1d">Z1 NO-GO</text>
+<rect x="407.5" y="299.5" width="54.0" height="54.0" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="412.5" y="315.5" font-family="sans-serif" font-size="11" fill="#7f1d1d">Z2 NO-GO</text>
+<polyline points="124.0,556.0 178.0,529.0 232.0,475.0 340.0,502.0 448.0,475.0 502.0,394.0 475.0,286.0 367.0,205.0 205.0,232.0 124.0,556.0" fill="none" stroke="#0f766e" stroke-width="3"/>
+<polyline points="124.0,556.0 124.0,286.0 475.0,286.0" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="124.0" cy="556.0" r="7" fill="#111827"/>
+<text x="133.0" y="548.0" font-family="sans-serif" font-size="11" fill="#111827">HOME</text>
+<circle cx="178.0" cy="529.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="186.0" y="521.0" font-family="sans-serif" font-size="11" fill="#78350f">S1</text>
+<circle cx="232.0" cy="475.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="240.0" y="467.0" font-family="sans-serif" font-size="11" fill="#78350f">S2</text>
+<circle cx="340.0" cy="502.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="348.0" y="494.0" font-family="sans-serif" font-size="11" fill="#78350f">S3</text>
+<circle cx="448.0" cy="475.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="456.0" y="467.0" font-family="sans-serif" font-size="11" fill="#78350f">S4</text>
+<circle cx="502.0" cy="394.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="510.0" y="386.0" font-family="sans-serif" font-size="11" fill="#78350f">S5</text>
+<circle cx="475.0" cy="286.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="483.0" y="278.0" font-family="sans-serif" font-size="11" fill="#78350f">S6</text>
+<circle cx="367.0" cy="205.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="375.0" y="197.0" font-family="sans-serif" font-size="11" fill="#78350f">S7</text>
+<circle cx="205.0" cy="232.0" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+<text x="213.0" y="224.0" font-family="sans-serif" font-size="11" fill="#78350f">S8</text>
+<circle cx="124.0" cy="556.0" r="7" fill="#111827"/>
+<text x="133.0" y="548.0" font-family="sans-serif" font-size="11" fill="#111827">HOME</text>
+<line x1="70" y1="640" x2="110" y2="640" stroke="#0f766e" stroke-width="3"/>
+<text x="118" y="644" font-family="sans-serif" font-size="11">Nominal 8-site route (44.491 m)</text>
+<line x1="360" y1="640" x2="400" y2="640" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="408" y="644" font-family="sans-serif" font-size="11">No-go replan path</text>
+<text x="20" y="678" font-family="sans-serif" font-size="11" fill="#475569">Host simulation reference only — not field evidence; grid 0.25 m, obstacle inflation 0.3 m.</text>
+</svg>

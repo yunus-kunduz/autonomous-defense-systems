@@ -1,0 +1,5 @@
+benchmark,actions,action_limit,time_s,time_limit_s,passes
+two_step_approval,2,2,2.55,5.0,True
+hold,1,2,1.05,3.0,True
+rth,2,2,1.75,3.0,True
+estop,1,2,0.85,3.0,True

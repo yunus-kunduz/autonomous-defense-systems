@@ -1,0 +1,11 @@
+order,waypoint_id,x_m,y_m,leg_m,cumulative_m,inside_geofence,no_go_clear
+0,HOME,2.0,2.0,0.0,0.0,True,True
+1,S1,4.0,3.0,2.236,2.236,True,True
+2,S2,6.0,5.0,2.828,5.064,True,True
+3,S3,10.0,4.0,4.123,9.188,True,True
+4,S4,14.0,5.0,4.123,13.311,True,True
+5,S5,16.0,8.0,3.606,16.916,True,True
+6,S6,15.0,12.0,4.123,21.039,True,True
+7,S7,11.0,15.0,5.0,26.039,True,True
+8,S8,5.0,14.0,6.083,32.122,True,True
+9,HOME,2.0,2.0,12.369,44.491,True,True
