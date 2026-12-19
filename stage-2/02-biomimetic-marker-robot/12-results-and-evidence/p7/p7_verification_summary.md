@@ -11,7 +11,7 @@ All commands were run from `stage-2/02-biomimetic-marker-robot/` with Python 3.1
 | :--- | :--- |
 | `python3 07-mission-comms-and-hmi/analysis/run_p7_analysis.py` | PASS — route 44.491 m, sites 8, approval 2 actions / 2.55 s, health 0.8437, duty 2.048 %, failsafe returning 2 / safe-stop+beacon 4, scenarios 25/25, overall `PASS_HOST_REFERENCE` |
 | `python3 11-configuration-and-toolchain/scripts/validate_mission.py` | PASS — required P7 files/headings/phrases, parameter schema/flags, input hashes, deterministic regeneration, independent planner/authority/HMI/link/failsafe recomputation, CSV/matrix/traceability/plot checks, boundary scans |
-| `python3 -m pytest 11-configuration-and-toolchain/tests -q` | PASS — 111 tests across P0–P7 (14 P0/P1 + 12 P2 + 15 P3 + 21 P4 + 13 P5 + 18 P6 + 18 P7) |
+| `python3 -m pytest 11-configuration-and-toolchain/tests -q` | PASS — 117 tests across P0–P7 (14 P0/P1 + 12 P2 + 15 P3 + 23 P4 + 13 P5 + 22 P6 + 18 P7) |
 | `git diff --exit-code -- 07-mission-comms-and-hmi/data 07-mission-comms-and-hmi/plots` | PASS — regeneration is deterministic and produces no diff |
 
 `p7_analysis_results.json` records `inputs.parameters_sha256` and `inputs.analysis_script_sha256`. Any edit to `mission_parameters.json` or `run_p7_analysis.py` requires re-running the generator and validator; stale hashes are rejected.

@@ -27,7 +27,7 @@
 | Traceability CSV (14 rows mapped to P1 SYS/SWR/SAF IDs) | Yes | Requirements exist in P1 docs and evidence paths exist |
 | Validator `validate_mission.py` | Yes | Negative tamper tests in `test_mission.py` |
 | P7 verification summary | Yes | Commands, numbers, 18-test inventory and limitations recorded |
-| 18 new P7 tests | Yes | Total suite 111 tests |
+| 18 new P7 tests | Yes | Total suite 117 tests |
 
 ## 3. Safety boundary checks
 
@@ -58,4 +58,4 @@
 
 ## 5. Gate recommendation
 
-**Self-assessed pass** for P7 at host-simulation reference level: all 25 seeded scenarios pass their thresholds, the reference AEAD stand-in rejects 5/5 tamper and 8/8 replay/stale/unauthorized/corrupt cases while explicitly recording that it is not AES-GCM validation, HMI action/time benchmarks are met in a fixed-latency model, all six failsafe cases inhibit placement with locks closed and zero release commands, and 18 P7 tests (111 total) pass with the P7 validator. This is **not** a certification, cryptographic validation, RF/spectrum compliance, human-factors, bench or field-evidence claim, and target execution is **not executed**. No bench, HIL, environmental, EMC or field test exists. P8 may proceed on the P5/P6/P7 reference baselines while carrying OA-01/OA-02/OA-04/OA-05/OA-06/OA-07/OA-08/OA-09/OA-10/OA-11/OA-12/OA-13/OA-14/OA-15/OA-16/OA-17.
+**Self-assessed pass** for P7 at host-simulation reference level: all 25 seeded scenarios pass their thresholds, the reference AEAD stand-in rejects 5/5 tamper and 8/8 replay/stale/unauthorized/corrupt cases while explicitly recording that it is not AES-GCM validation, HMI action/time benchmarks are met in a fixed-latency model, all six failsafe cases inhibit placement with locks closed and zero release commands, and 18 P7 tests (117 total) pass with the P7 validator. This is **not** a certification, cryptographic validation, RF/spectrum compliance, human-factors, bench or field-evidence claim, and target execution is **not executed**. No bench, HIL, environmental, EMC or field test exists. P8 may proceed on the P5/P6/P7 reference baselines while carrying OA-01/OA-02/OA-04/OA-05/OA-06/OA-07/OA-08/OA-09/OA-10/OA-11/OA-12/OA-13/OA-14/OA-15/OA-16/OA-17.
