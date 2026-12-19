@@ -1,6 +1,6 @@
 {
   "phase": "P10",
-  "generated_utc": "2026-12-19T00:38:03Z",
+  "generated_utc": "2026-12-19T10:32:37Z",
   "release_id": "P10-REF-0.1.0",
   "release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
   "operational_release_authorized": false,
@@ -299,7 +299,7 @@
     "passed": true,
     "product_python_scan": {
       "files_scanned": 71,
-      "identifiers_scanned": 54076,
+      "identifiers_scanned": 54098,
       "files_per_phase": {
         "03-flight-dynamics-and-aerodynamics": 9,
         "04-environment-and-sensors": 9,
@@ -316,7 +316,7 @@
     },
     "p10_package_scan": {
       "files_scanned": 8,
-      "identifiers_scanned": 4122,
+      "identifiers_scanned": 4144,
       "findings": [],
       "finding_count": 0,
       "passed": true
@@ -364,7 +364,7 @@
     "sha256": "b5daec2bc716404b8c0b473f4e9542bf5625729b7f4abf67a9e5981f9f7a1e1b",
     "path": "p10_artifact_index.csv"
   },
-  "source_digest_sha256": "2da8eca605673f1b1e03ab55a0d47081d6491aee636d808ad81c089c68504273",
+  "source_digest_sha256": "8b55d441a0bdf4ec98d753a762e492886ea1a90dde867809b9da7a36ace79531",
   "evidence_files": [
     "p10_results.md",
     "p10_summary.json",

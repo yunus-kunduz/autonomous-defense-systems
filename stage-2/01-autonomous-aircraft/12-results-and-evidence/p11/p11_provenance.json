@@ -1,5 +1,5 @@
 {
-  "artifact_index_sha256": "aaff609dc10b629a9bb2f26b0470f617578e7ed15a77f51bdd63a24ff2fe1cb5",
+  "artifact_index_sha256": "ec68f50a46ca1843c99f01552d6124aed9ad51ec6915bf8d185f6347581bcaed",
   "baseline_inputs": [
     {
       "bytes": 6607,
@@ -229,7 +229,7 @@
     {
       "bytes": 10354,
       "path": "12-results-and-evidence/p10/p10_summary.json",
-      "sha256": "3a891a2f4a07c76209b13cf30408a4d873e455c5a58fa8dd57a7d128a7f5d769"
+      "sha256": "aed9272318f459b576a1cd9d1911c82c83ac9c4695a0ab23f3c75c9b961aa43d"
     },
     {
       "bytes": 3012,
@@ -261,7 +261,7 @@
     "p11_artifact_index.csv",
     "p11_provenance.json"
   ],
-  "generated_utc": "2026-12-19T00:38:10Z",
+  "generated_utc": "2026-12-19T10:32:42Z",
   "limitations": [
     "P11 is a host/reference assurance-hardening baseline; no certification, airworthiness, operational release, or approval is claimed.",
     "Traceability closure uses registered package-test/evidence links for 13 SWRs and via-SWR coverage for 12 SYS without direct P9 cards; direct P9 card coverage remains 31/43 SYS, 18/31 SWR, and 22/22 SAF.",
@@ -275,12 +275,12 @@
   "phase": "P11",
   "phase_source_digests": {
     "P10": {
-      "digest_sha256": "d256d24d833e6da1be3c5c61ec93a4abbc8c60bd4c09fc4908594595c4be675b",
+      "digest_sha256": "04cb94a29e75c0af5be54afa12a2287656cf6a6694fc6f5e00c4557bfb49fba0",
       "directory": "10-safety-and-security",
       "file_count": 13
     },
     "P11": {
-      "digest_sha256": "e2314e03316a5a9f0b2a68a4f055b79bb7df2e22c9c152212862e7fe54c0d946",
+      "digest_sha256": "7960fd9e8798136bf0d63d6277e7ee2d3d11b1ee94ca1ee606c64651a763aa36",
       "directory": "13-assurance-hardening",
       "file_count": 15
     },
@@ -290,9 +290,9 @@
       "file_count": 22
     },
     "P4": {
-      "digest_sha256": "914826da41c5bc1a489d99f6e864513114afb5774a8bb48b6aa2b6c8e423a15f",
+      "digest_sha256": "c387da153dca4a5de92eff135b4aca30ff3ee7117b892c5f31452437992c5910",
       "directory": "04-environment-and-sensors",
-      "file_count": 19
+      "file_count": 18
     },
     "P5": {
       "digest_sha256": "0c9be65ce54b26a30096a7a196b50ac35b2266d75927a3869fcbca68155195a0",
@@ -305,9 +305,9 @@
       "file_count": 22
     },
     "P7": {
-      "digest_sha256": "904f15dd9aa2b4228a49dfc3098d5f6940817bbdf37ae85af4920b5941f416cf",
+      "digest_sha256": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
       "directory": "07-mission-autonomy-and-failsafe",
-      "file_count": 22
+      "file_count": 21
     },
     "P8": {
       "digest_sha256": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
@@ -321,12 +321,12 @@
     }
   },
   "source_digest_scope": "P11 pyproject/README/src/tests/scripts/csrc plus P3-P8 baseline source globs and the baseline input files listed below",
-  "source_digest_sha256": "ade93ac695d04c79a0c7be1f857eaf3ecc374be4548c38615b63fcddbc3c8dce",
+  "source_digest_sha256": "ef50782dcc16df2e49ce2e06ad6b871bbc56cf11baf9ece73c59618d9e2a7afc",
   "tool_versions": {
-    "assurance_hardening": "not-installed",
+    "assurance_hardening": "0.1.0",
     "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-    "gnc_fms": "not-installed",
-    "hybrid_vtol": "not-installed",
+    "gnc_fms": "0.1.0",
+    "hybrid_vtol": "0.1.0",
     "make": "GNU Make 4.3",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
     "python": "3.12.3"

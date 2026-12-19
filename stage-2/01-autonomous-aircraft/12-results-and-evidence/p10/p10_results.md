@@ -1,11 +1,11 @@
 # P10 Safety, Security, and Release Baseline Results
 
-- **Generated (UTC):** 2026-12-19T00:38:03Z
+- **Generated (UTC):** 2026-12-19T10:32:37Z
 - **Scope:** Unarmed civil/industrial hybrid VTOL reference baseline; engineering safety/security assessment and release package. **Not certification, airworthiness, HIL/Iron Bird/flight execution, or operational release.**
 - **Release disposition:** `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`
 - **Checks:** `all_passed=true`; failing checks: none
 - **Tool versions:** Python 3.12.3, Matplotlib 3.11.2
-- **P10 source/input digest (SHA-256):** `2da8eca605673f1b1e03ab55a0d47081d6491aee636d808ad81c089c68504273`
+- **P10 source/input digest (SHA-256):** `8b55d441a0bdf4ec98d753a762e492886ea1a90dde867809b9da7a36ace79531`
 - **Artifact index:** 109 entries, SHA-256 `b5daec2bc716404b8c0b473f4e9542bf5625729b7f4abf67a9e5981f9f7a1e1b`
 
 ## 1. Safety requirements validation
@@ -209,8 +209,8 @@ Risk score: `score = Likelihood (1-5) x Impact (1-5)`; bands LOW <= 4, MEDIUM <=
 ## 7. Product boundary audit
 
 - Result: **PASS**; no second cargo-release path and no weapon/effector/targeting/engagement interface introduced.
-- Product Python AST scan: **71** files / **54076** identifiers across P3-P10 src/scripts, **0** forbidden findings.
-- P10 package strict AST scan: **8** files / **4122** identifiers, **0** release-command/excluded-interface findings.
+- Product Python AST scan: **71** files / **54098** identifiers across P3-P10 src/scripts, **0** forbidden findings.
+- P10 package strict AST scan: **8** files / **4144** identifiers, **0** release-command/excluded-interface findings.
 - P2 architecture validator passed: **True**; ICD has `IF-CARGO`: **True**; ICD has explicit no-weapon boundary statement: **True**.
 - P8 boundary snapshot clean: **True**; P9 AST boundary scan clean: **True**.
 
@@ -219,7 +219,7 @@ Risk score: `score = Likelihood (1-5) x Impact (1-5)`; bands LOW <= 4, MEDIUM <=
 - Overall status: **`REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`**; operational release authorized: `false`; certification/airworthiness claimed: `false`.
 - Checklist dispositions: PASS **4**, PASS_WITH_LIMITATION **8**, EXTERNAL_ACTION_REQUIRED **4**.
 - Artifact index: **109** rows (P0-P9 evidence, baseline documents, configuration), SHA-256 `b5daec2bc716404b8c0b473f4e9542bf5625729b7f4abf67a9e5981f9f7a1e1b`.
-- Phase source digests: 03-flight-dynamics-and-aerodynamics=28d64117c818..., 04-environment-and-sensors=914826da41c5..., 05-estimation-and-sensor-fusion=0c9be65ce54b..., 06-guidance-navigation-control=a3bd78b4de41..., 07-mission-autonomy-and-failsafe=904f15dd9aa2..., 08-embedded-software=1c781d8a39cf..., 09-verification-and-validation=16388377d93a..., 10-safety-and-security=d256d24d833e....
+- Phase source digests: 03-flight-dynamics-and-aerodynamics=28d64117c818..., 04-environment-and-sensors=c387da153dca..., 05-estimation-and-sensor-fusion=0c9be65ce54b..., 06-guidance-navigation-control=a3bd78b4de41..., 07-mission-autonomy-and-failsafe=dab18befaa7b..., 08-embedded-software=1c781d8a39cf..., 09-verification-and-validation=16388377d93a..., 10-safety-and-security=04cb94a29e75....
 
 | ID | Area | Status | Evidence | Limitation / open action |
 | :--- | :--- | :--- | :--- | :--- |

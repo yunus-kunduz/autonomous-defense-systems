@@ -1,6 +1,6 @@
 # P12 External-Validation Readiness Evidence (Planning Baseline)
 
-- **Generated (UTC):** 2026-12-19T00:38:28Z
+- **Generated (UTC):** 2026-12-19T10:32:56Z
 - **Status:** `EXTERNAL_VALIDATION_READINESS_PACKAGE_COMPLETE_EXECUTION_BLOCKED`
 - **Flags:** `operational_release_authorized=false`, `certification_claimed=false`, `airworthiness_claimed=false`, `external_validation_executed=false`
 - **Scope:** HIL/Iron Bird/flight campaign dossier, target toolchain/coverage/SIL plan, security remediation roadmap and regulatory/partner action tracker for the 13 P9 NOT_EXECUTED cards and the P10/P11 external gaps.
@@ -114,8 +114,8 @@
 
 ## Provenance and Limitations
 
-- Source digest SHA-256: `62bab0278cf4f0e1619501f7337d1ae300c06451e50b8d099cbad4de61ea25ab`.
-- Artifact index: **38** entries, SHA-256 `8bf7cb7371969213fab3ffea264ee993bc510d47c85e0a52363d579394481fd8`.
+- Source digest SHA-256: `7dcef47d818a2c5cb7c99271fbe158731425917ba9b6897a5c29ed6e53264c51`.
+- Artifact index: **38** entries, SHA-256 `90db40b8074a5ad30421f44520683cf067bf0ec0773742a5cf76e3e891001a05`.
 - Tools: Python 3.12.3.
 
 - P12 is a local planning/evidence-readiness package only; no HIL, Iron Bird, flight, target-toolchain, impact-level, penetration-test, certification, airworthiness or operational release execution is claimed.

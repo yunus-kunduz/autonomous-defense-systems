@@ -35,7 +35,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "914826da41c5bc1a489d99f6e864513114afb5774a8bb48b6aa2b6c8e423a15f"
+          "content": "c387da153dca4a5de92eff135b4aca30ff3ee7117b892c5f31452437992c5910"
         }
       ],
       "name": "hybrid-vtol-p4",
@@ -50,7 +50,7 @@
         },
         {
           "name": "hybrid-vtol:source-files",
-          "value": "19"
+          "value": "18"
         }
       ],
       "purl": "pkg:pypi/hybrid-vtol-p4@0.1.0",
@@ -119,7 +119,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "904f15dd9aa2b4228a49dfc3098d5f6940817bbdf37ae85af4920b5941f416cf"
+          "content": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce"
         }
       ],
       "name": "hybrid-vtol-p7",
@@ -134,7 +134,7 @@
         },
         {
           "name": "hybrid-vtol:source-files",
-          "value": "22"
+          "value": "21"
         }
       ],
       "purl": "pkg:pypi/hybrid-vtol-p7@0.1.0",
@@ -203,7 +203,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d256d24d833e6da1be3c5c61ec93a4abbc8c60bd4c09fc4908594595c4be675b"
+          "content": "04cb94a29e75c0af5be54afa12a2287656cf6a6694fc6f5e00c4557bfb49fba0"
         }
       ],
       "name": "hybrid-vtol-p10",
@@ -231,7 +231,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e2314e03316a5a9f0b2a68a4f055b79bb7df2e22c9c152212862e7fe54c0d946"
+          "content": "7960fd9e8798136bf0d63d6277e7ee2d3d11b1ee94ca1ee606c64651a763aa36"
         }
       ],
       "name": "hybrid-vtol-p11",
@@ -414,7 +414,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:fd573b55-3d16-5f10-afcf-2dbbf5def364",
+  "serialNumber": "urn:uuid:a61a5395-8c74-510b-a017-c74a226e78de",
   "specVersion": "1.5",
   "version": 1
 }

@@ -1,6 +1,6 @@
 # P10 Release Checklist (Reference Baseline)
 
-- **Generated (UTC):** 2026-12-19T00:38:03Z
+- **Generated (UTC):** 2026-12-19T10:32:37Z
 - **Release status:** `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`
 - **Operational release authorized:** `false`
 - **Certification / airworthiness claimed:** `false`

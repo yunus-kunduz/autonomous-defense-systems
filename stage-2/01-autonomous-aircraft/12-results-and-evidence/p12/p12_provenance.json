@@ -1,5 +1,5 @@
 {
-  "artifact_index_sha256": "8bf7cb7371969213fab3ffea264ee993bc510d47c85e0a52363d579394481fd8",
+  "artifact_index_sha256": "90db40b8074a5ad30421f44520683cf067bf0ec0773742a5cf76e3e891001a05",
   "baseline_inputs": [
     {
       "bytes": 21896,
@@ -54,27 +54,27 @@
     {
       "bytes": 10354,
       "path": "12-results-and-evidence/p10/p10_summary.json",
-      "sha256": "3a891a2f4a07c76209b13cf30408a4d873e455c5a58fa8dd57a7d128a7f5d769"
+      "sha256": "aed9272318f459b576a1cd9d1911c82c83ac9c4695a0ab23f3c75c9b961aa43d"
     },
     {
       "bytes": 11384,
       "path": "12-results-and-evidence/p10/p10_release_manifest.json",
-      "sha256": "5accbb803cfc8faed68c5fdec4b4e05b950f325602070307d18d54e3004441e7"
+      "sha256": "bfe61667dac1722b50a32ab59d6ec906ace5aebc91585b3ad726d72ce870b8b0"
     },
     {
       "bytes": 12826,
       "path": "12-results-and-evidence/p11/p11_summary.json",
-      "sha256": "58267d8e68d728fe6731af499b4b62dc03b32eb75c4559b82e0bfd84d1ffebcf"
+      "sha256": "a24d6d39f9346357f9aab20fbdc326d4b9fbed2dd38dbd4606131575c113a745"
     },
     {
-      "bytes": 13067,
+      "bytes": 13043,
       "path": "12-results-and-evidence/p11/p11_provenance.json",
-      "sha256": "91c4b84fee8ea5d35a4caa6cff6b9dfbf9346a517ae2b7f8a4e96d17ed0dbab3"
+      "sha256": "006eef76d3f5b59bb5ffc3997f804a4f0f6f72ba308bf06fa503fe5520e38beb"
     },
     {
       "bytes": 11420,
       "path": "12-results-and-evidence/p11/p11_sbom.json",
-      "sha256": "cc760e8eec3a20892a02f17663181f7f29de19ce958474ac4f0da171a7980d44"
+      "sha256": "2c579597941b65d2f670049bba7339db48b1124587ea41c161ca891cee8527fa"
     },
     {
       "bytes": 2081,
@@ -94,11 +94,11 @@
     },
     {
       "path": "12-results-and-evidence/p10/p10_summary.json",
-      "sha256": "3a891a2f4a07c76209b13cf30408a4d873e455c5a58fa8dd57a7d128a7f5d769"
+      "sha256": "aed9272318f459b576a1cd9d1911c82c83ac9c4695a0ab23f3c75c9b961aa43d"
     },
     {
       "path": "12-results-and-evidence/p11/p11_summary.json",
-      "sha256": "58267d8e68d728fe6731af499b4b62dc03b32eb75c4559b82e0bfd84d1ffebcf"
+      "sha256": "a24d6d39f9346357f9aab20fbdc326d4b9fbed2dd38dbd4606131575c113a745"
     }
   ],
   "evidence_files": [
@@ -115,7 +115,7 @@
     "p12_artifact_index.csv",
     "p12_provenance.json"
   ],
-  "generated_utc": "2026-12-19T00:38:28Z",
+  "generated_utc": "2026-12-19T10:32:56Z",
   "limitations": [
     "P12 is a local planning/evidence-readiness package only; no HIL, Iron Bird, flight, target-toolchain, impact-level, penetration-test, certification, airworthiness or operational release execution is claimed.",
     "All 13 P9 NOT_EXECUTED cards remain NOT_EXECUTED; P12 only adds campaign dossiers (facility, article, instrumentation, personnel, approvals, data, entry/exit/abort criteria) and execution stays blocked on external prerequisites.",
@@ -127,10 +127,10 @@
   "p12_version": "0.1.0",
   "phase": "P12",
   "source_digest_scope": "P12 pyproject/README/src/tests/scripts plus the P9/P10/P11 baseline input files listed below",
-  "source_digest_sha256": "62bab0278cf4f0e1619501f7337d1ae300c06451e50b8d099cbad4de61ea25ab",
+  "source_digest_sha256": "7dcef47d818a2c5cb7c99271fbe158731425917ba9b6897a5c29ed6e53264c51",
   "tool_versions": {
-    "assurance_hardening": "not-installed",
-    "external_validation": "not-installed",
+    "assurance_hardening": "0.1.0",
+    "external_validation": "0.1.0",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",
     "python": "3.12.3"
   }

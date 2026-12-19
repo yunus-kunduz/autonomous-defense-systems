@@ -6,7 +6,7 @@ P11-ART-0004,baseline_input,01-requirements/system-requirements/system_requireme
 P11-ART-0005,baseline_input,02-architecture/interfaces/ICD.md,30757,38d36624d6fe7abc3e7cf2fd3aeea68cf9e7ed1eb0e7ad46c95182dfa77f0e13
 P11-ART-0006,baseline_input,08-embedded-software/config/fcc_config.ini,559,3775116b8c9bd97bf3d8070f515f3902d0d8572b937bf4706eabbb464442517c
 P11-ART-0007,baseline_input,12-results-and-evidence/p10/p10_safety_requirements.csv,12479,2433939fa3df32a235c41cd300d1b658ec025c1dbac4251253ce7fd3cf095fa7
-P11-ART-0008,baseline_input,12-results-and-evidence/p10/p10_summary.json,10354,3a891a2f4a07c76209b13cf30408a4d873e455c5a58fa8dd57a7d128a7f5d769
+P11-ART-0008,baseline_input,12-results-and-evidence/p10/p10_summary.json,10354,aed9272318f459b576a1cd9d1911c82c83ac9c4695a0ab23f3c75c9b961aa43d
 P11-ART-0009,baseline_input,12-results-and-evidence/p3/p3_release_gate_matrix.csv,3012,7da0cef603fdfc88e37f52aa1b389761a7ae7ec02d389fd38fb9ca68d1e955a6
 P11-ART-0010,baseline_input,12-results-and-evidence/p9/p9_summary.json,6789,e7a4cb5199c51941344f36c58274a5dca3e13c11c85c6e5c37e91f5002caf0c8
 P11-ART-0011,baseline_input,12-results-and-evidence/p9/p9_test_cards.csv,56836,498bc7c051aac13e454d6c0e7dcd1751c38f6d9329ee4661983b05004f1b2dce
@@ -48,9 +48,9 @@ P11-ART-0046,baseline_source,08-embedded-software/src/fcc_security.c,10600,1bd76
 P11-ART-0047,baseline_source,08-embedded-software/src/fcc_system.c,8875,58e76b296710b551d864224e21b708efc9a4b8dd365bd77e28a18f35334b4b4c
 P11-ART-0048,baseline_source,08-embedded-software/src/fcc_types.c,1352,b7c516703b29b0c21d1bd571cfe3a5016b07b4c3eb46af99848773678b97cdf8
 P11-ART-0049,baseline_source,08-embedded-software/src/fcc_watchdog.c,3450,a15f0687a3c27f5d3ecc234bb907034a643b7242fac0b6af49b456c721706716
-P11-ART-0050,p11_evidence,12-results-and-evidence/p11/p11_boundary_audit.json,498,1c52cecfcc44917634810f2bdde353db0416357ae64354861b6b8fbf7c1bd0f8
+P11-ART-0050,p11_evidence,12-results-and-evidence/p11/p11_boundary_audit.json,498,c407a48012cb3bec86f982d675270408e3378edee36bd020db6331c4e15d16a0
 P11-ART-0051,p11_evidence,12-results-and-evidence/p11/p11_requirement_traceability.csv,22443,495d36d0a39e52b88ed46539c6965839073cea54229bba9aa86c77639a235a92
-P11-ART-0052,p11_evidence,12-results-and-evidence/p11/p11_sbom.json,11420,cc760e8eec3a20892a02f17663181f7f29de19ce958474ac4f0da171a7980d44
+P11-ART-0052,p11_evidence,12-results-and-evidence/p11/p11_sbom.json,11420,2c579597941b65d2f670049bba7339db48b1124587ea41c161ca891cee8527fa
 P11-ART-0053,p11_evidence,12-results-and-evidence/p11/p11_sil_bridge_results.csv,9903,65a01c0d421336774459604eaf83dbe0764030f7ced9015a6f5b053ab92a71e9
 P11-ART-0054,p11_evidence,12-results-and-evidence/p11/p11_sil_bridge_summary.json,4328,4b20e0e0904abb2306ceb637e1e56c918d1769fcac9037ca3de74b3d3e8cd411
 P11-ART-0055,p11_evidence,12-results-and-evidence/p11/p11_traceability_summary.json,1176,2a101eafc98c40b4e83928355e3eb5a12e471323e60abb31a083782175f10afc

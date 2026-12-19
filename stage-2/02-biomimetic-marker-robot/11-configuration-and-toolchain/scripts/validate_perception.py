@@ -678,18 +678,25 @@ def _validate_obstacles(params: dict[str, Any], results: dict[str, Any], errors:
         decel = obst_params.get("stopping_decel_m_s2") if isinstance(obst_params, dict) else None
         cycle = obst_params.get("estop_cycle_ms") if isinstance(obst_params, dict) else None
         if (
-            all(isinstance(value, (int, float)) for value in (initial, speed, decel, cycle))
+            isinstance(initial, (int, float))
+            and isinstance(speed, (int, float))
+            and isinstance(decel, (int, float))
+            and isinstance(cycle, (int, float))
             and float(decel) > 0.0
         ):
-            expected_optimistic = float(initial) - float(speed) * float(cycle) / 1000.0
-            expected_braking = expected_optimistic - float(speed) ** 2 / (2.0 * float(decel))
+            initial_f = float(initial)
+            speed_f = float(speed)
+            decel_f = float(decel)
+            cycle_f = float(cycle)
+            expected_optimistic = initial_f - speed_f * cycle_f / 1000.0
+            expected_braking = expected_optimistic - speed_f**2 / (2.0 * decel_f)
             if not _approx(o3.get("final_clearance_m"), expected_optimistic, 0.001):
                 errors.append("obstacles O3: optimistic clearance inconsistent with v*latency")
             if not _approx(braking, expected_braking, 0.001):
                 errors.append("obstacles O3: braking-aware clearance inconsistent with v^2/(2a)")
-            if not _approx(o3.get("stopping_decel_m_s2"), float(decel), 0.001):
+            if not _approx(o3.get("stopping_decel_m_s2"), decel_f, 0.001):
                 errors.append("obstacles O3: stopping deceleration must match obstacle parameters")
-            if not _approx(o3_params.get("initial_range_m"), float(initial), 0.001):
+            if not _approx(o3_params.get("initial_range_m"), initial_f, 0.001):
                 errors.append("obstacles O3: initial range must match perception_parameters.json")
     o4 = scen["O4_perception_loss_safe_stop"]
     if not isinstance(o4, dict):
