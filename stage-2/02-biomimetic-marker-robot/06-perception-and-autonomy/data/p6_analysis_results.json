@@ -6,7 +6,7 @@
   "status": "HOST_SIMULATION_REFERENCE_NOT_BENCH_VERIFIED",
   "inputs": {
     "parameters_sha256": "c45f4e31549f0e0f369a7c466b88ef5641fec806664060adbb33dc2aefa33ca1",
-    "analysis_script_sha256": "126dccb45e9407b7dca1de2d7de7dc56dfff6ed635462c2e4f1fa6f093302288",
+    "analysis_script_sha256": "5ee18ccb9b3235e9dc9afb475de7d6c0da4e90ff60bb7459863661d597d65fe4",
     "results_sha256_note": "hash of parameters and script only; output is deterministic"
   },
   "world": {
@@ -225,7 +225,11 @@
         "estop_range_threshold_m": 0.15,
         "estop_triggered": true,
         "estop_latency_ms": 40,
+        "latency_travel_m": 0.008,
+        "stopping_decel_m_s2": 0.5,
+        "braking_distance_m": 0.04,
         "final_clearance_m": 0.132,
+        "braking_aware_clearance_m": 0.092,
         "person_radius_m": 0.2,
         "action": "EMERGENCY_STOP",
         "passes": true
@@ -851,7 +855,7 @@
       "domain": "obstacle",
       "metric": "emergency stop range and latency",
       "threshold": "<= 0.15 m; stop command issued",
-      "result": "0.140 m -> E-stop 40 ms; final clearance 0.132 m",
+      "result": "0.140 m -> E-stop 40 ms; clearance optimistic 0.132 m / braking-aware 0.092 m",
       "seed": 613,
       "passes": true,
       "evidence": "data/obstacle_events.csv"

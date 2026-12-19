@@ -10,7 +10,17 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
+import numpy as np
 import pytest
+from gnc_fms import (
+    DAAManager,
+    EnergyManager,
+    GeofenceMonitor,
+    NavSolution,
+    RouteGuidance,
+    SituationalPicture,
+    Waypoint,
+)
 
 from verification_validation import (
     MONTE_CARLO_CATEGORIES,
@@ -28,6 +38,7 @@ from verification_validation import (
     simulate_trial,
 )
 from verification_validation.models import TestCard as CardModel
+from verification_validation.monte_carlo import GEOFENCE, _resolve_desired_command
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 P9_DIR = PROJECT_ROOT / "09-verification-and-validation"
@@ -137,6 +148,23 @@ def test_boundary_scan_passes_and_detects_forbidden_identifier(tmp_path: Path) -
     assert findings[0]["identifier"] == "weapon_command"
 
 
+def test_boundary_scan_checks_import_components_asnames_and_keywords(tmp_path: Path) -> None:
+    (tmp_path / "fixture.py").write_text(
+        "import weapon_system.core\n"
+        "from weapon_system import helper\n"
+        "import foo as effector\n"
+        "from bar import baz as targeting\n"
+        "g(targeting=1)\n",
+        encoding="utf-8",
+    )
+    result = scan_python_boundary(tmp_path)
+    assert result["passed"] is False
+    findings = cast(list[dict[str, str]], result["findings"])
+    assert sorted(finding["identifier"] for finding in findings) == sorted(
+        ["weapon_system", "weapon_system", "effector", "targeting", "targeting"]
+    )
+
+
 def test_monte_carlo_small_campaign_is_deterministic_and_has_all_categories() -> None:
     config = MonteCarloConfig(seed=12345, trials=36, dt_s=2.0, max_time_s=180.0)
     first = run_monte_carlo(config)
@@ -173,6 +201,38 @@ def test_monte_carlo_category_rules() -> None:
     assert traffic.min_intruder_separation_m is not None
     assert traffic.min_intruder_separation_m >= 20.0
     assert all(record.passed for record in records)
+
+
+def test_monte_carlo_containment_outranks_energy_rtb() -> None:
+    position = np.array([1500.0, 0.0, -60.0], dtype=np.float64)
+    nav = NavSolution(position_ned_m=position, velocity_ned_mps=np.zeros(3), heading_rad=0.0)
+    guide = RouteGuidance((Waypoint("WP1", 900.0, 0.0, 40.0, 20.0),)).update(nav, 0.0)
+    geo = GeofenceMonitor(GEOFENCE).update(nav)
+    energy = EnergyManager().update(250.0, position, np.zeros(3), np.zeros(3), 60.0)
+    daa = DAAManager().update(SituationalPicture(ownship=nav))
+    assert geo.action == "CONTAINMENT_REQUIRED"
+    assert energy.action == "RTB"
+
+    altitude, speed, heading = _resolve_desired_command(
+        guide, geo, daa, energy, position, 60.0, 0.0, False
+    )
+    # Containment owns the heading and speed floor; the energy RTB override is not applied.
+    assert heading == pytest.approx(geo.containment_heading_rad)
+    assert speed == pytest.approx(max(guide.desired_speed_mps, 16.0))
+    assert altitude == pytest.approx(guide.desired_altitude_m)
+    assert altitude == pytest.approx(40.0)
+
+    inside = GeofenceMonitor(GEOFENCE).update(
+        NavSolution(position_ned_m=np.array([0.0, 0.0, -60.0]), velocity_ned_mps=np.zeros(3))
+    )
+    assert inside.action == "NONE"
+    rtb_altitude, rtb_speed, rtb_heading = _resolve_desired_command(
+        guide, inside, daa, energy, position, 60.0, 0.0, False
+    )
+    # Heading due west toward home; atan2(-0.0, -1500.0) is -pi.
+    assert abs(rtb_heading) == pytest.approx(math.pi)
+    assert rtb_speed == pytest.approx(22.0)
+    assert rtb_altitude == pytest.approx(60.0)
 
 
 def test_monte_carlo_config_validation() -> None:

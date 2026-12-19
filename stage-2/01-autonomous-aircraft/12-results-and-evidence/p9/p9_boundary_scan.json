@@ -1,7 +1,7 @@
 {
   "source_root": "09-verification-and-validation/src",
   "files_scanned": 7,
-  "identifiers_scanned": 2228,
+  "identifiers_scanned": 2673,
   "findings": [],
   "passed": true,
   "forbidden_executable_identifiers": [

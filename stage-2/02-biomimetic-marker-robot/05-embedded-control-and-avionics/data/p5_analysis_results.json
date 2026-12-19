@@ -4,9 +4,9 @@
   "baseline": "P5-RevA",
   "evidence_level": "HOST_REFERENCE_ONLY_NOT_TARGET_BENCH_HIL_EMC_FIELD",
   "inputs": {
-    "parameters_sha256": "0321685242b5d436fc1a23f0eacbc345944b8aaad94565edeb891c6d48c439b9",
+    "parameters_sha256": "1227885bde14fcc106b64297f42272ebbabd1c3eeec261eccabee58d50837a9f",
     "analysis_script_sha256": "13c0ca4fe11b68680311e0d8493a7213d3ab9c2d125c57cd2fb9a561eeaf209d",
-    "firmware_tree_sha256": "6350304a5335dd2261ac420732927c8d0be7e2cc8bade32235db4e28e0b3abbf"
+    "firmware_tree_sha256": "4b1a8823463facefbe0faee7efb71e75ca6d94bfe25eae32ed066e707ccc70c0"
   },
   "firmware": {
     "standard": "C11",
@@ -24,14 +24,14 @@
         {
           "group": "production_sources",
           "path": "src/app.c",
-          "lines": 503,
-          "sha256": "541970b1bb833f77061d0683c3aff12b33775ba525d8e777d1a4ee8e70b8d346"
+          "lines": 505,
+          "sha256": "1f7295886fbf482ab41776129eadee75e2bd7c40c47c33f4f6d8fa6c68491d26"
         },
         {
           "group": "production_sources",
           "path": "src/bms.c",
-          "lines": 436,
-          "sha256": "56dfebccda19c25839ce06573e6550f85124075684e876709923a89134d1314b"
+          "lines": 457,
+          "sha256": "7353a2a8bf0b0bf2df090c495ef1be3bca550f7452b7dc70d0075adfcb6c11a6"
         },
         {
           "group": "production_sources",
@@ -55,7 +55,7 @@
           "group": "production_sources",
           "path": "src/hal_sim.c",
           "lines": 181,
-          "sha256": "6ba349e71135daced9084c9d984271e841f7110efc2654d92d70b72d7d56c4c8"
+          "sha256": "356d97f578a3bec9f65d659ed091b61f76a3b6a74e3f256e64c573efcbb8616c"
         },
         {
           "group": "production_sources",
@@ -72,14 +72,14 @@
         {
           "group": "production_sources",
           "path": "src/motor.c",
-          "lines": 242,
-          "sha256": "b9f92c130a8fe31c5d1dc4674e278d0adb7f4d8f4178ab2b692d93cd872656f8"
+          "lines": 276,
+          "sha256": "7ed7fca91104a83bbadcea3b0ee7525a82319dcbe9e51e459d6dc72b7f9f82ab"
         },
         {
           "group": "production_sources",
           "path": "src/payload_gate.c",
-          "lines": 535,
-          "sha256": "60bf883a391b1617beb5d0ad3c4c68ace8c773b3d8331584fb130a009bf6f63f"
+          "lines": 540,
+          "sha256": "496c9f3c0bbf9260004da6402d97a5081c136ce7ed825e729e6ba3cc1c6017b0"
         },
         {
           "group": "production_sources",
@@ -132,8 +132,8 @@
         {
           "group": "headers",
           "path": "include/mkr_hal.h",
-          "lines": 58,
-          "sha256": "f9b6768e2e23611824a2d1b44b5366650fe97c07785a541b45196ec9e715b64b"
+          "lines": 63,
+          "sha256": "b7906ebdde90843229482c58a09ed64ef156960cf7afb2ec814993cdac9a9165"
         },
         {
           "group": "headers",
@@ -180,14 +180,14 @@
         {
           "group": "test_sources",
           "path": "tests/test_app.c",
-          "lines": 557,
-          "sha256": "ec936e69a9f7128f89970072307b5781ac7ac8d566cfb9ba29e67d15f32359a1"
+          "lines": 582,
+          "sha256": "438aaf1d62bcd950585812e9e9be14c85259a79e55720d9ac5fb62f6b45ba579"
         },
         {
           "group": "test_sources",
           "path": "tests/test_bms.c",
-          "lines": 279,
-          "sha256": "1e9b93f7b2fc9be9b38130946df4153e93f50e32cd6dbf7884438f9a00861a2e"
+          "lines": 327,
+          "sha256": "c898b377c3b4d94a0c7fa4b6f8c2cd3907aa10d74869cf7d837dca371d75b2c4"
         },
         {
           "group": "test_sources",
@@ -216,20 +216,20 @@
         {
           "group": "test_sources",
           "path": "tests/test_main.c",
-          "lines": 69,
-          "sha256": "52ae849d1fb32f1bef2f5ce634fdfb9fd38401e7651c09ee4d51249cabed5ad1"
+          "lines": 74,
+          "sha256": "fb3e8047b2e7b5f74f8a9a09a7379ce5a140923d7e6f4c85d7773c0a00f92509"
         },
         {
           "group": "test_sources",
           "path": "tests/test_motor.c",
-          "lines": 190,
-          "sha256": "a4e48906b6c81ebb37f658c33dc2be5817415530ba5eaba248bbfa07d52b463b"
+          "lines": 261,
+          "sha256": "0f2d46d0c829bcd118aaecc9809bcbfc2c9c2501478dcd8f5374c79d51baf786"
         },
         {
           "group": "test_sources",
           "path": "tests/test_payload_gate.c",
-          "lines": 953,
-          "sha256": "66a2e1b666a2079725fa9e82d901937edccee44ccbd500327c9ce2e53f40331a"
+          "lines": 979,
+          "sha256": "8a6ef9bfb23e5b4ea19429d0d79c35cf6799582fa3b4e4a19c5da722bd58414c"
         },
         {
           "group": "test_sources",
@@ -240,8 +240,8 @@
         {
           "group": "test_headers",
           "path": "tests/test_runner.h",
-          "lines": 36,
-          "sha256": "5ad799defa5bde90ffbca1fe87b43317d057815d8762f9761082f24e9abcf5a9"
+          "lines": 41,
+          "sha256": "3bf4c8b5a7833d46a5dd312c5b570a4bc9890295fa28677388de4cc968cbea55"
         },
         {
           "group": "test_headers",
@@ -252,8 +252,8 @@
         {
           "group": "target_files",
           "path": "target/hal_target_stm32h7.c",
-          "lines": 443,
-          "sha256": "507a0f7a3cfa57bf3e8b2bb8b3c23a0455a3f467eed097e12b947865c6fd0c78"
+          "lines": 540,
+          "sha256": "3302b0b684ad6dedbfb676f354fe14fa0987e93e18ce91651aba7dfc8e034d64"
         },
         {
           "group": "target_files",
@@ -263,8 +263,8 @@
         }
       ],
       "total_files": 40,
-      "total_lines": 7755,
-      "tree_sha256": "6350304a5335dd2261ac420732927c8d0be7e2cc8bade32235db4e28e0b3abbf"
+      "total_lines": 8099,
+      "tree_sha256": "4b1a8823463facefbe0faee7efb71e75ca6d94bfe25eae32ed066e707ccc70c0"
     },
     "tests": {
       "registered": [
@@ -297,14 +297,21 @@
         "test_app_boot_and_scheduler",
         "test_app_active_soc_and_bms",
         "test_app_estop_and_tamper",
-        "test_app_watchdog_fault"
+        "test_app_watchdog_fault",
+        "test_bms_discharge_requires_contactor",
+        "test_motor_per_joint_limits",
+        "test_motor_signed_pwm_to_hal",
+        "test_pg_stale_confirmation_denied",
+        "test_app_bay_seal_recovers"
       ],
       "defined": [
         "test_app_active_soc_and_bms",
+        "test_app_bay_seal_recovers",
         "test_app_boot_and_scheduler",
         "test_app_estop_and_tamper",
         "test_app_watchdog_fault",
         "test_bms_crc_and_ingest",
+        "test_bms_discharge_requires_contactor",
         "test_bms_faults_and_service",
         "test_bms_state_flow",
         "test_bms_telemetry_loss",
@@ -320,19 +327,22 @@
         "test_log_capacity_and_corruption",
         "test_motor_faults_and_reset",
         "test_motor_limits_and_step",
+        "test_motor_per_joint_limits",
+        "test_motor_signed_pwm_to_hal",
         "test_pg_arm_guards",
         "test_pg_confirmation_faults",
         "test_pg_happy_path_and_fresh_arm",
         "test_pg_interlock_table",
         "test_pg_release_ready_no_actuation_on_loss",
         "test_pg_site_and_approval_guards",
+        "test_pg_stale_confirmation_denied",
         "test_pg_tamper_fault_and_reset",
         "test_scheduler_basic",
         "test_scheduler_deadline_budget",
         "test_watchdog_service"
       ],
-      "registered_count": 30,
-      "defined_count": 30,
+      "registered_count": 35,
+      "defined_count": 35,
       "missing_from_runner": [],
       "missing_definition": [],
       "passes": true
@@ -585,7 +595,7 @@
       },
       {
         "symbol": "mkr_bms_telemetry_t",
-        "bytes": 24,
+        "bytes": 48,
         "note": "host x86-64 sizeof() reference"
       },
       {
@@ -733,8 +743,8 @@
     ],
     "line_coverage_threshold_percent": 90.0,
     "branch_taken_threshold_percent": 70.0,
-    "expected_test_count": 30,
-    "expected_checks": 4449,
+    "expected_test_count": 35,
+    "expected_checks": 4587,
     "target_build_expected": "BLOCKED_NOT_EXECUTED"
   },
   "checks": {

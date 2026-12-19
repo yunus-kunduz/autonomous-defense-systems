@@ -14,6 +14,8 @@ from sensor_health import (
     ActuatorModel,
     ActuatorTelemetry,
     HealthMonitor,
+    PitotSensor,
+    SensorReading,
     SensorStatus,
     SensorValidator,
     StructuralHealthMonitor,
@@ -103,6 +105,41 @@ def test_recovery_debounce_latches_fault_until_healthy_samples() -> None:
     assert recovered.overall == "NOMINAL"
     assert "imu:STALE_TIMEOUT" in recovered.cleared_faults
     assert recovered.active_faults == ()
+
+
+def test_latched_critical_fault_is_not_cleared_by_held_stale_data() -> None:
+    statuses = _nominal_statuses()
+    validator = SensorValidator(DEFAULT_SENSOR_SPECS["pitot"])
+    monitor = HealthMonitor(DEFAULT_SENSOR_SPECS, recovery_samples=3)
+    model = PitotSensor(21)
+    good = model.sample(0.0)
+    assert good is not None
+    assert validator.validate(good, 0.0).valid
+    bad = SensorReading("pitot", 0.02, values={"airspeed_mps": 200.0})
+    latched = monitor.update({**statuses, "pitot": validator.validate(bad, 0.02)})
+    assert latched.overall == "CRITICAL"
+    assert latched.sensor_faults["pitot"] == ("OUT_OF_RANGE",)
+    # No new data: held samples during the hold timeout are valid but not
+    # fresh, so they must never count towards clearing the latched fault.
+    for index in range(1, 5):
+        now_s = 0.02 + 0.02 * index
+        held = validator.validate(None, now_s)
+        assert held.valid and not held.fresh
+        report = monitor.update({**statuses, "pitot": held})
+        assert report.overall == "CRITICAL"
+        assert report.sensor_faults["pitot"] == ("OUT_OF_RANGE",)
+    # Fresh valid samples restart the debounce and clear after three of them.
+    for index in range(3):
+        now_s = 0.12 + 0.02 * index
+        reading = model.sample(now_s)
+        assert reading is not None
+        fresh = validator.validate(reading, now_s)
+        assert fresh.valid and fresh.fresh
+        report = monitor.update({**statuses, "pitot": fresh})
+        if index < 2:
+            assert report.overall == "CRITICAL"
+    assert report.overall == "NOMINAL"
+    assert "pitot" not in report.sensor_faults
 
 
 def test_missing_status_is_fail_closed() -> None:

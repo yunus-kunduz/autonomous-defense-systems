@@ -195,6 +195,14 @@ static bool discharge_temp_ok(float temp_c)
     return (temp_c >= -20.0f) && (temp_c <= MKR_BMS_DISCHARGE_CUTOFF_C);
 }
 
+/* T05 requires the main contactor closed (precharge complete) before the
+ * discharge FET may be enabled. A charge cycle opens the contactor, so a
+ * READY state reached from CHARGE is not a valid discharge path. */
+static bool discharge_path_ready(const mkr_bms_t *bms)
+{
+    return bms->contactor_closed && !bms->precharge_enabled;
+}
+
 mkr_status_t bms_request_discharge(mkr_bms_t *bms, uint64_t now_us)
 {
     if ((bms == NULL) || !bms->initialized) {
@@ -208,11 +216,24 @@ mkr_status_t bms_request_discharge(mkr_bms_t *bms, uint64_t now_us)
         return MKR_ERR_DENIED;
     }
     if (bms->state == BMS_STATE_READY) {
-        bms->state = BMS_STATE_DISCHARGE;
-        bms->precharge_enabled = false;
-        bms->discharge_fet = true;
+        if (discharge_path_ready(bms)) {
+            bms->state = BMS_STATE_DISCHARGE;
+            bms->precharge_enabled = false;
+            bms->discharge_fet = true;
+            bms->charge_fet = false;
+            hal_write_pin(HAL_PIN_PRECHARGE_ENABLE, false);
+            return MKR_OK;
+        }
+        /* The contactor is open (for example after charging): run precharge
+         * again instead of energising the discharge FET on an open path. */
+        bms->state = BMS_STATE_PRECHARGE;
+        bms->precharge_start_us = now_us;
+        bms->precharge_enabled = true;
+        bms->contactor_closed = false;
+        bms->discharge_fet = false;
         bms->charge_fet = false;
-        hal_write_pin(HAL_PIN_PRECHARGE_ENABLE, false);
+        hal_write_pin(HAL_PIN_PRECHARGE_ENABLE, true);
+        hal_write_pin(HAL_PIN_CONTACTOR_CLOSE, false);
         return MKR_OK;
     }
     bms->state = BMS_STATE_PRECHARGE;
@@ -321,7 +342,7 @@ void bms_step(mkr_bms_t *bms, uint64_t now_us, float bus_v, bool load_enable)
         break;
     case BMS_STATE_READY:
         if (load_enable && bms->telemetry_valid && !bms->fault_latched &&
-            discharge_temp_ok(bms->telemetry.cell_temp_c)) {
+            discharge_temp_ok(bms->telemetry.cell_temp_c) && discharge_path_ready(bms)) {
             bms->state = BMS_STATE_DISCHARGE;
             bms->discharge_fet = true;
             bms->charge_fet = false;

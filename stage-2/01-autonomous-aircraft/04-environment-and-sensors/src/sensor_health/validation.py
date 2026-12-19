@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from numbers import Real
 from typing import Any
 
-from .models import SensorReading, SensorSpec, latlon_horizontal_distance_m
+from .models import EARTH_RADIUS_M, SensorReading, SensorSpec, latlon_horizontal_distance_m
 
 RTK_STATUSES = {"NONE", "SINGLE", "FLOAT", "FIXED", "INVALID"}
 OCCUPANCY_STATES = {"CLEAR", "OCCUPIED", "UNKNOWN"}
@@ -116,6 +116,17 @@ def _check_enum(values: Mapping[str, Any], key: str, allowed: set[str], errors: 
         errors.append("INVALID_ENUM")
 
 
+def _horizontal_offset_m(
+    ref_lat_deg: float, ref_lon_deg: float, lat_deg: float, lon_deg: float
+) -> tuple[float, float]:
+    """North/east offset in metres from a reference geodetic point."""
+
+    mean_lat = math.radians(0.5 * (ref_lat_deg + lat_deg))
+    north = math.radians(lat_deg - ref_lat_deg) * EARTH_RADIUS_M
+    east = math.radians(lon_deg - ref_lon_deg) * EARTH_RADIUS_M * math.cos(mean_lat)
+    return north, east
+
+
 def validate_sensor_values(sensor: str, values: Mapping[str, Any]) -> tuple[str, ...]:
     """Validate signal types, ranges, rates, and plausibility for one sensor."""
 
@@ -196,7 +207,20 @@ def validate_sensor_values(sensor: str, values: Mapping[str, Any]) -> tuple[str,
 
 
 class SensorValidator:
-    """Per-sensor acquisition layer implementing SWR-SEN-001 and SAF-002."""
+    """Per-sensor acquisition layer implementing SWR-SEN-001 and SAF-002.
+
+    A position source with ``max_position_jump_m`` keeps rejecting a single
+    implausible jump, but re-anchors once the new position is sustained
+    (``REACQUIRE_SAMPLES`` consecutive consistent samples) and either internally
+    consistent with the reported horizontal velocity (bounded acceleration
+    allowance) or older than the bounded ``REACQUIRE_WINDOW_S`` reference.
+    Within that window a sustained spoof that contradicts the velocity output
+    stays rejected.
+    """
+
+    REACQUIRE_SAMPLES = 5
+    REACQUIRE_WINDOW_S = 5.0
+    REACQUIRE_ACCEL_BOUND_MPS2 = 5.0
 
     def __init__(self, spec: SensorSpec) -> None:
         self.spec = spec
@@ -205,6 +229,9 @@ class SensorValidator:
         self._last_checked_values: dict[str, Any] | None = None
         self._unchanged_since_s: float | None = None
         self._last_position: tuple[float, float] | None = None
+        self._last_position_time_s: float | None = None
+        self._reacquire_candidate: tuple[float, float] | None = None
+        self._reacquire_count = 0
 
     def _invalid(
         self, faults: Sequence[str], *, age_s: float = 0.0, fresh: bool = False
@@ -219,6 +246,64 @@ class SensorValidator:
             last_valid_time_s=self._last_valid_time_s,
         )
 
+    def _position_reacquired(
+        self, reading: SensorReading, lat: float, lon: float, timestamp: float, max_jump_m: float
+    ) -> bool:
+        """Track a sustained new position and allow re-anchoring once it is credible."""
+
+        candidate = (lat, lon)
+        if self._reacquire_candidate is None:
+            self._reacquire_candidate = candidate
+            self._reacquire_count = 1
+            return False
+        drift = latlon_horizontal_distance_m(
+            self._reacquire_candidate[0], self._reacquire_candidate[1], lat, lon
+        )
+        if not math.isfinite(drift) or drift > max_jump_m:
+            self._reacquire_candidate = candidate
+            self._reacquire_count = 1
+            return False
+        self._reacquire_candidate = candidate
+        self._reacquire_count += 1
+        if self._reacquire_count < self.REACQUIRE_SAMPLES:
+            return False
+        assert self._last_position_time_s is not None
+        if timestamp - self._last_position_time_s >= self.REACQUIRE_WINDOW_S:
+            return True
+        return self._velocity_consistent(reading, lat, lon, timestamp, max_jump_m)
+
+    def _velocity_consistent(
+        self, reading: SensorReading, lat: float, lon: float, timestamp: float, max_jump_m: float
+    ) -> bool:
+        """Check the jumped displacement against the reported horizontal velocity.
+
+        Without a velocity signal the sustained-position criterion is all that
+        can be checked; with one, the displacement since the last accepted
+        position must be explainable by the reported velocity plus a bounded
+        acceleration allowance. A spoof that shifts position while velocity
+        stays nominal therefore never re-anchors.
+        """
+
+        raw = reading.values.get("vel_ned_mps")
+        if not isinstance(raw, (tuple, list)) or len(raw) < 2:
+            return True
+        try:
+            velocity_north = float(raw[0])
+            velocity_east = float(raw[1])
+        except (TypeError, ValueError):
+            return False
+        if not (math.isfinite(velocity_north) and math.isfinite(velocity_east)):
+            return False
+        if self._last_position is None or self._last_position_time_s is None:
+            return False
+        elapsed = timestamp - self._last_position_time_s
+        if elapsed <= 0.0:
+            return False
+        north, east = _horizontal_offset_m(self._last_position[0], self._last_position[1], lat, lon)
+        deviation = math.hypot(north - velocity_north * elapsed, east - velocity_east * elapsed)
+        tolerance = max_jump_m + 0.5 * self.REACQUIRE_ACCEL_BOUND_MPS2 * elapsed * elapsed
+        return deviation <= tolerance
+
     def validate(self, reading: SensorReading | None, now_s: float) -> SensorStatus:
         """Validate a raw reading or missing sample at monotonic time ``now_s``."""
 
@@ -230,10 +315,12 @@ class SensorValidator:
                 return self._invalid(("MISSING",))
             age = max(now_s - self._last_valid_time_s, 0.0)
             if age <= self.spec.timeout_s:
+                # Held data is never fresh: only a new sample may count as
+                # healthy, so held data cannot clear a latched fault.
                 return SensorStatus(
                     sensor=self.spec.name,
                     valid=True,
-                    fresh=True,
+                    fresh=False,
                     age_s=age,
                     value=dict(self._last_valid_values),
                     faults=(),
@@ -270,7 +357,11 @@ class SensorValidator:
                 jump = latlon_horizontal_distance_m(
                     self._last_position[0], self._last_position[1], lat, lon
                 )
-                if not math.isfinite(jump) or jump > self.spec.max_position_jump_m:
+                if (
+                    not math.isfinite(jump) or jump > self.spec.max_position_jump_m
+                ) and not self._position_reacquired(
+                    reading, lat, lon, timestamp, self.spec.max_position_jump_m
+                ):
                     return self._invalid(("GNSS_POSITION_JUMP",), age_s=age)
 
         current_values = dict(reading.values)
@@ -288,7 +379,10 @@ class SensorValidator:
                 float(current_values["lat_deg"]),
                 float(current_values["lon_deg"]),
             )
-        self._last_valid_time_s = now_s
+            self._last_position_time_s = timestamp
+            self._reacquire_candidate = None
+            self._reacquire_count = 0
+        self._last_valid_time_s = timestamp
         self._last_valid_values = dict(current_values)
         return SensorStatus(
             sensor=self.spec.name,
@@ -297,5 +391,5 @@ class SensorValidator:
             age_s=age,
             value=dict(current_values),
             faults=(),
-            last_valid_time_s=now_s,
+            last_valid_time_s=timestamp,
         )

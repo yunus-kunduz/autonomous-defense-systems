@@ -81,7 +81,8 @@ def p12_source_files(project_root: Path) -> list[Path]:
     files: list[Path] = [p12_root / "pyproject.toml", p12_root / "README.md"]
     for pattern in ("src/**/*.py", "scripts/**/*.py", "tests/**/*.py"):
         for path in sorted(p12_root.glob(pattern)):
-            if path.is_file() and not any(part in EXCLUDED_DIR_NAMES for part in path.parts):
+            relative_parts = path.relative_to(p12_root).parts
+            if path.is_file() and not any(part in EXCLUDED_DIR_NAMES for part in relative_parts):
                 files.append(path)
     for relative in P12_BASELINE_INPUTS:
         path = project_root / relative

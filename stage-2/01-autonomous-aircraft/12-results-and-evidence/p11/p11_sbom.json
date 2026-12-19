@@ -35,7 +35,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9"
+          "content": "c387da153dca4a5de92eff135b4aca30ff3ee7117b892c5f31452437992c5910"
         }
       ],
       "name": "hybrid-vtol-p4",
@@ -63,7 +63,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72"
+          "content": "0c9be65ce54b26a30096a7a196b50ac35b2266d75927a3869fcbca68155195a0"
         }
       ],
       "name": "hybrid-vtol-p5",
@@ -91,7 +91,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf"
+          "content": "a3bd78b4de4188d443316dfd7de2186e15629ed9218071617325b195d89fd285"
         }
       ],
       "name": "hybrid-vtol-p6",
@@ -175,7 +175,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f"
+          "content": "16388377d93ae732e570b4baeb4d549a148d19526d08459bed366208b416e1b0"
         }
       ],
       "name": "hybrid-vtol-p9",
@@ -203,7 +203,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
+          "content": "04cb94a29e75c0af5be54afa12a2287656cf6a6694fc6f5e00c4557bfb49fba0"
         }
       ],
       "name": "hybrid-vtol-p10",
@@ -231,7 +231,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "65e47903f2b756c9b23509b738d2389816c077f9ff2f4ccf8e927f340cd8b526"
+          "content": "7960fd9e8798136bf0d63d6277e7ee2d3d11b1ee94ca1ee606c64651a763aa36"
         }
       ],
       "name": "hybrid-vtol-p11",
@@ -414,7 +414,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:6ea169f1-1dc9-5e93-8998-b0a06fb8e819",
+  "serialNumber": "urn:uuid:a61a5395-8c74-510b-a017-c74a226e78de",
   "specVersion": "1.5",
   "version": 1
 }

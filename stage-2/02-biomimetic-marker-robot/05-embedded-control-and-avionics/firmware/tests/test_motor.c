@@ -43,14 +43,14 @@ void test_motor_limits_and_step(void)
     motor_default_config(&config);
     CHECK_EQ_INT(motor_init(&motor, &config), MKR_OK);
     CHECK_EQ_INT(motor_set_target(&motor, 0u, 30.0f), MKR_OK);
-    CHECK_EQ_INT(motor_set_target(&motor, 0u, 160.0f), MKR_OK);
-    CHECK_EQ_INT(motor_set_target(&motor, 0u, -160.0f), MKR_OK);
-    CHECK_EQ_INT(motor_set_target(&motor, 0u, 160.1f), MKR_ERR_RANGE);
-    CHECK_EQ_INT(motor_set_target(&motor, 0u, -160.1f), MKR_ERR_RANGE);
+    CHECK_EQ_INT(motor_set_target(&motor, 0u, 45.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 0u, -45.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 0u, 45.1f), MKR_ERR_RANGE);
+    CHECK_EQ_INT(motor_set_target(&motor, 0u, -45.1f), MKR_ERR_RANGE);
     CHECK_EQ_INT(motor_set_target(&motor, 0u, NAN), MKR_ERR_RANGE);
     CHECK_EQ_INT(motor_set_target(&motor, (uint8_t)MKR_JOINT_COUNT, 0.0f), MKR_ERR_INVALID);
     CHECK_EQ_INT(motor_set_target(NULL, 0u, 0.0f), MKR_ERR_INVALID);
-    CHECK_NEAR(motor.joint[0].target_deg, -160.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[0].target_deg, -45.0f, 1.0e-6);
     CHECK_EQ_INT(motor_step(&motor, 0.0f), MKR_ERR_INVALID);
     CHECK_EQ_INT(motor_step(&motor, -0.1f), MKR_ERR_INVALID);
     CHECK_EQ_INT(motor_step(&motor, NAN), MKR_ERR_INVALID);
@@ -89,12 +89,12 @@ void test_motor_limits_and_step(void)
     CHECK(motor.joint[0].derated);
     CHECK_EQ_INT(motor.joint[0].fault_code, MOTOR_FAULT_NONE);
     CHECK(!motor_any_fault(&motor));
-    CHECK_EQ_INT(motor_set_target(&motor, 0u, 60.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 0u, 45.0f), MKR_OK);
     for (uint32_t step = 0u; step < 30u; ++step) {
         CHECK_EQ_INT(motor_step(&motor, 0.005f), MKR_OK);
     }
-    /* Desired current error 30*0.035 = 1.05 A, derated limit 1.0 A, duty 0.5. */
-    CHECK_NEAR(motor.joint[0].pwm_duty, 0.5f, 1.0e-4);
+    /* Desired current error 15*0.035 = 0.525 A, derated limit 1.0 A, duty 0.2625. */
+    CHECK_NEAR(motor.joint[0].pwm_duty, 0.2625f, 1.0e-4);
 
     /* Boundary velocity is accepted; one step above is a fault. */
     motor_update_feedback(&motor, 1u, 0.0f, 300.0f, 0.0f, 25.0f);
@@ -187,4 +187,75 @@ void test_motor_faults_and_reset(void)
     CHECK(!hal_motor_enabled());
     CHECK(hal_motor_braked());
     motor_enable(NULL, true);
+}
+
+void test_motor_per_joint_limits(void)
+{
+    mkr_motor_t motor;
+    mkr_motor_config_t config;
+
+    hal_init();
+    motor_default_config(&config);
+    CHECK_EQ_INT(motor_init(&motor, &config), MKR_OK);
+
+    /* Limits follow the P3 joint_limits_deg table: yaw +/-45, femur -20..100,
+     * tibia -160..-30, applied to every leg. */
+    CHECK_NEAR(motor.joint[0].min_position_deg, -45.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[0].max_position_deg, 45.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[1].min_position_deg, -20.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[1].max_position_deg, 100.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[2].min_position_deg, -160.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[2].max_position_deg, -30.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[3].min_position_deg, -45.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[4].max_position_deg, 100.0f, 1.0e-6);
+    CHECK_NEAR(motor.joint[5].min_position_deg, -160.0f, 1.0e-6);
+
+    CHECK_EQ_INT(motor_set_target(&motor, 0u, 45.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 0u, 45.1f), MKR_ERR_RANGE);
+    CHECK_EQ_INT(motor_set_target(&motor, 1u, 100.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 1u, -20.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 1u, 100.1f), MKR_ERR_RANGE);
+    CHECK_EQ_INT(motor_set_target(&motor, 1u, -20.1f), MKR_ERR_RANGE);
+    CHECK_EQ_INT(motor_set_target(&motor, 2u, -30.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 2u, -160.0f), MKR_OK);
+    CHECK_EQ_INT(motor_set_target(&motor, 2u, -29.9f), MKR_ERR_RANGE);
+    CHECK_EQ_INT(motor_set_target(&motor, 2u, -160.1f), MKR_ERR_RANGE);
+}
+
+void test_motor_signed_pwm_to_hal(void)
+{
+    mkr_motor_t motor;
+    mkr_motor_config_t config;
+    uint32_t step = 0u;
+
+    hal_init();
+    motor_default_config(&config);
+    CHECK_EQ_INT(motor_init(&motor, &config), MKR_OK);
+    motor_enable(&motor, true);
+
+    /* The HAL contract is signed [-1, 1], not a magnitude. */
+    hal_motor_set_pwm(0u, 2.0f);
+    CHECK_NEAR(hal_motor_get_pwm(0u), 1.0f, 1.0e-6);
+    hal_motor_set_pwm(0u, -2.0f);
+    CHECK_NEAR(hal_motor_get_pwm(0u), -1.0f, 1.0e-6);
+    hal_motor_set_pwm(0u, 0.0f);
+
+    /* Femur measured at +100 deg, commanded to -20 deg: the controller must
+     * deliver a negative duty to the HAL, not |duty| (which would be positive
+     * feedback). */
+    motor_update_feedback(&motor, 1u, 100.0f, 0.0f, 0.0f, 25.0f);
+    CHECK_EQ_INT(motor_set_target(&motor, 1u, -20.0f), MKR_OK);
+    for (step = 0u; step < 45u; ++step) {
+        CHECK_EQ_INT(motor_step(&motor, 0.005f), MKR_OK);
+    }
+    CHECK(motor.joint[1].pwm_duty < 0.0f);
+    CHECK_NEAR(hal_motor_get_pwm(1u), motor.joint[1].pwm_duty, 1.0e-6);
+    CHECK_NEAR(hal_motor_get_pwm(1u), -1.0f, 1.0e-4);
+
+    /* Reversing the error reverses the signed output. */
+    motor_update_feedback(&motor, 1u, -20.0f, 0.0f, 0.0f, 25.0f);
+    CHECK_EQ_INT(motor_set_target(&motor, 1u, 100.0f), MKR_OK);
+    CHECK_EQ_INT(motor_step(&motor, 0.005f), MKR_OK);
+    CHECK_NEAR(motor.joint[1].pwm_duty, -0.975f, 1.0e-4);
+    CHECK_NEAR(hal_motor_get_pwm(1u), -0.975f, 1.0e-4);
 }

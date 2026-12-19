@@ -56,7 +56,9 @@ static void app_task_safety(void *context)
     app->gate_inputs.estop = app->gate_inputs.estop || !estop_n;
     app->gate_inputs.tamper_clear = app->gate_inputs.tamper_clear && tamper_n;
     app->gate_inputs.tamper_detected = app->gate_inputs.tamper_detected || !tamper_n;
-    app->gate_inputs.bay_closed_seal_ok = app->gate_inputs.bay_closed_seal_ok && bay_n;
+    /* Live pin each cycle: a closed bay must restore the seal input instead of
+     * latching false until reboot. */
+    app->gate_inputs.bay_closed_seal_ok = bay_n;
 
     if (app->mode != APP_MODE_FAULT) {
         if (app->gate_inputs.estop) {

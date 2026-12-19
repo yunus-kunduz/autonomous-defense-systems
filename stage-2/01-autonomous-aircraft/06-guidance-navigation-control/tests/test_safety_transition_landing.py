@@ -637,3 +637,97 @@ def test_landing_hard_touchdown_go_around_wind_occupancy_divert_and_nav_invalid(
         LandingConfig(commit_altitude_m=0.5, touchdown_altitude_m=0.8)
     with pytest.raises(ValueError):
         LandingConfig(max_wind_mps=-1.0)
+    with pytest.raises(ValueError):
+        LandingConfig(pad_radius_m=-1.0)
+
+
+def test_geofence_point_inside_is_winding_order_independent() -> None:
+    polygon = ((-42.0, -18.0), (47.0, 7.0), (22.0, 47.0), (-35.0, 13.0))
+    inside_point = (0.0, 23.0)
+    outside_point = (60.0, 23.0)
+    for vertices in (polygon, tuple(reversed(polygon))):
+        monitor = GeofenceMonitor(GeofenceConfig(polygon_ned_m=vertices))
+        assert monitor.point_inside(*inside_point) is True
+        assert monitor.point_inside(*outside_point) is False
+
+
+def test_daa_vertical_escape_moves_away_from_intruder() -> None:
+    manager = DAAManager(DAAConfig())
+    ownship = _nav((0.0, 0.0, -60.0))
+    above = manager.update(
+        SituationalPicture(
+            ownship=ownship,
+            intruders=(TrafficIntruder("ABOVE", _vec((0.0, 0.0, -70.0)), np.zeros(3)),),
+        )
+    )
+    # Intruder 10 m above: descend (+z in NED) by the 15 m vertical gap.
+    assert above.alert == "WARNING"
+    assert above.resolution_vector_ned[2] == pytest.approx(15.0)
+    assert above.recommended_altitude_m == pytest.approx(45.0)
+
+    below = manager.update(
+        SituationalPicture(
+            ownship=ownship,
+            intruders=(TrafficIntruder("BELOW", _vec((0.0, 0.0, -50.0)), np.zeros(3)),),
+        )
+    )
+    # Intruder 10 m below: climb (-z in NED) by the 15 m vertical gap.
+    assert below.alert == "WARNING"
+    assert below.resolution_vector_ned[2] == pytest.approx(-15.0)
+    assert below.recommended_altitude_m == pytest.approx(75.0)
+
+
+def test_landing_requires_pad_capture_before_committing() -> None:
+    manager = LandingManager(LandingConfig())
+    site = _good_site()
+    # On the glide path 76 m short of the pad: altitude is below the commit
+    # altitude, but the aircraft is not over the pad and must keep approaching.
+    glide_alt = 76.0 * math.tan(math.radians(6.0))
+    assert glide_alt < 8.0
+    far = manager.update(
+        _nav((60.0 - 76.0, 30.0, -glide_alt), confidence=0.99),
+        site,
+        time_s=10.0,
+        wind_speed_mps=2.0,
+        gust_mps=1.0,
+    )
+    assert far.horizontal_distance_m == pytest.approx(76.0)
+    assert far.decision == "CONTINUE"
+    assert far.desired_speed_mps == pytest.approx(6.0)
+
+    over_pad = manager.update(
+        _nav((60.0, 30.0, -2.0), confidence=0.99),
+        site,
+        time_s=20.0,
+        wind_speed_mps=2.0,
+        gust_mps=1.0,
+    )
+    assert over_pad.decision == "LAND"
+    assert over_pad.desired_speed_mps == 0.0
+
+
+def test_transition_cross_request_reverses_instead_of_deadlocking() -> None:
+    manager = TransitionManager()
+    manager.request("WING")
+    manager.update(_transition_nav(velocity=(0.0, 0.0, 0.0)), 0.0, 0.0)
+    assert manager.update(_transition_nav(), 5.0, 0.5).state == "TRANSITION_TO_WING"
+
+    manager.request("HOVER")
+    reversed_to_hover = manager.update(_transition_nav(), 6.0, 0.5)
+    assert reversed_to_hover.state == "TRANSITION_TO_HOVER"
+    assert reversed_to_hover.target_eta == 0.0
+    assert "TRANSITION_REQUEST_REVERSED" in reversed_to_hover.flags
+    hover = manager.update(_transition_nav(velocity=(0.0, 0.0, 0.0)), 7.0, 0.01)
+    assert hover.state == "HOVER"
+
+    # Reverse a hover transition back to wing; eta still resolves the state.
+    manager.request("WING")
+    started = manager.update(_transition_nav(velocity=(0.0, 0.0, 0.0)), 8.0, 0.02)
+    assert started.state == "TRANSITION_TO_WING"
+    manager.update(_transition_nav(), 9.0, 0.3)
+    manager.request("HOVER")
+    manager.update(_transition_nav(), 10.0, 0.3)
+    manager.request("WING")
+    resolved = manager.update(_transition_nav(), 11.0, 0.99)
+    assert resolved.state == "WING"
+    assert resolved.target_eta == 1.0

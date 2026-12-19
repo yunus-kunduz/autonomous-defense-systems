@@ -176,9 +176,9 @@ REQUIRED_PHRASES: dict[str, tuple[str, ...]] = {
         "not executed",
         "no bench",
         "blocked_not_executed",
-        "4,449 checks",
-        "94.74",
-        "80.99",
+        "4,587 checks",
+        "94.7",
+        "81.09",
     ),
 }
 

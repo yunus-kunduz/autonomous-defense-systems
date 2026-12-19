@@ -1,14 +1,14 @@
 # Embedded Control, Real-Time Firmware and Electronics (P5)
 
 - **Baseline:** P5 (2026-12-18), revision P5-RevA
-- **Status:** Complete at host-reference level — strict C11 firmware baseline builds clean, 30 host tests pass, GCC `-fanalyzer` reports 0 warnings, UBSan passes, coverage exceeds gates, and the single-release-path rule scan passes. Target build is **BLOCKED_NOT_EXECUTED** (ARM toolchain and STM32CubeH7 vendor package absent). CDR input with open actions OA-01/OA-02/OA-04/OA-07/OA-08/OA-09/OA-10 carried forward plus OA-11/OA-12/OA-13/OA-14.
+- **Status:** Complete at host-reference level — strict C11 firmware baseline builds clean, 35 host tests pass, GCC `-fanalyzer` reports 0 warnings, UBSan passes, coverage exceeds gates, and the single-release-path rule scan passes. Target build is **BLOCKED_NOT_EXECUTED** (ARM toolchain and STM32CubeH7 vendor package absent). CDR input with open actions OA-01/OA-02/OA-04/OA-07/OA-08/OA-09/OA-10 carried forward plus OA-11/OA-12/OA-13/OA-14.
 - **Related:** [Firmware architecture](architecture/firmware_architecture.md), [Dual-processor partition and IPC](architecture/dual_processor_partition_and_ipc.md), [Electronics and PCB design intent](electronics/pcb_design_intent.md), [Firmware README](firmware/README.md), [P5 CDR checklist](cdr_input/p5_cdr_checklist.md), [P5 verification summary](../../12-results-and-evidence/p5/p5_verification_summary.md), [P5 traceability](data/p5_traceability.csv)
 
 ## 1. Summary
 
 P5 establishes the deterministic C11 real-time firmware baseline for the STM32H7-class MCU, the dual-processor authority partition and IPC contract, and the electronics/PCB design intent. The MCU owns every actuator and payload output; the application SoC computes perception/SLAM/planning advisories only and has no electrical or software path to the latch rail or cell drivers. The single placement gate (`payload_gate.c`) is the sole caller of the protected latch-enable and cell-driver HAL functions, and a source rule scan enforces that rule.
 
-The baseline contains 12 production sources (14 headers), 10 test sources (2 headers), a documented STM32H743/H747 target HAL mapping and 30 host tests. Strict C11 host build passes with **4,449 checks / 0 failures**. GCC `-fanalyzer` reports **0 warnings** on 12 production sources; UBSan passes; gcov reports **94.74 % line coverage** (1,982/2,092) and **80.99 % branch-taken** (1,214/1,499), above the 90 % / 70 % gates. The host build provides deterministic simulated HAL evidence only; target, bench, HIL, EMC and field evidence are not claimed.
+The baseline contains 12 production sources (14 headers), 10 test sources (2 headers), a documented STM32H743/H747 target HAL mapping and 35 host tests. Strict C11 host build passes with **4,587 checks / 0 failures**. GCC `-fanalyzer` reports **0 warnings** on 12 production sources; UBSan passes; gcov reports **94.7 % line coverage** (2,001/2,113) and **81.09 % branch-taken** (1,222/1,507), above the 90 % / 70 % gates. The host build provides deterministic simulated HAL evidence only; target, bench, HIL, EMC and field evidence are not claimed.
 
 The eight-task cyclic executive has a 200 Hz base tick, a 100 ms hyperperiod and **41.9 % worst-case budget utilization** (**58.1 % headroom**). The 20 ms watchdog has **15 ms margin** over the 5 ms base tick. IPC frames are 36 B advisory and 44 B telemetry, 4,000 B/s = **32.0 kbit/s** aggregate at 50 Hz each, **0.4 %** of the planned 8 Mbit/s SPI clock. The BMS interface exposes 10 states/24 transitions and the placement gate implements 8 states, 13 linear transitions, 3 global transitions and 11 release interlocks with a bounded one-hot pulse (≤ 1.0 s, ≤ 0.5 A, ≤ 2.5 J at 5.0 V). Host ABI state footprint is 4,624 bytes plus a 32,768-byte stack reservation (3.57 % of 1 MiB SRAM, no heap); target measurement is not executed.
 
@@ -25,24 +25,24 @@ This phase preserves the civil/industrial scope fixed in [ADR-0001](../../00-pro
 | Electronics and PCB design intent | [`electronics/pcb_design_intent.md`](electronics/pcb_design_intent.md) | Board partition, STM32H7 pin/peripheral map, latch/E-stop/watchdog safety chains, stackup/layout/EMC rules, verification checklist |
 | Real-time firmware baseline | [`firmware/`](firmware/README.md) | 12 C11 production sources, 14 headers, 10 test sources, 2 test headers; strict host build clean |
 | Target HAL mapping | [`firmware/target/target_pinmap.h`](firmware/target/target_pinmap.h), [`firmware/target/hal_target_stm32h7.c`](firmware/target/hal_target_stm32h7.c) | Documented STM32H743/H747 GPIO/timer/IWDG/DWT mapping; host strict-C11 syntax check only; target build blocked |
-| Host verification runner | [`firmware/scripts/run_host_checks.py`](firmware/scripts/run_host_checks.py) | Stdlib-only strict build, 30 tests, analyzer, UBSan, coverage, stack-usage and rule scan |
-| Host verification report | [`firmware/reports/host_verification.md`](firmware/reports/host_verification.md), [`firmware/reports/host_verification.json`](firmware/reports/host_verification.json) | 30/30 tests, 4,449 checks, 0 analyzer warnings, coverage 94.74 % / 80.99 %, rule scan PASS, target build BLOCKED_NOT_EXECUTED |
+| Host verification runner | [`firmware/scripts/run_host_checks.py`](firmware/scripts/run_host_checks.py) | Stdlib-only strict build, 35 tests, analyzer, UBSan, coverage, stack-usage and rule scan |
+| Host verification report | [`firmware/reports/host_verification.md`](firmware/reports/host_verification.md), [`firmware/reports/host_verification.json`](firmware/reports/host_verification.json) | 35/35 tests, 4,587 checks, 0 analyzer warnings, coverage 94.7 % / 81.09 %, rule scan PASS, target build BLOCKED_NOT_EXECUTED |
 | P5 analysis reference model | [`analysis/run_p5_analysis.py`](analysis/run_p5_analysis.py) | Python stdlib; regenerates results JSON, timing/memory/IPC CSVs and P5 traceability; inputs hashed |
 | P5 analysis results | [`data/p5_analysis_results.json`](data/p5_analysis_results.json) | Machine-readable task budget, watchdog, IPC, memory, gate, BMS and firmware inventory results |
 | P5 design parameters | [`data/p5_parameters.json`](data/p5_parameters.json) | Source-of-truth P5 constants and contracts (schema 1.0), cross-checked against `mkr_config.h` |
 | P5 traceability | [`data/p5_traceability.csv`](data/p5_traceability.csv) | 16 artefact-to-requirement links |
 | P5 CDR checklist | [`cdr_input/p5_cdr_checklist.md`](cdr_input/p5_cdr_checklist.md) | Exit-criteria, deliverable, safety-boundary and open-action checks |
-| P5 evidence summary | [`../../12-results-and-evidence/p5/p5_verification_summary.md`](../../12-results-and-evidence/p5/p5_verification_summary.md) | Commands, numeric results, 30-test inventory, limitations |
+| P5 evidence summary | [`../../12-results-and-evidence/p5/p5_verification_summary.md`](../../12-results-and-evidence/p5/p5_verification_summary.md) | Commands, numeric results, 35-test inventory, limitations |
 
 ## 4. Key results
 
 | Check | Result | Evidence |
 | :--- | :--- | :--- |
 | Strict C11 host build | PASS with `-Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wdouble-promotion -Wundef -Wformat=2 -Wcast-qual -Wswitch-enum`; 12 production + 10 test sources | `host_verification.json` |
-| Host tests | **30/30 passed**, **4,449 checks**, **0 failures** | `host_verification.json` |
+| Host tests | **35/35 passed**, **4,587 checks**, **0 failures** | `host_verification.json` |
 | GCC static analyzer | `-fanalyzer` on 12 production sources: **0 warnings** | `host_verification.json` |
-| UBSan | `-fsanitize=undefined -fno-sanitize-recover=all`: **PASS**, 4,449 checks, 0 failures; ASan unavailable in this container and not claimed | `host_verification.json` |
-| Structural coverage | **94.74 % lines** (1,982/2,092), **80.99 % branch-taken** (1,214/1,499); gates 90 % / 70 %; host only, not MC/DC | `host_verification.json` |
+| UBSan | `-fsanitize=undefined -fno-sanitize-recover=all`: **PASS**, 4,587 checks, 0 failures; ASan unavailable in this container and not claimed | `host_verification.json` |
+| Structural coverage | **94.7 % lines** (2,001/2,113), **81.09 % branch-taken** (1,222/1,507); gates 90 % / 70 %; host only, not MC/DC | `host_verification.json` |
 | Source rule scan | 40 files scanned; 0 forbidden identifiers; 0 unauthorized protected-HAL calls; definitions only `src/hal_sim.c` + `target/hal_target_stm32h7.c`; caller only `src/payload_gate.c` (plus HAL bodies) | `host_verification.json` |
 | Task budget | 8 tasks; base tick 200 Hz (5 ms); hyperperiod 100 ms; worst-case budget **41,900 µs = 41.9 %**, headroom **58.1 %** | `p5_task_timing.csv` |
 | Watchdog | 20 ms timeout vs 5 ms base tick; **15 ms margin (75 %)**, four base ticks per timeout; service gated on all deadlines healthy | `p5_analysis_results.json` |

@@ -3,7 +3,7 @@ MIL-P6-NOMINAL-ROUTE,P6,nominal_route,PASS,True,6001,True,9,9,12-results-and-evi
 MIL-P6-CROSSWIND-ROUTE,P6,crosswind_route,PASS,True,7001,True,9,9,12-results-and-evidence/p9/p9_mil_results.csv
 MIL-P6-GEOFENCE-CONTAINMENT,P6,geofence_containment,PASS,True,6001,True,9,78,12-results-and-evidence/p9/p9_mil_results.csv
 MIL-P6-LOW-ENERGY-RTB,P6,low_energy_rtb,PASS,True,5001,True,9,17,12-results-and-evidence/p9/p9_mil_results.csv
-MIL-P6-TRAFFIC-DAA-AVOID,P6,traffic_daa_avoid,PASS,True,4001,True,9,24,12-results-and-evidence/p9/p9_mil_results.csv
+MIL-P6-TRAFFIC-DAA-AVOID,P6,traffic_daa_avoid,PASS,True,4001,True,9,26,12-results-and-evidence/p9/p9_mil_results.csv
 MIL-P6-ENVELOPE-LIMITS,P6,envelope_limits,PASS,True,3001,True,9,10,12-results-and-evidence/p9/p9_mil_results.csv
 MIL-P6-NAV-INVALID-FAILSAFE,P6,nav_invalid_failsafe,PASS,True,4001,True,9,15,12-results-and-evidence/p9/p9_mil_results.csv
 MIL-P6-TRANSITION-NOMINAL,P6,transition_nominal,PASS,True,3751,True,9,12,12-results-and-evidence/p9/p9_mil_results.csv

@@ -1,6 +1,6 @@
 # Stage 2 — Industrial Autonomous Systems
 
-Stage 2 holds new, standalone industrial product baselines. Numbering restarts at `01` and does not alter the Stage 1 `01`–`10` projects at the repository root.
+Stage 2 holds new, standalone industrial product baselines. Numbering restarts at `01` and does not alter the Stage 1 `01`–`10` projects under [`stage-1/`](../stage-1/README.md).
 
 ## Projects
 

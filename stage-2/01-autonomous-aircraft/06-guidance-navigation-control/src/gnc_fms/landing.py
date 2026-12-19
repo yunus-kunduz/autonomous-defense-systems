@@ -30,6 +30,7 @@ class LandingConfig:
     max_lateral_deviation_m: float = 5.0
     max_glide_slope_deviation_m: float = 3.0
     max_position_uncertainty_m: float = 1.5
+    pad_radius_m: float = 5.0
     min_confidence: float = 0.75
     max_wind_mps: float = 8.0
     max_gust_mps: float = 4.0
@@ -44,6 +45,8 @@ class LandingConfig:
     def __post_init__(self) -> None:
         if self.max_wind_mps < 0.0 or self.max_gust_mps < 0.0:
             raise ValueError("Wind/gust limits must be non-negative")
+        if self.pad_radius_m < 0.0:
+            raise ValueError("Pad radius must be non-negative")
         if self.commit_altitude_m < self.touchdown_altitude_m:
             raise ValueError("Commit altitude must be above touchdown altitude")
 
@@ -245,7 +248,9 @@ class LandingManager:
                 decision = "CONTINUE"
         elif not alignment_ok:
             decision = "GO_AROUND" if nav.altitude_m < cfg.go_around_altitude_m else "CONTINUE"
-        elif nav.altitude_m <= cfg.touchdown_altitude_m or nav.altitude_m <= cfg.commit_altitude_m:
+        elif (
+            nav.altitude_m <= cfg.touchdown_altitude_m or nav.altitude_m <= cfg.commit_altitude_m
+        ) and distance <= cfg.pad_radius_m:
             decision = "LAND"
         else:
             decision = "CONTINUE"

@@ -859,6 +859,32 @@ void test_pg_confirmation_faults(void)
     CHECK_EQ_INT(hal_active_cell_mask(), 0);
 }
 
+void test_pg_stale_confirmation_denied(void)
+{
+    mkr_pg_t gate;
+    mkr_log_t log;
+    mkr_pg_inputs_t inputs;
+    uint64_t pulse_t = PG_T0 + 4000u;
+
+    drive_to_pulse(&gate, &inputs, &log, PG_T0, 2u);
+
+    /* Presence reports the target gone, but the input set is stale. The
+     * confirmation path must be fail-closed: no release and no latch-out.
+     * (With fresh inputs the same presence change releases; see
+     * test_pg_confirmation_faults.) */
+    inputs.inputs_fresh = false;
+    inputs.presence[2] = false;
+    CHECK_EQ_INT(pg_step(&gate, &inputs, pulse_t + 5000u), MKR_ERR_FAULT);
+    CHECK_EQ_INT(gate.state, PG_STATE_FAULT_LOCKED);
+    CHECK_EQ_INT(gate.last_fault_reason, PG_FAULT_INTERLOCK_LOST);
+    CHECK_EQ_INT(gate.release_count, 0);
+    CHECK_EQ_INT(pg_release_count(&gate), 0);
+    CHECK(!pg_latched_out(&gate, 2u));
+    CHECK_EQ_INT(gate.active_mask, 0);
+    CHECK_EQ_INT(hal_active_cell_mask(), 0);
+    CHECK(!hal_latch_rail_powered());
+}
+
 void test_pg_tamper_fault_and_reset(void)
 {
     mkr_pg_t gate;

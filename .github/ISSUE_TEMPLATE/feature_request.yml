@@ -8,8 +8,18 @@ body:
     attributes:
       label: Project
       options:
-        - 01-autonomous-ibvs-uav
-        - 02-helmet-cuas-net-launcher
+        - Stage 1 / 01 - Autonomous IBVS UAV
+        - Stage 1 / 02 - Helmet C-UAS Net Launcher
+        - Stage 1 / 03 - Autonomous Ground Patrol UGV
+        - Stage 1 / 04 - Passive RF Perimeter
+        - Stage 1 / 05 - Navigation Integrity Monitor
+        - Stage 1 / 06 - Passive Timing Integrity Monitor
+        - Stage 1 / 07 - Passive Acoustic Bearing Monitor
+        - Stage 1 / 08 - Passive Magnetic Heading Monitor
+        - Stage 1 / 09 - Passive Altitude Integrity Monitor
+        - Stage 1 / 10 - Passive Attitude Integrity Monitor
+        - Stage 2 / 01 - Autonomous Hybrid VTOL Aircraft
+        - Stage 2 / 02 - Biomimetic Marker Robot
         - Repository tooling / docs
     validations:
       required: true

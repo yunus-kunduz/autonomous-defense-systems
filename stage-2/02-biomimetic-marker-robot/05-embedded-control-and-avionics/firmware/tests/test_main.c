@@ -61,6 +61,11 @@ int main(void)
     RUN(test_app_active_soc_and_bms);
     RUN(test_app_estop_and_tamper);
     RUN(test_app_watchdog_fault);
+    RUN(test_bms_discharge_requires_contactor);
+    RUN(test_motor_per_joint_limits);
+    RUN(test_motor_signed_pwm_to_hal);
+    RUN(test_pg_stale_confirmation_denied);
+    RUN(test_app_bay_seal_recovers);
 #undef RUN
 
     (void)printf("TEST_SUMMARY checks=%u failures=%u failed_tests=%u\n", g_checks, g_failures,

@@ -250,7 +250,7 @@
       "mkr_ipc_frame_t": 64,
       "mkr_ipc_telemetry_t": 24,
       "mkr_ipc_advisory_t": 16,
-      "mkr_bms_telemetry_t": 24,
+      "mkr_bms_telemetry_t": 48,
       "mkr_config_image_t": 48
     },
     "note": "sizeof() values are host x86-64 GCC C11 reference measurements; target Cortex-M7 ABI may differ slightly. No target RAM/flash measurement is claimed."
@@ -271,8 +271,8 @@
     ],
     "line_coverage_threshold_percent": 90.0,
     "branch_taken_threshold_percent": 70.0,
-    "expected_test_count": 30,
-    "expected_checks": 4449,
+    "expected_test_count": 35,
+    "expected_checks": 4587,
     "target_build_expected": "BLOCKED_NOT_EXECUTED"
   }
 }

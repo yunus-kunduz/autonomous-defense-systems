@@ -215,6 +215,11 @@ static bool confirmation_ok(const mkr_pg_t *gate, const mkr_pg_inputs_t *inputs)
 {
     uint8_t index = 0u;
 
+    /* Presence data is only meaningful while the input set is fresh; a stale
+     * frame must never confirm a release and latch a cell out. */
+    if (!inputs->inputs_fresh) {
+        return false;
+    }
     if (gate->target_cell >= (uint8_t)MKR_CELL_COUNT) {
         return false;
     }

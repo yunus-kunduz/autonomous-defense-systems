@@ -4,6 +4,37 @@ All notable changes are documented here. The project follows a lightweight seman
 versioning approach: `MAJOR` for incompatible safety/API changes, `MINOR` for new tested
 capabilities, `PATCH` for fixes and documentation.
 
+## [Unreleased]
+
+### Added
+
+- `stage-1/README.md` as the index for the ten subsystem projects.
+- Braking-aware O3 person e-stop clearance, a signed motor-PWM contract, per-joint motor limits, and regression tests across the Python and C suites.
+
+### Changed
+
+- Reorganized the repository: the ten subsystem projects moved from the repository root to `stage-1/`; `stage-2/` keeps the integrated vehicle programs. Updated the Makefile, CI workflows, issue templates, README, CONTRIBUTING and docs links.
+- Retitled the repository to "Embedded Autonomy and Passive Sensor Integrity" and updated the GitHub description and topics.
+
+### Fixed
+
+- Geofence point-in-polygon parity for both polygon windings (a breach could be missed).
+- GNSS plausibility reference now re-acquires after a sustained consistent displacement instead of locking GNSS out permanently.
+- Sample-and-hold data is never reported fresh; latched critical faults no longer clear on held data.
+- Out-of-sequence measurement watermark no longer advances on rejected measurements.
+- DAA vertical escape now moves away from the intruder instead of always climbing.
+- Landing `LAND` decision now requires being over the pad; transition requests during a transition no longer strand the state machine.
+- Ed25519 verification rejects small-order public keys; update-boundary snapshots require real booleans.
+- AST boundary scans cover dotted imports, aliases and keyword arguments; source digests filter excluded directories relative to the project root.
+- SIL reference model mirrors the C watchdog `required_mask == 0` default.
+- Geofence containment outranks energy RTB/DIVERT in the Monte Carlo screening.
+- Firmware: signed PWM reaches the HAL, payload-gate confirmation requires fresh inputs, BMS discharge requires a closed contactor, bay-seal status is evaluated live, and the IWDG unlock sequence and cell-driver/timer configuration are corrected.
+- UGV differential-drive yaw convention made physically consistent (compass heading, CCW-positive rate).
+- Acoustic initialization now residual-gates observations; faulted channels are excluded from `active_channels`; bearing standard deviation applies the delta-method normalization.
+- RF triangulation seed selection uses a redescending loss, so a gross bearing outlier no longer biases the fused position.
+- Distance tracker validates `min_dt_s`; detector initialization cleans up GPIO/PWM on failure; patrol state machine raises a proper error for invalid transitions.
+- P6 analysis summary status is derived from the sub-suite flags, the gait minimum margin is computed across active scenarios, and `mission_profiles.csv` is validated field by field.
+
 ## [0.15.0] — 2026-12-16
 
 ### Added

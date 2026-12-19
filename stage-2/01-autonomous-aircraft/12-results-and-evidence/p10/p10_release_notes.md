@@ -1,6 +1,6 @@
 # P10 Release Notes - Reference Engineering Baseline 0.1.0
 
-- **Generated (UTC):** 2026-12-18T07:29:31Z
+- **Generated (UTC):** 2026-12-19T10:32:37Z
 - **Release ID:** `P10-REF-0.1.0`
 - **Release status:** `REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS`
 - **Not claimed:** certification, airworthiness, operational release, flight readiness, hardware completion, executed HIL/Iron Bird/flight tests, or field reliability.

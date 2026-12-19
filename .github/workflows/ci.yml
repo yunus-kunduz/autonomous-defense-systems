@@ -55,7 +55,7 @@ jobs:
             package: attitude_integrity
     defaults:
       run:
-        working-directory: ${{ matrix.project }}
+        working-directory: stage-1/${{ matrix.project }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -128,7 +128,7 @@ jobs:
             package: attitude_integrity
     defaults:
       run:
-        working-directory: ${{ matrix.project }}
+        working-directory: stage-1/${{ matrix.project }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

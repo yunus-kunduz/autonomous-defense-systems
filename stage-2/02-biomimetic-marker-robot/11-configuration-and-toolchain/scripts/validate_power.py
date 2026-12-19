@@ -535,9 +535,50 @@ def _validate_missions(
         errors.append("mission_profiles: M45_nominal energy must be 27.65 Wh")
     if "M90_eco" in summary and not _approx(summary["M90_eco"]["energy"], 35.405, 0.05):
         errors.append("mission_profiles: M90_eco energy must be 35.405 Wh")
-    for row in rows:
-        if row["profile"] not in profiles:
-            errors.append(f"mission_profiles.csv: unknown profile {row['profile']}")
+    expected_rows: list[dict[str, Any]] = []
+    for profile_name, profile in profiles.items():
+        segments = profile.get("segments")
+        if not isinstance(segments, list):
+            continue
+        cumulative = 0.0
+        for segment in segments:
+            minutes = _as_float(segment["duration_min"])
+            power = _as_float(segment["power_w"])
+            energy = power * minutes / 60.0
+            cumulative += energy
+            expected_rows.append(
+                {
+                    "profile": profile_name,
+                    "segment": str(segment["name"]),
+                    "duration_min": minutes,
+                    "power_w": power,
+                    "energy_wh": energy,
+                    "cumulative_energy_wh": cumulative,
+                    "basis": str(segment["basis"]),
+                }
+            )
+    if len(rows) != len(expected_rows):
+        errors.append(
+            f"mission_profiles.csv: expected {len(expected_rows)} rows, found {len(rows)}"
+        )
+    for index, (row, expected) in enumerate(zip(rows, expected_rows)):
+        label = (
+            f"mission_profiles.csv: row {index + 1} ({expected['profile']}/{expected['segment']})"
+        )
+        if row["profile"] != expected["profile"] or row["segment"] != expected["segment"]:
+            errors.append(f"{label}: profile/segment name or order mismatch")
+        if not _approx(_as_float(row["duration_min"]), expected["duration_min"], 0.01):
+            errors.append(f"{label}: duration_min mismatch")
+        if not _approx(_as_float(row["power_w"]), expected["power_w"], 0.01):
+            errors.append(f"{label}: power_w mismatch")
+        if not _approx(_as_float(row["energy_wh"]), expected["energy_wh"], 0.002):
+            errors.append(f"{label}: energy_wh mismatch")
+        if not _approx(
+            _as_float(row["cumulative_energy_wh"]), expected["cumulative_energy_wh"], 0.004
+        ):
+            errors.append(f"{label}: cumulative_energy_wh mismatch")
+        if row["basis"] != expected["basis"]:
+            errors.append(f"{label}: basis text mismatch")
     return summary
 
 

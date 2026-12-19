@@ -1,6 +1,6 @@
 {
   "phase": "P10",
-  "generated_utc": "2026-12-18T07:29:31Z",
+  "generated_utc": "2026-12-19T10:32:37Z",
   "release_id": "P10-REF-0.1.0",
   "release_status": "REFERENCE_BASELINE_COMPLETE_WITH_EXTERNAL_GAPS",
   "operational_release_authorized": false,
@@ -10,21 +10,21 @@
     "name": "hybrid-vtol-p10",
     "version": "0.1.0"
   },
-  "source_digest_sha256": "f3140de99d913db0f2d649ee067cb9d896b4aa12f66c7d9bb8f3df18e7edb72d",
+  "source_digest_sha256": "8b55d441a0bdf4ec98d753a762e492886ea1a90dde867809b9da7a36ace79531",
   "phase_source_digests": {
     "03-flight-dynamics-and-aerodynamics": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114",
-    "04-environment-and-sensors": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
-    "05-estimation-and-sensor-fusion": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72",
-    "06-guidance-navigation-control": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
+    "04-environment-and-sensors": "c387da153dca4a5de92eff135b4aca30ff3ee7117b892c5f31452437992c5910",
+    "05-estimation-and-sensor-fusion": "0c9be65ce54b26a30096a7a196b50ac35b2266d75927a3869fcbca68155195a0",
+    "06-guidance-navigation-control": "a3bd78b4de4188d443316dfd7de2186e15629ed9218071617325b195d89fd285",
     "07-mission-autonomy-and-failsafe": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
     "08-embedded-software": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
-    "09-verification-and-validation": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
-    "10-safety-and-security": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
+    "09-verification-and-validation": "16388377d93ae732e570b4baeb4d549a148d19526d08459bed366208b416e1b0",
+    "10-safety-and-security": "04cb94a29e75c0af5be54afa12a2287656cf6a6694fc6f5e00c4557bfb49fba0"
   },
   "artifact_index": {
     "path": "p10_artifact_index.csv",
     "entry_count": 109,
-    "sha256": "47d35c28d2b6543f011fc8b8c492fe15bd0eb8aa694bcef3ae4b40edef42ee06"
+    "sha256": "b5daec2bc716404b8c0b473f4e9542bf5625729b7f4abf67a9e5981f9f7a1e1b"
   },
   "release_checklist": {
     "summary": {
@@ -344,7 +344,7 @@
     "second_release_path_added": false,
     "weapon_effector_targeting_interface_added": false,
     "product_python_files_scanned": 71,
-    "product_python_identifiers_scanned": 48537
+    "product_python_identifiers_scanned": 54098
   },
   "p10_evidence_files": [
     "p10_results.md",

@@ -224,13 +224,103 @@ def test_freshness_hold_and_timeout_behavior() -> None:
     status = validator.validate(reading, 0.0)
     assert status.valid and status.age_s == pytest.approx(0.0)
     held = validator.validate(None, 0.05)
-    assert held.valid and held.fresh
+    # Held data keeps the last value inside the timeout window but is never
+    # fresh: freshness requires a new sample (SAF-002 recovery contract).
+    assert held.valid and not held.fresh
     assert held.age_s == pytest.approx(0.05)
     assert held.value == status.value
     stale = validator.validate(None, 0.11)
     assert not stale.valid and not stale.fresh
     assert stale.faults == ("STALE_TIMEOUT",)
     assert stale.value is None
+
+
+def test_held_data_age_uses_sample_time_and_is_never_fresh() -> None:
+    validator = SensorValidator(DEFAULT_SENSOR_SPECS["baro"])
+    reading = SensorReading("baro", 0.0, values={"altitude_m": 50.0})
+    accepted = validator.validate(reading, 0.09)
+    assert accepted.valid
+    # The reference is the sample time (0.0), not the validation time (0.09).
+    assert accepted.last_valid_time_s == pytest.approx(0.0)
+    held = validator.validate(None, 0.10)
+    assert held.valid and not held.fresh
+    assert held.age_s == pytest.approx(0.10)
+    # 0.11 s after the sample (not 0.02 s after the late validation) it is stale.
+    stale = validator.validate(None, 0.11)
+    assert not stale.valid and not stale.fresh
+    assert stale.faults == ("STALE_TIMEOUT",)
+
+
+def _gnss_reading(
+    timestamp_s: float,
+    north_m: float,
+    east_m: float = 0.0,
+    velocity_ned: tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> SensorReading:
+    lat = 39.925 + north_m / 111_195.0
+    lon = 32.8369 + east_m / (111_195.0 * math.cos(math.radians(39.925)))
+    return SensorReading(
+        "gnss",
+        timestamp_s,
+        values={
+            "lat_deg": lat,
+            "lon_deg": lon,
+            "alt_m": 50.0,
+            "vel_ned_mps": velocity_ned,
+            "rtk_status": "FIXED",
+            "horizontal_accuracy_m": 0.02,
+        },
+    )
+
+
+def test_gnss_single_glitch_does_not_move_plausibility_reference() -> None:
+    validator = SensorValidator(DEFAULT_SENSOR_SPECS["gnss"])
+    assert validator.validate(_gnss_reading(0.0, 0.0), 0.0).valid
+    glitch = validator.validate(_gnss_reading(0.02, 80.0), 0.02)
+    assert not glitch.valid and glitch.faults == ("GNSS_POSITION_JUMP",)
+    # The reference is still the original position: a 2 m move from there is
+    # accepted, whereas it would be a 78 m jump from the glitch position.
+    follow = validator.validate(_gnss_reading(0.04, 2.0), 0.04)
+    assert follow.valid, follow.faults
+
+
+def test_gnss_sustained_consistent_displacement_reacquires() -> None:
+    validator = SensorValidator(DEFAULT_SENSOR_SPECS["gnss"])
+    assert validator.validate(_gnss_reading(0.0, 0.0), 0.0).valid
+    # The vehicle really moved 30 m north at 15 m/s. The jump is implausible
+    # at first, but the sustained position matches the reported velocity.
+    for index in range(1, 6):
+        time_s = 0.5 * index
+        status = validator.validate(
+            _gnss_reading(time_s, 30.0, velocity_ned=(15.0, 0.0, 0.0)), time_s
+        )
+        if index < SensorValidator.REACQUIRE_SAMPLES:
+            assert not status.valid and status.faults == ("GNSS_POSITION_JUMP",)
+        else:
+            assert status.valid, status.faults
+    # The reference was re-anchored at the new position.
+    assert validator.validate(_gnss_reading(3.0, 31.0, velocity_ned=(15.0, 0.0, 0.0)), 3.0).valid
+
+
+def test_gnss_inconsistent_jump_stays_rejected() -> None:
+    validator = SensorValidator(DEFAULT_SENSOR_SPECS["gnss"])
+    assert validator.validate(_gnss_reading(0.0, 0.0), 0.0).valid
+    # Alternating between far-apart positions: never a sustained new location.
+    for index in range(1, 12):
+        time_s = 0.5 * index
+        north = 80.0 if index % 2 else -40.0
+        status = validator.validate(_gnss_reading(time_s, north), time_s)
+        assert not status.valid and status.faults == ("GNSS_POSITION_JUMP",)
+    # A sustained position that contradicts the reported velocity (a spoof) is
+    # also not re-anchored inside the bounded reacquire window.
+    spoof_validator = SensorValidator(DEFAULT_SENSOR_SPECS["gnss"])
+    assert spoof_validator.validate(_gnss_reading(0.0, 0.0), 0.0).valid
+    for index in range(1, 10):
+        time_s = 0.5 * index
+        status = spoof_validator.validate(
+            _gnss_reading(time_s, 80.0, velocity_ned=(0.0, 0.0, 0.0)), time_s
+        )
+        assert not status.valid and status.faults == ("GNSS_POSITION_JUMP",)
 
 
 def test_freeze_detection_flags_repeated_values_after_threshold() -> None:

@@ -35,8 +35,16 @@ def _iter_identifiers(tree: ast.AST) -> Iterator[tuple[str, ast.AST, str]]:
             yield "name", node, node.id
         elif isinstance(node, ast.arg):
             yield "argument", node, node.arg
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            for component in node.module.split("."):
+                yield "import", node, component
         elif isinstance(node, ast.alias):
-            yield "import", node, node.name.split(".")[-1]
+            for component in node.name.split("."):
+                yield "import", node, component
+            if node.asname:
+                yield "import", node, node.asname
+        elif isinstance(node, ast.keyword) and node.arg is not None:
+            yield "keyword", node, node.arg
 
 
 def scan_p12_sources(project_root: Path) -> dict[str, object]:
@@ -80,9 +88,10 @@ def _load_snapshot(path: Path) -> dict[str, object]:
     loaded: object = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(loaded, dict):
         return {"present": True, "passed": False}
+    passed_raw = loaded.get("passed")
     return {
         "present": True,
-        "passed": bool(loaded.get("passed")),
+        "passed": isinstance(passed_raw, bool) and passed_raw,
         "second_release_path_added": loaded.get("second_release_path_added"),
         "weapon_effector_targeting_interface_added": loaded.get(
             "weapon_effector_targeting_interface_added"

@@ -1,6 +1,6 @@
 # P4 — Environment, Sensor Models, Fault Injection, and Health Monitoring Evidence
 
-- Generated (UTC): `2026-12-17T06:53:15.614043+00:00`
+- Generated (UTC): `2026-12-19T00:14:22.377102+00:00`
 - Runtime: Python `3.12.3`, NumPy `2.5.5`, Matplotlib `3.11.2`, platform `Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39`
 - Package: `04-environment-and-sensors/src/sensor_health` (`hybrid-vtol-p4 0.1.0`)
 - Scenario matrix: **21 scenarios**, **10521 steps** at `dt = 0.02 s` (50 Hz), **235 fault/health events** logged; seed `20261217` (per-sensor PCG64 streams).
@@ -29,7 +29,7 @@ Each sensor sample is `y(t_k) = x(t_k) + n_k` with seeded Gaussian noise `n_k ~ 
 
 | `FaultKind` | Transformation | P4 use |
 | :--- | :--- | :--- |
-| `DROPOUT` | returns `None`; validator sample-and-holds until timeout, then `STALE_TIMEOUT` | IMU, GNSS, camera, LiDAR losses |
+| `DROPOUT` | returns `None`; validator sample-and-holds until timeout (held data is never fresh), then `STALE_TIMEOUT` | IMU, GNSS, camera, LiDAR losses |
 | `STALE_TIMESTAMP` | timestamp shifted back by `max(magnitude, 3 × timeout)` → `STALE_TIMESTAMP` | timing/transport freshness |
 | `STUCK` | repeats previous values with fresh timestamp; `STUCK` after unchanged ≥ 0.25 s | baro/pitot freeze |
 | `OUT_OF_RANGE` / `SATURATION` | forces primary signal (or named signal) outside range; saturation keeps source tag | range/rate and ADC saturation |
@@ -46,11 +46,11 @@ Each sensor sample is `y(t_k) = x(t_k) + n_k` with seeded Gaussian noise `n_k ~ 
 
 ### 1.3 Acquisition validation and health aggregation
 
-- Freshness: for a new reading, `age = t_now − t_sample`; reject if `age > timeout`. For a dropout, the last valid sample is held while `t_now − t_last_valid ≤ timeout`; afterwards the status is invalid with `STALE_TIMEOUT`.
+- Freshness: for a new reading, `age = t_now − t_sample`; reject if `age > timeout`. The hold reference is the last accepted sample time, so late validation cannot make old data look young. For a dropout, the last valid sample is held while `t_now − t_last_valid ≤ timeout` but is never marked fresh; afterwards the status is invalid with `STALE_TIMEOUT`.
 - Timestamp/identity: non-finite timestamp → `INVALID_TIMESTAMP`; timestamp > now → `FUTURE_TIMESTAMP`; sensor name mismatch → `SENSOR_NAME_MISMATCH`.
-- Plausibility/freeze: GNSS horizontal jump > 20 m → `GNSS_POSITION_JUMP`; identical value dictionaries for `Δk ≥ 0.25 s` → `STUCK`; magnetometer norm outside 20…100 µT → `MAG_INTERFERENCE`; duplicate ADS-B IDs → `DUPLICATE_TRACK`.
+- Plausibility/freeze: GNSS horizontal jump > 20 m → `GNSS_POSITION_JUMP`; a single jump never moves the reference, but a sustained new position (consecutive consistent samples) re-anchors once it is consistent with reported horizontal velocity or the reference is older than the bounded reacquire window. Identical value dictionaries for `Δk ≥ 0.25 s` → `STUCK`; magnetometer norm outside 20…100 µT → `MAG_INTERFERENCE`; duplicate ADS-B IDs → `DUPLICATE_TRACK`.
 - Rejected samples are fail-closed: `valid = False`, `value = None`, explicit `faults` tuple; last valid time is not advanced.
-- Health aggregation: immediate fault classification (`CRITICAL` for IMU/pitot loss or critical actuator/structural/payload faults; `DEGRADED` otherwise); faults latch and clear after `N_recovery = 3` consecutive healthy samples. At 50 Hz this gives `t_clear = t_end + (N_recovery − 1)·dt = t_end + 0.04 s`.
+- Health aggregation: immediate fault classification (`CRITICAL` for IMU/pitot loss or critical actuator/structural/payload faults; `DEGRADED` otherwise); faults latch and clear after `N_recovery = 3` consecutive fresh healthy samples (held/stale data never counts). At 50 Hz this gives `t_clear = t_end + (N_recovery − 1)·dt = t_end + 0.04 s`.
 - Degraded modes: `IMU_DEGRADED`, `GNSS_DENIED`, `AIRDATA_DEGRADED`, `HEADING_DEGRADED`, `VISUAL_DEGRADED`, `OCCUPANCY_DEGRADED`, `WEATHER_RADAR_DEGRADED`, `TRAFFIC_DEGRADED`, `PAYLOAD_DEGRADED`, `ACTUATOR_DEGRADED`, `STRUCTURAL_DEGRADED`.
 - `HealthReport.health_ok_for_release` is a status flag only (no critical/invalid health fault); release authorization remains exclusively in the P3/ADR-0002 gate.
 

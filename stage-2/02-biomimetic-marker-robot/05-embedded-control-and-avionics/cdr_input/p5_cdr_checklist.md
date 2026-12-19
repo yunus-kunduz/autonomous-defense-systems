@@ -11,10 +11,10 @@ P5 exit criterion from the phase plan: *Strict C11 firmware baseline builds clea
 | Exit item | Result | Evidence |
 | :--- | :--- | :--- |
 | Strict C11 firmware baseline builds clean on host | PASS — 12 production + 10 test sources with strict `-Werror` C11 flags; 0 warnings/errors | `firmware/reports/host_verification.json` |
-| Host unit tests pass | PASS — 30/30 tests, 4,449 checks, 0 failures | `host_verification.json` |
+| Host unit tests pass | PASS — 35/35 tests, 4,587 checks, 0 failures | `host_verification.json` |
 | Static analysis passes | PASS — GCC `-fanalyzer` 0 warnings on 12 production sources; UBSan 0 failures; ASan not available in this container | `host_verification.json` |
 | Rule scan passes | PASS — 40 files scanned, 0 forbidden identifiers, 0 unauthorized protected-HAL calls; protected functions only defined in `src/hal_sim.c` and `target/hal_target_stm32h7.c`, called by `src/payload_gate.c` | `host_verification.json` |
-| Coverage passes | PASS — 94.74 % lines (1,982/2,092), 80.99 % branch-taken (1,214/1,499) against 90 % / 70 % thresholds; host structural coverage only, not MC/DC | `host_verification.json` |
+| Coverage passes | PASS — 94.7 % lines (2,001/2,113), 81.09 % branch-taken (1,222/1,507) against 90 % / 70 % thresholds; host structural coverage only, not MC/DC | `host_verification.json` |
 | Scheduler/watchdog logic verified on host | PASS — 8 tasks, 100 ms hyperperiod, 41.9 % budget utilization / 58.1 % headroom; 20 ms watchdog with 15 ms margin; deadline/budget faults tested | `test_scheduler.c`, `test_watchdog.c`, `test_app.c`, `p5_task_timing.csv` |
 | Motor/BMS/payload-gate logic verified on host | PASS — motor limits/faults/service reset; BMS CRC/state flow/telemetry loss/fault service; gate interlocks, arm/site/approval guards, release-ready no-actuation-on-loss, confirmation faults, tamper reset and fresh-arm requirement | `test_motor.c`, `test_bms.c`, `test_payload_gate.c` |
 | Dual-processor partition and IPC design complete | PASS (design) — authority matrix, frame layout, ranges, CRC/sequence/timestamp rules, 100 ms frame timeout, 300 ms heartbeat, 300 ms BMS timeout, bandwidth 32.0 kbit/s (0.4 % of 8 Mbit/s SPI); only advisory/telemetry frames implemented, `SITE_STATUS`/`ACK` reserved | `dual_processor_partition_and_ipc.md`, `p5_ipc_contract.csv` |
@@ -29,13 +29,13 @@ P5 exit criterion from the phase plan: *Strict C11 firmware baseline builds clea
 | Firmware architecture | Yes | Module map, task budget, safe state, gate invariants, BMS/gait/motor/config/log, limitations |
 | Dual-processor partition and IPC design | Yes | Authority matrix, frame format, ranges, timeouts, failure handling, security gaps stated |
 | PCB/electronics design intent | Yes | Pin map, safety chain, grounding/EMC rules, verification checklist |
-| C11 firmware baseline | Yes | 12 sources, 14 headers, 30 host tests; deterministic simulated HAL |
+| C11 firmware baseline | Yes | 12 sources, 14 headers, 35 host tests; deterministic simulated HAL |
 | Target HAL mapping | Yes | STM32H743/H747 pin map and register-level mapping; not target-built |
 | Host verification runner and reports | Yes | Strict build, tests, analyzer, UBSan, gcov, stack usage, rule scan; reports regenerated |
 | P5 analysis generator, JSON and CSVs | Yes | Task timing, memory map, IPC contract, traceability, input/tree hashes, deterministic |
 | P5 parameters | Yes | `p5_parameters.json` cross-checked against `mkr_config.h` |
 | P5 traceability | Yes | 16 artefact-to-requirement links, requirement IDs verified against P1 baseline |
-| P5 verification summary | Yes | Commands, results, 30-test inventory, limitations |
+| P5 verification summary | Yes | Commands, results, 35-test inventory, limitations |
 | P5 CDR checklist | Yes | This document |
 
 ## 3. Safety boundary checks

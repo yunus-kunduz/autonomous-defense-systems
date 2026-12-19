@@ -199,11 +199,13 @@ class NavigationFilter(ABC):
                 "OUT_OF_SEQUENCE",
                 0.0,
             )
-        self.metrics.last_measurement_timestamp_s = (
-            measurement.timestamp_s if last is None else max(last, measurement.timestamp_s)
-        )
         accepted, nis, reason = self._apply_measurement(measurement)
         if accepted:
+            # The sequence watermark only tracks measurements that actually
+            # updated the state; a gated/invalid sample must not poison it.
+            self.metrics.last_measurement_timestamp_s = (
+                measurement.timestamp_s if last is None else max(last, measurement.timestamp_s)
+            )
             self.metrics.accepted_updates += 1
             self.metrics.nis_sum += nis
             self.metrics.nis_count += 1

@@ -1,7 +1,7 @@
 category,trials,passed,success_rate,mean_final_energy_wh,worst_energy_margin_m,mean_max_cross_track_m,geofence_breaches,geofence_triggered,rtb_triggered,gnss_detected,daa_triggered,min_intruder_separation_m
 nominal,334,334,1.0,1374.9,10462.513,102.49,0,0,0,0,0,
 wind,334,334,1.0,1264.112,5485.96,130.974,0,14,0,0,0,
-low_energy,333,333,1.0,296.398,220.595,283.039,0,17,269,0,0,
+low_energy,333,333,1.0,295.914,154.329,284.532,0,17,269,0,0,
 gnss_outage,333,333,1.0,1328.57,8912.195,103.106,0,0,0,333,0,
 geofence_intrusion,333,333,1.0,1160.104,7430.835,357.041,0,333,0,0,0,
 traffic_conflict,333,333,1.0,1297.388,8601.444,113.425,0,297,0,0,333,51.445

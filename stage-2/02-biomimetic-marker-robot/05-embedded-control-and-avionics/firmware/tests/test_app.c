@@ -555,3 +555,28 @@ void test_app_watchdog_fault(void)
     CHECK(motor_any_fault(&app_deadline.motor));
     CHECK_EQ_INT(app_deadline.cycle_count, 2);
 }
+
+void test_app_bay_seal_recovers(void)
+{
+    mkr_app_t app;
+    uint64_t now = 6000000u;
+
+    CHECK_EQ_INT(app_init(&app, now), MKR_OK);
+    CHECK_EQ_INT(app_run_cycle(&app, now), MKR_OK);
+    CHECK_EQ_INT(app_mode(&app), APP_MODE_IDLE_SAFE);
+    CHECK(app.gate_inputs.bay_closed_seal_ok);
+
+    hal_sim_set_input(HAL_PIN_BAY_CLOSED_N, false);
+    now += 5000u;
+    CHECK_EQ_INT(app_run_cycle(&app, now), MKR_OK);
+    CHECK(!app.gate_inputs.bay_closed_seal_ok);
+    CHECK_EQ_INT(app.fault, APP_FAULT_NONE);
+
+    /* Closing the bay restores the seal input; it must not stay latched false
+     * until reboot. */
+    hal_sim_set_input(HAL_PIN_BAY_CLOSED_N, true);
+    now += 5000u;
+    CHECK_EQ_INT(app_run_cycle(&app, now), MKR_OK);
+    CHECK(app.gate_inputs.bay_closed_seal_ok);
+    CHECK_EQ_INT(app.fault, APP_FAULT_NONE);
+}

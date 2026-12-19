@@ -58,6 +58,19 @@ EXCLUDED_DIR_NAMES: frozenset[str] = frozenset(
     }
 )
 
+# Transient files created by local test/coverage runs must never enter a source
+# digest, otherwise committed evidence depends on the developer's working tree.
+TRANSIENT_FILE_NAMES: frozenset[str] = frozenset({".coverage", ".DS_Store", "Thumbs.db"})
+TRANSIENT_FILE_SUFFIXES: tuple[str, ...] = (".pyc", ".pyo")
+
+
+def _is_transient_file(path: Path) -> bool:
+    return (
+        path.name in TRANSIENT_FILE_NAMES
+        or path.name.startswith(".coverage.")
+        or path.suffix in TRANSIENT_FILE_SUFFIXES
+    )
+
 
 def file_sha256(path: Path) -> str:
     """Return the SHA-256 hex digest of a file."""
@@ -94,9 +107,12 @@ def _phase_files(phase_root: Path) -> list[Path]:
     for path in sorted(phase_root.rglob("*")):
         if not path.is_file():
             continue
-        if any(part in EXCLUDED_DIR_NAMES for part in path.parts):
+        relative_parts = path.relative_to(phase_root).parts
+        if any(part in EXCLUDED_DIR_NAMES for part in relative_parts):
             continue
-        if any(part.endswith(".egg-info") for part in path.parts):
+        if any(part.endswith(".egg-info") for part in relative_parts):
+            continue
+        if _is_transient_file(path):
             continue
         files.append(path)
     return files

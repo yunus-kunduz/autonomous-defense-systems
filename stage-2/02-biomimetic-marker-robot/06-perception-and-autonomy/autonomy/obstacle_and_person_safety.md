@@ -18,10 +18,10 @@ The reference model uses a 0.05 s control tick, a 0.18 m robot radius, 0.30 m st
 | :--- | ---: | :--- | :--- | :--- |
 | `O1_static_obstacle_avoid` | 611 | Obstacle detected at 2.958 m; lateral offset 0.83 m; minimum clearance **0.35 m** | Detect ≤3.0 m; clearance ≥0.20 m | PASS |
 | `O2_person_crossing_stop` | 612 | Person detected at 2.994 m; stop starts 15.30 s, completes 15.95 s; minimum clearance **0.567 m** | Detect ≤3.0 m; clearance ≥0.20 m; stop | PASS |
-| `O3_sudden_person_estop` | 613 | 0.14 m range → emergency stop triggered; 40 ms latency; final clearance 0.132 m | Trigger ≤0.15 m; latency ≤80 ms; no contact | PASS |
+| `O3_sudden_person_estop` | 613 | 0.14 m range → emergency stop triggered; 40 ms latency; clearance 0.132 m optimistic / **0.092 m braking-aware** | Trigger ≤0.15 m; latency ≤80 ms; no contact; braking-aware clearance 0.05–0.15 m | PASS |
 | `O4_perception_loss_safe_stop` | 614 | Loss at 1.0 s; 40 ms detection latency; 0.1111 m stopping distance; safe stop at 1.707 s; placement inhibited | Safe stop; placement inhibited | PASS |
 
-The summary minimum clearance across avoidance/stop scenarios is 0.35 m (requirement 0.20 m), and the emergency-stop threshold is 0.15 m. Event rows in [`obstacle_events.csv`](../data/obstacle_events.csv) record scenario, event, time, target type, range, clearance, speed, action and pass flag.
+The summary minimum clearance across avoidance/stop scenarios is 0.35 m (requirement 0.20 m), and the emergency-stop threshold is 0.15 m. O3 reports two clearances: the optimistic value removes only the latency travel (v·t), while the braking-aware value also removes the stopping distance v²/(2a) at the 0.5 m/s² deceleration; the validator enforces a 0.05–0.15 m braking-aware envelope (no contact and still within e-stop range). Event rows in [`obstacle_events.csv`](../data/obstacle_events.csv) record scenario, event, time, target type, range, clearance, speed, action and pass flag.
 
 ## 4. Failsafe and P5 integration
 

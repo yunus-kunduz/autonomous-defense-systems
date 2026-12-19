@@ -293,8 +293,12 @@ class GeofenceMonitor:
             ni, ei = float(vertices[i, 0]), float(vertices[i, 1])
             nj, ej = float(vertices[j, 0]), float(vertices[j, 1])
             crosses = (ei > east_m) != (ej > east_m)
-            if crosses:
-                boundary_east = (nj - ni) * (east_m - ei) / max(ej - ei, 1e-12) + ni
+            edge_east = ej - ei
+            if crosses and abs(edge_east) >= 1e-12:
+                # Standard ray-cast parity: the denominator keeps its sign. A
+                # horizontal edge (|ej - ei| < eps) is skipped because it cannot
+                # cross the eastward ray.
+                boundary_east = (nj - ni) * (east_m - ei) / edge_east + ni
                 if north_m < boundary_east:
                     inside = not inside
             j = i
@@ -487,7 +491,13 @@ class DAAManager:
         vertical_gap = max(cfg.vertical_separation_m - cpa_v, 0.0)
         resolution = away * horizontal_gap
         if vertical_gap > 0.0:
-            resolution = resolution + np.array([0.0, 0.0, -vertical_gap], dtype=np.float64)
+            # NED z points down. Move away from the intruder: descend when it is
+            # above (rel z < 0), climb when it is below, and keep the legacy
+            # climb tie-break at equal altitude.
+            vertical_direction = 1.0 if float(rel[2]) < 0.0 else -1.0
+            resolution = resolution + np.array(
+                [0.0, 0.0, vertical_direction * vertical_gap], dtype=np.float64
+            )
         heading = (
             math.atan2(float(resolution[1]), float(resolution[0]))
             if horizontal_norm(resolution) > 0

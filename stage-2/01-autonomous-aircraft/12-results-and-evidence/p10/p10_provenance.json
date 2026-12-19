@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-18T07:29:31Z",
+  "generated_utc": "2026-12-19T10:32:37Z",
   "phase": "P10",
   "p10_package": "hybrid-vtol-p10",
   "p10_version": "0.1.0",
-  "source_digest_sha256": "f3140de99d913db0f2d649ee067cb9d896b4aa12f66c7d9bb8f3df18e7edb72d",
+  "source_digest_sha256": "8b55d441a0bdf4ec98d753a762e492886ea1a90dde867809b9da7a36ace79531",
   "source_digest_scope": "P10 pyproject/README/src/tests/scripts plus P0-P9 baseline inputs listed below",
   "baseline_inputs": [
     {
@@ -48,11 +48,11 @@
     },
     {
       "path": "12-results-and-evidence/p9/p9_summary.json",
-      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+      "sha256": "e7a4cb5199c51941344f36c58274a5dca3e13c11c85c6e5c37e91f5002caf0c8"
     },
     {
       "path": "12-results-and-evidence/p9/p9_boundary_scan.json",
-      "sha256": "e4cb83bcae5c9fe7a428703eeab0125fabc2a4f719d320c641f479d8ed966ce4"
+      "sha256": "12a6c1d44f490088d8da7a65e09b5776fb061572fbed8301b0015942caf59ca8"
     },
     {
       "path": "12-results-and-evidence/p9/p9_test_cards.csv",
@@ -60,20 +60,20 @@
     },
     {
       "path": "12-results-and-evidence/p9/p9_provenance.json",
-      "sha256": "c9cb10b137b16914490ffaea5397e7ee3edffb0ceeb0bc5f7fbf5886027f5b2a"
+      "sha256": "3197078fee83d855999e7bd3b2f2023b43ac757f5b5493ee748f15184eebadc6"
     }
   ],
   "phase_source_digests": {
     "03-flight-dynamics-and-aerodynamics": "28d64117c818e54f3d469b30ccfb2c557eacc7aef3a76cc5e45efd846e5d9114",
-    "04-environment-and-sensors": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
-    "05-estimation-and-sensor-fusion": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72",
-    "06-guidance-navigation-control": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
+    "04-environment-and-sensors": "c387da153dca4a5de92eff135b4aca30ff3ee7117b892c5f31452437992c5910",
+    "05-estimation-and-sensor-fusion": "0c9be65ce54b26a30096a7a196b50ac35b2266d75927a3869fcbca68155195a0",
+    "06-guidance-navigation-control": "a3bd78b4de4188d443316dfd7de2186e15629ed9218071617325b195d89fd285",
     "07-mission-autonomy-and-failsafe": "dab18befaa7b68314e8deba8c2ff436455e1a290919299767934852ad56818ce",
     "08-embedded-software": "1c781d8a39cf086b1c776f952d08b9d6e8278fba055e885eb2d29af1e407d7ac",
-    "09-verification-and-validation": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
-    "10-safety-and-security": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3"
+    "09-verification-and-validation": "16388377d93ae732e570b4baeb4d549a148d19526d08459bed366208b416e1b0",
+    "10-safety-and-security": "04cb94a29e75c0af5be54afa12a2287656cf6a6694fc6f5e00c4557bfb49fba0"
   },
-  "artifact_index_sha256": "47d35c28d2b6543f011fc8b8c492fe15bd0eb8aa694bcef3ae4b40edef42ee06",
+  "artifact_index_sha256": "b5daec2bc716404b8c0b473f4e9542bf5625729b7f4abf67a9e5981f9f7a1e1b",
   "tool_versions": {
     "python": "3.12.3",
     "platform": "Linux-6.12.30-android16-5-g6e872b4863d6-ab13847919-4k-aarch64-with-glibc2.39",

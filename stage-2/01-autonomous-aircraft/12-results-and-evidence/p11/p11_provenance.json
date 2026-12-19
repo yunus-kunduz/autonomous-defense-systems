@@ -1,5 +1,5 @@
 {
-  "artifact_index_sha256": "f944a58f2d6d42895667dfca0eb3d2944a0e5c22c321f713656975ad84ebd889",
+  "artifact_index_sha256": "ec68f50a46ca1843c99f01552d6124aed9ad51ec6915bf8d185f6347581bcaed",
   "baseline_inputs": [
     {
       "bytes": 6607,
@@ -97,9 +97,9 @@
       "sha256": "ff4867187a305219ecb3b3106db49c7330f548680e30879913d2ce939decb051"
     },
     {
-      "bytes": 12624,
+      "bytes": 12811,
       "path": "06-guidance-navigation-control/src/gnc_fms/landing.py",
-      "sha256": "9584cb7962abdb12ff531006d68029638f1867c10cb10980abe26de58bdb5b9b"
+      "sha256": "b6ec6dcd8f55aea6094f476d482323db97ccf10ce7c06520a08a84828d36ad49"
     },
     {
       "bytes": 5745,
@@ -107,9 +107,9 @@
       "sha256": "4712f7488595a00809c24a388529327707d5b9fd7a2130bdf452ad99c7441e1f"
     },
     {
-      "bytes": 23400,
+      "bytes": 23978,
       "path": "06-guidance-navigation-control/src/gnc_fms/safety.py",
-      "sha256": "dd5e287a520d0e56a4a87abc6dca389c82949561e680fcbea2d1fafdbfcb1d97"
+      "sha256": "f97fd7a685a86fef35a05bebb6a06f9b26b928bc3b1bc73da8c8634910b6565d"
     },
     {
       "bytes": 9998,
@@ -122,9 +122,9 @@
       "sha256": "46350534e3cca47adbacf53dafedb5a99df4f88eb81c5183146419dcad5a6f46"
     },
     {
-      "bytes": 9482,
+      "bytes": 10345,
       "path": "06-guidance-navigation-control/src/gnc_fms/transition.py",
-      "sha256": "b64d811a5278bd4321ec73d20e23ff116663c26a9712eeb0ae2a1ece5cbaf925"
+      "sha256": "37b36b6ee1ac99509221d760dd49276275c5fdce545d2057526dc746063c3b06"
     },
     {
       "bytes": 559,
@@ -229,7 +229,7 @@
     {
       "bytes": 10354,
       "path": "12-results-and-evidence/p10/p10_summary.json",
-      "sha256": "b3084cce9d71e155be37aaaf36c09df04edd538b5aa484cf8a97de124ac75f4c"
+      "sha256": "aed9272318f459b576a1cd9d1911c82c83ac9c4695a0ab23f3c75c9b961aa43d"
     },
     {
       "bytes": 3012,
@@ -239,7 +239,7 @@
     {
       "bytes": 6789,
       "path": "12-results-and-evidence/p9/p9_summary.json",
-      "sha256": "77074e3e2e36376ed00a239d780a8874adbc99b1c95228f597e4b14582016c23"
+      "sha256": "e7a4cb5199c51941344f36c58274a5dca3e13c11c85c6e5c37e91f5002caf0c8"
     },
     {
       "bytes": 56836,
@@ -261,7 +261,7 @@
     "p11_artifact_index.csv",
     "p11_provenance.json"
   ],
-  "generated_utc": "2026-12-18T07:29:37Z",
+  "generated_utc": "2026-12-19T10:32:42Z",
   "limitations": [
     "P11 is a host/reference assurance-hardening baseline; no certification, airworthiness, operational release, or approval is claimed.",
     "Traceability closure uses registered package-test/evidence links for 13 SWRs and via-SWR coverage for 12 SYS without direct P9 cards; direct P9 card coverage remains 31/43 SYS, 18/31 SWR, and 22/22 SAF.",
@@ -275,12 +275,12 @@
   "phase": "P11",
   "phase_source_digests": {
     "P10": {
-      "digest_sha256": "67eb545d985ac7c0e6a58aed8ed5b56f10afe7ddc65644e21bc7665640ef28a3",
+      "digest_sha256": "04cb94a29e75c0af5be54afa12a2287656cf6a6694fc6f5e00c4557bfb49fba0",
       "directory": "10-safety-and-security",
       "file_count": 13
     },
     "P11": {
-      "digest_sha256": "65e47903f2b756c9b23509b738d2389816c077f9ff2f4ccf8e927f340cd8b526",
+      "digest_sha256": "7960fd9e8798136bf0d63d6277e7ee2d3d11b1ee94ca1ee606c64651a763aa36",
       "directory": "13-assurance-hardening",
       "file_count": 15
     },
@@ -290,17 +290,17 @@
       "file_count": 22
     },
     "P4": {
-      "digest_sha256": "a50e83377e702abead14191f4f1206776053a66994e0cf82c1e2c3cabddb1ee9",
+      "digest_sha256": "c387da153dca4a5de92eff135b4aca30ff3ee7117b892c5f31452437992c5910",
       "directory": "04-environment-and-sensors",
       "file_count": 18
     },
     "P5": {
-      "digest_sha256": "3c90d28277b906a136e0bcfc3d26c871f963c3924a184c1350796551ed853b72",
+      "digest_sha256": "0c9be65ce54b26a30096a7a196b50ac35b2266d75927a3869fcbca68155195a0",
       "directory": "05-estimation-and-sensor-fusion",
       "file_count": 17
     },
     "P6": {
-      "digest_sha256": "346aed6e71c27d40d323b4fbed9101edf9ddf9e580a6fb0d883d7cbe98413bdf",
+      "digest_sha256": "a3bd78b4de4188d443316dfd7de2186e15629ed9218071617325b195d89fd285",
       "directory": "06-guidance-navigation-control",
       "file_count": 22
     },
@@ -315,13 +315,13 @@
       "file_count": 26
     },
     "P9": {
-      "digest_sha256": "9ab84afc88b7be00a90a59af57891250a20cda9b096489a3834d26b2d985244f",
+      "digest_sha256": "16388377d93ae732e570b4baeb4d549a148d19526d08459bed366208b416e1b0",
       "directory": "09-verification-and-validation",
       "file_count": 12
     }
   },
   "source_digest_scope": "P11 pyproject/README/src/tests/scripts/csrc plus P3-P8 baseline source globs and the baseline input files listed below",
-  "source_digest_sha256": "691200dd9932ecd2c830e64b7597673c86d31b6a067a8a284813abc6494e04c7",
+  "source_digest_sha256": "ef50782dcc16df2e49ce2e06ad6b871bbc56cf11baf9ece73c59618d9e2a7afc",
   "tool_versions": {
     "assurance_hardening": "0.1.0",
     "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",

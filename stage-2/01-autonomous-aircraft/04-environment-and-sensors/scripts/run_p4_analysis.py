@@ -728,7 +728,7 @@ def main() -> int:
     fault_rows = [
         (
             "`DROPOUT`",
-            "returns `None`; validator sample-and-holds until timeout, then `STALE_TIMEOUT`",
+            "returns `None`; validator sample-and-holds until timeout (held data is never fresh), then `STALE_TIMEOUT`",
             "IMU, GNSS, camera, LiDAR losses",
         ),
         (
@@ -796,15 +796,20 @@ def main() -> int:
     lines.append("### 1.3 Acquisition validation and health aggregation\n")
     lines.append(
         "- Freshness: for a new reading, `age = t_now − t_sample`; reject if `age > timeout`. "
-        "For a dropout, the last valid sample is held while `t_now − t_last_valid ≤ timeout`; "
-        "afterwards the status is invalid with `STALE_TIMEOUT`."
+        "The hold reference is the last accepted sample time, so late validation cannot make "
+        "old data look young. For a dropout, the last valid sample is held while "
+        "`t_now − t_last_valid ≤ timeout` but is never marked fresh; afterwards the status is "
+        "invalid with `STALE_TIMEOUT`."
     )
     lines.append(
         "- Timestamp/identity: non-finite timestamp → `INVALID_TIMESTAMP`; timestamp > now → "
         "`FUTURE_TIMESTAMP`; sensor name mismatch → `SENSOR_NAME_MISMATCH`."
     )
     lines.append(
-        "- Plausibility/freeze: GNSS horizontal jump > 20 m → `GNSS_POSITION_JUMP`; identical "
+        "- Plausibility/freeze: GNSS horizontal jump > 20 m → `GNSS_POSITION_JUMP`; a single "
+        "jump never moves the reference, but a sustained new position (consecutive consistent "
+        "samples) re-anchors once it is consistent with reported horizontal velocity or the "
+        "reference is older than the bounded reacquire window. Identical "
         "value dictionaries for `Δk ≥ 0.25 s` → `STUCK`; magnetometer norm outside 20…100 µT → "
         "`MAG_INTERFERENCE`; duplicate ADS-B IDs → `DUPLICATE_TRACK`."
     )
@@ -815,8 +820,8 @@ def main() -> int:
     lines.append(
         "- Health aggregation: immediate fault classification (`CRITICAL` for IMU/pitot loss or "
         "critical actuator/structural/payload faults; `DEGRADED` otherwise); faults latch and clear "
-        "after `N_recovery = 3` consecutive healthy samples. At 50 Hz this gives "
-        "`t_clear = t_end + (N_recovery − 1)·dt = t_end + 0.04 s`."
+        "after `N_recovery = 3` consecutive fresh healthy samples (held/stale data never counts). "
+        "At 50 Hz this gives `t_clear = t_end + (N_recovery − 1)·dt = t_end + 0.04 s`."
     )
     lines.append(
         "- Degraded modes: `IMU_DEGRADED`, `GNSS_DENIED`, `AIRDATA_DEGRADED`, `HEADING_DEGRADED`, "

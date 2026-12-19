@@ -9,8 +9,8 @@ All commands were run from `stage-2/02-biomimetic-marker-robot/` with host GCC 1
 
 | Command | Result |
 | :--- | :--- |
-| `python3 05-embedded-control-and-avionics/analysis/run_p5_analysis.py` | PASS — 8 tasks, 100 ms hyperperiod, 41.9 % budget / 58.1 % headroom; watchdog 15 ms margin; IPC 32.0 kbit/s / 0.4 % SPI; SRAM estimate 3.57 %; 30 registered tests |
-| `python3 05-embedded-control-and-avionics/firmware/scripts/run_host_checks.py` | PASS — strict C11 build, 30/30 tests, 4,449 checks, analyzer 0 warnings, UBSan PASS, gcov 94.74 % lines / 80.99 % branch-taken, stack max 448 B, rule scan PASS; target build BLOCKED_NOT_EXECUTED |
+| `python3 05-embedded-control-and-avionics/analysis/run_p5_analysis.py` | PASS — 8 tasks, 100 ms hyperperiod, 41.9 % budget / 58.1 % headroom; watchdog 15 ms margin; IPC 32.0 kbit/s / 0.4 % SPI; SRAM estimate 3.57 %; 35 registered tests |
+| `python3 05-embedded-control-and-avionics/firmware/scripts/run_host_checks.py` | PASS — strict C11 build, 35/35 tests, 4,587 checks, analyzer 0 warnings, UBSan PASS, gcov 94.7 % lines / 81.09 % branch-taken, stack max 448 B, rule scan PASS; target build BLOCKED_NOT_EXECUTED |
 | `python3 11-configuration-and-toolchain/scripts/validate_embedded.py` | PASS — required P5 files/headings/phrases, input/tree hashes, `mkr_config.h` cross-check, task/watchdog/IPC/memory/gate/BMS/traceability recomputation, host-report consistency, rule-scan and forbidden-identifier checks |
 | `python3 -m pytest 11-configuration-and-toolchain/tests -q` | PASS — 75 tests across P0–P5 (14 P0/P1 + 12 P2 + 15 P3 + 21 P4 + 13 P5) |
 
@@ -18,9 +18,9 @@ The analysis generator is deterministic. `p5_analysis_results.json` records `inp
 
 ## 2. Key computed results
 
-- **Firmware inventory:** 12 production sources, 14 headers, 10 test sources, 2 test headers, 2 target files; 40 files, 7,755 lines. C11, cyclic executive, no dynamic allocation.
-- **Host build/tests:** strict C11 flags, 30/30 tests, 4,449 checks, 0 failures. GCC `-fanalyzer` 0 warnings across 12 production sources. UBSan 4,449 checks / 0 failures. ASan unusable in this container and not claimed.
-- **Coverage:** 94.74 % lines (1,982/2,092), 80.99 % branch-taken (1,214/1,499), thresholds 90 % / 70 %; host structural coverage only, not target coverage or MC/DC.
+- **Firmware inventory:** 12 production sources, 14 headers, 10 test sources, 2 test headers, 2 target files; 40 files, 8,099 lines. C11, cyclic executive, no dynamic allocation.
+- **Host build/tests:** strict C11 flags, 35/35 tests, 4,587 checks, 0 failures. GCC `-fanalyzer` 0 warnings across 12 production sources. UBSan 4,587 checks / 0 failures. ASan unusable in this container and not claimed.
+- **Coverage:** 94.7 % lines (2,001/2,113), 81.09 % branch-taken (1,222/1,507), thresholds 90 % / 70 %; host structural coverage only, not target coverage or MC/DC.
 - **Stack usage (host reference):** 139 functions measured with GCC `-O1 -fstack-usage`; largest frame 448 B (`app_task_gait`); x86-64 reference only.
 - **Rule scan:** 40 files; 0 forbidden identifiers; 0 unauthorized protected-HAL calls; protected definitions `src/hal_sim.c` + `target/hal_target_stm32h7.c`; calls from `src/payload_gate.c` (plus the HAL definitions themselves).
 - **Scheduler:** 8 tasks; rates 200/200/200/50/50/10/20/200 Hz; budgets 500/500/700/500/400/600/400/100 µs; 100 ms hyperperiod; 41,900 µs budget = **41.9 %**, headroom **58.1 %**.
@@ -35,7 +35,7 @@ The analysis generator is deterministic. `p5_analysis_results.json` records `inp
 
 No STM32H7 target image was compiled or run; no bench, HIL, environmental, EMC or field test exists; no target WCET, interrupt latency, stack high-water, cache/bus contention or SPI transfer timing was measured. No schematic capture, PCB layout, DRC/LVS, SI/PI, EDA simulation, board fabrication, bring-up, electrical bench, ESD/transient, thermal chamber, BMS fault-injection, HIL, EMC, endurance or field test was executed. AddressSanitizer is unusable in this container; only UBSan host instrumentation is reported. No AEAD/secure-boot/tamper-backup implementation or cryptographic verification exists in the P5 baseline. No certification, compliance or production-release claim is made.
 
-## 4. P5 test inventory (30 host tests, 4,449 checks)
+## 4. P5 test inventory (35 host tests, 4,587 checks)
 
 | # | Test | Focus |
 | ---: | :--- | :--- |
@@ -69,6 +69,11 @@ No STM32H7 target image was compiled or run; no bench, HIL, environmental, EMC o
 | 28 | `test_app_active_soc_and_bms` | Active entry, SoC heartbeat/advisory stale faults, BMS telemetry loss and BMS state flow |
 | 29 | `test_app_estop_and_tamper` | E-stop/tamper safe-state latching, motor disable/brake and gate fault behavior |
 | 30 | `test_app_watchdog_fault` | Late cycle, 25 ms gap, watchdog service rejection and scheduler-vs-watchdog fault classification |
+| 31 | `test_bms_discharge_requires_contactor` | T05: no discharge FET while the main contactor is open; READY re-runs precharge |
+| 32 | `test_motor_per_joint_limits` | P3 yaw/femur/tibia travel limits applied to every leg joint |
+| 33 | `test_motor_signed_pwm_to_hal` | Signed PWM contract reaches the HAL; reverse command stays negative |
+| 34 | `test_pg_stale_confirmation_denied` | Stale presence cannot confirm a release or latch out a cell |
+| 35 | `test_app_bay_seal_recovers` | Bay seal input follows the live pin and recovers after the bay closes |
 
 ## 5. Limitations and open items
 

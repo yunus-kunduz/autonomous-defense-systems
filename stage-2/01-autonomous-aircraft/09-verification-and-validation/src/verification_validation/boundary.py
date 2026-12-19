@@ -46,8 +46,14 @@ def scan_python_boundary(source_root: Path) -> dict[str, object]:
                 names.append(("name", node.id))
             elif isinstance(node, ast.arg):
                 names.append(("argument", node.arg))
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names.extend(("import", part) for part in node.module.split("."))
             elif isinstance(node, ast.alias):
-                names.append(("import", node.name.split(".")[-1]))
+                names.extend(("import", part) for part in node.name.split("."))
+                if node.asname:
+                    names.append(("import", node.asname))
+            elif isinstance(node, ast.keyword) and node.arg is not None:
+                names.append(("keyword", node.arg))
             for kind, identifier in names:
                 identifiers_scanned += 1
                 if _is_forbidden(identifier):

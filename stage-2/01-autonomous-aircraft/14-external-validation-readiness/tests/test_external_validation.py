@@ -40,6 +40,7 @@ from external_validation import (
     load_test_cards,
     load_threats,
     p12_source_digest,
+    p12_source_files,
     security_summary,
     toolchain_summary,
 )
@@ -430,3 +431,71 @@ def test_package_is_stdlib_only_and_metadata_matches() -> None:
                 elif isinstance(node, ast.ImportFrom) and node.level == 0:
                     module = (node.module or "").split(".")[0]
                     assert module in allowed_roots, f"{path.name}: non-stdlib import {module}"
+
+
+def test_boundary_scan_checks_import_components_asnames_and_keywords(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    source = project / "14-external-validation-readiness" / "src"
+    source.mkdir(parents=True)
+    (source / "fixture.py").write_text(
+        "import weapon_system.core\n"
+        "from weapon_system import helper\n"
+        "import foo as effector\n"
+        "from bar import baz as targeting\n"
+        "g(targeting=1)\n",
+        encoding="utf-8",
+    )
+    result = scan_p12_sources(project)
+    assert result["passed"] is False
+    findings = cast(list[dict[str, str]], result["findings"])
+    assert sorted(finding["identifier"] for finding in findings) == sorted(
+        ["weapon_system", "weapon_system", "effector", "targeting", "targeting"]
+    )
+
+
+def test_boundary_snapshot_requires_real_bool(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    source = project / "14-external-validation-readiness" / "src"
+    source.mkdir(parents=True)
+    (source / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+    evidence = project / "12-results-and-evidence"
+    (evidence / "p10").mkdir(parents=True)
+    (evidence / "p11").mkdir(parents=True)
+    clean = {
+        "passed": True,
+        "second_release_path_added": False,
+        "weapon_effector_targeting_interface_added": False,
+    }
+    (evidence / "p10" / "p10_boundary_audit.json").write_text(
+        json.dumps({**clean, "passed": "false"}), encoding="utf-8"
+    )
+    (evidence / "p11" / "p11_boundary_audit.json").write_text(json.dumps(clean), encoding="utf-8")
+    result = audit_p12_boundary(project)
+    p10_snapshot = cast(dict[str, Any], result["p10_boundary_snapshot"])
+    assert p10_snapshot["passed"] is False
+    assert result["passed"] is False
+
+    (evidence / "p10" / "p10_boundary_audit.json").write_text(json.dumps(clean), encoding="utf-8")
+    assert audit_p12_boundary(project)["passed"] is True
+
+
+def test_source_files_ignore_build_only_below_project_root(tmp_path: Path) -> None:
+    def populate(root: Path) -> Path:
+        phase = root / "14-external-validation-readiness"
+        (phase / "src").mkdir(parents=True)
+        (phase / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+        (phase / "README.md").write_text("readme\n", encoding="utf-8")
+        (phase / "src" / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+        return root
+
+    plain = populate(tmp_path / "plain")
+    under_build = populate(tmp_path / "build" / "project")
+    expected = [
+        "14-external-validation-readiness/README.md",
+        "14-external-validation-readiness/pyproject.toml",
+        "14-external-validation-readiness/src/module.py",
+    ]
+    assert [
+        path.relative_to(under_build).as_posix() for path in p12_source_files(under_build)
+    ] == expected
+    assert [path.relative_to(plain).as_posix() for path in p12_source_files(plain)] == expected

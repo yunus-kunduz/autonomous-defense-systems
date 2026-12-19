@@ -47,6 +47,11 @@ void hal_motor_set_enabled(bool enabled);
 bool hal_motor_enabled(void);
 void hal_motor_set_brake(bool braked);
 bool hal_motor_braked(void);
+/* Signed motor duty in [-1, 1]. The magnitude is the PWM fraction and the sign
+ * is the commanded direction: positive drives the joint in its positive-angle
+ * direction, negative reverses it. Implementations clamp to [-1, 1]; a HAL that
+ * cannot realise a direction must not silently drive the opposite way (see the
+ * target HAL direction note). hal_motor_get_pwm returns the last signed value. */
 void hal_motor_set_pwm(uint8_t joint, float duty);
 float hal_motor_get_pwm(uint8_t joint);
 
