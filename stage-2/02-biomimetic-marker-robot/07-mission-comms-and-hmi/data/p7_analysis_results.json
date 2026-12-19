@@ -1,0 +1,1745 @@
+{
+  "schema_version": "1.0",
+  "phase": "P7",
+  "revision": "P7-RevA",
+  "baseline_date": "2026-12-18",
+  "status": "HOST_SIMULATION_REFERENCE_NOT_BENCH_VERIFIED",
+  "inputs": {
+    "parameters_sha256": "0da2467669a096c27cdd8cf5b0910ffd4d8c16150ae2cf5462fcae2646982116",
+    "analysis_script_sha256": "bcbf3aa29edc897f55986eed5feb2ed99a19d1c166d22238603568d5ede56c9f"
+  },
+  "planner": {
+    "nominal_route": {
+      "site_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "site_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "waypoints": [
+        {
+          "order": 0,
+          "waypoint_id": "HOME",
+          "x_m": 2.0,
+          "y_m": 2.0,
+          "leg_m": 0.0,
+          "cumulative_m": 0.0,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 1,
+          "waypoint_id": "S1",
+          "x_m": 4.0,
+          "y_m": 3.0,
+          "leg_m": 2.236,
+          "cumulative_m": 2.236,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 2,
+          "waypoint_id": "S2",
+          "x_m": 6.0,
+          "y_m": 5.0,
+          "leg_m": 2.828,
+          "cumulative_m": 5.064,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 3,
+          "waypoint_id": "S3",
+          "x_m": 10.0,
+          "y_m": 4.0,
+          "leg_m": 4.123,
+          "cumulative_m": 9.188,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 4,
+          "waypoint_id": "S4",
+          "x_m": 14.0,
+          "y_m": 5.0,
+          "leg_m": 4.123,
+          "cumulative_m": 13.311,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 5,
+          "waypoint_id": "S5",
+          "x_m": 16.0,
+          "y_m": 8.0,
+          "leg_m": 3.606,
+          "cumulative_m": 16.916,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 6,
+          "waypoint_id": "S6",
+          "x_m": 15.0,
+          "y_m": 12.0,
+          "leg_m": 4.123,
+          "cumulative_m": 21.039,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 7,
+          "waypoint_id": "S7",
+          "x_m": 11.0,
+          "y_m": 15.0,
+          "leg_m": 5.0,
+          "cumulative_m": 26.039,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 8,
+          "waypoint_id": "S8",
+          "x_m": 5.0,
+          "y_m": 14.0,
+          "leg_m": 6.083,
+          "cumulative_m": 32.122,
+          "inside_geofence": true,
+          "no_go_clear": true
+        },
+        {
+          "order": 9,
+          "waypoint_id": "HOME",
+          "x_m": 2.0,
+          "y_m": 2.0,
+          "leg_m": 12.369,
+          "cumulative_m": 44.491,
+          "inside_geofence": true,
+          "no_go_clear": true
+        }
+      ],
+      "route_length_m": 44.491,
+      "geofence_ok": true,
+      "no_go_clear": true,
+      "energy_wh": 2.134863,
+      "energy_budget_wh": 43.29,
+      "energy_feasible": true
+    },
+    "scenarios": {
+      "PL1_nominal_route_plan": {
+        "seed": 701,
+        "sites": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8"
+        ],
+        "site_count": 8,
+        "route_length_m": 44.491,
+        "energy_wh": 2.134863,
+        "energy_budget_wh": 43.29,
+        "energy_feasible": true,
+        "geofence_ok": true,
+        "no_go_clear": true,
+        "spacing": {
+          "site_count": 8,
+          "min_spacing_m": 2.828,
+          "max_spacing_m": 6.083,
+          "spacing_min_m": 1.0,
+          "spacing_max_m": 10.0,
+          "valid": true
+        },
+        "result": "PLAN_VALID",
+        "passes": true
+      },
+      "PL2_nogo_replan": {
+        "seed": 702,
+        "raw_start": [
+          2.0,
+          2.0
+        ],
+        "raw_goal": [
+          15.0,
+          12.0
+        ],
+        "raw_route_clear": false,
+        "raw_route_rejected": true,
+        "replanned_found": true,
+        "replanned_waypoints": [
+          [
+            2.0,
+            2.0
+          ],
+          [
+            2.0,
+            12.0
+          ],
+          [
+            15.0,
+            12.0
+          ]
+        ],
+        "replanned_length_m": 23.0,
+        "direct_distance_m": 16.401,
+        "replanned_no_go_clear": true,
+        "replanned_inside_geofence": true,
+        "result": "REPLANNED_AROUND_NO_GO",
+        "passes": true
+      },
+      "PL3_geofence_reject": {
+        "seed": 703,
+        "proposed_point": [
+          20.5,
+          10.0
+        ],
+        "point_inside_geofence": false,
+        "mission_started": false,
+        "result": "REJECTED",
+        "reason_code": "GEOFENCE_VIOLATION",
+        "passes": true
+      },
+      "PL4_site_spacing_reject": {
+        "seed": 704,
+        "sites": [
+          {
+            "id": "S1",
+            "x_m": 4.0,
+            "y_m": 3.0
+          },
+          {
+            "id": "S2",
+            "x_m": 4.5,
+            "y_m": 3.3
+          }
+        ],
+        "min_spacing_m": 0.583,
+        "spacing_min_m": 1.0,
+        "spacing_max_m": 10.0,
+        "spacing_valid": false,
+        "mission_started": false,
+        "result": "REJECTED",
+        "reason_code": "SPACING_VIOLATION",
+        "passes": true
+      },
+      "PL5_low_energy_skip_replan": {
+        "seed": 705,
+        "full_route_energy_wh": 2.134863,
+        "energy_budget_wh": 1.6,
+        "planned_sites": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "planned_site_count": 5,
+        "skipped_sites": [
+          "S6",
+          "S7",
+          "S8"
+        ],
+        "skipped_count": 3,
+        "route_length_m": 32.148,
+        "energy_wh": 1.464536,
+        "energy_feasible": true,
+        "returns_home": true,
+        "result": "REPLANNED_SKIP_INFEASIBLE_SITES",
+        "passes": true
+      },
+      "PL6_energy_infeasible_deny": {
+        "seed": 706,
+        "energy_budget_wh": 0.05,
+        "feasible_site_count": 0,
+        "mission_started": false,
+        "result": "REJECTED",
+        "reason_code": "ENERGY_INFEASIBLE",
+        "passes": true
+      }
+    },
+    "route_rows": [
+      {
+        "order": 0,
+        "waypoint_id": "HOME",
+        "x_m": 2.0,
+        "y_m": 2.0,
+        "leg_m": 0.0,
+        "cumulative_m": 0.0,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 1,
+        "waypoint_id": "S1",
+        "x_m": 4.0,
+        "y_m": 3.0,
+        "leg_m": 2.236,
+        "cumulative_m": 2.236,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 2,
+        "waypoint_id": "S2",
+        "x_m": 6.0,
+        "y_m": 5.0,
+        "leg_m": 2.828,
+        "cumulative_m": 5.064,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 3,
+        "waypoint_id": "S3",
+        "x_m": 10.0,
+        "y_m": 4.0,
+        "leg_m": 4.123,
+        "cumulative_m": 9.188,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 4,
+        "waypoint_id": "S4",
+        "x_m": 14.0,
+        "y_m": 5.0,
+        "leg_m": 4.123,
+        "cumulative_m": 13.311,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 5,
+        "waypoint_id": "S5",
+        "x_m": 16.0,
+        "y_m": 8.0,
+        "leg_m": 3.606,
+        "cumulative_m": 16.916,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 6,
+        "waypoint_id": "S6",
+        "x_m": 15.0,
+        "y_m": 12.0,
+        "leg_m": 4.123,
+        "cumulative_m": 21.039,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 7,
+        "waypoint_id": "S7",
+        "x_m": 11.0,
+        "y_m": 15.0,
+        "leg_m": 5.0,
+        "cumulative_m": 26.039,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 8,
+        "waypoint_id": "S8",
+        "x_m": 5.0,
+        "y_m": 14.0,
+        "leg_m": 6.083,
+        "cumulative_m": 32.122,
+        "inside_geofence": true,
+        "no_go_clear": true
+      },
+      {
+        "order": 9,
+        "waypoint_id": "HOME",
+        "x_m": 2.0,
+        "y_m": 2.0,
+        "leg_m": 12.369,
+        "cumulative_m": 44.491,
+        "inside_geofence": true,
+        "no_go_clear": true
+      }
+    ],
+    "summary": {
+      "all_pass": true,
+      "scenario_count": 6,
+      "nominal_route_length_m": 44.491,
+      "nominal_energy_wh": 2.134863,
+      "nominal_site_count": 8,
+      "nominal_spacing_min_m": 2.828,
+      "nominal_spacing_max_m": 6.083,
+      "replan_skipped_count": 3
+    }
+  },
+  "authority": {
+    "scenarios": {
+      "AU1_hitl_two_step_approval": {
+        "seed": 711,
+        "steps": 2,
+        "step1_s": 0.0,
+        "step2_s": 12.0,
+        "countdown_s": 30.0,
+        "authorized": true,
+        "result": "AUTHORIZED",
+        "reason_code": "APPROVAL_VALID",
+        "elapsed_s": 12.0,
+        "countdown_remaining_s": 18.0,
+        "authority_scope": "SINGLE_SITE_GATE_HANDOFF_ONLY",
+        "passes": true
+      },
+      "AU2_hitl_countdown_expiry": {
+        "seed": 712,
+        "steps_attempted": 2,
+        "step1_s": 0.0,
+        "step2_attempt_s": 30.1,
+        "countdown_s": 30.0,
+        "authorized": false,
+        "result": "DENIED",
+        "reason_code": "APPROVAL_EXPIRED",
+        "elapsed_s": 30.1,
+        "passes": true
+      },
+      "AU3_invalid_approval_sequence": {
+        "seed": 713,
+        "subcases": [
+          {
+            "subcase": "step2_without_step1",
+            "authorized": false,
+            "result": "DENIED",
+            "reason_code": "STEP1_MISSING",
+            "passes": true
+          },
+          {
+            "subcase": "approval_not_requested",
+            "authorized": false,
+            "result": "DENIED",
+            "reason_code": "APPROVAL_NOT_REQUESTED",
+            "passes": true
+          },
+          {
+            "subcase": "duplicate_after_expiry",
+            "authorized": false,
+            "result": "DENIED",
+            "reason_code": "APPROVAL_EXPIRED",
+            "passes": true
+          },
+          {
+            "subcase": "duplicate_step1_reuse",
+            "authorized": false,
+            "result": "DENIED",
+            "reason_code": "STEP1_MISSING",
+            "passes": true
+          }
+        ],
+        "rejected_subcases": 4,
+        "total_subcases": 4,
+        "passes": true
+      },
+      "AU4_hotl_allowlist_gate": {
+        "seed": 714,
+        "allowlist": [
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "required_conditions": [
+          "pre_authorised_site_allowlist_active",
+          "operator_hotl_enabled",
+          "operator_inhibit_clear",
+          "all_release_interlocks_valid"
+        ],
+        "subcases": [
+          {
+            "site_id": "S3",
+            "conditions": {
+              "pre_authorised_site_allowlist_active": true,
+              "operator_hotl_enabled": true,
+              "operator_inhibit_clear": true,
+              "all_release_interlocks_valid": true
+            },
+            "allowlisted": true,
+            "authorized": true,
+            "reason_code": "HOTL_BATCH_AUTHORIZED",
+            "subcase": "all_conditions_allowlisted_site"
+          },
+          {
+            "site_id": "S3",
+            "conditions": {
+              "pre_authorised_site_allowlist_active": false,
+              "operator_hotl_enabled": true,
+              "operator_inhibit_clear": true,
+              "all_release_interlocks_valid": true
+            },
+            "allowlisted": true,
+            "authorized": false,
+            "reason_code": "HOTL_CONDITION_FALSE:pre_authorised_site_allowlist_active",
+            "subcase": "missing_pre_authorised_site_allowlist_active"
+          },
+          {
+            "site_id": "S3",
+            "conditions": {
+              "pre_authorised_site_allowlist_active": true,
+              "operator_hotl_enabled": false,
+              "operator_inhibit_clear": true,
+              "all_release_interlocks_valid": true
+            },
+            "allowlisted": true,
+            "authorized": false,
+            "reason_code": "HOTL_CONDITION_FALSE:operator_hotl_enabled",
+            "subcase": "missing_operator_hotl_enabled"
+          },
+          {
+            "site_id": "S3",
+            "conditions": {
+              "pre_authorised_site_allowlist_active": true,
+              "operator_hotl_enabled": true,
+              "operator_inhibit_clear": false,
+              "all_release_interlocks_valid": true
+            },
+            "allowlisted": true,
+            "authorized": false,
+            "reason_code": "HOTL_CONDITION_FALSE:operator_inhibit_clear",
+            "subcase": "missing_operator_inhibit_clear"
+          },
+          {
+            "site_id": "S3",
+            "conditions": {
+              "pre_authorised_site_allowlist_active": true,
+              "operator_hotl_enabled": true,
+              "operator_inhibit_clear": true,
+              "all_release_interlocks_valid": false
+            },
+            "allowlisted": true,
+            "authorized": false,
+            "reason_code": "HOTL_CONDITION_FALSE:all_release_interlocks_valid",
+            "subcase": "missing_all_release_interlocks_valid"
+          },
+          {
+            "site_id": "S8",
+            "conditions": {
+              "pre_authorised_site_allowlist_active": true,
+              "operator_hotl_enabled": true,
+              "operator_inhibit_clear": true,
+              "all_release_interlocks_valid": true
+            },
+            "allowlisted": false,
+            "authorized": false,
+            "reason_code": "SITE_NOT_ALLOWLISTED",
+            "subcase": "site_not_allowlisted"
+          }
+        ],
+        "authorized_count": 1,
+        "denied_count": 5,
+        "all_conditions_authorized": true,
+        "all_negatives_denied": true,
+        "passes": true
+      },
+      "AU5_authority_transfer_reclaim": {
+        "seed": 715,
+        "transfer_hitl_to_hotl": {
+          "accepted": true,
+          "from": "HITL",
+          "to": "HOTL",
+          "delay_s": 2.0,
+          "result": "TRANSFER_CONFIRMED",
+          "reason_code": "AUTHORITY_TRANSFERRED"
+        },
+        "reclaim_hotl_to_hitl": {
+          "accepted": true,
+          "from": "HOTL",
+          "to": "HITL",
+          "delay_s": 1.5,
+          "result": "TRANSFER_CONFIRMED",
+          "reason_code": "AUTHORITY_TRANSFERRED"
+        },
+        "final_mode": "HITL",
+        "passes": true
+      },
+      "AU6_invalid_authority_transfer": {
+        "seed": 716,
+        "subcases": [
+          {
+            "accepted": false,
+            "from": "HITL",
+            "to": "HOTL",
+            "delay_s": null,
+            "result": "SAFE_STOP",
+            "reason_code": "TRANSFER_UNCONFIRMED_TIMEOUT",
+            "subcase": "unconfirmed"
+          },
+          {
+            "accepted": false,
+            "from": "HITL",
+            "to": "HOTL",
+            "delay_s": 5.1,
+            "result": "SAFE_STOP",
+            "reason_code": "TRANSFER_EXPIRED",
+            "subcase": "expired"
+          },
+          {
+            "accepted": false,
+            "from": "HITL",
+            "to": "HOTL",
+            "delay_s": 1.0,
+            "result": "SAFE_STOP",
+            "reason_code": "SESSION_MISMATCH",
+            "subcase": "session_mismatch"
+          },
+          {
+            "accepted": false,
+            "from": "HITL",
+            "to": "HOTL",
+            "delay_s": 1.0,
+            "result": "SAFE_STOP",
+            "reason_code": "AMBIGUOUS_TARGET_MODE",
+            "subcase": "ambiguous_target"
+          }
+        ],
+        "safe_stop_count": 4,
+        "total_subcases": 4,
+        "fail_closed_to_safe_stop": true,
+        "passes": true
+      }
+    },
+    "summary": {
+      "all_pass": true,
+      "scenario_count": 6,
+      "hitl_approval_steps": 2,
+      "approval_countdown_s": 30.0,
+      "expiry_action": "DENY",
+      "hotl_allowlist_size": 4,
+      "invalid_transfer_safe_stop_count": 4,
+      "release_authority": "NONE_ADVISORY_ONLY_TO_P5_PLACEMENT_GATE"
+    }
+  },
+  "hmi": {
+    "scenarios": {
+      "HMI1_two_step_approval_benchmark": {
+        "seed": 721,
+        "actions": 2,
+        "action_limit": 2,
+        "time_s": 2.55,
+        "time_limit_s": 5.0,
+        "countdown_s": 30.0,
+        "result": "PASS",
+        "passes": true
+      },
+      "HMI2_hold_rth_estop_benchmark": {
+        "seed": 722,
+        "action_limit": 2,
+        "time_limit_s": 3.0,
+        "actions": [
+          {
+            "action": "HOLD",
+            "actions": 1,
+            "time_s": 1.05,
+            "within_limits": true
+          },
+          {
+            "action": "RTH",
+            "actions": 2,
+            "time_s": 1.75,
+            "within_limits": true
+          },
+          {
+            "action": "ESTOP",
+            "actions": 1,
+            "time_s": 0.85,
+            "within_limits": true
+          }
+        ],
+        "passes": true
+      },
+      "HMI3_display_alerts_staleness": {
+        "seed": 723,
+        "required_fields": [
+          "map",
+          "route",
+          "sites",
+          "pose",
+          "payload_count_lock",
+          "battery",
+          "link_health",
+          "camera_view",
+          "alerts"
+        ],
+        "displayed_fields": [
+          "map",
+          "route",
+          "sites",
+          "pose",
+          "payload_count_lock",
+          "battery",
+          "link_health",
+          "camera_view",
+          "alerts"
+        ],
+        "fields_complete": true,
+        "stale_limit_ms": 2000.0,
+        "raw_alerts": [
+          "info",
+          "link",
+          "safety_critical",
+          "payload",
+          "power"
+        ],
+        "prioritised_alerts": [
+          "safety_critical",
+          "payload",
+          "power",
+          "link",
+          "info"
+        ],
+        "expected_order": [
+          "safety_critical",
+          "payload",
+          "power",
+          "link",
+          "info"
+        ],
+        "stale_display": {
+          "age_ms": 2500.0,
+          "stale": true,
+          "data_valid": false,
+          "approval_enabled": false
+        },
+        "fresh_display": {
+          "age_ms": 500.0,
+          "stale": false,
+          "data_valid": true,
+          "approval_enabled": true
+        },
+        "passes": true
+      }
+    },
+    "benchmarks": [
+      {
+        "benchmark": "two_step_approval",
+        "actions": 2,
+        "action_limit": 2,
+        "time_s": 2.55,
+        "time_limit_s": 5.0,
+        "passes": true
+      },
+      {
+        "benchmark": "hold",
+        "actions": 1,
+        "action_limit": 2,
+        "time_s": 1.05,
+        "time_limit_s": 3.0,
+        "passes": true
+      },
+      {
+        "benchmark": "rth",
+        "actions": 2,
+        "action_limit": 2,
+        "time_s": 1.75,
+        "time_limit_s": 3.0,
+        "passes": true
+      },
+      {
+        "benchmark": "estop",
+        "actions": 1,
+        "action_limit": 2,
+        "time_s": 0.85,
+        "time_limit_s": 3.0,
+        "passes": true
+      }
+    ],
+    "summary": {
+      "all_pass": true,
+      "scenario_count": 3,
+      "approval_actions": 2,
+      "approval_time_s": 2.55,
+      "hold_time_s": 1.05,
+      "rth_time_s": 1.75,
+      "estop_time_s": 0.85,
+      "display_field_count": 9
+    }
+  },
+  "comms": {
+    "scenarios": {
+      "LK1_aead_frame_integrity": {
+        "seed": 731,
+        "reference_aead": "REFERENCE_AEAD_STANDIN_NOT_AES_GCM",
+        "aes_gcm_validation": false,
+        "key_bytes": 32,
+        "nonce_bytes": 12,
+        "tag_bytes": 16,
+        "payload_bytes": 30,
+        "ciphertext_bytes": 30,
+        "ciphertext_differs_from_plaintext": true,
+        "roundtrip_ok": true,
+        "tamper_cases": [
+          {
+            "case": "tampered_tag",
+            "verified": false,
+            "reason_code": "AUTH_FAILED",
+            "expected_reason": "AUTH_FAILED",
+            "passes": true
+          },
+          {
+            "case": "tampered_ciphertext",
+            "verified": false,
+            "reason_code": "AUTH_FAILED",
+            "expected_reason": "AUTH_FAILED",
+            "passes": true
+          },
+          {
+            "case": "wrong_device_key",
+            "verified": false,
+            "reason_code": "AUTH_FAILED",
+            "expected_reason": "AUTH_FAILED",
+            "passes": true
+          },
+          {
+            "case": "corrupt_crc",
+            "verified": false,
+            "reason_code": "CRC_MISMATCH",
+            "expected_reason": "CRC_MISMATCH",
+            "passes": true
+          },
+          {
+            "case": "tampered_header_aad",
+            "verified": false,
+            "reason_code": "AUTH_FAILED",
+            "expected_reason": "AUTH_FAILED",
+            "passes": true
+          }
+        ],
+        "tampered_rejected": 5,
+        "tamper_case_count": 5,
+        "passes": true
+      },
+      "LK2_replay_stale_unauthorized_reject": {
+        "seed": 732,
+        "valid_commands_sent": 10,
+        "valid_commands_accepted": 10,
+        "attack_cases": 8,
+        "rejected_count": 8,
+        "rejection_cases": [
+          {
+            "case": "replayed_sequence",
+            "expected_reason": "REPLAY_DETECTED",
+            "rejected": true
+          },
+          {
+            "case": "duplicate_frame",
+            "expected_reason": "DUPLICATE_FRAME",
+            "rejected": true
+          },
+          {
+            "case": "stale_timestamp",
+            "expected_reason": "STALE_COMMAND",
+            "rejected": true
+          },
+          {
+            "case": "future_timestamp",
+            "expected_reason": "FUTURE_TIMESTAMP",
+            "rejected": true
+          },
+          {
+            "case": "unauthorized_command",
+            "expected_reason": "UNAUTHORIZED_COMMAND",
+            "rejected": true
+          },
+          {
+            "case": "session_mismatch",
+            "expected_reason": "SESSION_MISMATCH",
+            "rejected": true
+          },
+          {
+            "case": "bad_tag",
+            "expected_reason": "AUTH_FAILED",
+            "rejected": true
+          },
+          {
+            "case": "corrupt_crc",
+            "expected_reason": "CRC_MISMATCH",
+            "rejected": true
+          }
+        ],
+        "replay_window": 64,
+        "command_timeout_ms": 1000.0,
+        "max_clock_skew_ms": 100.0,
+        "passes": true
+      },
+      "LK3_key_rotation_revocation_zeroization": {
+        "seed": 733,
+        "key_rotation_frames": 50,
+        "epoch1_frames_verified": 50,
+        "epoch2_frames_verified": 1,
+        "old_epoch_rejected": true,
+        "old_epoch_reason": "KEY_EPOCH_STALE",
+        "revoked_device_rejected": true,
+        "revoked_reason": "KEY_REVOKED",
+        "zeroized_key_rejected": true,
+        "zeroized_reason": "KEY_ZEROIZED_OR_INVALID",
+        "passes": true
+      },
+      "LK4_link_health_hopping_duty_latency": {
+        "seed": 734,
+        "frames": 200,
+        "delivered_frames": 200,
+        "lost_frames": 0,
+        "delivery_fraction": 1.0,
+        "mean_latency_ms": 179.52,
+        "max_command_latency_ms": 500.0,
+        "telemetry_period_ms": 500.0,
+        "max_telemetry_period_ms": 500.0,
+        "mean_rssi_dbm": -77.99,
+        "latency_score": 0.641,
+        "signal_score": 0.7337,
+        "health_score": 0.8437,
+        "min_health_score": 0.7,
+        "health_samples": [
+          {
+            "time_s": 1.0,
+            "frame": 10,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.99,
+            "mean_rssi_dbm": -77.96,
+            "health_score": 0.8437
+          },
+          {
+            "time_s": 2.0,
+            "frame": 20,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 180.28,
+            "mean_rssi_dbm": -78.07,
+            "health_score": 0.8426
+          },
+          {
+            "time_s": 3.0,
+            "frame": 30,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.9,
+            "mean_rssi_dbm": -78.13,
+            "health_score": 0.8423
+          },
+          {
+            "time_s": 4.0,
+            "frame": 40,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 180.66,
+            "mean_rssi_dbm": -77.99,
+            "health_score": 0.8431
+          },
+          {
+            "time_s": 5.0,
+            "frame": 50,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 180.74,
+            "mean_rssi_dbm": -77.93,
+            "health_score": 0.8435
+          },
+          {
+            "time_s": 6.0,
+            "frame": 60,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 180.07,
+            "mean_rssi_dbm": -77.87,
+            "health_score": 0.8444
+          },
+          {
+            "time_s": 7.0,
+            "frame": 70,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.09,
+            "mean_rssi_dbm": -77.91,
+            "health_score": 0.8445
+          },
+          {
+            "time_s": 8.0,
+            "frame": 80,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 178.93,
+            "mean_rssi_dbm": -77.87,
+            "health_score": 0.8449
+          },
+          {
+            "time_s": 9.0,
+            "frame": 90,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.13,
+            "mean_rssi_dbm": -77.94,
+            "health_score": 0.8443
+          },
+          {
+            "time_s": 10.0,
+            "frame": 100,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 178.57,
+            "mean_rssi_dbm": -78.0,
+            "health_score": 0.8441
+          },
+          {
+            "time_s": 11.0,
+            "frame": 110,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.21,
+            "mean_rssi_dbm": -77.98,
+            "health_score": 0.8439
+          },
+          {
+            "time_s": 12.0,
+            "frame": 120,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.34,
+            "mean_rssi_dbm": -77.97,
+            "health_score": 0.844
+          },
+          {
+            "time_s": 13.0,
+            "frame": 130,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.59,
+            "mean_rssi_dbm": -77.95,
+            "health_score": 0.8439
+          },
+          {
+            "time_s": 14.0,
+            "frame": 140,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.7,
+            "mean_rssi_dbm": -77.9,
+            "health_score": 0.8443
+          },
+          {
+            "time_s": 15.0,
+            "frame": 150,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.84,
+            "mean_rssi_dbm": -78.0,
+            "health_score": 0.8434
+          },
+          {
+            "time_s": 16.0,
+            "frame": 160,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 180.0,
+            "mean_rssi_dbm": -77.96,
+            "health_score": 0.8437
+          },
+          {
+            "time_s": 17.0,
+            "frame": 170,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.69,
+            "mean_rssi_dbm": -77.95,
+            "health_score": 0.8439
+          },
+          {
+            "time_s": 18.0,
+            "frame": 180,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.59,
+            "mean_rssi_dbm": -78.01,
+            "health_score": 0.8435
+          },
+          {
+            "time_s": 19.0,
+            "frame": 190,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.7,
+            "mean_rssi_dbm": -78.0,
+            "health_score": 0.8435
+          },
+          {
+            "time_s": 20.0,
+            "frame": 200,
+            "delivered_fraction": 1.0,
+            "mean_latency_ms": 179.52,
+            "mean_rssi_dbm": -77.99,
+            "health_score": 0.8437
+          }
+        ],
+        "channel_count": 16,
+        "distinct_channels_used": 16,
+        "consecutive_hop_distinct": true,
+        "channels_in_range": true,
+        "duty_cycle_percent": 2.048,
+        "max_duty_cycle_percent": 5.0,
+        "nominal_eirp_dbm": 18.0,
+        "max_eirp_dbm": 20.0,
+        "nominal_range_m": 500.0,
+        "passes": true
+      }
+    },
+    "summary": {
+      "all_pass": true,
+      "scenario_count": 4,
+      "reference_aead": "REFERENCE_AEAD_STANDIN_NOT_AES_GCM",
+      "aes_gcm_validation": false,
+      "valid_commands_accepted": 10,
+      "attack_cases_rejected": 8,
+      "link_health_score": 0.8437,
+      "duty_cycle_percent": 2.048,
+      "eirp_dbm": 18.0,
+      "mean_latency_ms": 179.52,
+      "telemetry_period_ms": 500.0
+    }
+  },
+  "failsafe": {
+    "scenarios": {
+      "FS1_link_loss_rth": {
+        "seed": 741,
+        "trigger": "LINK_LOSS",
+        "site": "S4",
+        "distance_home_m": 12.369,
+        "remaining_energy_wh": 30.0,
+        "rth_energy_wh": 0.371117,
+        "reserve_floor_wh": 13.32,
+        "required_energy_wh": 13.691117,
+        "localization_valid": true,
+        "critical_fault": false,
+        "rth_feasible": true,
+        "action": "RETURNING",
+        "timeout_s": 10.0,
+        "beacon": false,
+        "placement_inhibited": true,
+        "locks_closed": true,
+        "no_auto_arm_on_relink": true,
+        "release_command_issued": false,
+        "result": "RETURNING",
+        "passes": true
+      },
+      "FS2_link_loss_no_rth": {
+        "seed": 742,
+        "trigger": "LINK_LOSS",
+        "site": "S4",
+        "distance_home_m": 12.369,
+        "remaining_energy_wh": 13.5,
+        "rth_energy_wh": 0.371117,
+        "reserve_floor_wh": 13.32,
+        "required_energy_wh": 13.691117,
+        "localization_valid": true,
+        "critical_fault": false,
+        "rth_feasible": false,
+        "action": "SAFE_STOP_AND_BEACON",
+        "timeout_s": 10.0,
+        "beacon": true,
+        "placement_inhibited": true,
+        "locks_closed": true,
+        "no_auto_arm_on_relink": true,
+        "release_command_issued": false,
+        "result": "SAFE_STOP_AND_BEACON",
+        "passes": true
+      },
+      "FS3_low_energy_rth": {
+        "seed": 743,
+        "trigger": "LOW_ENERGY",
+        "site": "S6",
+        "distance_home_m": 16.401,
+        "remaining_energy_wh": 14.0,
+        "rth_energy_wh": 0.492086,
+        "reserve_floor_wh": 13.32,
+        "required_energy_wh": 13.812086,
+        "localization_valid": true,
+        "critical_fault": false,
+        "rth_feasible": true,
+        "action": "RETURNING",
+        "timeout_s": 0.0,
+        "beacon": false,
+        "placement_inhibited": true,
+        "locks_closed": true,
+        "no_auto_arm_on_relink": true,
+        "release_command_issued": false,
+        "result": "RETURNING",
+        "passes": true
+      },
+      "FS4_low_energy_no_rth": {
+        "seed": 744,
+        "trigger": "LOW_ENERGY",
+        "site": "S6",
+        "distance_home_m": 16.401,
+        "remaining_energy_wh": 13.6,
+        "rth_energy_wh": 0.492086,
+        "reserve_floor_wh": 13.32,
+        "required_energy_wh": 13.812086,
+        "localization_valid": true,
+        "critical_fault": false,
+        "rth_feasible": false,
+        "action": "SAFE_STOP_AND_BEACON",
+        "timeout_s": 0.0,
+        "beacon": true,
+        "placement_inhibited": true,
+        "locks_closed": true,
+        "no_auto_arm_on_relink": true,
+        "release_command_issued": false,
+        "result": "SAFE_STOP_AND_BEACON",
+        "passes": true
+      },
+      "FS5_localization_loss": {
+        "seed": 745,
+        "trigger": "LOCALIZATION_LOSS",
+        "site": "S5",
+        "distance_home_m": 15.232,
+        "remaining_energy_wh": 25.0,
+        "rth_energy_wh": 0.456992,
+        "reserve_floor_wh": 13.32,
+        "required_energy_wh": 13.776992,
+        "localization_valid": false,
+        "critical_fault": false,
+        "rth_feasible": false,
+        "action": "SAFE_STOP_AND_BEACON",
+        "timeout_s": 0.0,
+        "beacon": true,
+        "placement_inhibited": true,
+        "locks_closed": true,
+        "no_auto_arm_on_relink": true,
+        "release_command_issued": false,
+        "result": "SAFE_STOP_AND_BEACON",
+        "passes": true
+      },
+      "FS6_critical_fault": {
+        "seed": 746,
+        "trigger": "CRITICAL_FAULT",
+        "site": "S6",
+        "distance_home_m": 16.401,
+        "remaining_energy_wh": 25.0,
+        "rth_energy_wh": 0.492086,
+        "reserve_floor_wh": 13.32,
+        "required_energy_wh": 13.812086,
+        "localization_valid": true,
+        "critical_fault": true,
+        "rth_feasible": false,
+        "action": "SAFE_STOP_AND_BEACON",
+        "timeout_s": 0.0,
+        "beacon": true,
+        "placement_inhibited": true,
+        "locks_closed": true,
+        "no_auto_arm_on_relink": true,
+        "release_command_issued": false,
+        "result": "SAFE_STOP_AND_BEACON",
+        "passes": true
+      }
+    },
+    "summary": {
+      "all_pass": true,
+      "scenario_count": 6,
+      "returning_count": 2,
+      "safe_stop_beacon_count": 4,
+      "placement_inhibited_all": true,
+      "locks_closed_all": true,
+      "release_commands_issued": 0,
+      "link_loss_timeout_s": 10.0
+    }
+  },
+  "safety_flags": {
+    "no_direct_release_authority": true,
+    "single_placement_gate_remains_only_release_path": true,
+    "soc_advisory_only": true,
+    "operator_cannot_bypass_gate_or_arm_switch": true,
+    "fail_closed_authority_and_approval": true,
+    "no_auto_arm_on_relink": true,
+    "placement_inhibited_in_failsafe": true,
+    "payload_locks_closed_in_failsafe": true,
+    "visible_operation_only": true,
+    "reference_aead_standin_not_aes_gcm": true,
+    "no_excluded_functionality": true
+  },
+  "scenario_matrix": [
+    {
+      "phase": "P7",
+      "scenario_id": "PL1_nominal_route_plan",
+      "group": "planner",
+      "scenario": "Nominal 8-site route, spacing, geofence, no-go and energy feasibility",
+      "seed": 701,
+      "metric": "route_length_m,energy_wh,sites",
+      "threshold": "8 sites, spacing 1-10 m, energy <= 43.29 Wh, geofence/no-go clear",
+      "result": "44.491 m; 2.134863 Wh; 8 sites; spacing 2.828-6.083 m",
+      "passes": true,
+      "evidence": "data/planner_route.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "PL2_nogo_replan",
+      "group": "planner",
+      "scenario": "Raw route crosses no-go zone and is replanned around it",
+      "seed": 702,
+      "metric": "raw_route_clear,replanned_length_m",
+      "threshold": "raw rejected; replanned path clear of no-go and inside geofence",
+      "result": "raw_clear=False; replan=True; 23.000 m",
+      "passes": true,
+      "evidence": "data/p7_analysis_results.json"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "PL3_geofence_reject",
+      "group": "planner",
+      "scenario": "Waypoint outside geofence rejected before mission start",
+      "seed": 703,
+      "metric": "proposed_point,inside_geofence",
+      "threshold": "outside geofence -> REJECTED / GEOFENCE_VIOLATION",
+      "result": "inside=False; GEOFENCE_VIOLATION",
+      "passes": true,
+      "evidence": "data/p7_analysis_results.json"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "PL4_site_spacing_reject",
+      "group": "planner",
+      "scenario": "Site list below 1 m minimum spacing rejected",
+      "seed": 704,
+      "metric": "min_spacing_m",
+      "threshold": "spacing >= 1.0 m and <= 10.0 m",
+      "result": "0.583 m < 1.0 m; SPACING_VIOLATION",
+      "passes": true,
+      "evidence": "data/p7_analysis_results.json"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "PL5_low_energy_skip_replan",
+      "group": "planner",
+      "scenario": "Low energy budget causes site skipping and return-home replan",
+      "seed": 705,
+      "metric": "skipped_count,energy_wh",
+      "threshold": "full route > 1.60 Wh; replan <= budget; return home",
+      "result": "full 2.135 Wh -> skipped 3 (S6,S7,S8), 1.465 Wh, 5 sites",
+      "passes": true,
+      "evidence": "data/p7_analysis_results.json"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "PL6_energy_infeasible_deny",
+      "group": "planner",
+      "scenario": "Energy budget below any site mission is rejected",
+      "seed": 706,
+      "metric": "feasible_site_count",
+      "threshold": "no feasible site set -> REJECTED / ENERGY_INFEASIBLE",
+      "result": "feasible_sites=0; ENERGY_INFEASIBLE",
+      "passes": true,
+      "evidence": "data/p7_analysis_results.json"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "AU1_hitl_two_step_approval",
+      "group": "authority",
+      "scenario": "HITL two-step approval within 30 s countdown",
+      "seed": 711,
+      "metric": "steps,elapsed_s,result",
+      "threshold": "2 steps, elapsed < 30 s -> AUTHORIZED (single gate handoff only)",
+      "result": "2 steps; 12.000 s; AUTHORIZED; remaining 18.000 s",
+      "passes": true,
+      "evidence": "data/authority_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "AU2_hitl_countdown_expiry",
+      "group": "authority",
+      "scenario": "HITL step-2 after 30 s countdown expires to DENY",
+      "seed": 712,
+      "metric": "step2_attempt_s,result",
+      "threshold": "elapsed >= 30 s -> DENY / APPROVAL_EXPIRED",
+      "result": "attempt 30.1 s; DENIED; APPROVAL_EXPIRED",
+      "passes": true,
+      "evidence": "data/authority_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "AU3_invalid_approval_sequence",
+      "group": "authority",
+      "scenario": "Missing/out-of-order/reused approval steps rejected",
+      "seed": 713,
+      "metric": "rejected_subcases,total_subcases",
+      "threshold": "all invalid sequences denied",
+      "result": "4/4 rejected",
+      "passes": true,
+      "evidence": "data/authority_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "AU4_hotl_allowlist_gate",
+      "group": "authority",
+      "scenario": "HOTL allowlist gate: all conditions + allowlisted site, then each negative",
+      "seed": 714,
+      "metric": "authorized_count,denied_count",
+      "threshold": "1 authorized / 5 denied when any condition false or site unlisted",
+      "result": "1 authorized, 5 denied (allowlist S2,S3,S4,S5)",
+      "passes": true,
+      "evidence": "data/authority_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "AU5_authority_transfer_reclaim",
+      "group": "authority",
+      "scenario": "Confirmed HITL->HOTL transfer and HOTL->HITL reclaim within timeout",
+      "seed": 715,
+      "metric": "delay_s,final_mode",
+      "threshold": "confirmed within 5 s; unambiguous; final HITL",
+      "result": "transfer 2.0 s; reclaim 1.5 s; final HITL",
+      "passes": true,
+      "evidence": "data/authority_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "AU6_invalid_authority_transfer",
+      "group": "authority",
+      "scenario": "Unconfirmed/expired/mismatched/ambiguous authority transfer fails closed",
+      "seed": 716,
+      "metric": "safe_stop_count,total_subcases",
+      "threshold": "all invalid transfers -> SAFE_STOP, no release",
+      "result": "4/4 SAFE_STOP",
+      "passes": true,
+      "evidence": "data/authority_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "HMI1_two_step_approval_benchmark",
+      "group": "hmi",
+      "scenario": "Two-step HITL placement approval actions and time",
+      "seed": 721,
+      "metric": "actions,time_s",
+      "threshold": "<= 2 actions and <= 5.0 s",
+      "result": "2 actions; 2.550 s",
+      "passes": true,
+      "evidence": "data/hmi_benchmarks.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "HMI2_hold_rth_estop_benchmark",
+      "group": "hmi",
+      "scenario": "Hold, return-to-home and emergency-stop operator benchmarks",
+      "seed": 722,
+      "metric": "actions,time_s",
+      "threshold": "each <= 2 actions and <= 3.0 s",
+      "result": "HOLD=1a/1.050s, RTH=2a/1.750s, ESTOP=1a/0.850s",
+      "passes": true,
+      "evidence": "data/hmi_benchmarks.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "HMI3_display_alerts_staleness",
+      "group": "hmi",
+      "scenario": "Required display fields, alert prioritisation and stale telemetry invalidation",
+      "seed": 723,
+      "metric": "fields_complete,stale_invalid",
+      "threshold": "all fields present; alerts ordered; stale >2000 ms invalidates approval",
+      "result": "9 fields; order safety_critical,payload,power,link,info; stale_valid=False; approval_enabled=False",
+      "passes": true,
+      "evidence": "data/hmi_benchmarks.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "LK1_aead_frame_integrity",
+      "group": "comms",
+      "scenario": "Reference AEAD frame roundtrip and tamper rejection (stand-in, not AES-GCM validation)",
+      "seed": 731,
+      "metric": "roundtrip,tampered_rejected",
+      "threshold": "roundtrip true; all tamper cases rejected",
+      "result": "roundtrip=True; 5/5 tampered rejected; REFERENCE_AEAD_STANDIN_NOT_AES_GCM",
+      "passes": true,
+      "evidence": "data/link_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "LK2_replay_stale_unauthorized_reject",
+      "group": "comms",
+      "scenario": "Replayed, stale, future, unauthorized, mismatched-session and corrupt commands rejected",
+      "seed": 732,
+      "metric": "accepted,rejected_count",
+      "threshold": "10/10 valid accepted; 8/8 attack cases rejected and logged",
+      "result": "10/10 valid accepted; 8/8 rejected",
+      "passes": true,
+      "evidence": "data/link_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "LK3_key_rotation_revocation_zeroization",
+      "group": "comms",
+      "scenario": "Key rotation epoch, stale-epoch rejection, revocation and zeroization",
+      "seed": 733,
+      "metric": "epoch1_frames,old_epoch_rejected,revoked,zeroized",
+      "threshold": "50 epoch-1 frames; old epoch/revoked/zeroized rejected",
+      "result": "50/50 epoch-1; old_rejected=True; revoked=True; zeroized=True",
+      "passes": true,
+      "evidence": "data/link_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "LK4_link_health_hopping_duty_latency",
+      "group": "comms",
+      "scenario": "Link health, channel hopping, duty cycle, EIRP, latency and telemetry period",
+      "seed": 734,
+      "metric": "health_score,duty_cycle_percent,mean_latency_ms",
+      "threshold": "health >= 0.70; duty <= 5.0%; EIRP <= 20 dBm; latency <= 500 ms; telemetry <= 500 ms",
+      "result": "health 0.8437; duty 2.048%; EIRP 18.0 dBm; latency 179.52 ms; telemetry 500.0 ms",
+      "passes": true,
+      "evidence": "data/link_events.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "FS1_link_loss_rth",
+      "group": "failsafe",
+      "scenario": "Link loss 10 s timeout with feasible return-to-home",
+      "seed": 741,
+      "metric": "rth_feasible,action,timeout_s",
+      "threshold": "deterministic hold/RTH/safe-stop+beacon; placement inhibited; locks closed; no auto-arm",
+      "result": "RETURNING; rth_feasible=True; timeout=10.0 s; energy 30.00 vs 13.691 Wh",
+      "passes": true,
+      "evidence": "data/failsafe_cases.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "FS2_link_loss_no_rth",
+      "group": "failsafe",
+      "scenario": "Link loss 10 s timeout with infeasible return-to-home -> safe-stop + beacon",
+      "seed": 742,
+      "metric": "rth_feasible,action,timeout_s",
+      "threshold": "deterministic hold/RTH/safe-stop+beacon; placement inhibited; locks closed; no auto-arm",
+      "result": "SAFE_STOP_AND_BEACON; rth_feasible=False; timeout=10.0 s; energy 13.50 vs 13.691 Wh",
+      "passes": true,
+      "evidence": "data/failsafe_cases.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "FS3_low_energy_rth",
+      "group": "failsafe",
+      "scenario": "Low-energy reserve trigger with feasible return-to-home",
+      "seed": 743,
+      "metric": "rth_feasible,action,timeout_s",
+      "threshold": "deterministic hold/RTH/safe-stop+beacon; placement inhibited; locks closed; no auto-arm",
+      "result": "RETURNING; rth_feasible=True; timeout=0.0 s; energy 14.00 vs 13.812 Wh",
+      "passes": true,
+      "evidence": "data/failsafe_cases.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "FS4_low_energy_no_rth",
+      "group": "failsafe",
+      "scenario": "Low-energy reserve trigger with infeasible return-to-home -> safe-stop + beacon",
+      "seed": 744,
+      "metric": "rth_feasible,action,timeout_s",
+      "threshold": "deterministic hold/RTH/safe-stop+beacon; placement inhibited; locks closed; no auto-arm",
+      "result": "SAFE_STOP_AND_BEACON; rth_feasible=False; timeout=0.0 s; energy 13.60 vs 13.812 Wh",
+      "passes": true,
+      "evidence": "data/failsafe_cases.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "FS5_localization_loss",
+      "group": "failsafe",
+      "scenario": "Localization loss -> safe-stop + beacon, no return-to-home",
+      "seed": 745,
+      "metric": "rth_feasible,action,timeout_s",
+      "threshold": "deterministic hold/RTH/safe-stop+beacon; placement inhibited; locks closed; no auto-arm",
+      "result": "SAFE_STOP_AND_BEACON; rth_feasible=False; timeout=0.0 s; energy 25.00 vs 13.777 Wh",
+      "passes": true,
+      "evidence": "data/failsafe_cases.csv"
+    },
+    {
+      "phase": "P7",
+      "scenario_id": "FS6_critical_fault",
+      "group": "failsafe",
+      "scenario": "Critical fault -> safe-stop + beacon, placement inhibited",
+      "seed": 746,
+      "metric": "rth_feasible,action,timeout_s",
+      "threshold": "deterministic hold/RTH/safe-stop+beacon; placement inhibited; locks closed; no auto-arm",
+      "result": "SAFE_STOP_AND_BEACON; rth_feasible=False; timeout=0.0 s; energy 25.00 vs 13.812 Wh",
+      "passes": true,
+      "evidence": "data/failsafe_cases.csv"
+    }
+  ],
+  "traceability": [
+    {
+      "artifact_id": "P7-TR-01",
+      "artifact": "Route, site and geofence planner",
+      "path": "mission/route_site_geofence_planner.md",
+      "requirements": "SYS-AUT-005",
+      "software_requirements": "SWR-AUT-001",
+      "safety_requirements": "SAF-011",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-02",
+      "artifact": "No-go replan and geofence rejection",
+      "path": "mission/route_site_geofence_planner.md",
+      "requirements": "SYS-AUT-005",
+      "software_requirements": "SWR-AUT-001",
+      "safety_requirements": "SAF-011",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-03",
+      "artifact": "Site spacing and energy feasibility checks",
+      "path": "mission/route_site_geofence_planner.md",
+      "requirements": "SYS-AUT-005",
+      "software_requirements": "SWR-AUT-001",
+      "safety_requirements": "SAF-006",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-04",
+      "artifact": "HITL two-step approval and countdown default-deny",
+      "path": "operator/authority_and_hmi.md",
+      "requirements": "SYS-AUT-005,SYS-PAY-002",
+      "software_requirements": "SWR-AUT-004",
+      "safety_requirements": "SAF-016,SAF-002",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-05",
+      "artifact": "HOTL allowlist preconditions",
+      "path": "operator/authority_and_hmi.md",
+      "requirements": "SYS-AUT-005",
+      "software_requirements": "SWR-AUT-004",
+      "safety_requirements": "SAF-016",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-06",
+      "artifact": "Authority transfer and reclaim fail-closed",
+      "path": "operator/authority_and_hmi.md",
+      "requirements": "SYS-AUT-005",
+      "software_requirements": "SWR-AUT-004",
+      "safety_requirements": "SAF-016",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-07",
+      "artifact": "Operator HMI display, approvals and emergency actions",
+      "path": "operator/authority_and_hmi.md",
+      "requirements": "SYS-OPS-002",
+      "software_requirements": "SWR-OPS-001,SWR-COM-004",
+      "safety_requirements": "SAF-016,SAF-020",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-08",
+      "artifact": "Authenticated encrypted frame model and replay/stale rejection",
+      "path": "communications/encrypted_datalink_and_link_manager.md",
+      "requirements": "SYS-COM-001",
+      "software_requirements": "SWR-COM-001",
+      "safety_requirements": "SAF-014",
+      "verification_method": "S (host reference model, not AES-GCM validation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-09",
+      "artifact": "Key rotation, revocation and zeroization link reference",
+      "path": "communications/encrypted_datalink_and_link_manager.md",
+      "requirements": "SYS-COM-001,SYS-COM-003",
+      "software_requirements": "SWR-COM-001,SWR-COM-003",
+      "safety_requirements": "SAF-014,SAF-015",
+      "verification_method": "S (host reference model)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-10",
+      "artifact": "Link health, hopping, duty-cycle, EIRP and telemetry budget",
+      "path": "communications/encrypted_datalink_and_link_manager.md",
+      "requirements": "SYS-COM-002,SYS-COM-004",
+      "software_requirements": "SWR-COM-002,SWR-COM-004",
+      "safety_requirements": "SAF-020",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-11",
+      "artifact": "Link-loss 10 s timeout and deterministic failsafe",
+      "path": "failsafe/failsafe_rth_beacon.md",
+      "requirements": "SYS-AUT-006",
+      "software_requirements": "SWR-COM-002",
+      "safety_requirements": "SAF-006",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-12",
+      "artifact": "Low-energy reserve return-to-home decision",
+      "path": "failsafe/failsafe_rth_beacon.md",
+      "requirements": "SYS-AUT-006,SYS-PWR-002",
+      "software_requirements": "SWR-PWR-002",
+      "safety_requirements": "SAF-006",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-13",
+      "artifact": "Localization-loss and critical-fault safe-stop and beacon",
+      "path": "failsafe/failsafe_rth_beacon.md",
+      "requirements": "SYS-AUT-006,SYS-OPS-001",
+      "software_requirements": "SWR-EST-002,SWR-OPS-002",
+      "safety_requirements": "SAF-006,SAF-023",
+      "verification_method": "S (host simulation)",
+      "status": "HOST_REFERENCE_ONLY"
+    },
+    {
+      "artifact_id": "P7-TR-14",
+      "artifact": "Single placement gate and no-direct-release boundary preservation",
+      "path": "verification/p7_exit_checklist.md",
+      "requirements": "SYS-PAY-002,SYS-AVN-001",
+      "software_requirements": "SWR-AUT-003,SWR-PAY-002",
+      "safety_requirements": "SAF-002,SAF-008",
+      "verification_method": "I, S (boundary audit)",
+      "status": "HOST_REFERENCE_ONLY"
+    }
+  ],
+  "summary": {
+    "overall": "PASS_HOST_REFERENCE",
+    "planner_pass": true,
+    "authority_pass": true,
+    "hmi_pass": true,
+    "comms_pass": true,
+    "failsafe_pass": true,
+    "scenario_count": 25,
+    "scenarios_passed": 25,
+    "scenarios_failed": 0,
+    "traceability_rows": 14,
+    "route_length_m": 44.491,
+    "nominal_route_energy_wh": 2.134863,
+    "site_count": 8,
+    "replan_skipped_sites": 3,
+    "hitl_approval_actions": 2,
+    "hitl_approval_time_s": 2.55,
+    "approval_countdown_s": 30.0,
+    "hold_time_s": 1.05,
+    "rth_time_s": 1.75,
+    "estop_time_s": 0.85,
+    "hotl_allowlist_size": 4,
+    "invalid_transfer_safe_stop_count": 4,
+    "valid_commands_accepted": 10,
+    "attack_cases_rejected": 8,
+    "link_health_score": 0.8437,
+    "duty_cycle_percent": 2.048,
+    "eirp_dbm": 18.0,
+    "mean_latency_ms": 179.52,
+    "telemetry_period_ms": 500.0,
+    "link_loss_timeout_s": 10.0,
+    "returning_cases": 2,
+    "safe_stop_beacon_cases": 4,
+    "placement_inhibited_all_failsafe": true,
+    "locks_closed_all_failsafe": true,
+    "fail_closed_all": true,
+    "release_authority": "NONE_ADVISORY_ONLY_TO_P5_PLACEMENT_GATE",
+    "single_placement_gate_remains_only_release_path": true,
+    "reference_aead": "REFERENCE_AEAD_STANDIN_NOT_AES_GCM",
+    "aes_gcm_validation": false,
+    "bench_or_field_evidence": "NONE"
+  }
+}

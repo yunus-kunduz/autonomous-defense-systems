@@ -1,0 +1,15 @@
+artifact_id,artifact,path,requirements,software_requirements,safety_requirements,verification_method,status
+P7-TR-01,"Route, site and geofence planner",mission/route_site_geofence_planner.md,SYS-AUT-005,SWR-AUT-001,SAF-011,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-02,No-go replan and geofence rejection,mission/route_site_geofence_planner.md,SYS-AUT-005,SWR-AUT-001,SAF-011,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-03,Site spacing and energy feasibility checks,mission/route_site_geofence_planner.md,SYS-AUT-005,SWR-AUT-001,SAF-006,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-04,HITL two-step approval and countdown default-deny,operator/authority_and_hmi.md,"SYS-AUT-005,SYS-PAY-002",SWR-AUT-004,"SAF-016,SAF-002",S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-05,HOTL allowlist preconditions,operator/authority_and_hmi.md,SYS-AUT-005,SWR-AUT-004,SAF-016,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-06,Authority transfer and reclaim fail-closed,operator/authority_and_hmi.md,SYS-AUT-005,SWR-AUT-004,SAF-016,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-07,"Operator HMI display, approvals and emergency actions",operator/authority_and_hmi.md,SYS-OPS-002,"SWR-OPS-001,SWR-COM-004","SAF-016,SAF-020",S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-08,Authenticated encrypted frame model and replay/stale rejection,communications/encrypted_datalink_and_link_manager.md,SYS-COM-001,SWR-COM-001,SAF-014,"S (host reference model, not AES-GCM validation)",HOST_REFERENCE_ONLY
+P7-TR-09,"Key rotation, revocation and zeroization link reference",communications/encrypted_datalink_and_link_manager.md,"SYS-COM-001,SYS-COM-003","SWR-COM-001,SWR-COM-003","SAF-014,SAF-015",S (host reference model),HOST_REFERENCE_ONLY
+P7-TR-10,"Link health, hopping, duty-cycle, EIRP and telemetry budget",communications/encrypted_datalink_and_link_manager.md,"SYS-COM-002,SYS-COM-004","SWR-COM-002,SWR-COM-004",SAF-020,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-11,Link-loss 10 s timeout and deterministic failsafe,failsafe/failsafe_rth_beacon.md,SYS-AUT-006,SWR-COM-002,SAF-006,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-12,Low-energy reserve return-to-home decision,failsafe/failsafe_rth_beacon.md,"SYS-AUT-006,SYS-PWR-002",SWR-PWR-002,SAF-006,S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-13,Localization-loss and critical-fault safe-stop and beacon,failsafe/failsafe_rth_beacon.md,"SYS-AUT-006,SYS-OPS-001","SWR-EST-002,SWR-OPS-002","SAF-006,SAF-023",S (host simulation),HOST_REFERENCE_ONLY
+P7-TR-14,Single placement gate and no-direct-release boundary preservation,verification/p7_exit_checklist.md,"SYS-PAY-002,SYS-AVN-001","SWR-AUT-003,SWR-PAY-002","SAF-002,SAF-008","I, S (boundary audit)",HOST_REFERENCE_ONLY

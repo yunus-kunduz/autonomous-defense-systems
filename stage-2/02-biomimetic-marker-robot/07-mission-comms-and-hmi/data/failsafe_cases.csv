@@ -1,0 +1,7 @@
+scenario,trigger,site,remaining_energy_wh,rth_energy_wh,reserve_floor_wh,rth_feasible,action,timeout_s,placement_inhibited,locks_closed,beacon,passes
+FS1_link_loss_rth,LINK_LOSS,S4,30.0,0.371117,13.32,True,RETURNING,10.0,True,True,False,True
+FS2_link_loss_no_rth,LINK_LOSS,S4,13.5,0.371117,13.32,False,SAFE_STOP_AND_BEACON,10.0,True,True,True,True
+FS3_low_energy_rth,LOW_ENERGY,S6,14.0,0.492086,13.32,True,RETURNING,0.0,True,True,False,True
+FS4_low_energy_no_rth,LOW_ENERGY,S6,13.6,0.492086,13.32,False,SAFE_STOP_AND_BEACON,0.0,True,True,True,True
+FS5_localization_loss,LOCALIZATION_LOSS,S5,25.0,0.456992,13.32,False,SAFE_STOP_AND_BEACON,0.0,True,True,True,True
+FS6_critical_fault,CRITICAL_FAULT,S6,25.0,0.492086,13.32,False,SAFE_STOP_AND_BEACON,0.0,True,True,True,True

@@ -189,19 +189,19 @@ def test_risk_register_is_contiguous_and_reviewable() -> None:
         assert cells[7].startswith(("Open", "Planned")), f"{cells[0]} has no status"
 
 
-def test_roadmap_and_acceptance_criteria_mark_only_p0_p6_complete() -> None:
+def test_roadmap_and_acceptance_criteria_mark_only_p0_p7_complete() -> None:
     roadmap = (PROJECT_ROOT / "00-program-management/roadmap/roadmap.md").read_text(
         encoding="utf-8"
     )
     acc = (PROJECT_ROOT / "01-requirements/acceptance-criteria/acceptance_criteria.md").read_text(
         encoding="utf-8"
     )
-    for phase in ("P0", "P1", "P2", "P3", "P4", "P5", "P6"):
+    for phase in ("P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"):
         roadmap_row = next(line for line in roadmap.splitlines() if line.startswith(f"| {phase} |"))
         acc_row = next(line for line in acc.splitlines() if line.startswith(f"| {phase} |"))
         assert "Complete" in roadmap_row
         assert "Complete" in acc_row
-    for phase in ("P7", "P12"):
+    for phase in ("P8", "P12"):
         roadmap_row = next(line for line in roadmap.splitlines() if line.startswith(f"| {phase} |"))
         acc_row = next(line for line in acc.splitlines() if line.startswith(f"| {phase} |"))
         assert "Planned" in roadmap_row

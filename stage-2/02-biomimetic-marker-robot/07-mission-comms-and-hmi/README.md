@@ -1,13 +1,73 @@
-# P7 — Mission Autonomy, Operator Station, Communications and Failsafe
+# Mission Autonomy, Operator Station, Communications and Failsafe (P7)
 
-- **Status:** Planned (not started)
-- **Purpose:** Route/site/geofence planner; HITL/HOTL authority; operator HMI; encrypted datalink and link manager; failsafe/RTH/beacon logic; scenario tests.
-- **Exit criterion:** Route/geofence/authority/approval/link-loss scenarios pass; HMI two-step approval and hold/RTH/E-stop benchmarks met.
+- **Baseline:** P7 (2026-12-18), revision P7-RevA
+- **Status:** Complete at host-simulation reference level — deterministic stdlib Python reference scenarios model route/site/geofence planning, HITL/HOTL authority and approval countdown, operator HMI benchmarks, an authenticated frame/link-manager reference, and failsafe/RTH/beacon decisions. All 25 scenarios pass their thresholds; the reference AEAD is a stand-in and is not AES-GCM validation; no RF, bench, HIL, environmental, EMC or field evidence exists.
+- **Related:** [Route, site and geofence planner](mission/route_site_geofence_planner.md), [Authority and operator HMI](operator/authority_and_hmi.md), [Encrypted datalink and link manager](communications/encrypted_datalink_and_link_manager.md), [Failsafe, RTH and beacon](failsafe/failsafe_rth_beacon.md), [Scenario matrix and limitations](simulation/scenario_matrix_and_limitations.md), [P7 exit checklist](verification/p7_exit_checklist.md), [P7 verification summary](../../12-results-and-evidence/p7/p7_verification_summary.md), [P7 traceability](data/p7_traceability.csv)
 
-## Scope boundary
+## 1. Summary
 
-This phase preserves the civil/industrial scope fixed in [ADR-0001](../00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md) and the visible, recoverable marker payload with a single fail-closed placement gate in [ADR-0002](../00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md). No mine, explosive, incendiary, pyrotechnic actuator, hidden or injury-causing debris, weapon, effector, targeting/engagement function, covert placement, destructive anti-tamper, or second release path may be added in this phase.
+P7 defines and runs the host-simulation reference baseline for mission autonomy, the operator station, the encrypted datalink model and failsafe logic of Project 02. It consumes the P6 advisory pose/site/clearance outputs and the P5 single placement gate boundary, and adds only planning, authority, display, link-management and failsafe functions. The planner checks geofence, no-go zones, site spacing, route length and energy feasibility before a mission may start. Authority defaults to HITL with a two-step approval and a 30 s countdown that denies on expiry; HOTL is allowed only for pre-authorised allowlisted sites under four conditions, and any invalid transfer or unconfirmed/expired/mismatched/ambiguous request fails closed to safe stop. The operator HMI provides the nine required display fields, prioritised alerts and stale-telemetry invalidation, and meets the two-step approval and hold/RTH/E-stop action/time benchmarks in the host reference. The encrypted datalink reference implements frame integrity, replay/stale/unauthorized rejection, key rotation/revocation/zeroization and a 200-frame link-health/channel-hopping/duty-cycle/latency model. Failsafe logic enforces a 10 s link-loss timeout, a reserve floor, deterministic RTH feasibility and safe-stop plus beacon when return is infeasible.
 
-## Status rule
+The P7 package contains a source-of-truth [mission parameter file](data/mission_parameters.json) (schema 1.0, P7-RevA), a deterministic stdlib-only [analysis generator](analysis/run_p7_analysis.py), machine-readable results and seven CSVs under `data/`, three generated SVG plots under `plots/`, five engineering reports, an exit checklist, a validator and 18 new tests.
 
-Simulation and host-reference results are labelled as such. No bench, environmental, EMC, drop, or field evidence is claimed until it is executed and recorded with article serial, facility, procedure, date, operator, and result.
+Key computed results: nominal 8-site route **44.491 m** with walking + placement energy **2.134863 Wh** (budget 43.29 Wh) and site spacing 2.828–6.083 m; raw route to S6 (16.401 m) crosses no-go zones and is replanned to **23.000 m** clear of inflated zones; geofence and spacing violations are rejected; a 1.6 Wh budget replans to 5 sites (32.148 m, 1.464536 Wh, skipping S6–S8); a 0.05 Wh budget is `ENERGY_INFEASIBLE`. HITL step 2 at 30.1 s is denied `APPROVAL_EXPIRED`; HOTL allowlist gate authorises only S3 under all four conditions and denies 5/5 negative subcases; invalid authority transfers fail closed to `SAFE_STOP` 4/4. HMI benchmarks: approval **2 actions / 2.55 s** (≤2 / ≤5 s), HOLD 1 / 1.05 s, RTH 2 / 1.75 s, E-STOP 1 / 0.85 s (all ≤2 / ≤3 s). Link reference: **10/10** valid commands accepted, **8/8** replay/stale/unauthorized/corrupt cases rejected, 5/5 tamper cases rejected, 50/50 epoch-1 frames verified with stale-epoch, revoked-device and zeroized-key rejection, link health **0.8437** (≥0.70), duty cycle **2.048 %** (≤5 %), EIRP 18 dBm (≤20 dBm), mean latency **179.52 ms** (≤500 ms), telemetry **500 ms**, 16/16 channels used with consecutive hops distinct. Failsafe: link loss at S4 with 30 Wh returns home (RTH 0.371117 Wh, required 13.691117 Wh) and with 13.5 Wh safe-stops with beacon; low energy at S6 with 14.0 Wh returns home (RTH 0.492086 Wh, required 13.812086 Wh) and with 13.6 Wh safe-stops with beacon; localization loss and critical fault safe-stop with beacon; placement inhibited, locks closed, no auto-arm and no release command in all six cases.
+
+## 2. Scope boundary
+
+This phase preserves the civil/industrial scope fixed in [ADR-0001](../../00-program-management/decisions/ADR-0001-product-scope-and-safety-boundary.md) and the visible, recoverable marker payload with a single fail-closed placement gate in [ADR-0002](../../00-program-management/decisions/ADR-0002-visible-recoverable-marker-payload.md). No mine, explosive, incendiary, pyrotechnic actuator, hidden or injury-causing debris, weapon, effector, targeting/engagement function, covert placement, destructive anti-tamper, test bypass or second release path is introduced. Operator approval, HOTL allowlisting and the failsafe logic are advisory/handoff functions: **no P7 function has direct release authority**, the operator cannot bypass the gate or arm switch, and the MCU placement gate in P5 remains the only release path. P7 adds no direct payload command from the planner, HMI or link manager.
+
+## 3. Deliverables
+
+| Deliverable | Path | Result |
+| :--- | :--- | :--- |
+| Route, site and geofence planner | [`mission/route_site_geofence_planner.md`](mission/route_site_geofence_planner.md), [`data/planner_route.csv`](data/planner_route.csv) | 6 scenarios: nominal route, no-go replan, geofence/spacing rejection, low-energy skip replan and infeasible energy deny |
+| Authority and operator HMI | [`operator/authority_and_hmi.md`](operator/authority_and_hmi.md), [`data/authority_events.csv`](data/authority_events.csv), [`data/hmi_benchmarks.csv`](data/hmi_benchmarks.csv) | 6 authority scenarios (HITL/HOTL/transfer) and 3 HMI benchmark/display scenarios |
+| Encrypted datalink and link manager | [`communications/encrypted_datalink_and_link_manager.md`](communications/encrypted_datalink_and_link_manager.md), [`data/link_events.csv`](data/link_events.csv) | Reference AEAD frame integrity, replay/stale/unauthorized rejection, key lifecycle and 200-frame health/hopping/duty/latency model |
+| Failsafe, RTH and beacon | [`failsafe/failsafe_rth_beacon.md`](failsafe/failsafe_rth_beacon.md), [`data/failsafe_cases.csv`](data/failsafe_cases.csv) | 6 link-loss/low-energy/localization-loss/critical-fault decisions; placement inhibited and locks closed throughout |
+| Scenario matrix and limitations | [`simulation/scenario_matrix_and_limitations.md`](simulation/scenario_matrix_and_limitations.md), [`data/p7_scenario_matrix.csv`](data/p7_scenario_matrix.csv) | 25 seeded scenarios with thresholds, results, evidence paths and explicit limitations |
+| P7 analysis reference model | [`analysis/run_p7_analysis.py`](analysis/run_p7_analysis.py) | Stdlib-only deterministic generator with parameter/script SHA-256 provenance |
+| P7 analysis results and data | [`data/p7_analysis_results.json`](data/p7_analysis_results.json), `data/*.csv` | Machine-readable results, route, authority/link events, HMI benchmarks, failsafe cases, scenario matrix and traceability |
+| P7 plots | [`plots/route_geofence.svg`](plots/route_geofence.svg), [`plots/hmi_action_times.svg`](plots/hmi_action_times.svg), [`plots/link_health_failsafe.svg`](plots/link_health_failsafe.svg) | Deterministic SVG plots marked host simulation/reference |
+| P7 traceability | [`data/p7_traceability.csv`](data/p7_traceability.csv) | 14 artefact-to-requirement links mapped to P1 SYS/SWR/SAF IDs |
+| P7 exit checklist | [`verification/p7_exit_checklist.md`](verification/p7_exit_checklist.md) | Exit-criteria, deliverable, safety-boundary and open-action checks |
+| P7 evidence summary | [`../../12-results-and-evidence/p7/p7_verification_summary.md`](../../12-results-and-evidence/p7/p7_verification_summary.md) | Commands, numeric results, 18-test inventory, limitations and not-executed list |
+
+## 4. Key results
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Nominal route plan | 8 sites S1–S8 home loop **44.491 m**; spacing 2.828–6.083 m; 2.134863 Wh of 43.29 Wh; geofence/no-go clear | `planner_route.csv` |
+| No-go and validation rejects | Raw home→S6 16.401 m rejected; A* replan **23.000 m** (0.25 m grid, 0.3 m inflation); geofence point outside 1–19 m rejected; spacing 0.583 m rejected | `p7_analysis_results.json` |
+| Energy replan/deny | 1.6 Wh budget → 5 sites S1–S5, 32.148 m, **1.464536 Wh**, S6/S7/S8 skipped, returns home; 0.05 Wh → `ENERGY_INFEASIBLE` | `p7_analysis_results.json` |
+| HITL approval | Two-step **2 actions / 2.55 s** ≤2 / ≤5 s; step 1 at 0.0 s, step 2 at 12.0 s, 18.0 s remaining; step 2 at 30.1 s → `DENIED` / `APPROVAL_EXPIRED`; 4/4 invalid sequences denied | `authority_events.csv`, `hmi_benchmarks.csv` |
+| HOTL and authority transfer | Allowlist S2–S5; 4 conditions; S3 authorised only when all true, 5/5 negative subcases denied; transfer 2.0 s / reclaim 1.5 s final HITL; 4/4 invalid transfers `SAFE_STOP` | `authority_events.csv` |
+| HMI emergency actions | HOLD 1 action / 1.05 s; RTH 2 / 1.75 s; E-STOP 1 / 0.85 s, all ≤2 / ≤3 s; 9/9 display fields; alert priority safety_critical→payload→power→link→info; stale 2500 ms >2000 ms invalidates approval | `hmi_benchmarks.csv` |
+| Encrypted link reference | Reference AEAD stand-in (not AES-GCM validation): roundtrip OK, 5/5 tamper cases rejected; 10/10 valid commands accepted, 8/8 attack cases rejected; 50/50 epoch-1 frames, old-epoch/revoked/zeroized rejected | `link_events.csv` |
+| Link health and budgets | 200 frames at 10 Hz: health **0.8437** ≥0.70, 16/16 channels, consecutive hops distinct, duty **2.048 %** ≤5 %, EIRP 18 ≤20 dBm, mean latency **179.52 ms** ≤500 ms, telemetry **500 ms**; range 500 m design target not measured | `link_events.csv` |
+| Failsafe/RTH/beacon | 10 s link-loss timeout; FS1/FS3 `RETURNING`; FS2/FS4/FS5/FS6 `SAFE_STOP_AND_BEACON`; placement inhibited, locks closed, no auto-arm, 0 release commands | `failsafe_cases.csv` |
+| Traceability and scenario matrix | **25** scenario rows all PASS; 14 traceability rows; 7 CSV outputs; 3 SVG plots | `p7_scenario_matrix.csv`, `p7_traceability.csv`, `plots/` |
+
+## 5. Open actions carried forward
+
+| ID | Action | Owner | Due | Risk |
+| :--- | :--- | :--- | :--- | :--- |
+| OA-01 | Approve or reject ECR-0001 (60 °C cell discharge cutoff, warning 55 °C, derate 50 °C, high mode prohibited >50 °C ambient); thermal chamber test at −20/+55 °C; touch guards | Systems + Safety + Power | CDR / P9 | RISK-025, RISK-031 |
+| OA-02 | Confirm supplier cell/BMS mass, actuator mass/power, avionics power/capacity and sensor mass/power; no supplier data selected | Power + Systems | CDR | RISK-003, RISK-007, RISK-026 |
+| OA-04 | Execute external bench, UN 38.3/IEC 62133, thermal chamber, EMC, HIL, endurance and field verification; none executed | V&V + Systems | P9–P12 | RISK-007, RISK-008, RISK-019 |
+| OA-05 | Select actuator ≥ 2.0 N·m continuous / ≥ 3.0 N·m peak within 25 g or restrict gait duty | Mechanical + Power | CDR | RISK-026 |
+| OA-06 | 20° slope speed/requirement clarification and slope-mode acceptance (40 mm stride, 0.1333 m/s) | Locomotion + Systems | CDR / P9 | RISK-029 |
+| OA-07 | Production sealing, gasket, breather, IP67 plan and material coupons remain open | Manufacturing + Materials | CDR / P9 | RISK-015, RISK-030 |
+| OA-08 | Detailed FEA/CFD, full 3D CAD/CAM and first-article inspection remain open | Mechanical + V&V | CDR / P9 | RISK-019 |
+| OA-09 | BMS protection coordination and fault-injection test; no BMS hardware or HIL test executed | Power + Safety + V&V | P5 / P9 | RISK-007, RISK-032 |
+| OA-10 | Cold-weather CONOPS and heater control verification; −20 °C capacity/sag, heater thermostat, charge inhibit | Power + Systems + V&V | P9 | RISK-006, RISK-033 |
+| OA-11 | Schematic capture, PCB layout, DRC/LVS, SI/PI, component selection, ESD/transient and EMC pre-compliance; no EDA output or board exists | Electronics + V&V | P9 | RISK-008, RISK-018 |
+| OA-12 | Obtain ARM toolchain + STM32CubeH7 package; build target image, bring up peripherals and measure target WCET, stack high-water, interrupt latency and watchdog margins; second static analyzer absent | Firmware + V&V | P9 | RISK-018 |
+| OA-13 | Implement and verify AES-256-GCM link framing, secure boot/update, key lifecycle/zeroization and tamper backup domain; P7 uses only a reference AEAD stand-in | Firmware + Security | P8–P9 | RISK-010, RISK-014, RISK-028 |
+| OA-14 | SoC-side perception/planning service, SPI slave driver, ownership line and reserved `SITE_STATUS`/`ACK` frames; HIL integration with MCU | Autonomy + Firmware | P8–P9 | RISK-008, RISK-022 |
+| OA-15 | Execute robotics/3-D physics simulation, real-sensor replay, HIL/SIL integration and outdoor terrain/obstacle/loc-detection trials; none executed | Autonomy + V&V | P9–P12 | RISK-011, RISK-012, RISK-019, RISK-027 |
+| OA-16 | Select SoC/camera/LiDAR/ToF/IMU parts within the 5/10/15 W and mass allocations and confirm power/thermal/EMC compatibility | Avionics + Perception | CDR / P9 | RISK-008, RISK-009, RISK-022, RISK-028 |
+| OA-17 | Realize and verify the mission planner, authority manager, operator HMI and link manager on target hardware; run human-factors/operator-in-the-loop and RF coexistence/spectrum tests; replace the reference AEAD stand-in with validated AES-256-GCM implementation | Autonomy + Security + V&V | P8–P9 | RISK-013, RISK-014, RISK-018, RISK-019, RISK-020, RISK-021 |
+
+## 6. Honesty rule
+
+All P7 results are deterministic host-simulation reference results produced by stdlib Python models; they are not radio measurements, cryptographic validation, human-factors trials, hardware-in-the-loop data, bench data, environmental data or field evidence. No radio, operator terminal, flight/ground controller, SoC or prototype exists or was tested; no planner, authority, HMI or link-manager code was executed on target hardware and target execution is not executed. **In short: no bench, no RF, no field and no hardware evidence exists.** The encrypted-link model uses a reference AEAD stand-in based on SHA-256/HMAC-SHA256 and CRC-32; it is **not AES-256-GCM** and demonstrates protocol-state logic only. Link range (500 m), duty cycle and EIRP are configured design targets, not measured emissions; channel hopping is a seeded model with no spectrum analyzer or regulatory approval. HMI timings are fixed-latency action models, not measured human performance. The single placement gate in P5 remains the only release path; operator/HOTL authority hands off an approval to that gate only, never a direct release command. ECR-0001 remains **proposed**, not approved; the SRS baseline is unchanged.
